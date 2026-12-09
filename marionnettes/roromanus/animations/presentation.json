@@ -1,0 +1,173 @@
+{
+ "nom": "Roromanus presentation",
+ "fps": 24,
+ "duree": 9,
+ "vue": "face",
+ "regard": 1,
+ "taille": 0.85,
+ "position": 0.5,
+ "clips": [
+  [
+   0,
+   "repos"
+  ],
+  [
+   0.8,
+   "salut"
+  ],
+  [
+   2.6,
+   "parle"
+  ],
+  [
+   5.6,
+   "joie"
+  ],
+  [
+   6.6,
+   "repos"
+  ],
+  [
+   7.0,
+   "marche"
+  ]
+ ],
+ "expressions": [
+  [
+   0,
+   "neutre"
+  ],
+  [
+   0.7,
+   "joie"
+  ],
+  [
+   2.6,
+   "sourire"
+  ],
+  [
+   4.4,
+   "malice"
+  ],
+  [
+   5.6,
+   "photo:rire"
+  ],
+  [
+   6.6,
+   "sourire"
+  ]
+ ],
+ "dialogues": [
+  {
+   "t": 2.7,
+   "texte": "Coucou ! Moi, c'est Roromanus."
+  },
+  {
+   "t": 4.4,
+   "texte": "Le médaillon de Noël, je le trouverai !"
+  }
+ ],
+ "pistes": {
+  "marionnette.vue": [
+   [
+    0,
+    "face"
+   ],
+   [
+    7.0,
+    "profil",
+    "pas"
+   ]
+  ],
+  "marionnette.regard": [
+   [
+    0,
+    1
+   ]
+  ],
+  "racine.x": [
+   [
+    7.0,
+    0
+   ],
+   [
+    9.0,
+    2600,
+    "lin"
+   ]
+  ],
+  "camera.zoom": [
+   [
+    0,
+    1.0
+   ],
+   [
+    2.4,
+    1.0
+   ],
+   [
+    3.2,
+    1.8,
+    "doux"
+   ],
+   [
+    5.4,
+    1.8
+   ],
+   [
+    6.4,
+    1.0,
+    "doux"
+   ]
+  ],
+  "camera.x": [
+   [
+    0,
+    0.5
+   ]
+  ],
+  "camera.y": [
+   [
+    0,
+    0.5
+   ],
+   [
+    2.4,
+    0.5
+   ],
+   [
+    3.2,
+    0.25,
+    "doux"
+   ],
+   [
+    5.4,
+    0.25
+   ],
+   [
+    6.4,
+    0.5,
+    "doux"
+   ]
+  ],
+  "camera.fondu": [
+   [
+    0,
+    1
+   ],
+   [
+    0.5,
+    0
+   ],
+   [
+    8.4,
+    0
+   ],
+   [
+    9,
+    1
+   ]
+  ]
+ }
+}

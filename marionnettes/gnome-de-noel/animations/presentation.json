@@ -1,0 +1,189 @@
+{
+ "nom": "Gnome presentation",
+ "fps": 24,
+ "duree": 10,
+ "vue": "face",
+ "regard": 1,
+ "taille": 0.85,
+ "position": 0.5,
+ "clips": [
+  [
+   0,
+   "repos"
+  ],
+  [
+   0.6,
+   "salut"
+  ],
+  [
+   2.4,
+   "parle"
+  ],
+  [
+   6.2,
+   "pointe"
+  ],
+  [
+   7.6,
+   "danse"
+  ],
+  [
+   9.0,
+   "repos"
+  ]
+ ],
+ "expressions": [
+  [
+   0,
+   "malice"
+  ],
+  [
+   0.6,
+   "joie"
+  ],
+  [
+   2.4,
+   "sourire"
+  ],
+  [
+   4.3,
+   "malice"
+  ],
+  [
+   6.2,
+   "clin d oeil"
+  ],
+  [
+   7.6,
+   "joie"
+  ]
+ ],
+ "dialogues": [
+  {
+   "t": 2.5,
+   "texte": "Bonsoir ! Je suis le farfadet malicieux."
+  },
+  {
+   "t": 4.3,
+   "texte": "Ce soir, je vais vous conter deux histoires…"
+  },
+  {
+   "t": 6.3,
+   "texte": "Par ici !"
+  }
+ ],
+ "pistes": {
+  "chapeau.pli": [
+   [
+    0,
+    0
+   ],
+   [
+    0.7,
+    30
+   ],
+   [
+    1.1,
+    -22
+   ],
+   [
+    1.5,
+    12
+   ],
+   [
+    1.9,
+    0
+   ],
+   [
+    7.6,
+    0
+   ],
+   [
+    8.0,
+    40
+   ],
+   [
+    8.4,
+    -35
+   ],
+   [
+    8.8,
+    30
+   ],
+   [
+    9.2,
+    -15
+   ],
+   [
+    9.6,
+    0
+   ]
+  ],
+  "camera.zoom": [
+   [
+    0,
+    1.0
+   ],
+   [
+    2.2,
+    1.0
+   ],
+   [
+    3.0,
+    1.45,
+    "doux"
+   ],
+   [
+    6.0,
+    1.45
+   ],
+   [
+    6.8,
+    1.0,
+    "doux"
+   ]
+  ],
+  "camera.y": [
+   [
+    0,
+    0.5
+   ],
+   [
+    2.2,
+    0.5
+   ],
+   [
+    3.0,
+    0.33,
+    "doux"
+   ],
+   [
+    6.0,
+    0.33
+   ],
+   [
+    6.8,
+    0.5,
+    "doux"
+   ]
+  ],
+  "camera.fondu": [
+   [
+    0,
+    1
+   ],
+   [
+    0.5,
+    0
+   ],
+   [
+    9.4,
+    0
+   ],
+   [
+    10,
+    1
+   ]
+  ]
+ }
+}

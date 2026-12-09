@@ -1,0 +1,265 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8">
+<title>Cadeau Noël</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+*{box-sizing:border-box;margin:0}
+html,body{height:100%;background:#000;color:#fff;font:15px/1.5 "Helvetica Neue",Arial,sans-serif;overflow:hidden}
+#scene{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:#000}
+#scene video,#scene iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:#000}
+#voile{position:fixed;inset:0;background:#000;opacity:0;pointer-events:none;transition:opacity .6s}
+#voile.noir{opacity:1}
+.carton{text-align:center;max-width:640px;padding:24px}
+.carton h1{font-weight:300;font-size:34px;letter-spacing:.06em}
+.carton p{color:#888;margin-top:10px;font-size:14px}
+.carton .num{margin:0 0 14px;letter-spacing:.3em;font-size:12px;color:#666}
+.carton .reste{font-size:42px;font-weight:200;color:#fff;letter-spacing:.08em;margin-top:22px;font-variant-numeric:tabular-nums}
+.debut{cursor:pointer;font-weight:300;font-size:22px;letter-spacing:.3em;text-transform:uppercase;border:1px solid #fff;padding:16px 34px;background:none;color:#fff}
+.debut:hover{background:#fff;color:#000}
+#roue{width:min(60vmin,460px);height:min(60vmin,460px);border-radius:50%;border:2px solid #fff;position:relative;overflow:hidden;transition:transform 5.5s cubic-bezier(.12,.8,.12,1)}
+#roue div{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:20px;letter-spacing:.1em}
+#roue .a{clip-path:polygon(0 0,100% 0,100% 50%,0 50%);padding-bottom:50%}
+#roue .b{clip-path:polygon(0 50%,100% 50%,100% 100%,0 100%);background:#fff;color:#000;padding-top:50%}
+#fleche{width:0;height:0;border:14px solid transparent;border-top:24px solid #fff;margin:0 auto 10px}
+
+/* ---------- mode administrateur (Ctrl+P) ---------- */
+#admin{position:fixed;inset:0;background:#000;color:#fff;display:none;overflow:auto;padding:28px 34px 60px;z-index:10}
+#admin.ouvert{display:block}
+#admin h2{font-weight:400;font-size:13px;letter-spacing:.2em;text-transform:uppercase;color:#888;margin:26px 0 10px}
+#admin h1{font-weight:300;font-size:26px;letter-spacing:.04em}
+.barre{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+#admin button,#admin select,#admin label.fichier{font:inherit;font-size:13px;background:#000;color:#fff;border:1px solid #fff;padding:7px 12px;cursor:pointer}
+#admin button:hover,#admin label.fichier:hover{background:#fff;color:#000}
+.carte{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
+.chapitre{border:1px solid #444;padding:12px}
+.chapitre h3{font-weight:400;font-size:16px;margin-bottom:8px}
+.etape{display:flex;align-items:center;gap:10px;padding:7px 8px;border:1px solid transparent;cursor:pointer;font-size:14px}
+.etape:hover{border-color:#fff}
+.etape .pt{width:12px;height:12px;border:1px solid #fff;flex:none}
+.etape.video .pt{border-radius:50%}
+.etape.fait .pt{background:#fff}
+.etape.ici{outline:1px solid #fff}
+.etape .src{color:#666;font-size:12px;margin-left:auto;max-width:45%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#journal{font-family:ui-monospace,monospace;font-size:12px;color:#aaa;white-space:pre-wrap;border:1px solid #333;padding:10px;max-height:180px;overflow:auto}
+.mini{color:#777;font-size:12px}
+</style></head>
+<body>
+<div id="scene"></div>
+<div id="voile"></div>
+
+<div id="admin">
+  <h1>Cadeau Noël · administration</h1>
+  <div class="mini" id="etatAdmin"></div>
+  <div class="barre">
+    <button id="aReprendre">Reprendre</button>
+    <button id="aDebut">Relancer l'histoire depuis le début</button>
+    <button id="aSuivant">Passer l'étape en cours</button>
+    <button id="aRaz">Effacer la progression</button>
+    <label class="mini" style="align-self:center">Première porte :</label>
+    <select id="aPorte"><option value="">au hasard (roue)</option></select>
+  </div>
+  <h2>Carte</h2>
+  <div class="carte" id="carte"></div>
+  <h2>Tester un fichier</h2>
+  <div class="barre">
+    <label class="fichier">Ouvrir un niveau HTML ou une vidéo…<input type="file" id="aFichier" accept=".html,.htm,video/*" hidden></label>
+    <span class="mini" style="align-self:center">Le fichier est joué seul, sans toucher à la progression. Fin du niveau → retour ici.</span>
+  </div>
+  <h2>Journal</h2>
+  <div id="journal"></div>
+</div>
+
+<script>
+'use strict';
+/* ==========================================================================
+   L'HISTOIRE — c'est ici qu'on ajoute les vidéos et les niveaux au fur et à mesure.
+   Même numérotation que le plan chronologique et les fiches de détail.
+   Types d'étapes :
+     {id, type:'video',  titre, src:'videos/2.1 arrivee.mp4'}      vidéo locale (MP4)
+     {id, type:'video',  titre, youtube:'ID_DE_LA_VIDEO'}          vidéo YouTube (si trop lourde pour GitHub)
+     {id, type:'niveau', titre, src:'niveaux/2.2 couloir/index.html'}  niveau HTML autonome
+     {id, type:'roue',   titre}                                    roue intégrée provisoire (le vrai niveau 1.5 la remplacera)
+   Une étape sans src est jouée comme un carton provisoire (numéro, titre, « à venir »).
+   ========================================================================== */
+const HISTOIRE = {
+  ouverture: { titre: '1 · Ouverture', etapes: [
+    { id: '1.1', type: 'niveau', titre: 'Écran titre' },
+    { id: '1.2', type: 'video',  titre: 'Le théâtre du farfadet' },
+    { id: '1.3', type: 'niveau', titre: 'Le bouton « Lancer »' },
+    { id: '1.4', type: 'video',  titre: 'Le livre de la légende' },
+    { id: '1.5', type: 'roue',   titre: 'La roue et les deux portes' },
+  ]},
+  portes: {
+    cacasouille: { titre: '2 · Porte de la Lune · Cacasouille', etapes: [
+      { id: '2.1', type: 'video',  titre: 'Arrivée dans les sous-sols' },
+      { id: '2.2', type: 'niveau', titre: 'Le couloir' },
+      { id: '2.3', type: 'niveau', titre: 'La fresque des héros' },
+      { id: '2.4', type: 'video',  titre: 'Le chat fantôme' },
+      { id: '2.5', type: 'niveau', titre: 'La statue et le miroir' },
+      { id: '2.6', type: 'niveau', titre: 'La chambre de la reine' },
+      { id: '2.7', type: 'video',  titre: 'Le portail de la fenêtre' },
+    ]},
+    roromanus: { titre: '3 · Porte du Soleil · Roromanus', etapes: [
+      { id: '3.1', type: 'video',  titre: 'La forêt et le golem' },
+      { id: '3.2', type: 'niveau', titre: 'Les cailloux du golem' },
+      { id: '3.3', type: 'niveau', titre: 'La traversée de la forêt' },
+      { id: '3.4', type: 'video',  titre: 'La statue de la déesse' },
+      { id: '3.5', type: 'niveau', titre: 'L\'arbre et la bibliothèque' },
+      { id: '3.6', type: 'niveau', titre: 'Le refuge de la déesse' },
+      { id: '3.7', type: 'video',  titre: 'Le portail de la coiffeuse' },
+    ]},
+  },
+  entracte: { titre: '4 · Le retour du farfadet', etapes: [
+    { id: '4.1', type: 'video',  titre: 'Le retour du farfadet' },
+  ]},
+  troisieme: { titre: '4 · La troisième porte', etapes: [
+    { id: '4.2', type: 'niveau', titre: 'Ouvrir la troisième porte' },
+    { id: '4.3', type: 'video',  titre: 'Les retrouvailles' },
+    { id: '4.4', type: 'niveau', titre: 'Le médaillon des merveilles' },
+  ]},
+  fin: { titre: '4 · Fin', etapes: [
+    { id: '4.5', type: 'video',  titre: 'Les héros' },
+    { id: '4.6', type: 'video',  titre: 'Crédits' },
+  ]},
+};
+/* Un niveau HTML signale sa fin avec une ligne :
+     parent.postMessage({cadeau:'fin'}, '*');
+   un artefact ramassé avec :
+     parent.postMessage({cadeau:'artefact', nom:'Cadeau du sapin'}, '*');
+   et le vrai niveau de la roue (1.5) annonce la porte choisie, avant sa fin, avec :
+     parent.postMessage({cadeau:'porte', nom:'cacasouille'}, '*');   // ou 'roromanus'
+   (sans parent, ces lignes ne font rien : le niveau reste jouable seul.) */
+
+/* Filet de sécurité : si la fin n'est pas prête le jour J, la troisième porte reste
+   fermée jusqu'à cette date, avec un compte à rebours. null = pas de verrou.
+   Exemple : const VERROU_TROISIEME = '2026-12-31T00:00'; */
+const VERROU_TROISIEME = null;
+const DUREE_CARTON = 4;   // secondes d'un carton provisoire
+
+// ---------------------------------------------------------------- état
+const CLE = 'cadeau noel progression v2';
+let P = charger() || { i: 0, premiere: null, artefacts: [] };
+function charger() { try { return JSON.parse(localStorage.getItem(CLE)); } catch (e) { return null; } }
+function sauver() { try { localStorage.setItem(CLE, JSON.stringify(P)); } catch (e) {} }
+function sequence(premiere) {
+  const seq = []; const add = (chap, id) => chap.etapes.forEach((e, k) => seq.push(Object.assign({ chapitre: chap.titre, cid: id, k }, e)));
+  add(HISTOIRE.ouverture, 'ouverture');
+  const ordre = premiere ? [premiere, premiere === 'roromanus' ? 'cacasouille' : 'roromanus'] : ['cacasouille', 'roromanus'];
+  ordre.forEach(p => add(HISTOIRE.portes[p], p));
+  add(HISTOIRE.entracte, 'entracte'); add(HISTOIRE.troisieme, 'troisieme'); add(HISTOIRE.fin, 'fin');
+  return seq;
+}
+const $ = (id) => document.getElementById(id);
+const scene = $('scene'), voile = $('voile');
+let enCours = null, minuteur = null, modeTest = false;
+function log(t) { const j = $('journal'); j.textContent = new Date().toLocaleTimeString() + '  ' + t + '\n' + j.textContent; }
+
+// ---------------------------------------------------------------- lecture
+function vider() { clearTimeout(minuteur); scene.innerHTML = ''; enCours = null; }
+async function fondu(f) { voile.classList.add('noir'); await new Promise(r => setTimeout(r, 600)); f(); voile.classList.remove('noir'); }
+function jouer(i, force) {
+  const seq = sequence(P.premiere);
+  if (!force && verrouille(seq[i])) { P.i = i; sauver(); return fondu(() => { vider(); attente(); }); }
+  if (i >= seq.length) { P.i = seq.length; sauver(); return fondu(() => { vider(); scene.innerHTML = '<div class="carton"><h1>Joyeux Noël</h1></div>'; }); }
+  P.i = i; sauver(); const e = seq[i];
+  log(`étape ${i + 1}/${seq.length} · ${e.chapitre} · ${e.titre}`);
+  fondu(() => { vider(); enCours = e; rendre(e, () => jouer(i + 1)); });
+  majAdmin();
+}
+function verrouille(e) { return !!(e && e.cid === 'troisieme' && e.k === 0 && VERROU_TROISIEME && Date.now() < Date.parse(VERROU_TROISIEME)); }
+function attente() {
+  const fin = Date.parse(VERROU_TROISIEME);
+  const date = new Date(fin).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' });
+  scene.innerHTML = `<div class="carton"><h1>La troisième porte est fermée</h1><p>Elle s'ouvrira le ${date}.</p><p class="reste" id="reste"></p></div>`;
+  const maj = () => { const r = fin - Date.now(); if (r <= 0) return jouer(P.i, true);
+    const j = Math.floor(r / 864e5), h = Math.floor(r / 36e5) % 24, m = Math.floor(r / 6e4) % 60, s = Math.floor(r / 1e3) % 60;
+    const z = n => String(n).padStart(2, '0'); const el = $('reste'); if (el) el.textContent = `${j} j  ${z(h)} : ${z(m)} : ${z(s)}`;
+    minuteur = setTimeout(maj, 1000); };
+  maj(); log('troisième porte verrouillée jusqu\'au ' + date);
+}
+function rendre(e, suite) {
+  if (e.type === 'roue' && !e.src) return roue(suite);
+  if (e.type === 'video' && e.src) {
+    const v = document.createElement('video'); v.src = e.src; v.autoplay = true; v.playsInline = true;
+    v.onended = suite; v.onerror = () => { log('vidéo introuvable : ' + e.src); carton(e, suite); };
+    scene.appendChild(v); v.play().catch(() => {}); return;
+  }
+  if (e.type === 'video' && e.youtube) return youtube(e.youtube, suite);
+  if ((e.type === 'niveau' || e.type === 'roue') && e.src) {
+    const f = document.createElement('iframe'); f.src = e.src; f.allow = 'autoplay; fullscreen; gamepad';
+    scene.appendChild(f); f.onload = () => { try { f.focus(); } catch (x) {} }; enCours.suite = suite; return;
+  }
+  carton(e, suite);
+}
+function carton(e, suite) {
+  scene.innerHTML = `<div class="carton"><p class="num">${e.id || ''}</p><h1>${e.titre}</h1><p>${e.type === 'niveau' ? 'niveau' : 'vidéo'} à venir</p></div>`;
+  const go = () => { removeEventListener('keydown', k); scene.onclick = null; clearTimeout(minuteur); suite(); };
+  const k = (ev) => { if (ev.code === 'Space' || ev.code === 'Enter') go(); };
+  addEventListener('keydown', k); scene.onclick = go; minuteur = setTimeout(go, DUREE_CARTON * 1000);
+}
+let ytPret = null;
+function youtube(id, suite) {
+  const d = document.createElement('div'); d.id = 'yt'; d.style.cssText = 'position:absolute;inset:0'; scene.appendChild(d);
+  ytPret = ytPret || new Promise(r => { window.onYouTubeIframeAPIReady = r; const s = document.createElement('script'); s.src = 'https://www.youtube.com/iframe_api'; document.head.appendChild(s); });
+  ytPret.then(() => new YT.Player('yt', { videoId: id, width: '100%', height: '100%', playerVars: { autoplay: 1, controls: 0, rel: 0, modestbranding: 1 },
+    events: { onStateChange: (ev) => { if (ev.data === 0) suite(); } } }));
+}
+function roue(suite) {
+  const forcee = P.forcer || null;
+  scene.innerHTML = '<div><div id="fleche"></div><div id="roue"><div class="a">SOLEIL · ROROMANUS</div><div class="b">LUNE · CACASOUILLE</div></div></div>';
+  const r = $('roue'); const choix = forcee || (Math.random() < 0.5 ? 'roromanus' : 'cacasouille');
+  const tours = 6 * 360 + (choix === 'roromanus' ? 0 : 180) + (Math.random() * 120 - 60);
+  requestAnimationFrame(() => requestAnimationFrame(() => { r.style.transform = `rotate(${tours}deg)`; }));
+  minuteur = setTimeout(() => { P.premiere = choix; sauver(); log('la roue choisit : ' + choix); suite(); }, 6500);
+}
+addEventListener('message', (ev) => {
+  const d = ev.data || {}; if (!d.cadeau) return;
+  if (d.cadeau === 'artefact') { if (!modeTest) { P.artefacts.push(d.nom || '?'); sauver(); } log('artefact : ' + (d.nom || '?')); majAdmin(); }
+  if (d.cadeau === 'porte' && HISTOIRE.portes[d.nom]) { if (!modeTest) { P.premiere = d.nom; sauver(); } log('porte choisie : ' + d.nom); }
+  if (d.cadeau === 'fin') { log('niveau terminé'); if (modeTest) { modeTest = false; vider(); ouvrirAdmin(true); } else if (enCours && enCours.suite) enCours.suite(); }
+});
+
+// ---------------------------------------------------------------- démarrage (un clic est obligatoire pour le son des vidéos)
+function accueil() {
+  scene.innerHTML = '<button class="debut" id="go">Commencer</button>';
+  $('go').onclick = () => { document.documentElement.requestFullscreen && document.documentElement.requestFullscreen().catch(() => {}); jouer(P.i || 0); };
+}
+
+// ---------------------------------------------------------------- administration (Ctrl+P, aucun indice visible)
+const admin = $('admin');
+function ouvrirAdmin(o) { admin.classList.toggle('ouvert', o); if (o) majAdmin(); }
+addEventListener('keydown', (ev) => {
+  if ((ev.ctrlKey || ev.metaKey) && (ev.key === 'p' || ev.key === 'P')) { ev.preventDefault(); ouvrirAdmin(!admin.classList.contains('ouvert')); }
+}, true);
+function majAdmin() {
+  if (!admin.classList.contains('ouvert')) return;
+  const seq = sequence(P.premiere);
+  $('etatAdmin').textContent = `Étape ${Math.min(P.i + 1, seq.length)} / ${seq.length} · première porte : ${P.premiere || 'pas encore choisie'} · artefacts : ${P.artefacts.length}${P.artefacts.length ? ' (' + P.artefacts.join(', ') + ')' : ''}`;
+  const carte = $('carte'); carte.innerHTML = '';
+  const groupes = {}; seq.forEach((e, i) => { (groupes[e.cid] = groupes[e.cid] || { titre: e.chapitre, l: [] }).l.push([e, i]); });
+  for (const g of Object.values(groupes)) {
+    const c = document.createElement('div'); c.className = 'chapitre'; c.innerHTML = `<h3>${g.titre}</h3>`;
+    for (const [e, i] of g.l) {
+      const d = document.createElement('div'); d.className = `etape ${e.type}${i < P.i ? ' fait' : ''}${i === P.i ? ' ici' : ''}`;
+      d.innerHTML = `<span class="pt"></span><span>${e.id ? e.id + '  ' : ''}${e.titre}</span><span class="src">${e.src || e.youtube || (e.type === 'roue' ? 'intégrée' : 'à venir')}</span>`;
+      d.title = 'Jouer à partir d\'ici'; d.onclick = () => { ouvrirAdmin(false); modeTest = false; jouer(i, true); }; c.appendChild(d);
+    }
+    carte.appendChild(c);
+  }
+}
+$('aReprendre').onclick = () => ouvrirAdmin(false);
+$('aDebut').onclick = () => { P = { i: 0, premiere: null, artefacts: [], forcer: $('aPorte').value || null }; sauver(); ouvrirAdmin(false); jouer(0); };
+$('aSuivant').onclick = () => { ouvrirAdmin(false); jouer(P.i + 1, true); };
+$('aRaz').onclick = () => { try { localStorage.removeItem(CLE); } catch (e) {} P = { i: 0, premiere: null, artefacts: [] }; vider(); accueil(); majAdmin(); log('progression effacée'); };
+$('aPorte').innerHTML += Object.entries(HISTOIRE.portes).map(([k, v]) => `<option value="${k}">${v.titre}</option>`).join('');
+$('aPorte').onchange = () => { P.forcer = $('aPorte').value || null; sauver(); };
+$('aFichier').onchange = (ev) => {
+  const f = ev.target.files[0]; if (!f) return; const url = URL.createObjectURL(f); modeTest = true; ouvrirAdmin(false); vider();
+  log('test : ' + f.name);
+  if (f.type.startsWith('video')) { const v = document.createElement('video'); v.src = url; v.autoplay = true; v.controls = true; v.onended = () => { modeTest = false; ouvrirAdmin(true); }; scene.appendChild(v); }
+  else { const fr = document.createElement('iframe'); fr.src = url; scene.appendChild(fr); fr.onload = () => fr.focus(); }
+  ev.target.value = '';
+};
+accueil();
+</script>
+</body></html>

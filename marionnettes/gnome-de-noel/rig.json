@@ -1,0 +1,940 @@
+{
+ "nom": "Gnome de Noel",
+ "format": "marionnette v2",
+ "mains": {
+  "echelle": 1.0,
+  "images": {
+   "pouce haut": {
+    "fichier": "mains/main pouce haut.png",
+    "taille": [
+     332,
+     439
+    ],
+    "pivot": [
+     35.6,
+     374.2
+    ],
+    "axe": 149.5
+   },
+   "pouce bas": {
+    "fichier": "mains/main pouce bas.png",
+    "taille": [
+     242,
+     477
+    ],
+    "pivot": [
+     133.4,
+     13.3
+    ],
+    "axe": -90.0
+   },
+   "index": {
+    "fichier": "mains/main index.png",
+    "taille": [
+     249,
+     542
+    ],
+    "pivot": [
+     87.0,
+     512.8
+    ],
+    "axe": 98.5
+   },
+   "paix": {
+    "fichier": "mains/main paix.png",
+    "taille": [
+     224,
+     552
+    ],
+    "pivot": [
+     114.9,
+     537.8
+    ],
+    "axe": 90.0
+   },
+   "ok": {
+    "fichier": "mains/main ok.png",
+    "taille": [
+     299,
+     522
+    ],
+    "pivot": [
+     93.3,
+     509.1
+    ],
+    "axe": 104.0
+   },
+   "poing": {
+    "fichier": "mains/main poing.png",
+    "taille": [
+     295,
+     257
+    ],
+    "pivot": [
+     148.2,
+     184.4
+    ],
+    "axe": 90.0
+   },
+   "poing face": {
+    "fichier": "mains/main poing face.png",
+    "taille": [
+     304,
+     290
+    ],
+    "pivot": [
+     229.1,
+     251.4
+    ],
+    "axe": 53.1
+   },
+   "pointe": {
+    "fichier": "mains/main pointe.png",
+    "taille": [
+     285,
+     299
+    ],
+    "pivot": [
+     152.0,
+     32.9
+    ],
+    "axe": -84.3
+   },
+   "doigt": {
+    "fichier": "mains/main doigt.png",
+    "taille": [
+     255,
+     518
+    ],
+    "pivot": [
+     164.7,
+     485.8
+    ],
+    "axe": 90.0
+   },
+   "plate pouce": {
+    "fichier": "mains/main plate pouce.png",
+    "taille": [
+     77,
+     317
+    ],
+    "pivot": [
+     31.0,
+     247.0
+    ],
+    "axe": -90,
+    "echelle": 2.05
+   },
+   "plate tranche": {
+    "fichier": "mains/main plate tranche.png",
+    "taille": [
+     74,
+     313
+    ],
+    "pivot": [
+     42.0,
+     243.0
+    ],
+    "axe": -90,
+    "echelle": 2.05
+   },
+   "ouverte paume": {
+    "fichier": "mains/main ouverte paume.png",
+    "taille": [
+     212,
+     315
+    ],
+    "pivot": [
+     129.5,
+     245.0
+    ],
+    "axe": -90,
+    "echelle": 2.05
+   },
+   "ouverte dos": {
+    "fichier": "mains/main ouverte dos.png",
+    "taille": [
+     205,
+     311
+    ],
+    "pivot": [
+     78.0,
+     241.0
+    ],
+    "axe": -90,
+    "echelle": 2.05
+   },
+   "poing pouce": {
+    "fichier": "mains/main poing pouce.png",
+    "taille": [
+     118,
+     292
+    ],
+    "pivot": [
+     58.0,
+     222.0
+    ],
+    "axe": -90,
+    "echelle": 2.05
+   },
+   "poing cote": {
+    "fichier": "mains/main poing cote.png",
+    "taille": [
+     113,
+     291
+    ],
+    "pivot": [
+     54.0,
+     221.0
+    ],
+    "axe": -90,
+    "echelle": 2.05
+   },
+   "poing paume": {
+    "fichier": "mains/main poing paume.png",
+    "taille": [
+     144,
+     295
+    ],
+    "pivot": [
+     89.0,
+     225.0
+    ],
+    "axe": -90,
+    "echelle": 2.05
+   },
+   "poing dos": {
+    "fichier": "mains/main poing dos.png",
+    "taille": [
+     146,
+     301
+    ],
+    "pivot": [
+     56.5,
+     231.0
+    ],
+    "axe": -90,
+    "echelle": 2.05
+   }
+  }
+ },
+ "expressions": {},
+ "vues": {
+  "face": {
+   "sol": 3415.5,
+   "centre": 600,
+   "parties": [
+    {
+     "id": "bassin",
+     "image": "pieces/face/bassin.png",
+     "x": 69.5,
+     "y": 2338.7,
+     "w": 1029,
+     "h": 722,
+     "pivot": [
+      600.0,
+      2400.0
+     ],
+     "parent": "racine",
+     "z": 30
+    },
+    {
+     "id": "torse",
+     "image": "pieces/face/torse.png",
+     "x": 258.3,
+     "y": 1500.0,
+     "w": 677,
+     "h": 1041,
+     "pivot": [
+      596.0,
+      2470.0
+     ],
+     "parent": "bassin",
+     "z": 40
+    },
+    {
+     "id": "tete",
+     "image": "pieces/face/tete.png",
+     "x": 223.2,
+     "y": 610.0,
+     "w": 877.8,
+     "h": 1359.6,
+     "pivot": [
+      606.0,
+      1534.0
+     ],
+     "parent": "torse",
+     "z": 60
+    },
+    {
+     "id": "chapeau",
+     "image": "pieces/face/chapeau.png",
+     "x": 236.5,
+     "y": 310.1,
+     "w": 700,
+     "h": 685,
+     "pivot": [
+      665.4,
+      940.0
+     ],
+     "parent": "tete",
+     "z": 70,
+     "rot0": 9,
+     "pli": 732.1
+    },
+    {
+     "id": "bras haut G",
+     "image": "pieces/face/bras haut G.png",
+     "x": 90.3,
+     "y": 1571.0,
+     "w": 258,
+     "h": 611,
+     "pivot": [
+      299.0,
+      1737.4
+     ],
+     "parent": "torse",
+     "z": 50
+    },
+    {
+     "id": "avant bras G",
+     "image": "pieces/face/avant bras G.png",
+     "x": 25.3,
+     "y": 2046.0,
+     "w": 272,
+     "h": 492,
+     "pivot": [
+      215.2,
+      2113.6
+     ],
+     "parent": "bras haut G",
+     "z": 82
+    },
+    {
+     "id": "bras haut D",
+     "image": "pieces/face/bras haut D.png",
+     "x": 848.3,
+     "y": 1583.0,
+     "w": 254,
+     "h": 599,
+     "pivot": [
+      895.6,
+      1737.4
+     ],
+     "parent": "torse",
+     "z": 50
+    },
+    {
+     "id": "avant bras D",
+     "image": "pieces/face/avant bras D.png",
+     "x": 897.3,
+     "y": 2046.0,
+     "w": 272,
+     "h": 487,
+     "pivot": [
+      979.5,
+      2113.6
+     ],
+     "parent": "bras haut D",
+     "z": 86
+    },
+    {
+     "id": "cou",
+     "image": "pieces/face/cou.png",
+     "x": 517.2,
+     "y": 1520.8,
+     "w": 204.0,
+     "h": 127.0,
+     "pivot": [
+      619.2,
+      1608.0
+     ],
+     "parent": "torse",
+     "z": 41
+    },
+    {
+     "id": "cuisse G",
+     "image": "pieces/face/cuisse G.png",
+     "x": 295.6,
+     "y": 2705.7,
+     "w": 134.0,
+     "h": 336.0,
+     "pivot": [
+      362.6,
+      2768.7
+     ],
+     "parent": "bassin",
+     "z": 12
+    },
+    {
+     "id": "tibia G",
+     "image": "pieces/face/tibia G.png",
+     "x": 300.6,
+     "y": 2920.7,
+     "w": 124.0,
+     "h": 306.0,
+     "pivot": [
+      362.6,
+      2978.7
+     ],
+     "parent": "cuisse G",
+     "z": 11
+    },
+    {
+     "id": "pied G",
+     "image": "pieces/face/pied G.png",
+     "x": 138.4,
+     "y": 3134.5,
+     "w": 378,
+     "h": 287,
+     "pivot": [
+      362.6,
+      3168.7
+     ],
+     "parent": "tibia G",
+     "z": 20
+    },
+    {
+     "id": "cuisse D",
+     "image": "pieces/face/cuisse D.png",
+     "x": 770.3,
+     "y": 2705.7,
+     "w": 134.0,
+     "h": 336.0,
+     "pivot": [
+      837.3,
+      2768.7
+     ],
+     "parent": "bassin",
+     "z": 12
+    },
+    {
+     "id": "tibia D",
+     "image": "pieces/face/tibia D.png",
+     "x": 775.3,
+     "y": 2920.7,
+     "w": 124.0,
+     "h": 306.0,
+     "pivot": [
+      837.3,
+      2978.7
+     ],
+     "parent": "cuisse D",
+     "z": 11
+    },
+    {
+     "id": "pied D",
+     "image": "pieces/face/pied D.png",
+     "x": 678.2,
+     "y": 3134.5,
+     "w": 384,
+     "h": 285,
+     "pivot": [
+      837.3,
+      3168.7
+     ],
+     "parent": "tibia D",
+     "z": 20
+    },
+    {
+     "id": "main G",
+     "type": "main",
+     "pivot": [
+      140.6,
+      2489.8
+     ],
+     "parent": "avant bras G",
+     "z": 80,
+     "dir0": 101.22,
+     "miroir": false,
+     "sombre": false,
+     "defaut": "poing"
+    },
+    {
+     "id": "main D",
+     "type": "main",
+     "pivot": [
+      1054.0,
+      2489.8
+     ],
+     "parent": "avant bras D",
+     "z": 84,
+     "dir0": 78.8,
+     "miroir": true,
+     "sombre": false,
+     "defaut": "poing"
+    }
+   ],
+   "visage": {
+    "parent": "tete",
+    "bouches": {
+     "A boude": {
+      "image": "visage/bouche A boude.png",
+      "x": 479.2,
+      "y": 1186.0,
+      "w": 409.2,
+      "h": 332.64
+     },
+     "A neutre": {
+      "image": "visage/bouche A neutre.png",
+      "x": 479.2,
+      "y": 1186.0,
+      "w": 409.2,
+      "h": 332.64
+     },
+     "A sourire": {
+      "image": "visage/bouche A sourire.png",
+      "x": 479.2,
+      "y": 1186.0,
+      "w": 409.2,
+      "h": 332.64
+     },
+     "E boude": {
+      "image": "visage/bouche E boude.png",
+      "x": 479.2,
+      "y": 1186.0,
+      "w": 409.2,
+      "h": 332.64
+     },
+     "E neutre": {
+      "image": "visage/bouche E neutre.png",
+      "x": 479.2,
+      "y": 1186.0,
+      "w": 409.2,
+      "h": 332.64
+     },
+     "E sourire": {
+      "image": "visage/bouche E sourire.png",
+      "x": 479.2,
+      "y": 1186.0,
+      "w": 409.2,
+      "h": 332.64
+     },
+     "F boude": {
+      "image": "visage/bouche F boude.png",
+      "x": 479.2,
+      "y": 1186.0,
+      "w": 409.2,
+      "h": 332.64
+     },
+     "F neutre": {
+      "image": "visage/bouche F neutre.png",
+      "x": 479.2,
+      "y": 1186.0,
+      "w": 409.2,
+      "h": 332.64
+     },
+     "F sourire": {
+      "image": "visage/bouche F sourire.png",
+      "x": 479.2,
+      "y": 1186.0,
+      "w": 409.2,
+      "h": 332.64
+     },
+     "O boude": {
+      "image": "visage/bouche O boude.png",
+      "x": 479.2,
+      "y": 1186.0,
+      "w": 409.2,
+      "h": 332.64
+     },
+     "O neutre": {
+      "image": "visage/bouche O neutre.png",
+      "x": 479.2,
+      "y": 1186.0,
+      "w": 409.2,
+      "h": 332.64
+     },
+     "O sourire": {
+      "image": "visage/bouche O sourire.png",
+      "x": 479.2,
+      "y": 1186.0,
+      "w": 409.2,
+      "h": 332.64
+     },
+     "U boude": {
+      "image": "visage/bouche U boude.png",
+      "x": 479.2,
+      "y": 1186.0,
+      "w": 409.2,
+      "h": 332.64
+     },
+     "U neutre": {
+      "image": "visage/bouche U neutre.png",
+      "x": 479.2,
+      "y": 1186.0,
+      "w": 409.2,
+      "h": 332.64
+     },
+     "U sourire": {
+      "image": "visage/bouche U sourire.png",
+      "x": 479.2,
+      "y": 1186.0,
+      "w": 409.2,
+      "h": 332.64
+     },
+     "repos boude": {
+      "image": "visage/bouche repos boude.png",
+      "x": 479.2,
+      "y": 1186.0,
+      "w": 409.2,
+      "h": 332.64
+     },
+     "repos sourire": {
+      "image": "visage/bouche repos sourire.png",
+      "x": 479.2,
+      "y": 1186.0,
+      "w": 409.2,
+      "h": 332.64
+     }
+    },
+    "yeux": {
+     "D ferme bas": {
+      "image": "visage/oeil D ferme sourcil bas.png",
+      "x": 712.16,
+      "y": 950.48,
+      "w": 220.44,
+      "h": 146.52
+     },
+     "D ferme colere": {
+      "image": "visage/oeil D ferme sourcil colere.png",
+      "x": 712.16,
+      "y": 950.48,
+      "w": 220.44,
+      "h": 146.52
+     },
+     "D ferme haut": {
+      "image": "visage/oeil D ferme sourcil haut.png",
+      "x": 712.16,
+      "y": 950.48,
+      "w": 220.44,
+      "h": 146.52
+     },
+     "D ferme neutre": {
+      "image": "visage/oeil D ferme sourcil neutre.png",
+      "x": 712.16,
+      "y": 950.48,
+      "w": 220.44,
+      "h": 146.52
+     },
+     "D ferme triste": {
+      "image": "visage/oeil D ferme sourcil triste.png",
+      "x": 712.16,
+      "y": 950.48,
+      "w": 220.44,
+      "h": 146.52
+     },
+     "D grand bas": {
+      "image": "visage/oeil D grand sourcil bas.png",
+      "x": 712.16,
+      "y": 950.48,
+      "w": 220.44,
+      "h": 146.52
+     },
+     "D grand colere": {
+      "image": "visage/oeil D grand sourcil colere.png",
+      "x": 712.16,
+      "y": 950.48,
+      "w": 220.44,
+      "h": 146.52
+     },
+     "D grand haut": {
+      "image": "visage/oeil D grand sourcil haut.png",
+      "x": 712.16,
+      "y": 950.48,
+      "w": 220.44,
+      "h": 146.52
+     },
+     "D grand neutre": {
+      "image": "visage/oeil D grand sourcil neutre.png",
+      "x": 712.16,
+      "y": 950.48,
+      "w": 220.44,
+      "h": 146.52
+     },
+     "D grand triste": {
+      "image": "visage/oeil D grand sourcil triste.png",
+      "x": 712.16,
+      "y": 950.48,
+      "w": 220.44,
+      "h": 146.52
+     },
+     "D mi clos bas": {
+      "image": "visage/oeil D mi clos sourcil bas.png",
+      "x": 712.16,
+      "y": 950.48,
+      "w": 220.44,
+      "h": 146.52
+     },
+     "D mi clos colere": {
+      "image": "visage/oeil D mi clos sourcil colere.png",
+      "x": 712.16,
+      "y": 950.48,
+      "w": 220.44,
+      "h": 146.52
+     },
+     "D mi clos haut": {
+      "image": "visage/oeil D mi clos sourcil haut.png",
+      "x": 712.16,
+      "y": 950.48,
+      "w": 220.44,
+      "h": 146.52
+     },
+     "D mi clos neutre": {
+      "image": "visage/oeil D mi clos sourcil neutre.png",
+      "x": 712.16,
+      "y": 950.48,
+      "w": 220.44,
+      "h": 146.52
+     },
+     "D mi clos triste": {
+      "image": "visage/oeil D mi clos sourcil triste.png",
+      "x": 712.16,
+      "y": 950.48,
+      "w": 220.44,
+      "h": 146.52
+     },
+     "D ouvert bas": {
+      "image": "visage/oeil D ouvert sourcil bas.png",
+      "x": 712.16,
+      "y": 950.48,
+      "w": 220.44,
+      "h": 146.52
+     },
+     "D ouvert colere": {
+      "image": "visage/oeil D ouvert sourcil colere.png",
+      "x": 712.16,
+      "y": 950.48,
+      "w": 220.44,
+      "h": 146.52
+     },
+     "D ouvert haut": {
+      "image": "visage/oeil D ouvert sourcil haut.png",
+      "x": 712.16,
+      "y": 950.48,
+      "w": 220.44,
+      "h": 146.52
+     },
+     "D ouvert triste": {
+      "image": "visage/oeil D ouvert sourcil triste.png",
+      "x": 712.16,
+      "y": 950.48,
+      "w": 220.44,
+      "h": 146.52
+     },
+     "D plisse bas": {
+      "image": "visage/oeil D plisse sourcil bas.png",
+      "x": 712.16,
+      "y": 950.48,
+      "w": 220.44,
+      "h": 146.52
+     },
+     "D plisse colere": {
+      "image": "visage/oeil D plisse sourcil colere.png",
+      "x": 712.16,
+      "y": 950.48,
+      "w": 220.44,
+      "h": 146.52
+     },
+     "D plisse haut": {
+      "image": "visage/oeil D plisse sourcil haut.png",
+      "x": 712.16,
+      "y": 950.48,
+      "w": 220.44,
+      "h": 146.52
+     },
+     "D plisse neutre": {
+      "image": "visage/oeil D plisse sourcil neutre.png",
+      "x": 712.16,
+      "y": 950.48,
+      "w": 220.44,
+      "h": 146.52
+     },
+     "D plisse triste": {
+      "image": "visage/oeil D plisse sourcil triste.png",
+      "x": 712.16,
+      "y": 950.48,
+      "w": 220.44,
+      "h": 146.52
+     },
+     "G ferme bas": {
+      "image": "visage/oeil G ferme sourcil bas.png",
+      "x": 489.44,
+      "y": 909.52,
+      "w": 217.8,
+      "h": 166.32
+     },
+     "G ferme colere": {
+      "image": "visage/oeil G ferme sourcil colere.png",
+      "x": 489.44,
+      "y": 909.52,
+      "w": 217.8,
+      "h": 166.32
+     },
+     "G ferme haut": {
+      "image": "visage/oeil G ferme sourcil haut.png",
+      "x": 489.44,
+      "y": 909.52,
+      "w": 217.8,
+      "h": 166.32
+     },
+     "G ferme neutre": {
+      "image": "visage/oeil G ferme sourcil neutre.png",
+      "x": 489.44,
+      "y": 909.52,
+      "w": 217.8,
+      "h": 166.32
+     },
+     "G ferme triste": {
+      "image": "visage/oeil G ferme sourcil triste.png",
+      "x": 489.44,
+      "y": 909.52,
+      "w": 217.8,
+      "h": 166.32
+     },
+     "G grand bas": {
+      "image": "visage/oeil G grand sourcil bas.png",
+      "x": 489.44,
+      "y": 909.52,
+      "w": 217.8,
+      "h": 166.32
+     },
+     "G grand colere": {
+      "image": "visage/oeil G grand sourcil colere.png",
+      "x": 489.44,
+      "y": 909.52,
+      "w": 217.8,
+      "h": 166.32
+     },
+     "G grand haut": {
+      "image": "visage/oeil G grand sourcil haut.png",
+      "x": 489.44,
+      "y": 909.52,
+      "w": 217.8,
+      "h": 166.32
+     },
+     "G grand neutre": {
+      "image": "visage/oeil G grand sourcil neutre.png",
+      "x": 489.44,
+      "y": 909.52,
+      "w": 217.8,
+      "h": 166.32
+     },
+     "G grand triste": {
+      "image": "visage/oeil G grand sourcil triste.png",
+      "x": 489.44,
+      "y": 909.52,
+      "w": 217.8,
+      "h": 166.32
+     },
+     "G mi clos bas": {
+      "image": "visage/oeil G mi clos sourcil bas.png",
+      "x": 489.44,
+      "y": 909.52,
+      "w": 217.8,
+      "h": 166.32
+     },
+     "G mi clos colere": {
+      "image": "visage/oeil G mi clos sourcil colere.png",
+      "x": 489.44,
+      "y": 909.52,
+      "w": 217.8,
+      "h": 166.32
+     },
+     "G mi clos haut": {
+      "image": "visage/oeil G mi clos sourcil haut.png",
+      "x": 489.44,
+      "y": 909.52,
+      "w": 217.8,
+      "h": 166.32
+     },
+     "G mi clos neutre": {
+      "image": "visage/oeil G mi clos sourcil neutre.png",
+      "x": 489.44,
+      "y": 909.52,
+      "w": 217.8,
+      "h": 166.32
+     },
+     "G mi clos triste": {
+      "image": "visage/oeil G mi clos sourcil triste.png",
+      "x": 489.44,
+      "y": 909.52,
+      "w": 217.8,
+      "h": 166.32
+     },
+     "G ouvert bas": {
+      "image": "visage/oeil G ouvert sourcil bas.png",
+      "x": 489.44,
+      "y": 909.52,
+      "w": 217.8,
+      "h": 166.32
+     },
+     "G ouvert colere": {
+      "image": "visage/oeil G ouvert sourcil colere.png",
+      "x": 489.44,
+      "y": 909.52,
+      "w": 217.8,
+      "h": 166.32
+     },
+     "G ouvert haut": {
+      "image": "visage/oeil G ouvert sourcil haut.png",
+      "x": 489.44,
+      "y": 909.52,
+      "w": 217.8,
+      "h": 166.32
+     },
+     "G ouvert triste": {
+      "image": "visage/oeil G ouvert sourcil triste.png",
+      "x": 489.44,
+      "y": 909.52,
+      "w": 217.8,
+      "h": 166.32
+     },
+     "G plisse bas": {
+      "image": "visage/oeil G plisse sourcil bas.png",
+      "x": 489.44,
+      "y": 909.52,
+      "w": 217.8,
+      "h": 166.32
+     },
+     "G plisse colere": {
+      "image": "visage/oeil G plisse sourcil colere.png",
+      "x": 489.44,
+      "y": 909.52,
+      "w": 217.8,
+      "h": 166.32
+     },
+     "G plisse haut": {
+      "image": "visage/oeil G plisse sourcil haut.png",
+      "x": 489.44,
+      "y": 909.52,
+      "w": 217.8,
+      "h": 166.32
+     },
+     "G plisse neutre": {
+      "image": "visage/oeil G plisse sourcil neutre.png",
+      "x": 489.44,
+      "y": 909.52,
+      "w": 217.8,
+      "h": 166.32
+     },
+     "G plisse triste": {
+      "image": "visage/oeil G plisse sourcil triste.png",
+      "x": 489.44,
+      "y": 909.52,
+      "w": 217.8,
+      "h": 166.32
+     }
+    },
+    "photos": {},
+    "joues": {
+     "image": "visage/joues.png",
+     "x": 223.2,
+     "y": 610.0,
+     "w": 877.8,
+     "h": 1359.6
+    }
+   }
+  }
+ }
+}
