@@ -1,0 +1,219 @@
+{
+ "nom": "Zombie",
+ "format": "marionnette v2",
+ "vues": {
+  "face": {
+   "sol": 3057,
+   "centre": 1700,
+   "parties": [
+    {
+     "id": "jambe G",
+     "image": "pieces/face/jambe G.webp",
+     "x": 1295,
+     "y": 1968,
+     "w": 404,
+     "h": 1089,
+     "pivot": [
+      1540,
+      1975
+     ],
+     "parent": "bassin",
+     "z": 10
+    },
+    {
+     "id": "jambe D",
+     "image": "pieces/face/jambe D.webp",
+     "x": 1709,
+     "y": 1968,
+     "w": 426,
+     "h": 1073,
+     "pivot": [
+      1860,
+      1975
+     ],
+     "parent": "bassin",
+     "z": 11
+    },
+    {
+     "id": "bassin",
+     "image": "pieces/face/bassin.webp",
+     "x": 1700,
+     "y": 1940,
+     "w": 2,
+     "h": 2,
+     "pivot": [
+      1700,
+      1950
+     ],
+     "parent": "racine",
+     "z": 1
+    },
+    {
+     "id": "torse",
+     "image": "pieces/face/torse.webp",
+     "x": 1324,
+     "y": 833,
+     "w": 757,
+     "h": 1135,
+     "pivot": [
+      1700,
+      1900
+     ],
+     "parent": "bassin",
+     "z": 20
+    },
+    {
+     "id": "tete",
+     "image": "pieces/face/tete.webp",
+     "x": 1546,
+     "y": 392,
+     "w": 306,
+     "h": 469,
+     "pivot": [
+      1700,
+      860
+     ],
+     "parent": "torse",
+     "z": 30
+    },
+    {
+     "id": "bras G",
+     "image": "pieces/face/bras G.webp",
+     "x": 981,
+     "y": 969,
+     "w": 312,
+     "h": 970,
+     "pivot": [
+      1240,
+      1040
+     ],
+     "parent": "torse",
+     "z": 25
+    },
+    {
+     "id": "bras D",
+     "image": "pieces/face/bras D.webp",
+     "x": 2105,
+     "y": 968,
+     "w": 306,
+     "h": 955,
+     "pivot": [
+      2160,
+      1040
+     ],
+     "parent": "torse",
+     "z": 26
+    }
+   ]
+  },
+  "profil": {
+   "sol": 3053,
+   "centre": 4270,
+   "parties": [
+    {
+     "id": "bras arriere",
+     "image": "pieces/profil/bras arriere.webp",
+     "x": 4140,
+     "y": 925,
+     "w": 310,
+     "h": 1025,
+     "pivot": [
+      4290,
+      965
+     ],
+     "parent": "torse",
+     "z": 5
+    },
+    {
+     "id": "jambe arriere",
+     "image": "pieces/profil/jambe arriere.webp",
+     "x": 4083,
+     "y": 1956,
+     "w": 473,
+     "h": 1097,
+     "pivot": [
+      4269,
+      1990
+     ],
+     "parent": "bassin",
+     "z": 8
+    },
+    {
+     "id": "bassin",
+     "image": "pieces/profil/bassin.webp",
+     "x": 4270,
+     "y": 1960,
+     "w": 2,
+     "h": 2,
+     "pivot": [
+      4270,
+      1970
+     ],
+     "parent": "racine",
+     "z": 1
+    },
+    {
+     "id": "jambe",
+     "image": "pieces/profil/jambe.webp",
+     "x": 4083,
+     "y": 1956,
+     "w": 473,
+     "h": 1097,
+     "pivot": [
+      4269,
+      1990
+     ],
+     "parent": "bassin",
+     "z": 12
+    },
+    {
+     "id": "torse",
+     "image": "pieces/profil/torse.webp",
+     "x": 4019,
+     "y": 806,
+     "w": 543,
+     "h": 1150,
+     "pivot": [
+      4270,
+      1940
+     ],
+     "parent": "bassin",
+     "z": 20
+    },
+    {
+     "id": "tete",
+     "image": "pieces/profil/tete.webp",
+     "x": 4182,
+     "y": 392,
+     "w": 349,
+     "h": 476,
+     "pivot": [
+      4300,
+      870
+     ],
+     "parent": "torse",
+     "z": 30
+    },
+    {
+     "id": "bras",
+     "image": "pieces/profil/bras.webp",
+     "x": 4115,
+     "y": 920,
+     "w": 310,
+     "h": 1025,
+     "pivot": [
+      4270,
+      960
+     ],
+     "parent": "torse",
+     "z": 40
+    }
+   ],
+   "regard": "droite"
+  }
+ },
+ "mains": {
+  "echelle": 1,
+  "images": {}
+ }
+}

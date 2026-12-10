@@ -1,0 +1,86 @@
+{
+ "nom": "Chauve-souris",
+ "format": "marionnette v2",
+ "vues": {
+  "face": {
+   "sol": 1650,
+   "centre": 2930,
+   "parties": [
+    {
+     "id": "aile G",
+     "image": "pieces/face/aile G.webp",
+     "x": 577,
+     "y": 669,
+     "w": 1924,
+     "h": 1379,
+     "pivot": [
+      2440,
+      1420
+     ],
+     "parent": "corps",
+     "z": 10
+    },
+    {
+     "id": "aile D",
+     "image": "pieces/face/aile D.webp",
+     "x": 3376,
+     "y": 672,
+     "w": 1934,
+     "h": 1365,
+     "pivot": [
+      3420,
+      1440
+     ],
+     "parent": "corps",
+     "z": 10
+    },
+    {
+     "id": "corps",
+     "image": "pieces/face/corps.webp",
+     "x": 2445,
+     "y": 1298,
+     "w": 967,
+     "h": 1302,
+     "pivot": [
+      2928,
+      1500
+     ],
+     "parent": "racine",
+     "z": 20
+    },
+    {
+     "id": "tete calme",
+     "image": "pieces/face/tete calme.webp",
+     "x": 2617,
+     "y": 730,
+     "w": 658,
+     "h": 664,
+     "pivot": [
+      2946,
+      1340
+     ],
+     "parent": "corps",
+     "z": 30
+    },
+    {
+     "id": "tete cri",
+     "image": "pieces/face/tete cri.webp",
+     "x": 2608,
+     "y": 720,
+     "w": 676,
+     "h": 684,
+     "pivot": [
+      2946,
+      1340
+     ],
+     "parent": "corps",
+     "z": 31
+    }
+   ]
+  }
+ },
+ "mains": {
+  "echelle": 1,
+  "images": {}
+ }
+}

@@ -141,10 +141,11 @@
         info.jambe = c && pd ? Math.hypot(pd.pivot[0] - c.pivot[0], pd.pivot[1] - c.pivot[1]) : info.hauteur * 0.45;
         this.vues[nv] = info;
       }
-      this.hauteur = this.vues.face.hauteur;
-      this.jambe = (this.vues.profil || this.vues.face).jambe;
+      this.vueDefaut = this.vues.face ? 'face' : Object.keys(this.vues)[0];   // v2.1 : marionnettes à vue unique (ex. profil seul)
+      this.hauteur = this.vues[this.vueDefaut].hauteur;
+      this.jambe = (this.vues.profil || this.vues[this.vueDefaut]).jambe;
     }
-    creer(opts) { return new Instance(this, opts || {}); }
+    creer(opts) { opts = Object.assign({}, opts || {}); if (!opts.vue || !this.vues[opts.vue]) opts.vue = this.vueDefaut; return new Instance(this, opts); }
     aVue(v) { return !!this.vues[v]; }
   }
 
@@ -197,7 +198,7 @@
     }
     main(cote, geste) { if (geste) this.mains[cote] = geste; else delete this.mains[cote]; return this; }
     tourner(vue, regard) {
-      if (vue && !this.m.aVue(vue)) vue = 'face';
+      if (vue && !this.m.aVue(vue)) vue = this.m.vueDefaut;
       const nv = vue || this.vue, nr = regard || this.regard;
       if (nv !== this.vue || nr !== this.regard) { this.flip = { t: 0, dur: 0.18, de: [this.vue, this.regard] }; this.vue = nv; this.regard = nr; }
       return this;
@@ -248,7 +249,7 @@
         if (u < 0.5) { vue = this.flip.de[0]; regard = this.flip.de[1]; sx = Math.cos(u * Math.PI); } else sx = -Math.cos(u * Math.PI);
         sx = Math.max(sx, 0.04);
       }
-      const info = this.m.vues[vue] || this.m.vues.face; const V = info.V;
+      const info = this.m.vues[vue] || this.m.vues[this.m.vueDefaut]; const V = info.V;
       // seul le profil se retourne selon le regard ; face et dos restent tels quels (sauf opt.miroir)
       let flipX = 1;
       if (vue === 'profil') flipX = (V.regard || 'gauche') === 'gauche' ? -regard : regard;
@@ -394,9 +395,9 @@
       P['avant bras ' + c] = { rot: (course ? 75 : 10) * amp + Math.max(0, arm) * 0.6 };
     }
     const lean = (course ? 9 : 2.5) * amp;
-    P.bassin = { rot: lean * 0.3 };
-    P.torse = { rot: lean + 1.2 * Math.sin(2 * ph) * amp };
-    P.tete = { rot: -lean * 0.8 - 1.0 * Math.sin(2 * ph) * amp };
+    P.bassin = { rot: -lean * 0.3 };   // v2.1 : penché vers l'avant (avant = rotation − pour le buste)
+    P.torse = { rot: -lean + 1.2 * Math.sin(2 * ph) * amp };
+    P.tete = { rot: lean * 0.8 - 1.0 * Math.sin(2 * ph) * amp };
     P.racine = { y: -m.m.hauteur * (course ? 0.022 : 0.012) * amp * Math.abs(Math.cos(ph)) + m.m.hauteur * (course ? 0.02 : 0.004) * amp };
     return P;
   }
@@ -435,7 +436,7 @@
       if (e === 'elan' || e === 'atterrit') {
         const k = e === 'atterrit' ? clamp(1 - t / 0.18, 0, 1) : clamp(t / 0.08, 0, 1);
         for (const c of ['D', 'G']) { P['cuisse ' + c] = { rot: 38 * k }; P['tibia ' + c] = { rot: -72 * k }; P['pied ' + c] = { rot: 34 * k }; P['bras haut ' + c] = { rot: -30 * k }; P['avant bras ' + c] = { rot: 20 * k }; }
-        P.racine = { y: Hh * 0.07 * k }; P.torse = { rot: 14 * k }; P.tete = { rot: -10 * k };
+        P.racine = { y: Hh * 0.07 * k }; P.torse = { rot: -14 * k }; P.tete = { rot: 10 * k };
       } else if (e === 'monte') {
         P['cuisse D'] = { rot: 55 }; P['tibia D'] = { rot: -85 }; P['pied D'] = { rot: 20 };
         P['cuisse G'] = { rot: -12 }; P['tibia G'] = { rot: -25 }; P['pied G'] = { rot: 25 };
@@ -526,14 +527,14 @@
   };
   CLIPS.pousse = (t, m, p, vue, dt) => {
     const P = vue === 'profil' ? marcheProfil(m, (m.phase += dt * 3.4), 0.55, false) : marcheFace(m, (m.phase += dt * 3.4), 0.5, false, vue);
-    if (vue === 'profil') { bras(P, vue, 'D', 82, 12, 'ouverte dos'); bras(P, vue, 'G', 78, 16, 'ouverte dos'); P.torse = { rot: 15 }; P.tete = { rot: -10 }; P.bassin = { rot: 4 }; }
+    if (vue === 'profil') { bras(P, vue, 'D', 82, 12, 'ouverte dos'); bras(P, vue, 'G', 78, 16, 'ouverte dos'); P.torse = { rot: -15 }; P.tete = { rot: 10 }; P.bassin = { rot: -4 }; }
     else { bras(P, vue, 'G', 25, -40, 'ouverte paume'); bras(P, vue, 'D', 25, -40, 'ouverte paume'); }
     return P;
   };
   CLIPS.ramasse = (t, m, p, vue) => {
     const P = {}; const k = Math.sin(clamp(t / 1.1, 0, 1) * Math.PI); const Hh = m.m.hauteur;
     if (vue === 'profil') {
-      P.torse = { rot: 38 * k }; P.tete = { rot: -12 * k }; P.racine = { y: Hh * 0.08 * k };
+      P.torse = { rot: -38 * k }; P.tete = { rot: 12 * k }; P.racine = { y: Hh * 0.08 * k };
       for (const c of ['D', 'G']) { P['cuisse ' + c] = { rot: 45 * k }; P['tibia ' + c] = { rot: -70 * k }; P['pied ' + c] = { rot: 25 * k }; }
       bras(P, vue, 'D', 50 * k, 10 * k, k > 0.6 ? 'poing dos' : 'ouverte dos');
     } else {
@@ -593,5 +594,5 @@
     return { x: echantillon(p['camera.x'], t, null), y: echantillon(p['camera.y'], t, null), zoom: echantillon(p['camera.zoom'], t, 1), fondu: echantillon(p['camera.fondu'], t, 0) };
   }
 
-  G.Marionnette = { charger, enregistrer, Modele, Instance, CLIPS, EXPRESSIONS, ease, echantillon, syllabes, pisteLabiale, appliquerAnimation, camera, version: '2.0' };
+  G.Marionnette = { charger, enregistrer, Modele, Instance, CLIPS, EXPRESSIONS, ease, echantillon, syllabes, pisteLabiale, appliquerAnimation, camera, version: '2.1' };
 })(typeof window !== 'undefined' ? window : globalThis);

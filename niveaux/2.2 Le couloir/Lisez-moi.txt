@@ -1,0 +1,25 @@
+NIVEAU 2.2 · LE COULOIR · version de test v0 (jouabilité)
+Cadeau de Noël interactif · Whippin World
+
+Ouvrir index.html (ou, dans la copie hors ligne, « Jouer au niveau 2.2.html »).
+En ligne : https://louenngiret-ctrl.github.io/cadeau-de-no-l-2026/niveaux/2.2%20Le%20couloir/index.html
+
+TOUCHES
+  ← →  ou  Q D        marcher          Maj           courir
+  Espace              sauter (plus haut en gardant appuyé)
+  X  ou  clic gauche  coup de poing (deux appuis rapides : un-deux)
+  C  ou  clic droit   lance-pierre (après le coffre ; maintenir pour tendre, relâcher pour tirer)
+  E  ou  ↑            ouvrir une porte, ouvrir le coffre
+  H aide · M son · Échap pause · R rejouer (à la fin)
+
+LE PARCOURS (de droite à gauche)
+  1. Long couloir : cinq chauves-souris dorment au plafond, se réveillent et piquent une par une.
+  2. Deuxième couloir : caisses, tonneau et marches à sauter ; le cercueil s'ouvre, le zombie sort.
+     Vaincu (6 coups), il laisse tomber l'artefact « secondaire n°1 ».
+  3. Alcôve du coffre (porte du fond, ouverte après le zombie) : tableaux, coffre, lance-pierre.
+  4. Salle de l'escalier : trois rats ; depuis le palier, tirer sur le bouclier pour ouvrir la porte du bas.
+
+FICHIERS
+  contenu.js   tout ce qui se règle sans toucher au code : textes, positions, ennemis, vitesses, difficulté
+  niveau.js    le code du niveau
+  ../../commun/jeu2d.js et clips.js   la boîte à outils et les animations communes à tous les niveaux 2D

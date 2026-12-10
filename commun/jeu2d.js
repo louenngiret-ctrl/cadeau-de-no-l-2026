@@ -1,0 +1,267 @@
+/* =====================================================================
+   Boîte à outils des niveaux 2D · Cadeau de Noël Whippin World
+   Écran 1920 × 1080 mis à l'échelle, touches, boucle fixe à 60 Hz avec
+   gel d'impact, caméra avec secousses, lumières, particules, sons de
+   synthèse, bulles de pensée, messages vers « Cadeau Noël ».
+   Réutilisable par tous les niveaux 2D : rien ici n'est propre au 2.2.
+   ===================================================================== */
+(function () {
+  'use strict';
+  const W = 1920, H = 1080;
+  const cl = (v, a, b) => Math.max(a, Math.min(b, v));
+  const lerp = (a, b, t) => a + (b - a) * t;
+
+  // ------------------------------------------------------------ écran
+  function ecran(canvas) {
+    canvas.width = W; canvas.height = H;
+    const ajuste = () => {
+      const k = Math.min(innerWidth / W, innerHeight / H);
+      canvas.style.width = (W * k) + 'px'; canvas.style.height = (H * k) + 'px';
+    };
+    addEventListener('resize', ajuste); ajuste();
+    return canvas.getContext('2d');
+  }
+
+  // ------------------------------------------------------------ touches (codes physiques : ZQSD sur AZERTY = WASD)
+  const CARTE = {
+    gauche: ['ArrowLeft', 'KeyA'], droite: ['ArrowRight', 'KeyD'], bas: ['ArrowDown', 'KeyS'],
+    saut: ['Space'], courir: ['ShiftLeft', 'ShiftRight'],
+    frapper: ['KeyX', 'KeyJ', 'Souris0'], tirer: ['KeyC', 'KeyK', 'Souris2'],
+    agir: ['KeyE', 'ArrowUp', 'KeyW', 'Enter'], pause: ['Escape'], aide: ['KeyH'], son: ['KeyM'], rejouer: ['KeyR'],
+  };
+  const tenu = {}, front = {}, lache = {};
+  let premierGeste = null;
+  function presse(code) { if (!tenu[code]) front[code] = true; tenu[code] = true; if (premierGeste) { premierGeste(); premierGeste = null; } }
+  function relache(code) { if (tenu[code]) lache[code] = true; tenu[code] = false; }
+  addEventListener('keydown', e => { if (['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Tab'].includes(e.code)) e.preventDefault(); if (!e.repeat) presse(e.code); });
+  addEventListener('keyup', e => relache(e.code));
+  addEventListener('mousedown', e => presse('Souris' + e.button));
+  addEventListener('mouseup', e => relache('Souris' + e.button));
+  addEventListener('contextmenu', e => e.preventDefault());
+  addEventListener('blur', () => { for (const k in tenu) relache(k); });
+  const entrees = {
+    tenu: (a) => CARTE[a].some(c => tenu[c]),
+    appuye: (a) => CARTE[a].some(c => front[c]),
+    lache: (a) => CARTE[a].some(c => lache[c]),
+    fin() { for (const k in front) delete front[k]; for (const k in lache) delete lache[k]; },
+    presse, relache, CARTE,
+    auPremierGeste(f) { premierGeste = f; },
+  };
+
+  // ------------------------------------------------------------ images
+  function images(liste, base) {
+    const out = {};
+    return Promise.all(Object.entries(liste).map(([nom, fichier]) => new Promise((ok, ko) => {
+      const im = new Image(); im.onload = () => { out[nom] = im; ok(); };
+      im.onerror = () => ko(new Error('image introuvable : ' + fichier)); im.src = base + encodeURI(fichier);
+    }))).then(() => out);
+  }
+
+  // ------------------------------------------------------------ boucle fixe, avec gel d'impact (hit-stop)
+  function boucle(maj, dessiner) {
+    const dt = 1 / 60; let prec = performance.now(), acc = 0;
+    const B = { dt, gel: 0, temps: 0, enPause: false, arret: false };
+    function tour(now) {
+      if (B.arret) return;
+      acc += Math.min(0.1, (now - prec) / 1000); prec = now;
+      while (acc >= dt) { pas(); acc -= dt; }
+      dessiner(); requestAnimationFrame(tour);
+    }
+    function pas() {
+      if (!B.enPause) { if (B.gel > 0) B.gel -= dt; else { maj(dt); B.temps += dt; } }
+      entrees.fin();
+    }
+    B.pas = pas; B.lancer = () => requestAnimationFrame(tour);
+    return B;
+  }
+
+  // ------------------------------------------------------------ caméra (suivi, anticipation, bornes, secousses)
+  function camera() {
+    const C = { x: 0, y: 0, trauma: 0, ox: 0, oy: 0, t: 0 };
+    C.secouer = (k) => { C.trauma = Math.min(1, C.trauma + k); };
+    C.placer = (x, y) => { C.x = x; C.y = y; };
+    C.maj = (dt, cx, cy, b, vitesse) => {
+      const v = vitesse || 6;
+      C.x = lerp(C.x, cl(cx, b.x0, b.x1 - W), cl(dt * v, 0, 1));
+      C.y = lerp(C.y, cl(cy, b.y0, b.y1 - H), cl(dt * v * 0.8, 0, 1));
+      C.x = cl(C.x, b.x0, Math.max(b.x0, b.x1 - W)); C.y = cl(C.y, b.y0, Math.max(b.y0, b.y1 - H));
+      C.t += dt; C.trauma = Math.max(0, C.trauma - dt * 1.7);
+      const s = C.trauma * C.trauma * 26;
+      C.ox = s * (Math.sin(C.t * 61) + Math.sin(C.t * 37.3)) * 0.5; C.oy = s * (Math.sin(C.t * 53.1 + 1) + Math.sin(C.t * 29.7)) * 0.5;
+    };
+    C.sx = (x) => x - C.x + C.ox; C.sy = (y) => y - C.y + C.oy;
+    return C;
+  }
+
+  // ------------------------------------------------------------ lumières : nuit à mi-résolution, trouée par les sources
+  function lumieres() {
+    const c = document.createElement('canvas'); c.width = W / 2; c.height = H / 2;
+    const g = c.getContext('2d'); const L = { liste: [] };
+    L.debut = () => { L.liste.length = 0; };
+    L.ajouter = (x, y, r, i, couleur) => { if (x + r < 0 || x - r > W || y + r < 0 || y - r > H) return; L.liste.push({ x, y, r, i, couleur }); };
+    L.appliquer = (ctx, obscurite, teinte) => {
+      g.globalCompositeOperation = 'source-over'; g.clearRect(0, 0, W / 2, H / 2);
+      g.fillStyle = teinte || 'rgba(6,5,14,1)'; g.globalAlpha = obscurite; g.fillRect(0, 0, W / 2, H / 2); g.globalAlpha = 1;
+      g.globalCompositeOperation = 'destination-out';
+      for (const l of L.liste) {
+        const gr = g.createRadialGradient(l.x / 2, l.y / 2, 0, l.x / 2, l.y / 2, l.r / 2);
+        gr.addColorStop(0, `rgba(0,0,0,${l.i})`); gr.addColorStop(0.45, `rgba(0,0,0,${l.i * 0.62})`); gr.addColorStop(1, 'rgba(0,0,0,0)');
+        g.fillStyle = gr; g.fillRect(l.x / 2 - l.r / 2, l.y / 2 - l.r / 2, l.r, l.r);
+      }
+      ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.imageSmoothingEnabled = true; ctx.drawImage(c, 0, 0, W, H);
+      // halos colorés (addition)
+      ctx.globalCompositeOperation = 'lighter';
+      for (const l of L.liste) if (l.couleur) {
+        const r = l.r * 0.42; const gr = ctx.createRadialGradient(l.x, l.y, 0, l.x, l.y, r);
+        gr.addColorStop(0, l.couleur); gr.addColorStop(1, 'rgba(0,0,0,0)'); ctx.fillStyle = gr; ctx.fillRect(l.x - r, l.y - r, 2 * r, 2 * r);
+      }
+      ctx.restore();
+    };
+    return L;
+  }
+  let vignetteC = null;
+  function vignette(ctx, force) {
+    if (!vignetteC) {
+      vignetteC = document.createElement('canvas'); vignetteC.width = W; vignetteC.height = H; const g = vignetteC.getContext('2d');
+      const gr = g.createRadialGradient(W / 2, H / 2, H * 0.35, W / 2, H / 2, H * 1.0);
+      gr.addColorStop(0, 'rgba(0,0,0,0)'); gr.addColorStop(1, 'rgba(0,0,0,1)'); g.fillStyle = gr; g.fillRect(0, 0, W, H);
+    }
+    ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = force; ctx.drawImage(vignetteC, 0, 0); ctx.restore();
+  }
+
+  // ------------------------------------------------------------ flamme (torches, bougies)
+  function flamme(ctx, x, y, taille, t, graine) {
+    const f = 0.85 + 0.15 * Math.sin(t * 13 + graine) * Math.sin(t * 7.3 + graine * 2);
+    ctx.save(); ctx.globalCompositeOperation = 'lighter';
+    for (let i = 0; i < 3; i++) {
+      const k = [1, 0.66, 0.36][i], col = ['rgba(255,120,30,0.55)', 'rgba(255,190,80,0.7)', 'rgba(255,250,210,0.9)'][i];
+      const h = taille * 2.2 * k * f, w = taille * 0.9 * k;
+      const dx = Math.sin(t * 9 + graine + i) * taille * 0.12;
+      ctx.fillStyle = col; ctx.beginPath();
+      ctx.moveTo(x - w, y); ctx.bezierCurveTo(x - w, y - h * 0.5, x + dx - w * 0.2, y - h * 0.7, x + dx, y - h);
+      ctx.bezierCurveTo(x + dx + w * 0.2, y - h * 0.7, x + w, y - h * 0.5, x + w, y); ctx.arc(x, y, w, 0, Math.PI); ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  // ------------------------------------------------------------ particules
+  function particules() {
+    const P = { liste: [] };
+    P.emettre = (type, x, y, n, o) => {
+      o = o || {};
+      for (let i = 0; i < n; i++) {
+        const a = (o.angle === undefined ? -Math.PI / 2 : o.angle) + (Math.random() - 0.5) * (o.dispersion === undefined ? Math.PI * 2 : o.dispersion);
+        const v = (o.vitesse || 200) * (0.4 + Math.random() * 0.8);
+        P.liste.push({ type, x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, t: 0, vie: (o.vie || 0.7) * (0.6 + Math.random() * 0.7),
+          taille: (o.taille || 8) * (0.5 + Math.random()), g: o.gravite === undefined ? 300 : o.gravite, couleur: o.couleur || '#cbb89a', frein: o.frein || 2 });
+      }
+    };
+    P.maj = (dt) => {
+      for (const p of P.liste) { p.t += dt; p.vy += p.g * dt; p.vx *= Math.max(0, 1 - p.frein * dt); p.vy *= Math.max(0, 1 - p.frein * dt * 0.5); p.x += p.vx * dt; p.y += p.vy * dt; }
+      P.liste = P.liste.filter(p => p.t < p.vie);
+    };
+    P.dessiner = (ctx, cam) => {
+      ctx.save();
+      for (const p of P.liste) {
+        const u = p.t / p.vie, x = cam.sx(p.x), y = cam.sy(p.y);
+        if (p.type === 'etincelle') { ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 1 - u; ctx.strokeStyle = p.couleur; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x - p.vx * 0.03, y - p.vy * 0.03); ctx.stroke(); }
+        else { ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = (1 - u) * 0.55; ctx.fillStyle = p.couleur; ctx.beginPath(); ctx.arc(x, y, p.taille * (1 + u * 1.5), 0, 7); ctx.fill(); }
+      }
+      ctx.restore();
+    };
+    return P;
+  }
+
+  // ------------------------------------------------------------ sons de synthèse (Web Audio, aucun fichier)
+  function sons() {
+    const S = { ac: null, muet: false, maitre: null };
+    S.init = () => {
+      if (S.ac) return; try { S.ac = new AudioContext(); } catch (e) { return; }
+      S.maitre = S.ac.createGain(); S.maitre.gain.value = 0.55; S.maitre.connect(S.ac.destination);
+      // ambiance : souffle grave et gouttes
+      const n = S.ac.createBufferSource(), b = S.ac.createBuffer(1, S.ac.sampleRate * 4, S.ac.sampleRate), d = b.getChannelData(0);
+      let l = 0; for (let i = 0; i < d.length; i++) { l = l * 0.995 + (Math.random() * 2 - 1) * 0.05; d[i] = l; }
+      n.buffer = b; n.loop = true; const f = S.ac.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 220;
+      const g = S.ac.createGain(); g.gain.value = 0.5; n.connect(f).connect(g).connect(S.maitre); n.start();
+      setInterval(() => { if (!S.muet && Math.random() < 0.5) S.jouer('goutte'); }, 2300);
+    };
+    function bruit(duree, freq, q, vol, type, glisse) {
+      const ac = S.ac, t = ac.currentTime, n = ac.createBufferSource(), b = ac.createBuffer(1, Math.ceil(ac.sampleRate * duree), ac.sampleRate), d = b.getChannelData(0);
+      for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+      n.buffer = b; const f = ac.createBiquadFilter(); f.type = type || 'bandpass'; f.frequency.setValueAtTime(freq, t); if (glisse) f.frequency.exponentialRampToValueAtTime(glisse, t + duree); f.Q.value = q || 1;
+      const g = ac.createGain(); g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.001, t + duree);
+      n.connect(f).connect(g).connect(S.maitre); n.start(t);
+    }
+    function ton(f0, f1, duree, vol, forme, retard) {
+      const ac = S.ac, t = ac.currentTime + (retard || 0), o = ac.createOscillator(), g = ac.createGain();
+      o.type = forme || 'sine'; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f1, t + duree);
+      g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t + duree);
+      o.connect(g).connect(S.maitre); o.start(t); o.stop(t + duree + 0.05);
+    }
+    const BANQUE = {
+      souffle: () => bruit(0.12, 1400, 0.8, 0.25, 'bandpass', 600),
+      impact: () => { bruit(0.14, 300, 0.7, 0.9, 'lowpass', 90); ton(140, 60, 0.12, 0.5, 'sine'); },
+      touchee: () => { bruit(0.2, 500, 1, 0.6, 'lowpass', 120); ton(320, 180, 0.18, 0.25, 'triangle'); },
+      couic: () => { ton(2400, 3600, 0.07, 0.12, 'square'); ton(3000, 2000, 0.09, 0.1, 'square', 0.08); },
+      rat: () => { ton(1800, 2600, 0.06, 0.1, 'sawtooth'); ton(2200, 1500, 0.08, 0.08, 'sawtooth', 0.07); },
+      grogne: () => { bruit(0.7, 160, 4, 0.7, 'bandpass', 90); ton(70, 55, 0.6, 0.3, 'sawtooth'); },
+      elastique: () => { ton(180, 520, 0.1, 0.18, 'triangle'); bruit(0.15, 2200, 1, 0.2, 'bandpass', 900); },
+      caillou: () => bruit(0.08, 2600, 2, 0.35, 'bandpass', 1200),
+      grince: () => { ton(110, 160, 0.5, 0.12, 'sawtooth'); bruit(0.5, 700, 6, 0.2, 'bandpass', 1100); },
+      tresor: () => [523, 659, 784, 1047].forEach((f, i) => ton(f, f, 0.5, 0.12, 'triangle', i * 0.09)),
+      artefact: () => [659, 880, 988, 1319, 1760].forEach((f, i) => ton(f, f * 1.002, 0.7, 0.1, 'sine', i * 0.08)),
+      clac: () => { bruit(0.25, 900, 1, 0.6, 'lowpass', 200); ton(90, 50, 0.3, 0.4, 'square'); },
+      atterrit: () => bruit(0.08, 300, 1, 0.25, 'lowpass', 100),
+      goutte: () => ton(1400 + Math.random() * 600, 600, 0.12, 0.04, 'sine'),
+      pas: () => bruit(0.05, 500, 1, 0.08, 'lowpass', 200),
+    };
+    S.jouer = (nom) => { if (!S.ac || S.muet || !BANQUE[nom]) return; try { BANQUE[nom](); } catch (e) { /* silence */ } };
+    S.basculer = () => { S.muet = !S.muet; if (S.maitre) S.maitre.gain.value = S.muet ? 0 : 0.55; };
+    return S;
+  }
+
+  // ------------------------------------------------------------ bulles de pensée (bas de l'écran) et petits messages
+  function pensees() {
+    const P = { file: [], actuelle: null, t: 0, deja: new Set() };
+    P.dire = (texte, o) => {
+      o = o || {}; if (o.une && P.deja.has(o.une)) return; if (o.une) P.deja.add(o.une);
+      const e = { texte, duree: o.duree || Math.max(2.6, texte.length * 0.055), type: o.type || 'pensee' };
+      if (o.urgent) { P.actuelle = e; P.t = 0; } else P.file.push(e);
+    };
+    P.maj = (dt) => {
+      if (!P.actuelle && P.file.length) { P.actuelle = P.file.shift(); P.t = 0; }
+      if (P.actuelle) { P.t += dt; if (P.t > P.actuelle.duree + 0.4) P.actuelle = null; }
+    };
+    P.dessiner = (ctx) => {
+      const e = P.actuelle; if (!e) return;
+      const a = Math.min(1, P.t / 0.25, (e.duree + 0.4 - P.t) / 0.4);
+      ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = cl(a, 0, 1);
+      ctx.font = (e.type === 'cri' ? 'bold ' : 'italic ') + '36px Georgia, serif'; ctx.textAlign = 'center';
+      const lignes = couper(ctx, e.texte, 1100); const h = lignes.length * 46 + 34, w = Math.min(1240, Math.max(...lignes.map(l => ctx.measureText(l).width)) + 90);
+      const x = W / 2, y = H - 70 - h;
+      ctx.fillStyle = 'rgba(12,10,20,0.72)'; ctx.strokeStyle = 'rgba(230,214,170,0.55)'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.roundRect(x - w / 2, y, w, h, 28); ctx.fill(); ctx.stroke();
+      if (e.type === 'pensee') { ctx.fillStyle = 'rgba(12,10,20,0.72)'; for (const [dx, dy, r] of [[-w / 2 + 70, h + 16, 11], [-w / 2 + 46, h + 38, 7]]) { ctx.beginPath(); ctx.arc(x + dx, y + dy, r, 0, 7); ctx.fill(); ctx.stroke(); } }
+      ctx.fillStyle = e.type === 'cri' ? '#ffd9a0' : '#efe4cc';
+      lignes.forEach((l, i) => ctx.fillText(l, x, y + 52 + i * 46));
+      ctx.restore();
+    };
+    return P;
+  }
+  function couper(ctx, texte, largeur) {
+    const mots = texte.split(' '), out = []; let l = '';
+    for (const m of mots) { const essai = l ? l + ' ' + m : m; if (ctx.measureText(essai).width > largeur && l) { out.push(l); l = m; } else l = essai; }
+    out.push(l); return out;
+  }
+
+  // ------------------------------------------------------------ messages vers la page « Cadeau Noël »
+  function message(o) { try { if (parent && parent !== window) parent.postMessage(Object.assign({}, o), '*'); } catch (e) { /* jeu seul */ } }
+
+  // ------------------------------------------------------------ matrices pour opt.base des marionnettes
+  const mat = {
+    rot: (x, y, a) => { const c = Math.cos(a), s = Math.sin(a); return [c, s, -s, c, x - x * c + y * s, y - x * s - y * c]; },
+    mul: (A, B) => [A[0] * B[0] + A[2] * B[1], A[1] * B[0] + A[3] * B[1], A[0] * B[2] + A[2] * B[3], A[1] * B[2] + A[3] * B[3], A[0] * B[4] + A[2] * B[5] + A[4], A[1] * B[4] + A[3] * B[5] + A[5]],
+  };
+
+  window.J2D = { W, H, cl, lerp, ecran, entrees, images, boucle, camera, lumieres, vignette, flamme, particules, sons, pensees, couper, message, mat };
+})();

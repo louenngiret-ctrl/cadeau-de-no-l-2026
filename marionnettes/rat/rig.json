@@ -1,0 +1,130 @@
+{
+ "nom": "Rat",
+ "format": "marionnette v2",
+ "vues": {
+  "profil": {
+   "sol": 2640,
+   "centre": 3200,
+   "parties": [
+    {
+     "id": "queue",
+     "image": "pieces/profil/queue.webp",
+     "x": -60,
+     "y": 1790,
+     "w": 2325,
+     "h": 200,
+     "pivot": [
+      2240,
+      1890
+     ],
+     "parent": "corps",
+     "z": 5
+    },
+    {
+     "id": "patte arriere G",
+     "image": "pieces/profil/patte arriere G.webp",
+     "x": 2605,
+     "y": 2200,
+     "w": 490,
+     "h": 431,
+     "pivot": [
+      2850,
+      2230
+     ],
+     "parent": "corps",
+     "z": 8
+    },
+    {
+     "id": "patte avant G",
+     "image": "pieces/profil/patte avant G.webp",
+     "x": 3959,
+     "y": 2130,
+     "w": 272,
+     "h": 466,
+     "pivot": [
+      4090,
+      2160
+     ],
+     "parent": "corps",
+     "z": 9
+    },
+    {
+     "id": "corps",
+     "image": "pieces/profil/corps.webp",
+     "x": 2224,
+     "y": 1310,
+     "w": 2012,
+     "h": 891,
+     "pivot": [
+      3230,
+      1760
+     ],
+     "parent": "racine",
+     "z": 20
+    },
+    {
+     "id": "patte arriere D",
+     "image": "pieces/profil/patte arriere D.webp",
+     "x": 2252,
+     "y": 2100,
+     "w": 296,
+     "h": 584,
+     "pivot": [
+      2400,
+      2130
+     ],
+     "parent": "corps",
+     "z": 25
+    },
+    {
+     "id": "patte avant D",
+     "image": "pieces/profil/patte avant D.webp",
+     "x": 3645,
+     "y": 2200,
+     "w": 321,
+     "h": 447,
+     "pivot": [
+      3800,
+      2230
+     ],
+     "parent": "corps",
+     "z": 26
+    },
+    {
+     "id": "tete calme",
+     "image": "pieces/profil/tete calme.webp",
+     "x": 4070,
+     "y": 1010,
+     "w": 1159,
+     "h": 863,
+     "pivot": [
+      4150,
+      1600
+     ],
+     "parent": "corps",
+     "z": 30
+    },
+    {
+     "id": "tete cri",
+     "image": "pieces/profil/tete cri.webp",
+     "x": 4053,
+     "y": 1004,
+     "w": 1193,
+     "h": 867,
+     "pivot": [
+      4150,
+      1600
+     ],
+     "parent": "corps",
+     "z": 31
+    }
+   ],
+   "regard": "droite"
+  }
+ },
+ "mains": {
+  "echelle": 1,
+  "images": {}
+ },
+ "vue unique": "profil"
+}

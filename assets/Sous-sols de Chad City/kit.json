@@ -1,0 +1,503 @@
+{
+ "nom": "Sous-sols de Chad City",
+ "version": "v1",
+ "elements": {
+  "cercueil ferme": {
+   "fichier": "cercueil ferme.webp",
+   "taille": [
+    172,
+    478
+   ],
+   "usage": "Cercueil debout contre le mur, fermé",
+   "source": "Asset cerceuil (ouvert-fermé).png"
+  },
+  "cercueil ouvert": {
+   "fichier": "cercueil ouvert.webp",
+   "taille": [
+    174,
+    483
+   ],
+   "usage": "Cercueil debout, ouvert (le zombie en sort)",
+   "source": "Asset cerceuil (ouvert-fermé).png"
+  },
+  "porte fermee": {
+   "fichier": "porte fermee.webp",
+   "taille": [
+    561,
+    619
+   ],
+   "usage": "Porte d'alcôve ou de sortie, fermée",
+   "source": "Asset porte de face pour alcôves.png"
+  },
+  "porte ouverte": {
+   "fichier": "porte ouverte.webp",
+   "taille": [
+    560,
+    620
+   ],
+   "usage": "Porte d'alcôve ou de sortie, ouverte",
+   "source": "Asset porte de face pour alcôves.png"
+  },
+  "coffre": {
+   "fichier": "coffre.webp",
+   "taille": [
+    289,
+    205
+   ],
+   "usage": "Coffre fermé (vue de face)",
+   "source": "Coffre.png"
+  },
+  "coffre couvercle": {
+   "fichier": "coffre couvercle.webp",
+   "taille": [
+    289,
+    83
+   ],
+   "usage": "Couvercle seul, pour l’ouverture",
+   "source": "Coffre.png"
+  },
+  "coffre base": {
+   "fichier": "coffre base.webp",
+   "taille": [
+    288,
+    123
+   ],
+   "usage": "Base seule, pour l’ouverture",
+   "source": "Coffre.png"
+  },
+  "torche": {
+   "fichier": "torche.webp",
+   "taille": [
+    93,
+    255
+   ],
+   "usage": "Torche murale (flamme ajoutée en code)",
+   "source": "Asset torche mural éteinte.png"
+  },
+  "frise murale": {
+   "fichier": "frise murale.webp",
+   "taille": [
+    1030,
+    336
+   ],
+   "usage": "Frise de pierre à arcs, haut des murs",
+   "source": "Asset Décor mural.png"
+  },
+  "pilier sombre": {
+   "fichier": "pilier sombre.webp",
+   "taille": [
+    251,
+    825
+   ],
+   "usage": "Pilier, premier plan ou mur",
+   "source": "Asset Piliers.png"
+  },
+  "pilier clair": {
+   "fichier": "pilier clair.webp",
+   "taille": [
+    225,
+    825
+   ],
+   "usage": "Pilier de marbre",
+   "source": "Asset Piliers.png"
+  },
+  "pilier brise": {
+   "fichier": "pilier brise.webp",
+   "taille": [
+    678,
+    682
+   ],
+   "usage": "Pilier brisé et débris",
+   "source": "Asset Piliers.png"
+  },
+  "tonneau": {
+   "fichier": "tonneau.webp",
+   "taille": [
+    202,
+    301
+   ],
+   "usage": "Tonneau debout",
+   "source": "Asset caisse et tonneau diverse.png"
+  },
+  "caisse haute": {
+   "fichier": "caisse haute.webp",
+   "taille": [
+    235,
+    234
+   ],
+   "usage": "Grosse caisse (plateforme)",
+   "source": "Asset caisse et tonneau diverse.png"
+  },
+  "tonneaux": {
+   "fichier": "tonneaux.webp",
+   "taille": [
+    292,
+    307
+   ],
+   "usage": "Pile de tonneaux",
+   "source": "Asset caisse et tonneau diverse.png"
+  },
+  "caisses pile": {
+   "fichier": "caisses pile.webp",
+   "taille": [
+    349,
+    312
+   ],
+   "usage": "Pile de trois caisses",
+   "source": "Asset caisse et tonneau diverse.png"
+  },
+  "caisse croix": {
+   "fichier": "caisse croix.webp",
+   "taille": [
+    185,
+    185
+   ],
+   "usage": "Caisse à croix, face",
+   "source": "Asset caisse et tonneau diverse.png"
+  },
+  "caisse simple": {
+   "fichier": "caisse simple.webp",
+   "taille": [
+    180,
+    180
+   ],
+   "usage": "Caisse, face",
+   "source": "Asset caisse et tonneau diverse.png"
+  },
+  "caisse diagonale": {
+   "fichier": "caisse diagonale.webp",
+   "taille": [
+    185,
+    184
+   ],
+   "usage": "Caisse à diagonale, face",
+   "source": "Asset caisse et tonneau diverse.png"
+  },
+  "sol pave": {
+   "fichier": "sol pave.webp",
+   "taille": [
+    1277,
+    199
+   ],
+   "usage": "Bande de sol pavé (dessus et tranche)",
+   "source": "Asset sol hors texture.png"
+  },
+  "sol dalle": {
+   "fichier": "sol dalle.webp",
+   "taille": [
+    1279,
+    317
+   ],
+   "usage": "Bande de dalle de béton (dessus et tranche)",
+   "source": "Asset sol hors texture.png"
+  },
+  "tableau reine": {
+   "fichier": "tableau reine.webp",
+   "taille": [
+    234,
+    346
+   ],
+   "usage": "Tableau : la reine",
+   "source": "Asset tableau 1.png"
+  },
+  "tableau aventuriere": {
+   "fichier": "tableau aventuriere.webp",
+   "taille": [
+    245,
+    399
+   ],
+   "usage": "Tableau : l’aventurière",
+   "source": "Asset tableau 1.png"
+  },
+  "tableau lectrice": {
+   "fichier": "tableau lectrice.webp",
+   "taille": [
+    229,
+    174
+   ],
+   "usage": "Tableau : la lectrice",
+   "source": "Asset tableau 1.png"
+  },
+  "tableau cheval": {
+   "fichier": "tableau cheval.webp",
+   "taille": [
+    161,
+    215
+   ],
+   "usage": "Tableau : le cheval au téléphone",
+   "source": "Asset tableau 1.png"
+  },
+  "tableau chateau": {
+   "fichier": "tableau chateau.webp",
+   "taille": [
+    254,
+    169
+   ],
+   "usage": "Tableau : le château",
+   "source": "Asset tableau 2.png"
+  },
+  "tableau vallee": {
+   "fichier": "tableau vallee.webp",
+   "taille": [
+    311,
+    231
+   ],
+   "usage": "Tableau : la vallée",
+   "source": "Asset tableau 2.png"
+  },
+  "tableau chemin": {
+   "fichier": "tableau chemin.webp",
+   "taille": [
+    254,
+    198
+   ],
+   "usage": "Tableau : le chemin",
+   "source": "Asset tableau 2.png"
+  },
+  "tableau dame": {
+   "fichier": "tableau dame.webp",
+   "taille": [
+    159,
+    188
+   ],
+   "usage": "Tableau : la dame au jardin",
+   "source": "Asset tableau 2.png"
+  },
+  "bougies trio": {
+   "fichier": "bougies trio.webp",
+   "taille": [
+    141,
+    183
+   ],
+   "usage": "Trois bougies",
+   "source": "asset Bougie sur le  sol.png"
+  },
+  "bougie coulee": {
+   "fichier": "bougie coulee.webp",
+   "taille": [
+    54,
+    163
+   ],
+   "usage": "Bougie haute coulée",
+   "source": "asset Bougie sur le  sol.png"
+  },
+  "bougie fine": {
+   "fichier": "bougie fine.webp",
+   "taille": [
+    61,
+    153
+   ],
+   "usage": "Bougie fine",
+   "source": "asset Bougie sur le  sol.png"
+  },
+  "bougie bloc": {
+   "fichier": "bougie bloc.webp",
+   "taille": [
+    74,
+    107
+   ],
+   "usage": "Bougie bloc",
+   "source": "asset Bougie sur le  sol.png"
+  },
+  "bougie petite": {
+   "fichier": "bougie petite.webp",
+   "taille": [
+    58,
+    66
+   ],
+   "usage": "Petite bougie",
+   "source": "asset Bougie sur le  sol.png"
+  },
+  "bougie flaque": {
+   "fichier": "bougie flaque.webp",
+   "taille": [
+    130,
+    138
+   ],
+   "usage": "Bougie et flaque de cire",
+   "source": "asset Bougie sur le  sol.png"
+  },
+  "armure": {
+   "fichier": "armure.webp",
+   "taille": [
+    214,
+    359
+   ],
+   "usage": "Trophée : armure et épées",
+   "source": "asset Support et décoration diverse.png"
+  },
+  "bouclier": {
+   "fichier": "bouclier.webp",
+   "taille": [
+    170,
+    212
+   ],
+   "usage": "Bouclier (cible du mécanisme)",
+   "source": "asset Support et décoration diverse.png"
+  },
+  "panneau": {
+   "fichier": "panneau.webp",
+   "taille": [
+    257,
+    129
+   ],
+   "usage": "Panneau de bois",
+   "source": "asset Support et décoration diverse.png"
+  },
+  "marches": {
+   "fichier": "marches.webp",
+   "taille": [
+    516,
+    162
+   ],
+   "usage": "Marches de pierre (plateforme)",
+   "source": "asset Support et décoration diverse.png"
+  },
+  "socle": {
+   "fichier": "socle.webp",
+   "taille": [
+    358,
+    133
+   ],
+   "usage": "Socle de pierre",
+   "source": "asset Support et décoration diverse.png"
+  },
+  "crane sombre": {
+   "fichier": "crane sombre.webp",
+   "taille": [
+    64,
+    66
+   ],
+   "usage": "Crâne",
+   "source": "asset crânesos et décoration diverse.png"
+  },
+  "crane clair": {
+   "fichier": "crane clair.webp",
+   "taille": [
+    79,
+    72
+   ],
+   "usage": "Crâne",
+   "source": "asset crânesos et décoration diverse.png"
+  },
+  "ferrure": {
+   "fichier": "ferrure.webp",
+   "taille": [
+    182,
+    319
+   ],
+   "usage": "Ferrure ornée",
+   "source": "asset crânesos et décoration diverse.png"
+  },
+  "chaine crochet": {
+   "fichier": "chaine crochet.webp",
+   "taille": [
+    101,
+    395
+   ],
+   "usage": "Chaîne et crochet suspendus",
+   "source": "asset crânesos et décoration diverse.png"
+  },
+  "squelette": {
+   "fichier": "squelette.webp",
+   "taille": [
+    376,
+    91
+   ],
+   "usage": "Squelette allongé",
+   "source": "asset crânesos et décoration diverse.png"
+  },
+  "os": {
+   "fichier": "os.webp",
+   "taille": [
+    71,
+    132
+   ],
+   "usage": "Os",
+   "source": "asset crânesos et décoration diverse.png"
+  },
+  "bouteilles": {
+   "fichier": "bouteilles.webp",
+   "taille": [
+    228,
+    133
+   ],
+   "usage": "Bouteilles",
+   "source": "asset crânesos et décoration diverse.png"
+  },
+  "lance pierre": {
+   "fichier": "lance pierre.webp",
+   "taille": [
+    191,
+    195
+   ],
+   "usage": "Lance-pierre complet (coffre, ramassage)",
+   "source": "Lance pierre.png"
+  },
+  "lance pierre bois": {
+   "fichier": "lance pierre bois.webp",
+   "taille": [
+    130,
+    174
+   ],
+   "usage": "Bois du lance-pierre (en main, élastique en code)",
+   "source": "Lance pierre.png"
+  },
+  "caillou": {
+   "fichier": "caillou.webp",
+   "taille": [
+    35,
+    25
+   ],
+   "usage": "Projectile caillou",
+   "source": "Lance pierre.png"
+  }
+ },
+ "textures": {
+  "mur pierre": {
+   "fichier": "mur pierre.webp",
+   "taille": [
+    1024,
+    1024
+   ],
+   "usage": "Mur des couloirs (grosses pierres)",
+   "source": "seaworn_stone_tiles (Poly Haven, CC0)"
+  },
+  "mur brique": {
+   "fichier": "mur brique.webp",
+   "taille": [
+    1024,
+    1024
+   ],
+   "usage": "Mur de l'alcôve (brique chaulée)",
+   "source": "whitewashed_brick (Poly Haven, CC0)"
+  },
+  "mur parement": {
+   "fichier": "mur parement.webp",
+   "taille": [
+    1024,
+    1024
+   ],
+   "usage": "Mur de la salle de l'escalier",
+   "source": "exterior_wall_cladding (Poly Haven, CC0)"
+  },
+  "sol beton": {
+   "fichier": "sol beton.webp",
+   "taille": [
+    768,
+    768
+   ],
+   "usage": "Sous le sol, contremarches",
+   "source": "concrete_floor_worn_001 (Poly Haven, CC0)"
+  },
+  "sol gravier": {
+   "fichier": "sol gravier.webp",
+   "taille": [
+    768,
+    768
+   ],
+   "usage": "Plafond, marches",
+   "source": "gravel_embedded_concrete (Poly Haven, CC0)"
+  }
+ }
+}

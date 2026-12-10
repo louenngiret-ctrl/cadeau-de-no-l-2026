@@ -1,0 +1,26 @@
+<!doctype html><meta charset="utf-8"><body style="margin:0;background:#333">
+<canvas id="c" width="2400" height="1500"></canvas>
+<script src="../moteur/marionnette.js"></script>
+<script src="../commun/clips.js"></script>
+<script src="../marionnettes/cacasouille/paquet leger.js"></script>
+<script src="../marionnettes/chauve-souris/paquet leger.js"></script>
+<script src="../marionnettes/rat/paquet leger.js"></script>
+<script src="../marionnettes/zombie/paquet leger.js"></script>
+<script>
+(async()=>{const c=document.getElementById('c'),x=c.getContext('2d');
+const M={};for(const n of ['Cacasouille','Chauve-souris','Rat','Zombie'])M[n]=await Marionnette.charger(MARIONNETTES[n]);
+const cases=[
+ ['Cacasouille','profil','repos',{},0.5],['Cacasouille','profil','frappe',{cote:'D'},0.05],['Cacasouille','profil','frappe',{cote:'D'},0.11],['Cacasouille','profil','frappe',{cote:'G'},0.14],
+ ['Cacasouille','profil','tir',{charge:1},0.3],['Cacasouille','profil','touche',{},0.15],['Cacasouille','profil','course',{},0.3],['Cacasouille','profil','saut',{etat:'monte'},0.2],
+ ['Chauve-souris','face','cs vol',{},0.02],['Chauve-souris','face','cs vol',{cri:1},0.09],['Chauve-souris','face','cs dort',{},0.5],
+ ['Rat','profil','rat court',{},0.1],['Rat','profil','rat court',{cri:1},0.25],['Rat','profil','rat mord',{},0.16],
+ ['Zombie','face','z face',{},0.5],['Zombie','profil','z marche',{},0.3],['Zombie','profil','z marche',{},0.8],['Zombie','profil','z attaque',{},0.44],['Zombie','profil','z attaque',{},0.55],['Zombie','profil','z mort',{},0.8]];
+x.fillStyle='#555';x.fillRect(0,0,2400,1500);
+cases.forEach((k,i)=>{const [n,vue,clip,p,t]=k;const m=M[n].creer({vue,regard:1});m.vie=0;m.jouer(clip,p,0);
+ let tt=0;while(tt<t){m.maj(1/60);tt+=1/60;}
+ const col=i%8,row=(i/8)|0;const X=150+col*290,Y=430+row*480;
+ const h={Cacasouille:330,'Chauve-souris':120,Rat:110,Zombie:370}[n];const e=h/m.m.hauteur;
+ x.setTransform(1,0,0,1,0,0);x.strokeStyle='#888';x.beginPath();x.moveTo(X-130,Y);x.lineTo(X+130,Y);x.stroke();
+ m.dessiner(x,X,Y,e);x.setTransform(1,0,0,1,0,0);x.fillStyle='#fff';x.font='18px sans-serif';x.fillText(n+' · '+clip+' '+t,X-130,Y+30);});
+window.ok=true;})();
+</script>
