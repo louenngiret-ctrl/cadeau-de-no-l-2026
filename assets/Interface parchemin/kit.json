@@ -1,0 +1,147 @@
+{
+ "nom": "Interface parchemin",
+ "version": "v1",
+ "police": {
+  "fichier": "police parchemin.ttf",
+  "famille": "Parchemin",
+  "source": "Andiamo a bruciargli la casa (Michele Casanova, licence SIL OFL 1.1), complétée par Claude : accents français, ! ? … ’"
+ },
+ "elements": {
+  "cadre pensee": {
+   "fichier": "cadre pensee.webp",
+   "taille": [
+    1735,
+    350
+   ],
+   "usage": "Cadre des bulles de pensée, en bas de l'écran, bord bas coupé au ras de l'écran"
+  },
+  "bulle carton": {
+   "fichier": "bulle carton.webp",
+   "taille": [
+    457,
+    298
+   ],
+   "usage": "Bulle de dialogue en carton (queue en bas à droite)"
+  },
+  "bulle papier": {
+   "fichier": "bulle papier.webp",
+   "taille": [
+    530,
+    389
+   ],
+   "usage": "Bulle de dialogue en papier épais (queue en bas à gauche)"
+  },
+  "bulle froissee": {
+   "fichier": "bulle froissee.webp",
+   "taille": [
+    511,
+    379
+   ],
+   "usage": "Bulle de dialogue en papier froissé (queue en bas à gauche)"
+  },
+  "fond feuilles": {
+   "fichier": "fond feuilles.webp",
+   "taille": [
+    971,
+    718
+   ],
+   "usage": "Fond de menu : pile de vieilles feuilles (pause, réglages)"
+  },
+  "fond parchemin": {
+   "fichier": "fond parchemin.webp",
+   "taille": [
+    751,
+    538
+   ],
+   "usage": "Fond de carte : parchemin déchiré (carte du cadeau, écrans de fin)"
+  },
+  "onglet": {
+   "fichier": "onglet.webp",
+   "taille": [
+    720,
+    154
+   ],
+   "usage": "Onglet de menu : bandeau de parchemin (boutons)"
+  },
+  "rouleau": {
+   "fichier": "rouleau.webp",
+   "taille": [
+    1765,
+    670
+   ],
+   "usage": "Rouleau du titre de chaque niveau (déroulé à l’entrée du niveau)"
+  },
+  "touche E": {
+   "fichier": "touche E.webp",
+   "taille": [
+    180,
+    180
+   ],
+   "usage": "Icône de la touche E (agir), carreau ancien"
+  },
+  "touche A": {
+   "fichier": "touche A.webp",
+   "taille": [
+    180,
+    180
+   ],
+   "usage": "Icône de la touche A, carreau ancien"
+  },
+  "touche vierge 1": {
+   "fichier": "touche vierge 1.webp",
+   "taille": [
+    180,
+    180
+   ],
+   "usage": "Carreau sans lettre (on écrit la touche dessus)"
+  },
+  "touche vierge 2": {
+   "fichier": "touche vierge 2.webp",
+   "taille": [
+    180,
+    180
+   ],
+   "usage": "Carreau sans lettre (on écrit la touche dessus)"
+  },
+  "vie lune": {
+   "fichier": "vie lune.webp",
+   "taille": [
+    160,
+    169
+   ],
+   "usage": "Point de vie de Cacasouille"
+  },
+  "vie lune vide": {
+   "fichier": "vie lune vide.webp",
+   "taille": [
+    160,
+    169
+   ],
+   "usage": "Point de vie perdu de Cacasouille"
+  },
+  "vie etoile": {
+   "fichier": "vie etoile.webp",
+   "taille": [
+    160,
+    162
+   ],
+   "usage": "Point de vie de Roromanus"
+  },
+  "vie etoile vide": {
+   "fichier": "vie etoile vide.webp",
+   "taille": [
+    160,
+    162
+   ],
+   "usage": "Point de vie perdu de Roromanus"
+  },
+  "lune grande": {
+   "fichier": "lune grande.webp",
+   "taille": [
+    420,
+    445
+   ],
+   "usage": "Grande lune (écrans de pause et de fin)"
+  }
+ }
+}

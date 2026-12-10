@@ -1,0 +1,357 @@
+/* =====================================================================
+   Interface « parchemin » des niveaux · Cadeau de Noël Whippin World
+   Thème décidé par Louenn le 10 décembre : tout en parchemin, police
+   « Parchemin » (Andiamo a bruciargli la casa, complétée des accents).
+   Kit : assets/Interface parchemin/ (cadre de pensée, rouleau, onglets,
+   fonds, touches, vies lune / étoile, bulles de dialogue).
+
+   - pensées façon Undertale : cadre orné en bas de l'écran, visage de
+     l'héroïne de face qui parle à gauche, texte qui s'écrit lettre par
+     lettre ; le jeu attend (personne ne bouge, personne n'attaque)
+     jusqu'à E, Espace, Entrée ou un clic ;
+   - vies (lunes pour Cacasouille, étoiles pour Roromanus) ;
+   - rouleau « Niveau N » qui se déroule à l'entrée d'un niveau de jeu ;
+   - menu pause (Échap) : Reprendre, Réglages, Touches, Recommencer ;
+   - icône E au-dessus de ce qu'on peut ouvrir ou examiner ;
+   - petits messages sur un onglet de parchemin, bulles de dialogue.
+   Réutilisable par tous les niveaux 2D : rien ici n'est propre au 2.2.
+   ===================================================================== */
+(function () {
+  'use strict';
+  const { W, H, cl, lerp } = J2D;
+  const POLICE = 'Parchemin';
+  const ENCRE = '#3a2615', ENCRE_DOUCE = '#6b4a2c', BEIGE = '#ead8b6';
+  const doux = (u) => { u = cl(u, 0, 1); return u * u * (3 - 2 * u); };
+  const sortie = (u) => 1 - Math.pow(1 - cl(u, 0, 1), 3);
+  const rebond = (u) => { u = cl(u, 0, 1); const c = 1.7; return 1 + (c + 1) * Math.pow(u - 1, 3) + c * Math.pow(u - 1, 2); };
+  const f = (taille) => `${taille}px ${POLICE}, Georgia, serif`;
+
+  const UI = { IMG: {}, pret: false };
+  const FICHIERS = ['cadre pensee', 'rouleau', 'onglet', 'fond feuilles', 'fond parchemin', 'touche E', 'touche A', 'touche vierge 1', 'touche vierge 2',
+    'vie lune', 'vie lune vide', 'vie etoile', 'vie etoile vide', 'lune grande', 'bulle carton', 'bulle papier', 'bulle froissee'];
+
+  // ------------------------------------------------------------ chargement (images décodées d'avance, police prête)
+  UI.charger = async function (racine, version) {
+    const base = racine + 'assets/Interface parchemin/';
+    const v = version ? '?v=' + version : '';
+    const src = window.POLICE_PARCHEMIN ? `url(${window.POLICE_PARCHEMIN})` : `url("${encodeURI(base + 'police parchemin.ttf')}${v}")`;
+    const face = new FontFace(POLICE, src);
+    const [police] = await Promise.all([face.load(), (async () => {
+      const liste = {}; for (const n of FICHIERS) liste[n] = n + '.webp' + v;
+      UI.IMG = await J2D.images(liste, base);
+    })()]);
+    document.fonts.add(police);
+    UI.pret = true;
+    return UI;
+  };
+
+  // ------------------------------------------------------------ outils de dessin
+  function img(n, x, y, w, h) { const im = UI.IMG[n]; if (h === undefined) h = im.height * w / im.width; return [x, y, w, h, im]; }
+  function texteOmbre(ctx, t, x, y, couleur, ombre) {
+    if (ombre) { ctx.fillStyle = ombre; ctx.fillText(t, x + 2, y + 3); }
+    ctx.fillStyle = couleur; ctx.fillText(t, x, y);
+  }
+  UI.texte = function (ctx, t, x, y, o) {   // texte dans la police, o = {taille, couleur, align, ombre}
+    o = o || {}; ctx.font = f(o.taille || 40); ctx.textAlign = o.align || 'center'; ctx.textBaseline = 'alphabetic';
+    texteOmbre(ctx, t, x, y, o.couleur || ENCRE, o.ombre);
+  };
+  UI.couper = function (ctx, texte, largeur) {
+    const out = []; for (const para of texte.split('\n')) {
+      const mots = para.split(' '); let l = '';
+      for (const m of mots) { const e = l ? l + ' ' + m : m; if (ctx.measureText(e).width > largeur && l) { out.push(l); l = m; } else l = e; }
+      out.push(l);
+    } return out;
+  };
+
+  /** Touche dessinée sur un carreau ancien. lettre : 'E', 'A' (carreaux de Louenn) ou n'importe quel texte */
+  UI.touche = function (ctx, lettre, x, y, taille, o) {
+    o = o || {};
+    if (lettre === 'E' || lettre === 'A') { ctx.drawImage(UI.IMG['touche ' + lettre], x - taille / 2, y - taille / 2, taille, taille); return; }
+    const large = lettre.length > 2;
+    if (large) {   // touche longue (Maj, Espace, Échap) : un petit onglet de parchemin
+      ctx.font = f(taille * 0.42); const w = Math.max(taille * 1.5, ctx.measureText(lettre).width + taille * 0.7);
+      ctx.drawImage(UI.IMG.onglet, x - w / 2, y - taille * 0.36, w, taille * 0.72);
+      ctx.textAlign = 'center'; ctx.fillStyle = ENCRE; ctx.fillText(lettre, x, y + taille * 0.14);
+      return w;
+    }
+    const v = o.vierge || ((lettre.charCodeAt(0) % 2) ? 1 : 2);
+    ctx.drawImage(UI.IMG['touche vierge ' + v], x - taille / 2, y - taille / 2, taille, taille);
+    ctx.font = f(taille * 0.62); ctx.textAlign = 'center';
+    ctx.lineWidth = Math.max(2, taille * 0.05); ctx.strokeStyle = 'rgba(30,18,8,0.85)'; ctx.strokeText(lettre, x, y + taille * 0.2);
+    ctx.fillStyle = '#fbf6ea'; ctx.fillText(lettre, x, y + taille * 0.2);
+    return taille;
+  };
+
+  // ------------------------------------------------------------ vies (lunes ou étoiles) en haut à gauche
+  UI.vies = function (ctx, vie, max, type, t, coup) {
+    const n = type === 'etoile' ? 'vie etoile' : 'vie lune', T = 66;
+    for (let i = 0; i < max; i++) {
+      const x = 56 + i * 64, y = 58, plein = i < vie;
+      let k = 1, a = 1;
+      if (coup && i === vie && coup.t < 0.6) { const u = coup.t / 0.6; k = 1 + 0.5 * Math.sin(u * Math.PI); a = 1; }   // la lune qu'on vient de perdre gonfle puis s'éteint
+      const flotte = plein ? Math.sin(t * 2 + i * 0.9) * 2.5 : 0;
+      ctx.globalAlpha = a;
+      ctx.drawImage(UI.IMG[plein ? n : n + ' vide'], x - T * k / 2, y - T * k / 2 + flotte, T * k, T * k);
+      if (coup && i === vie && coup.t < 0.6) { ctx.globalAlpha = 1 - coup.t / 0.6; ctx.drawImage(UI.IMG[n], x - T * k / 2, y - T * k / 2, T * k, T * k); }
+      ctx.globalAlpha = 1;
+    }
+  };
+
+  // ------------------------------------------------------------ icône E qui flotte au-dessus d'une chose à ouvrir ou examiner
+  UI.iconeAgir = function (ctx, x, y, t, apparition) {
+    const k = Math.max(0.01, rebond(apparition === undefined ? 1 : apparition)), s = 78 * k;
+    ctx.save(); ctx.globalAlpha = cl(apparition === undefined ? 1 : apparition * 3, 0, 1);
+    ctx.fillStyle = 'rgba(0,0,0,0.35)'; ctx.beginPath(); ctx.ellipse(x, y + 52, 30 * k, 7 * k, 0, 0, 7); ctx.fill();
+    ctx.drawImage(UI.IMG['touche E'], x - s / 2, y - s / 2 + Math.sin(t * 4) * 6, s, s);
+    ctx.restore();
+  };
+
+  // ------------------------------------------------------------ petits messages sur un onglet de parchemin (en haut, au centre)
+  UI.messages = function () {
+    const M = { liste: [] };
+    M.dire = (texte, duree) => { M.liste = M.liste.filter(m => m.texte !== texte); M.liste.push({ texte, t: 0, duree: duree || 2.4 }); };
+    M.maj = (dt) => { for (const m of M.liste) m.t += dt; M.liste = M.liste.filter(m => m.t < m.duree); };
+    M.dessiner = (ctx) => {
+      M.liste.forEach((m, i) => {
+        const a = Math.min(1, m.t * 5, (m.duree - m.t) * 3), dy = (1 - sortie(m.t * 4)) * -40;
+        ctx.save(); ctx.globalAlpha = cl(a, 0, 1);
+        ctx.font = f(40); const w = Math.max(420, ctx.measureText(m.texte).width + 170), hh = w * 0.2;
+        const y = 60 + i * (hh + 10) + dy;
+        ctx.drawImage(UI.IMG.onglet, W / 2 - w / 2, y, w, Math.min(hh, 110));
+        ctx.textAlign = 'center'; ctx.fillStyle = ENCRE; ctx.fillText(m.texte, W / 2, y + Math.min(hh, 110) * 0.62);
+        ctx.restore();
+      });
+    };
+    return M;
+  };
+
+  // ------------------------------------------------------------ pensées façon Undertale
+  /*  const P = UI.pensees({ modele: MOD.Cacasouille, son });
+      P.dire('Un cercueil ?', { expression: 'surprise', apres: () => … });
+      P.active   → vrai tant qu'une pensée est affichée (le niveau gèle alors l'action)
+      P.maj(dt, entrees) ; P.dessiner(ctx)                                        */
+  UI.pensees = function (o) {
+    const P = { file: [], actuelle: null, active: false, deja: new Set() };
+    const portrait = o.modele ? o.modele.creer({ vue: 'face' }) : null;
+    if (portrait) portrait.jouer('repos', {}, 0);
+    const vue = portrait ? portrait.m.vues.face : null;
+    const CAD = { w: 1720, h: 347 };   // cadre au ras du bas de l'écran
+    CAD.x = (W - CAD.w) / 2; CAD.y = H - CAD.h;
+    const ZT = { x: CAD.x + 440, y: CAD.y + 190, w: 1050, ligne: 64, taille: 50 };
+    let mesure = null;
+    P.dire = (texte, opt) => {
+      opt = opt || {}; if (opt.une && P.deja.has(opt.une)) return; if (opt.une) P.deja.add(opt.une);
+      P.file.push({ texte, expression: opt.expression || 'neutre', apres: opt.apres, vitesse: opt.vitesse || 38 });
+      if (!P.actuelle) suivante();
+    };
+    function suivante() {
+      const e = P.file.shift(); P.actuelle = e || null; P.active = !!e;
+      if (!e) return;
+      e.t = 0; e.n = 0; e.fin = false; e.sortie = 0; e.lignes = null; e.blip = 0;
+      if (portrait) { portrait.expression(e.expression); portrait.dire(e.texte.replace(/[…?!.]/g, ' '), e.texte.length / e.vitesse); }
+    }
+    P.maj = (dt, E) => {
+      const e = P.actuelle; if (portrait) portrait.maj(dt);
+      if (!e) return;
+      e.t += dt;
+      if (e.sortie > 0) { e.sortie += dt; if (e.sortie > 0.22) { const ap = e.apres; suivante(); if (ap) ap(); } return; }
+      const total = e.texte.length, avant = Math.floor(e.n);
+      if (e.t > 0.28) e.n = Math.min(total, e.n + dt * e.vitesse * (/[.…,?!]/.test(e.texte[Math.floor(e.n)] || '') ? 0.35 : 1));
+      if (Math.floor(e.n) > avant && o.son) { const c = e.texte[Math.floor(e.n) - 1]; if (c && c !== ' ' && (e.blip++ % 2 === 0)) o.son.jouer('blip'); }
+      if (e.n >= total) e.fin = true;
+      const continuer = E && (E.appuye('agir') || E.appuye('saut') || E.appuye('frapper'));
+      if (continuer && e.t > 0.3) {
+        if (!e.fin) { e.n = total; e.fin = true; if (portrait) portrait.labiale = null; }
+        else { e.sortie = 0.0001; if (o.son) o.son.jouer('page'); }
+      }
+    };
+    P.passer = () => { const e = P.actuelle; if (!e) return; if (!e.fin) { e.n = e.texte.length; e.fin = true; } else e.sortie = 0.0001; };
+    P.dessiner = (ctx) => {
+      const e = P.actuelle; if (!e) return;
+      const entree = sortie(e.t / 0.28), sor = e.sortie > 0 ? doux(e.sortie / 0.22) : 0;
+      const dy = (1 - entree) * 90 + sor * 120, a = cl(entree * (1 - sor), 0, 1);
+      ctx.save(); ctx.globalAlpha = a; ctx.translate(0, dy);
+      // voile en bas de l'écran pour détacher le cadre
+      const g = ctx.createLinearGradient(0, H - 470, 0, H); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(0,0,0,0.55)'); ctx.fillStyle = g; ctx.fillRect(0, H - 470, W, 470);
+      ctx.drawImage(UI.IMG['cadre pensee'], CAD.x, CAD.y, CAD.w, CAD.h + 6);
+      // le visage, de face, qui parle
+      if (portrait) {
+        const s = 0.27, haut = vue.V.sol - vue.hauteur, cx = CAD.x + 245, yTete = CAD.y + 74;
+        ctx.save(); ctx.beginPath(); ctx.rect(CAD.x + 70, CAD.y + 60, 360, CAD.h - 60); ctx.clip();
+        // médaillon : halo d'encre très doux derrière le visage
+        const gm = ctx.createRadialGradient(cx, CAD.y + 210, 20, cx, CAD.y + 210, 190); gm.addColorStop(0, 'rgba(120,80,40,0.18)'); gm.addColorStop(1, 'rgba(120,80,40,0)'); ctx.fillStyle = gm; ctx.fillRect(cx - 200, CAD.y + 20, 400, 400);
+        const respire = Math.sin(e.t * 2.2) * 2;
+        portrait.dessiner(ctx, cx, yTete + (vue.V.sol - haut) * s + respire, s, { base: [1, 0, 0, 1, 0, dy] });
+        ctx.setTransform(1, 0, 0, 1, 0, dy); ctx.restore();
+        // trait de séparation à l'encre
+        ctx.strokeStyle = 'rgba(90,60,30,0.35)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(CAD.x + 400, CAD.y + 130); ctx.lineTo(CAD.x + 400, H - 30); ctx.stroke();
+      }
+      // le texte qui s'écrit
+      ctx.font = f(ZT.taille); ctx.textAlign = 'left';
+      if (!e.lignes) e.lignes = UI.couper(ctx, e.texte, ZT.w);
+      let reste = Math.floor(e.n);
+      e.lignes.forEach((l, i) => { const vis = l.slice(0, Math.max(0, reste)); reste -= l.length + 1; if (vis) { ctx.fillStyle = ENCRE; ctx.fillText(vis, ZT.x, ZT.y + i * ZT.ligne); } });
+      // invite à continuer
+      if (e.fin) { ctx.globalAlpha = a * (0.6 + 0.4 * Math.sin(e.t * 6)); ctx.drawImage(UI.IMG['touche E'], CAD.x + CAD.w - 190, H - 118 + Math.sin(e.t * 5) * 4, 62, 62); }
+      ctx.restore();
+    };
+    return P;
+  };
+
+  // ------------------------------------------------------------ rouleau « Niveau N » à l'entrée d'un niveau
+  UI.rouleau = function (titre, sousTitre, o) {
+    o = o || {};
+    const R = { t: 0, fini: false, titre, sousTitre, duree: o.duree || 3.6 };
+    const im = () => UI.IMG.rouleau;
+    R.maj = (dt, E) => {
+      if (R.fini) return; R.t += dt;
+      if (R.t === dt && o.son) o.son.jouer('page');
+      if (E && R.t > 0.8 && R.t < R.duree - 0.6 && (E.appuye('agir') || E.appuye('saut'))) R.t = R.duree - 0.6;
+      if (Math.abs(R.t - (R.duree - 0.6)) < dt && o.son) o.son.jouer('page');
+      if (R.t >= R.duree) R.fini = true;
+    };
+    R.dessiner = (ctx) => {
+      if (R.fini) return; const I = im();
+      const w = 1500, h = I.height * w / I.width, x0 = (W - w) / 2, y0 = (H - h) / 2 - 30;
+      const rl = 0.062 * w;   // largeur d'un rouleau (bout de bois enroulé)
+      const ouvre = sortie((R.t - 0.15) / 0.85), ferme = doux((R.t - (R.duree - 0.6)) / 0.55);
+      const k = R.t < R.duree - 0.6 ? ouvre : 1 - ferme;
+      const demi = (w / 2 - rl) * k;   // demi-largeur de papier visible
+      const a = Math.min(1, R.t / 0.2, (R.duree - R.t) / 0.15);
+      ctx.save(); ctx.globalAlpha = cl(a, 0, 1);
+      ctx.fillStyle = `rgba(0,0,0,${0.35 * cl(a, 0, 1)})`; ctx.fillRect(0, 0, W, H);
+      // papier : on montre le milieu de l'image, sur la largeur déroulée
+      const sw = I.width * demi / w;
+      if (demi > 1) ctx.drawImage(I, I.width / 2 - sw, 0, sw * 2, I.height, W / 2 - demi, y0, demi * 2, h);
+      // ombre portée des rouleaux sur le papier
+      for (const s of [-1, 1]) {
+        const xr = W / 2 + s * demi, g = ctx.createLinearGradient(xr, 0, xr - s * 60, 0);
+        g.addColorStop(0, 'rgba(60,35,10,0.35)'); g.addColorStop(1, 'rgba(60,35,10,0)'); ctx.fillStyle = g;
+        ctx.fillRect(Math.min(xr, xr - s * 60), y0 + h * 0.08, 60, h * 0.84);
+      }
+      // les deux rouleaux (bouts de l'image), qui s'écartent du centre
+      const rs = I.width * rl / w;
+      ctx.drawImage(I, 0, 0, rs, I.height, W / 2 - demi - rl, y0, rl, h);
+      ctx.drawImage(I, I.width - rs, 0, rs, I.height, W / 2 + demi, y0, rl, h);
+      // texte, qui apparaît quand le rouleau est assez ouvert
+      const ta = cl((k - 0.55) / 0.35, 0, 1);
+      if (ta > 0) {
+        ctx.save(); ctx.beginPath(); ctx.rect(W / 2 - demi, y0, demi * 2, h); ctx.clip(); ctx.globalAlpha = cl(a, 0, 1) * ta;
+        UI.texte(ctx, R.titre, W / 2, y0 + h * 0.56, { taille: 150, couleur: ENCRE });
+        if (R.sousTitre) UI.texte(ctx, R.sousTitre, W / 2, y0 + h * 0.76, { taille: 56, couleur: ENCRE_DOUCE });
+        ctx.restore();
+      }
+      ctx.restore();
+    };
+    return R;
+  };
+
+  // ------------------------------------------------------------ menu pause : Reprendre, Réglages, Touches, Recommencer
+  /*  const M = UI.menuPause({ son, touches: [...], recommencer: () => …, reglages });
+      M.ouvert ; M.ouvrir() ; M.maj(dt, entrees) ; M.dessiner(ctx)                 */
+  UI.menuPause = function (o) {
+    const M = { ouvert: false, page: 'pause', choix: 0, t: 0, survol: -1 };
+    const REG = o.reglages;
+    const PAGES = {
+      pause: () => [
+        { t: 'Reprendre', f: () => fermer() },
+        { t: 'Réglages', f: () => aller('reglages') },
+        { t: 'Touches', f: () => aller('touches') },
+        { t: 'Recommencer le niveau', f: () => { if (o.recommencer) o.recommencer(); } },
+      ],
+      reglages: () => [
+        { t: 'Volume : ' + Math.round(REG.volume * 10) + ' sur 10', g: (d) => { REG.volume = cl(Math.round((REG.volume + d * 0.1) * 10) / 10, 0, 1); o.appliquer && o.appliquer(); }, f: () => { REG.volume = REG.volume >= 1 ? 0 : cl(REG.volume + 0.1, 0, 1); o.appliquer && o.appliquer(); } },
+        { t: 'Aide des touches : ' + (REG.aide ? 'oui' : 'non'), f: () => { REG.aide = !REG.aide; o.appliquer && o.appliquer(); }, g: () => { REG.aide = !REG.aide; o.appliquer && o.appliquer(); } },
+        { t: 'Plein écran', f: () => { try { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen(); } catch (e) { /* refusé */ } } },
+        { t: 'Retour', f: () => aller('pause') },
+      ],
+      touches: () => [{ t: 'Retour', f: () => aller('pause') }],
+    };
+    function aller(p) { M.page = p; M.choix = 0; M.t2 = 0; if (o.son) o.son.jouer('page'); }
+    function fermer() { M.ouvert = false; if (o.son) o.son.jouer('page'); if (o.ferme) o.ferme(); }
+    M.ouvrir = () => { M.ouvert = true; M.page = 'pause'; M.choix = 0; M.t = 0; M.t2 = 0; if (o.son) o.son.jouer('page'); };
+    M.fermer = fermer;
+    let zones = [];
+    M.maj = (dt, E) => {
+      if (!M.ouvert) return; M.t += dt; M.t2 = (M.t2 || 0) + dt;
+      const items = PAGES[M.page]();
+      if (E.appuye('pause')) { if (M.page === 'pause') fermer(); else aller('pause'); return; }
+      if (E.appuye('haut') || E.appuye('bas')) { M.choix = (M.choix + (E.appuye('haut') ? -1 : 1) + items.length) % items.length; if (o.son) o.son.jouer('clic'); }
+      const it = items[M.choix];
+      if ((E.appuye('gauche') || E.appuye('droite')) && it && it.g) { it.g(E.appuye('gauche') ? -1 : 1); if (o.son) o.son.jouer('clic'); }
+      // souris : survol et clic
+      const S = E.souris; M.survol = -1;
+      if (S && S.vue) zones.forEach((z, i) => { if (S.x > z.x0 && S.x < z.x1 && S.y > z.y0 && S.y < z.y1) M.survol = i; });
+      if (M.survol >= 0 && M.survol !== M.choix && M.bougee !== S.x + ',' + S.y) { M.choix = M.survol; }
+      M.bougee = S ? S.x + ',' + S.y : '';
+      const clic = E.appuye('clic') && M.survol >= 0;
+      if ((E.appuye('valider') || clic) && it) { if (o.son) o.son.jouer('clic'); it.f(); }
+    };
+    M.dessiner = (ctx) => {
+      if (!M.ouvert) return;
+      const a = sortie(M.t / 0.25), a2 = sortie((M.t2 || 0) / 0.25);
+      ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.fillStyle = `rgba(6,4,10,${0.62 * a})`; ctx.fillRect(0, 0, W, H);
+      // la pile de feuilles, qui glisse depuis le bas
+      const F = UI.IMG['fond feuilles'], fw = 1060, fh = F.height * fw / F.width, fx = (W - fw) / 2, fy = (H - fh) / 2 + 60 + (1 - a) * 260;
+      ctx.globalAlpha = a; ctx.drawImage(F, fx, fy, fw, fh);
+      // grande lune posée dans le coin des feuilles
+      ctx.save(); ctx.translate(fx + fw - 70, fy + 40); ctx.rotate(0.25 + Math.sin(M.t * 1.3) * 0.04); ctx.drawImage(UI.IMG['lune grande'], -80, -85, 160, 170); ctx.restore();
+      // titre, en beige, au-dessus des feuilles
+      const titre = { pause: 'Pause', reglages: 'Réglages', touches: 'Touches' }[M.page];
+      UI.texte(ctx, titre, W / 2, fy - 20, { taille: 150, couleur: BEIGE, ombre: 'rgba(0,0,0,0.55)' });
+      const items = PAGES[M.page](); zones = [];
+      ctx.globalAlpha = a * a2;
+      if (M.page === 'touches') {
+        const L = o.touches || []; const x0 = fx + 150, y0 = fy + 120;
+        L.forEach((l, i) => {
+          const y = y0 + i * 74; let x = x0;
+          for (const k of l.touches) { const w = UI.touche(ctx, k, x + 30, y, 62) || 62; x += Math.max(62, w) + 12; }
+          ctx.font = f(38); ctx.textAlign = 'left'; ctx.fillStyle = ENCRE; ctx.fillText(l.action, x0 + 330, y + 13);
+        });
+      }
+      const baseY = M.page === 'touches' ? fy + fh - 120 : fy + 150, pas = 108;
+      items.forEach((it, i) => {
+        const y = baseY + i * pas, choisi = i === M.choix, w = choisi ? 700 : 660, hh = 104;
+        const x = W / 2 - w / 2 + (choisi ? Math.sin(M.t * 5) * 3 : 0);
+        ctx.save(); if (!choisi) ctx.globalAlpha *= 0.82;
+        ctx.drawImage(UI.IMG.onglet, x, y - hh / 2, w, hh);
+        ctx.font = f(choisi ? 48 : 44); ctx.textAlign = 'center'; ctx.fillStyle = ENCRE; ctx.fillText(it.t, W / 2, y + 15);
+        if (choisi) { ctx.drawImage(UI.IMG['vie lune'], x - 64, y - 28, 56, 56); }
+        ctx.restore();
+        zones.push({ x0: x, x1: x + w, y0: y - hh / 2, y1: y + hh / 2 });
+      });
+      if (M.page === 'reglages') { ctx.font = f(30); ctx.textAlign = 'center'; ctx.fillStyle = ENCRE_DOUCE; ctx.fillText('Flèches gauche et droite pour changer une valeur', W / 2, fy + fh - 60); }
+      ctx.restore();
+    };
+    return M;
+  };
+
+  // ------------------------------------------------------------ carte de parchemin (écran de fin, carte du cadeau…)
+  UI.carte = function (ctx, lignes, a, o) {
+    o = o || {};
+    const P = UI.IMG['fond parchemin'], w = o.largeur || 1000, h = P.height * w / P.width, x = (W - w) / 2, y = (H - h) / 2 + (1 - sortie(a)) * 120;
+    ctx.save(); ctx.globalAlpha = cl(a, 0, 1); ctx.drawImage(P, x, y, w, h);
+    let yy = y + h * 0.3;
+    for (const l of lignes) { UI.texte(ctx, l.t, W / 2, yy, { taille: l.taille || 44, couleur: l.couleur || ENCRE }); yy += (l.taille || 44) * 1.45; }
+    ctx.restore();
+  };
+
+  // ------------------------------------------------------------ bulle de dialogue au-dessus d'une tête (niveaux suivants)
+  // style : 'carton' (queue à droite), 'papier' ou 'froissee' (queue à gauche) ; x, y = pointe de la queue
+  UI.bulle = function (ctx, texte, x, y, style, a) {
+    const n = 'bulle ' + (style || 'papier'), I = UI.IMG[n];
+    ctx.save(); ctx.font = f(36); const lignes = UI.couper(ctx, texte, 420);
+    const tw = Math.max(...lignes.map(l => ctx.measureText(l).width));
+    const w = Math.max(320, tw * 1.45 + 60), h = I.height * w / I.width;
+    const queue = style === 'carton' ? [0.66, 0.95] : [0.02, 0.97];   // position de la pointe dans l'image (fractions)
+    const bx = x - w * queue[0], by = y - h * queue[1];
+    ctx.globalAlpha = cl(a === undefined ? 1 : a, 0, 1);
+    ctx.drawImage(I, bx, by, w, h);
+    const cx = bx + w * 0.5, cy = by + h * (style === 'carton' ? 0.42 : 0.44) - (lignes.length - 1) * 22;
+    ctx.textAlign = 'center'; ctx.fillStyle = ENCRE; lignes.forEach((l, i) => ctx.fillText(l, cx, cy + 12 + i * 44));
+    ctx.restore();
+  };
+
+  window.UI = UI;
+})();

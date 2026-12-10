@@ -8,20 +8,34 @@
 (function () {
   const C = CONTENU, R = C.reglages, MO = C.monde;
   const { W, H, cl, lerp, mat } = J2D;
+  const doux = (u) => { u = cl(u, 0, 1); return u * u * (3 - 2 * u); };
   const RACINE = '../../';
   const KIT = RACINE + 'assets/' + C.kit + '/';
   const ctx = J2D.ecran(document.getElementById('jeu'));
-  const E = J2D.entrees, cam = J2D.camera(), lum = J2D.lumieres(), part = J2D.particules(), son = J2D.sons(), pense = J2D.pensees();
+  const E = J2D.entrees, cam = J2D.camera(), lum = J2D.lumieres(), part = J2D.particules(), son = J2D.sons();
   E.auPremierGeste(() => son.init());
+  let pense = null, menu = null, intro = null;   // interface parchemin (commun/interface.js), créée après le chargement
+  const msg = UI.messages();
+  // réglages du joueur (volume, aide), gardés d'une partie à l'autre
+  const REG = { volume: 1, aide: true };
+  try { Object.assign(REG, JSON.parse(localStorage.getItem('cadeau-noel-reglages') || '{}')); } catch (e) { /* stockage indisponible */ }
+  function appliquerReglages() { son.reglerVolume(REG.volume); try { localStorage.setItem('cadeau-noel-reglages', JSON.stringify(REG)); } catch (e) { /* rien */ } }
+  const TOUCHES = [
+    { touches: ['Q', 'D'], action: 'Marcher' }, { touches: ['Maj'], action: 'Courir' }, { touches: ['Espace'], action: 'Sauter' },
+    { touches: ['A', 'Clic'], action: 'Frapper' }, { touches: ['E'], action: 'Ouvrir, examiner, continuer' },
+    { touches: ['Clic droit'], action: 'Lance-pierre : maintenir, viser', lancePierre: true }, { touches: ['Échap'], action: 'Pause et réglages' },
+  ];
 
   // ------------------------------------------------------------ état
   let IMG = {}, MOD = {}, PAT = {};
   let h = null, ennemis = [], cailloux = [], artefact = null, solides = [], decor = [];
   let region = MO.depart.region, reprise = MO.reprises[0].x;
   let fondu = { a: 1, cible: 0, vitesse: 1.6, apres: null };
-  let cine = null, banniere = null, fin = null, aide = 14, temps = 0;
+  let cine = null, fin = null, aide = 0, temps = 0, coupVie = null, invite = { cle: null, t0: 0 };
   const etat = { zombieFini: false, bouclier: false, sortieOuverte: 0, cercueilOuvert: false, cercueilSecoue: 0, coffre: { ouvert: false, t: 0 }, portesOuvertes: new Set(['retour']), vaincus: 0, artefacts: 0 };
   const T = (k) => C.textes[k] || k;
+  let gel = false;   // vrai pendant une pensée : personne ne bouge, personne n'attaque
+  const CONDITIONS = { sortieFermee: () => !etat.portesOuvertes.has('sortie') };
   const minuteries = [];   // actions différées en temps de jeu (s'arrêtent avec la pause)
   function plusTard(s, f) { minuteries.push({ t: s, f }); }
 
@@ -48,8 +62,18 @@
       'lance pierre', 'lance pierre bois', 'caillou', 'bouclier', 'sol pave', 'sol dalle', 'mur pierre', 'mur brique', 'mur parement', 'sol beton', 'sol gravier'].forEach(n => noms.add(n));
     const liste = {}; for (const n of noms) liste[n] = n + '.webp';
     IMG = await J2D.images(liste, KIT);
-    for (const n of ['mur pierre', 'mur brique', 'mur parement', 'sol beton', 'sol gravier', 'sol pave', 'sol dalle']) PAT[n] = ctx.createPattern(IMG[n], n.startsWith('sol p') || n.startsWith('sol d') ? 'repeat-x' : 'repeat');
+    motifPret('sol gravier', 0.7, 'rgba(8,6,12,0.62)'); motifPret('mur pierre', 0.5, 'rgba(5,4,8,0.72)'); motifPret('sol dalle', 0.8); motifPret('sol pave', 0.9);
+    for (const s of MO.salles) motifPret(s.mur, s.echelle);
     for (const n of ['Cacasouille', 'Chauve-souris', 'Rat', 'Zombie']) MOD[n] = await Marionnette.charger(MARIONNETTES[n]);
+    await UI.charger(RACINE, J2D.VERSION);
+    // versions sombres des objets (calculées une fois ici, pas pendant le jeu)
+    for (const d of C.decor) { if (d.fond) sombreNet(d.img, d.fond); if (d.sombre) assombri(d.img, d.sombre); }
+    const lid = IMG['coffre couvercle'], c = document.createElement('canvas'); c.width = lid.width; c.height = lid.height;
+    const g = c.getContext('2d'); g.filter = 'brightness(0.55) sepia(0.35)'; g.drawImage(lid, 0, 0); IMG['coffre couvercle dessous'] = c;
+    // toutes les images décodées d'avance : plus d'à-coup quand le zombie sort ou qu'un objet apparaît
+    const toutes = [...Object.values(IMG), ...Object.values(UI.IMG)];
+    for (const n in MOD) toutes.push(...Object.values(MOD[n].imgs));
+    await J2D.prechauffer(ctx, toutes.filter(im => im instanceof HTMLImageElement));
   }
 
   // ------------------------------------------------------------ construction du monde
@@ -97,16 +121,21 @@
   function boiteH() { return { x0: h.x - LH, x1: h.x + LH, y0: h.y - HH, y1: h.y }; }
   function blesser(src, degats) {
     if (h.inv > 0 || h.dieu || h.etat === 'ko' || fondu.apres) return;
-    h.vie -= degats || 1; h.inv = R.invincible; son.jouer('touchee'); cam.secouer(0.45); J2D.boucle && (B.gel = 0.07);
+    h.vie -= degats || 1; h.inv = R.invincible; coupVie = { t: 0 }; son.jouer('touchee'); cam.secouer(0.45); J2D.boucle && (B.gel = 0.07);
     const d = Math.sign(h.x - src) || -h.regard; h.vx = d * 430; h.vy = -480; h.auSol = false;
     part.emettre('poussiere', h.x, h.y - 150, 10, { vitesse: 220, couleur: '#ddd', vie: 0.4, gravite: 0 });
-    if (h.vie <= 0) { h.etat = 'ko'; h.t = 0; clip('chute', {}, 0.05); h.m.expression('tristesse'); pense.dire(T('perdu'), { urgent: true }); }
+    if (h.vie <= 0) { h.etat = 'ko'; h.t = 0; clip('chute', {}, 0.05); h.m.expression('tristesse'); msg.dire(T('perdu'), 2.2); }
     else { h.etat = 'touche'; h.t = 0; clip('touche', {}, 0.04); h.m.expression('surprise'); }
   }
   function majHeroine(dt) {
     const m = h.m; h.t += dt; if (h.inv > 0) h.inv -= dt;
-    const bloque = !!fondu.apres || !!cine || !!fin || h.etat === 'cine';
+    const bloque = !!fondu.apres || !!cine || !!fin || h.etat === 'cine' || gel;
     let g = bloque ? 0 : (E.tenu('droite') ? 1 : 0) - (E.tenu('gauche') ? 1 : 0);
+    if (h.auto && !gel) {   // petite marche automatique (examiner le cercueil)
+      const dx = h.auto.x - h.x;
+      if (Math.abs(dx) > 10) { g = Math.sign(dx); m.tourner('profil', g); h.regard = g; if (h.clip !== 'marche') clip('marche'); m.parametres({ vitesse: Math.abs(h.vx) / h.ech }); }
+      else { const f = h.auto.f; h.auto = null; h.vx = 0; if (f) f(); }
+    }
     const court = E.tenu('courir');
     // --- actions
     if (h.etat === 'ko') { g = 0; if (h.t > 1.4 && !fondu.apres) allerA(reprise, 'principal', () => { h.vie = R.vie; h.etat = 'libre'; h.m.expression('neutre'); clip('repos', {}, 0); reinitZombie(); }); }
@@ -135,7 +164,7 @@
       } else { T0.lache += dt; m.parametres({ lache: T0.lache }); if (T0.lache > 0.22) h.etat = 'libre'; g = 0; }
     }
     // --- déplacement horizontal
-    const vmax = court ? R.course : R.marche, acc = h.auSol ? 3400 : 1900;
+    const vmax = h.auto ? R.marche * 0.8 : court ? R.course : R.marche, acc = h.auSol ? 3400 : 1900;
     if (h.etat === 'ko') g = 0;
     if (g && h.etat !== 'touche') { h.vx += Math.sign(g * vmax - h.vx) * Math.min(Math.abs(g * vmax - h.vx), acc * dt); if (h.etat === 'libre' || !h.auSol) { h.regard = g; } }
     else if (h.etat !== 'touche') { const f = h.auSol ? 3600 : 500; h.vx -= Math.sign(h.vx) * Math.min(Math.abs(h.vx), f * dt); }
@@ -180,7 +209,7 @@
     for (const d of C.declencheurs) {
       if ((d.region || 'principal') !== region || d.fait) continue;
       const ok = d.distance ? Math.abs(h.x - d.x) < d.distance : h.x < d.x;
-      if (ok) { d.fait = true; pense.dire(T(d.sansArme && !h.lancePierre ? d.sansArme : d.texte)); }
+      if (ok && (!d.si || CONDITIONS[d.si]())) { d.fait = true; pense.dire(T(d.texte), { expression: d.expression, une: d.texte }); }
     }
     // --- agir (portes, coffre, passage)
     if (!bloque && E.appuye('agir')) h.agirT = 0.35; else h.agirT = (h.agirT || 0) - dt;
@@ -254,8 +283,9 @@
   function majEnnemis(dt) {
     const hb = boiteH();
     for (const e of ennemis) {
-      e.t += dt; if (e.flash > 0) e.flash -= dt;
       const enVue = Math.abs(e.x - h.x) < 2600 && region === 'principal';
+      if (gel) { if (enVue && e.etat !== 'dormant') e.m.maj(dt * 0.5); continue; }
+      e.t += dt; if (e.flash > 0) e.flash -= dt;
       if (e.type === 'chauve-souris') majChauve(e, dt, hb);
       else if (e.type === 'rat') majRat(e, dt, hb);
       else majZombie(e, dt, hb);
@@ -270,7 +300,7 @@
     if (e.etat === 'dort') {
       // une seule à la fois : les autres attendent qu'elle soit abattue ou rentrée
       if (region === 'principal' && Math.abs(h.x - e.x) < RC.reveil && h.etat !== 'ko' && !ennemis.some(o => o !== e && eveillee(o))) {
-        e.etat = 'reveil'; e.t = 0; m.jouer('cs vol', { battement: 9 }, 0.2); son.jouer('couic'); pense.dire(T('chauves'), { une: 'chauves' });
+        e.etat = 'reveil'; e.t = 0; m.jouer('cs vol', { battement: 9 }, 0.2); son.jouer('couic');
       }
       return;
     }
@@ -328,21 +358,23 @@
     if (e.etat !== 'mord') { m.tourner('profil', v < 0 ? -e.dir : e.dir); if (m.clip.nom !== 'rat court') m.jouer('rat court', {}, 0.05); m.parametres({ cadence: Math.abs(v) / 13 + 2, amplitude: Math.min(1, Math.abs(v) / 200 + 0.2), cri: e.etat === 'charge' ? 1 : 0 }); }
   }
   function reinitZombie() {
-    const z = ennemis.find(e => e.type === 'zombie'); if (!z || z.etat === 'mort' || z.etat === 'fini' || z.etat === 'dormant') return;
+    const z = ennemis.find(e => e.type === 'zombie'); if (!z || ['mort', 'fini', 'dormant', 'examen'].includes(z.etat)) return;
     z.vie = C.ennemis.find(e => e.type === 'zombie').vie; z.x = C.cercueil.x + 140; z.etat = 'marche'; z.t = 0;
   }
   function majZombie(e, dt, hb) {
     const m = e.m;
     if (e.recul) { const k = e.recul * Math.min(1, dt * 9); e.x += k; e.recul -= k; if (Math.abs(e.recul) < 1) e.recul = 0; }
     e.x = cl(e.x, e.zone[0], e.zone[1]); e.y = solA(e.x);
-    if (e.etat === 'dormant') { if (region === 'principal' && h.x < e.x + 540 && h.x > e.x - 1300) { e.etat = 'reveil'; e.t = 0; etat.cercueilSecoue = 0.9; son.jouer('grogne'); cam.secouer(0.25); } return; }
+    if (e.etat === 'dormant') return;   // il attend qu'on examine le cercueil (examinerCercueil)
     if (e.etat === 'reveil') {
-      if (e.t > 0.9) { e.etat = 'sortie'; e.t = 0; etat.cercueilOuvert = true; son.jouer('grince'); cam.secouer(0.3); pense.dire(T('zombie'), { urgent: true, type: 'cri', duree: 1.6 });
+      if (e.t > 1.0) { e.etat = 'sortie'; e.t = 0; etat.cercueilOuvert = true; son.jouer('grince'); cam.secouer(0.3);
         part.emettre('poussiere', C.cercueil.x, MO.sol - 220, 26, { vitesse: 260, vie: 1.2, taille: 18, couleur: '#6d6458', gravite: -20 }); }
       return;
     }
     if (e.etat === 'sortie') {   // il sort du cercueil, de face, et avance vers nous
-      const u = Math.min(1, e.t / 1.3); e.alpha = Math.min(1, e.t / 0.4); e.prof = 1 - u; e.x = C.cercueil.x;
+      const u = Math.min(1, e.t / 1.3); e.alpha = Math.min(1, e.t / 0.4); e.prof = 1 - doux(u); e.x = C.cercueil.x;
+      if (e.t > 1.45 && !e.cri) { e.cri = true; son.jouer('grogne'); h.m.expression('peur');
+        pense.dire(T('zombie'), { expression: 'peur', apres: () => { h.etat = 'libre'; h.m.expression('neutre'); clip('repos', {}, 0.1); } }); }
       if (e.t > 1.6) { e.etat = 'tourne'; e.t = 0; e.dir = Math.sign(h.x - e.x) || 1; m.tourner('profil', e.dir); m.jouer('z marche', {}, 0.2); }
       return;
     }
@@ -358,7 +390,7 @@
     } else if (e.etat === 'touche') { if (e.t > 0.36) { e.etat = 'marche'; e.t = 0.2; } }
     else if (e.etat === 'mort') {
       if (e.t > 0.9) { e.alpha = Math.max(0, 1 - (e.t - 0.9) / 0.9); if (Math.random() < 0.6) part.emettre('poussiere', e.x + (Math.random() - 0.5) * 300, e.y - 60 - Math.random() * 80, 2, { vitesse: 80, vie: 1, taille: 16, couleur: '#7a6e5d', gravite: -60 }); }
-      if (e.t > 1.8) { e.etat = 'fini'; etat.zombieFini = true; artefact = { x: e.x, y: e.y - 170, sol: e.y, t: 0, pris: false, vy: -500, posY: e.y - 60 }; son.jouer('tresor'); pense.dire(T('zombieKO')); }
+      if (e.t > 1.8) { e.etat = 'fini'; etat.zombieFini = true; artefact = { x: e.x, y: e.y - 170, sol: e.y, t: 0, pris: false, vy: -500, posY: e.y - 60 }; son.jouer('tresor'); }
     }
     if ((e.etat === 'marche') && recouvre(hb, boiteE(e)) && h.inv <= 0) blesser(e.x, 1);
   }
@@ -382,7 +414,7 @@
     part.emettre('etincelle', C.cible.x, C.cible.y, 18, { vitesse: 600, vie: 0.35, couleur: '#ffd48a', gravite: 200 });
     const p = C.portes.find(q => q.id === 'sortie');
     cine = { x: p.x - W / 2 + 300, y: (p.sol || MO.sol) - 900, t: 0, duree: 2.4 };
-    plusTard(0.9, () => { etat.portesOuvertes.add('sortie'); son.jouer('grince'); cam.secouer(0.3); pense.dire(T('porteOuverte'), { urgent: true, type: 'cri' }); });
+    plusTard(0.9, () => { etat.portesOuvertes.add('sortie'); son.jouer('grince'); cam.secouer(0.3); });
   }
   function majArtefact(dt) {
     const a = artefact; if (!a || a.pris) return; a.t += dt;
@@ -390,30 +422,52 @@
     if (Math.abs(h.x - a.x) < 80 && h.y - HH < a.y + 30 && h.y > a.y - 40 && a.t > 0.6) {
       a.pris = true; etat.artefacts++; son.jouer('artefact'); cam.secouer(0.15);
       part.emettre('etincelle', a.x, a.y, 26, { vitesse: 420, vie: 0.6, couleur: '#cfe0ff', gravite: 0 });
-      banniere = { texte: 'Artefact trouvé · ' + C.artefact.nom, t: 0 };
-      h.m.expression('joie'); plusTard(1.4, () => h.m.expression('neutre'));
-      pense.dire(T('artefact'), { urgent: true });
+      msg.dire('Artefact trouvé', 3);
+      h.m.expression('joie'); plusTard(0.5, () => pense.dire(T('artefact'), { expression: 'joie', apres: () => h.m.expression('neutre') }));
       J2D.message({ cadeau: 'artefact', nom: C.artefact.nom });
     }
   }
   function porteProche() { return C.portes.find(p => p.region === region && Math.abs(h.x - p.x) < 140); }
+  function zombie() { return ennemis.find(e => e.type === 'zombie'); }
+  function cercueilProche() { const z = zombie(); return region === 'principal' && z && z.etat === 'dormant' && Math.abs(h.x - C.cercueil.x) < 380; }
   function agir() {
+    if (cercueilProche()) { examinerCercueil(); return; }
     const p = porteProche();
     if (p) {
       const verrou = (p.verrou === 'zombie' && !etat.zombieFini) || (p.verrou === 'bouclier' && !etat.portesOuvertes.has('sortie'));
-      if (verrou) { pense.dire(T(p.verrou === 'zombie' ? 'porteVerrou' : 'sortieVerrou'), { urgent: true }); return; }
+      if (verrou) {
+        son.jouer('toc');
+        if (p.verrou === 'bouclier' && !pense.deja.has('porteBloquee')) pense.dire(T('porteBloquee'), { une: 'porteBloquee', expression: 'neutre' });
+        else msg.dire(T('verrou'));
+        return;
+      }
       etat.portesOuvertes.add(p.id); son.jouer('grince');
       if (p.fin) { terminer(); return; }
-      const dest = p.vers; allerA(dest.x, dest.region, () => { if (dest.region === 'alcove') pense.dire(T('alcove'), { une: 'alcove' }); etat.portesOuvertes.add(dest.region === 'alcove' ? 'retour' : 'alcove'); });
+      const dest = p.vers; allerA(dest.x, dest.region, () => { etat.portesOuvertes.add(dest.region === 'alcove' ? 'retour' : 'alcove'); });
       return;
     }
     if (region === 'alcove' && !etat.coffre.ouvert && Math.abs(h.x - C.coffre.x) < 190) { ouvrirCoffre(); return; }
   }
+  // Cacasouille s'approche, pose la main sur le cercueil… puis le zombie sort
+  function examinerCercueil() {
+    const z = zombie(); z.etat = 'examen'; h.etat = 'cine'; h.repos = 0;
+    const cote = h.x >= C.cercueil.x ? 1 : -1, x = C.cercueil.x + cote * 150;
+    h.auto = { x, f: () => {
+      h.regard = -cote; h.m.tourner('profil', -cote); clip('repos', {}, 0.1);
+      plusTard(0.25, () => { clip('tir', { charge: 0, lache: -1 }, 0.25); h.m.parametres({ charge: 0 }); });   // elle tend la main
+      plusTard(0.6, () => { son.jouer('toc'); etat.cercueilSecoue = 0.3; part.emettre('poussiere', C.cercueil.x + cote * 60, MO.sol - 230, 6, { vitesse: 90, vie: 0.8, taille: 10, couleur: '#7d7262', gravite: 40 }); });
+      plusTard(0.85, () => pense.dire(T('cercueil'), { expression: 'surprise', apres: () => {
+        clip('repos', {}, 0.15); h.m.expression('surprise');
+        plusTard(0.2, () => { h.vx = cote * 380; h.vy = -260; h.auSol = false; });   // elle recule d'un bond
+        plusTard(0.35, () => { z.etat = 'reveil'; z.t = 0; etat.cercueilSecoue = 1.1; son.jouer('grogne'); cam.secouer(0.3); });
+      } }));
+    } };
+  }
   function ouvrirCoffre() {
     etat.coffre.ouvert = true; etat.coffre.t = 0; son.jouer('grince'); plusTard(0.45, () => son.jouer('tresor'));
     h.m.tourner('face'); h.repos = 0; clip('ramasse', {}, 0.1); h.etat = 'cine'; h.t = 0;
-    plusTard(1.5, () => { h.lancePierre = true; document.getElementById('jeu').style.cursor = 'crosshair'; h.etat = 'libre'; clip('joie', {}, 0.1); h.m.expression('joie'); pense.dire(T('lancePierre'), { urgent: true, duree: 5 }); aide = 9;
-      plusTard(1.6, () => { h.m.expression('neutre'); if (h.clip === 'joie') clip('repos', {}, 0.2); }); });
+    plusTard(1.5, () => { h.lancePierre = true; document.getElementById('jeu').style.cursor = 'crosshair'; h.etat = 'libre'; clip('joie', {}, 0.1); h.m.expression('joie');
+      pense.dire(T('lancePierre'), { expression: 'joie', apres: () => { h.m.expression('neutre'); if (h.clip === 'joie') clip('repos', {}, 0.2); aide = 10; } }); });
   }
   function allerA(x, reg, apres) {
     fondu = { a: fondu.a, cible: 1, vitesse: 3, apres: () => {
@@ -423,23 +477,31 @@
     } };
   }
   function terminer() {
-    pense.dire(T('fin'), { urgent: true });
     fondu = { a: fondu.a, cible: 1, vitesse: 0.8, apres: () => { fin = { t: 0 }; J2D.message({ cadeau: 'fin' }); } };
   }
 
   // ------------------------------------------------------------ mise à jour générale
   function maj(dt) {
-    temps += dt; if (aide > 0) aide -= dt;
-    for (const m of minuteries.splice(0)) { m.t -= dt; if (m.t <= 0) m.f(); else minuteries.push(m); }
-    if (E.appuye('aide')) aide = aide > 0 ? 0 : 999;
+    temps += dt;
+    if (E.appuye('pause') && !fin && !(intro && !intro.fini)) { menu.ouvrir(); B.enPause = true; return; }
+    // une pensée à l'écran : tout se fige (on la lit, puis E, Espace ou clic pour continuer)
+    gel = pense.active || !!(intro && !intro.fini);
+    if (intro && !intro.fini) intro.maj(dt, E);
+    else pense.maj(dt, E);
+    if (intro && intro.fini && !intro.suite) { intro.suite = true; plusTard(0.5, () => pense.dire(T('debut'), { expression: 'neutre', apres: () => { if (REG.aide) aide = 12; } })); }
+    if (!gel) {
+      if (aide > 0) aide -= dt;
+      for (const m of minuteries.splice(0)) { m.t -= dt; if (m.t <= 0) m.f(); else minuteries.push(m); }
+    }
+    if (E.appuye('aide')) { aide = aide > 0 ? 0 : 999; }
     if (E.appuye('son')) son.basculer();
     if (fin) { fin.t += dt; if (E.appuye('rejouer')) location.reload(); }
-    majHeroine(dt); majEnnemis(dt); majCailloux(dt); majArtefact(dt); part.maj(dt); pense.maj(dt);
+    majHeroine(dt); majEnnemis(dt); if (!gel) { majCailloux(dt); majArtefact(dt); } part.maj(dt); msg.maj(dt);
+    if (coupVie) { coupVie.t += dt; if (coupVie.t > 0.7) coupVie = null; }
     if (etat.cercueilSecoue > 0) etat.cercueilSecoue -= dt;
     if (etat.coffre.ouvert) etat.coffre.t += dt;
     if (etat.bouclier) etat.bouclierT += dt;
     if (etat.portesOuvertes.has('sortie')) etat.sortieOuverte = Math.min(1, etat.sortieOuverte + dt * 1.5);
-    if (banniere) { banniere.t += dt; if (banniere.t > 3) banniere = null; }
     // fondu
     if (fondu.cible !== fondu.a) { fondu.a = fondu.cible > fondu.a ? Math.min(1, fondu.a + dt * fondu.vitesse) : Math.max(0, fondu.a - dt * fondu.vitesse); if (fondu.a === 1 && fondu.apres) { const f = fondu.apres; fondu.apres = null; f(); if (!fin) { fondu.cible = 0; fondu.vitesse = 2.5; } } }
     // caméra
@@ -451,7 +513,19 @@
 
   // ------------------------------------------------------------ dessin
   const vis = (x0, x1) => x1 >= cam.x - 60 && x0 <= cam.x + W + 60;
-  function motif(n, e, ox, oy) { const p = PAT[n]; p.setTransform(new DOMMatrix().translate(cam.sx(ox || 0), cam.sy(oy || 0)).scale(e)); return p; }
+  // motifs pré-réduits à leur échelle (et pré-assombris) une fois pour toutes : le dessin ne fait plus que les décaler
+  const MOTIFS = {};
+  function motifPret(n, e, sombre) {
+    const cle = n + '|' + e + '|' + (sombre || 0); if (MOTIFS[cle]) return MOTIFS[cle];
+    const im = IMG[n], c = document.createElement('canvas'); c.width = Math.max(1, Math.round(im.width * e)); c.height = Math.max(1, Math.round(im.height * e));
+    const g = c.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(im, 0, 0, c.width, c.height);
+    if (sombre) { g.fillStyle = sombre; g.fillRect(0, 0, c.width, c.height); }
+    return (MOTIFS[cle] = ctx.createPattern(c, n.startsWith('sol p') || n.startsWith('sol d') ? 'repeat-x' : 'repeat'));
+  }
+  const MAT = new DOMMatrix();
+  function motif(n, e, ox, oy, sombre) {
+    const p = motifPret(n, e, sombre); MAT.e = Math.round(cam.sx(ox || 0)); MAT.f = Math.round(cam.sy(oy || 0)); p.setTransform(MAT); return p;
+  }
   function image(n, x, y, e, o) {   // x centre, y bas (o.centre : y centre)
     o = o || {}; const im = IMG[n]; const w = im.width * e, hh = im.height * e;
     const X = cam.sx(x) - w / 2, Y = o.centre ? cam.sy(y) - hh / 2 : cam.sy(y) - hh;
@@ -463,8 +537,7 @@
     const Rg = MO.regions[region];
     ctx.fillStyle = '#07060b'; ctx.fillRect(0, 0, W, H);
     // plafond
-    ctx.fillStyle = motif('sol gravier', 0.7); ctx.fillRect(0, 0, W, cam.sy(MO.plafond));
-    ctx.fillStyle = 'rgba(8,6,12,0.62)'; ctx.fillRect(0, 0, W, cam.sy(MO.plafond));
+    ctx.fillStyle = motif('sol gravier', 0.7, 0, 0, 'rgba(8,6,12,0.62)'); ctx.fillRect(0, 0, W, cam.sy(MO.plafond));
     // murs du fond, salle par salle
     for (const s of MO.salles) {
       if (!vis(s.x0, s.x1)) continue;
@@ -541,7 +614,7 @@
     };
     const maconnerie = (pts) => {
       ctx.save(); ctx.beginPath(); pts.forEach(([x, y], i) => i ? ctx.lineTo(cam.sx(x), cam.sy(y)) : ctx.moveTo(cam.sx(x), cam.sy(y))); ctx.closePath();
-      ctx.fillStyle = motif('mur pierre', 0.5, 0, 0); ctx.fill(); ctx.fillStyle = 'rgba(5,4,8,0.72)'; ctx.fill(); ctx.restore();
+      ctx.fillStyle = motif('mur pierre', 0.5, 0, 0, 'rgba(5,4,8,0.72)'); ctx.fill(); ctx.restore();
     };
     // une seule maçonnerie : sol bas, profil de l'escalier, palier et couloirs
     const E0 = MO.escalier, n = E0.marches, tw = (E0.x1 - E0.x0) / n, rh = (MO.solBas - MO.sol) / n;
@@ -589,7 +662,7 @@
         // dessous du couvercle (visible quand il bascule) puis sa face avant tant qu'elle nous regarde
         const hs = D * Math.sin(ang), hf = lh * Math.cos(ang);
         if (hs > 1) {   // le creux du couvercle, éclairé par le bas
-          ctx.save(); ctx.translate(xc, yh); ctx.scale(1, -1); ctx.filter = 'brightness(0.55) sepia(0.35)'; ctx.drawImage(lid, -lw / 2, 0, lw, hs); ctx.filter = 'none';
+          ctx.save(); ctx.translate(xc, yh); ctx.scale(1, -1); ctx.drawImage(IMG['coffre couvercle dessous'], -lw / 2, 0, lw, hs);
           ctx.globalCompositeOperation = 'lighter'; const gc = ctx.createLinearGradient(0, 0, 0, hs); gc.addColorStop(0, 'rgba(255,190,110,0.35)'); gc.addColorStop(1, 'rgba(255,190,110,0)'); ctx.fillStyle = gc; ctx.fillRect(-lw / 2 + 6, 0, lw - 12, hs); ctx.restore();
         }
         if (hf > 1) ctx.drawImage(lid, xc - lw / 2, yh - hs - hf, lw, hf);
@@ -607,25 +680,32 @@
     for (const s of solides) if (!s.invisible && vis(s.x0 - 50, s.x1 + 50)) image(s.img, s.x, s.bas, s.e);
   }
   let CHEST_TOP = 0;
+  const TEINTE = document.createElement('canvas'); TEINTE.width = 820; TEINTE.height = 700; const TEINTE_G = TEINTE.getContext('2d');
   function dessinerActeurs() {
     const ombre = (x, y, r) => { ctx.fillStyle = 'rgba(0,0,0,0.38)'; ctx.beginPath(); ctx.ellipse(cam.sx(x), cam.sy(y) + 2, r, r * 0.18, 0, 0, 7); ctx.fill(); };
-    const pantin = (e, x, y, base, filtre) => {
-      if (filtre) ctx.filter = filtre;
-      e.m.dessiner(ctx, cam.sx(x), cam.sy(y), e.ech, { base: base || [1, 0, 0, 1, 0, 0], opacite: e.alpha });
-      ctx.setTransform(1, 0, 0, 1, 0, 0); if (filtre) ctx.filter = 'none';
+    const pantin = (e, x, y, base, teinte) => {
+      base = base || [1, 0, 0, 1, 0, 0];
+      if (!teinte) { e.m.dessiner(ctx, cam.sx(x), cam.sy(y), e.ech, { base, opacite: e.alpha }); ctx.setTransform(1, 0, 0, 1, 0, 0); return; }
+      // teinte : on dessine le pantin sur une petite toile, on la colore, puis on la pose (bien plus léger qu'un filtre)
+      const sx = cam.sx(x), sy = cam.sy(y), ox = Math.round(sx - TEINTE.width / 2), oy = Math.round(sy - TEINTE.height + 90);
+      const g = TEINTE_G; g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; g.clearRect(0, 0, TEINTE.width, TEINTE.height);
+      e.m.dessiner(g, sx, sy, e.ech, { base: [base[0], base[1], base[2], base[3], base[4] - ox, base[5] - oy], opacite: e.alpha });
+      g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.globalCompositeOperation = 'source-atop'; g.fillStyle = teinte; g.fillRect(0, 0, TEINTE.width, TEINTE.height); g.globalCompositeOperation = 'source-over';
+      ctx.drawImage(TEINTE, ox, oy);
     };
+    const BLANC = 'rgba(255,246,232,0.7)';
     if (region === 'principal') {
       const z = ennemis.find(e => e.type === 'zombie');
-      if (z && z.etat !== 'dormant' && z.etat !== 'reveil' && z.etat !== 'fini') {
+      if (z && !['dormant', 'examen', 'reveil', 'fini'].includes(z.etat)) {
         const p = z.prof || 0; ombre(z.x, z.y, 70 * (1 - p * 0.3));
         const k = 1 - 0.16 * p, sx = cam.sx(z.x), sy = cam.sy(z.y - 58 * p);
         const base = [k, 0, 0, k, sx - sx * k, sy - sy * k];
-        pantin(z, z.x, z.y - 58 * p, base, z.flash > 0 ? 'brightness(2.6) saturate(0.3)' : (p > 0.05 ? `brightness(${1 - 0.55 * p})` : null));
+        pantin(z, z.x, z.y - 58 * p, base, z.flash > 0 ? BLANC : (p > 0.05 ? `rgba(0,0,0,${(0.55 * p).toFixed(3)})` : null));
       }
       for (const e of ennemis) if (e.type === 'rat' && e.etat !== 'fini' && vis(e.x - 200, e.x + 200)) {
         ombre(e.x, e.y, 60 * C.tailles.rat / 105); const a = Math.atan(pente(e.x)), sx = cam.sx(e.x), sy = cam.sy(e.y);
         let base = mat.rot(sx, sy, a); if (e.etat === 'mort') base = mat.rot(sx, sy - 40, Math.PI * Math.min(1, e.t * 3));
-        pantin(e, e.x, e.y, base, e.flash > 0 ? 'brightness(2.6)' : null);
+        pantin(e, e.x, e.y, base, e.flash > 0 ? BLANC : null);
       }
     }
     // artefact
@@ -644,7 +724,7 @@
       const sx = cam.sx(e.x), sy = cam.sy(e.y); let base = [1, 0, 0, 1, 0, 0];
       if (e.tremble) base = [1, 0, 0, 1, e.tremble, 0];
       if (e.etat === 'dort') base = mat.rot(sx, sy, Math.PI); else if (e.etat === 'reveil') base = mat.rot(sx, sy, e.rot || 0);
-      pantin(e, e.x, e.y, base, e.flash > 0 ? 'brightness(2.6)' : (e.etat === 'annonce' ? `brightness(${1.5 + 0.5 * Math.sin(temps * 30)})` : null));
+      pantin(e, e.x, e.y, base, e.flash > 0 ? BLANC : (e.etat === 'annonce' ? `rgba(255,150,120,${(0.3 + 0.2 * Math.sin(temps * 30)).toFixed(3)})` : null));
     }
     // cailloux
     for (const c of cailloux) { image('caillou', c.x, c.y, 0.85, { centre: true, rot: c.rot }); ctx.save(); ctx.globalAlpha = 0.25; ctx.strokeStyle = '#ddd'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(cam.sx(c.x), cam.sy(c.y)); ctx.lineTo(cam.sx(c.x - c.vx * 0.035), cam.sy(c.y - c.vy * 0.035)); ctx.stroke(); ctx.restore(); }
@@ -705,7 +785,7 @@
     if (region === 'alcove' && etat.coffre.ouvert) lum.ajouter(cam.sx(C.coffre.x), cam.sy(CHEST_TOP - 60), 520, Math.max(0.5, 1 - etat.coffre.t / 4), 'rgba(255,210,140,0.22)');
     if (region === 'principal' && etat.sortieOuverte > 0) { const p = C.portes.find(q => q.id === 'sortie'); lum.ajouter(cam.sx(p.x), cam.sy(p.sol - 300), 620 * etat.sortieOuverte, 0.9, 'rgba(255,200,130,0.18)'); }
     if (region === 'principal' && !etat.bouclier) lum.ajouter(cam.sx(C.cible.x), cam.sy(C.cible.y), 260, 0.5, 'rgba(140,170,255,0.12)');
-    lum.appliquer(ctx, region === 'alcove' ? R.obscurite * 0.85 : R.obscurite);
+    lum.appliquer(ctx, region === 'alcove' ? R.obscurite * 0.85 : R.obscurite, null, 0.55);
   }
   function flammes(dessin, plan) {   // positions écran des flammes visibles ; dessin = les dessiner tout de suite
     const fl = [];
@@ -723,56 +803,74 @@
   }
   function interface_() {
     ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0);
-    // vie : petites lunes
-    for (let i = 0; i < R.vie; i++) { const x = 60 + i * 52, y = 60, plein = i < h.vie;
-      ctx.fillStyle = plein ? '#efe6c8' : 'rgba(239,230,200,0.18)'; ctx.beginPath(); ctx.arc(x, y, 18, 0, 7); ctx.fill();
-      ctx.fillStyle = plein ? '#0b0a12' : 'rgba(11,10,18,0.6)'; ctx.beginPath(); ctx.arc(x + 8, y - 5, 16, 0, 7); ctx.fill(); }
-    // invite à agir
-    const p = porteProche(); let invite = null;
-    if (p) invite = [p.x, (p.sol || MO.sol) - 640]; else if (region === 'alcove' && !etat.coffre.ouvert && Math.abs(h.x - C.coffre.x) < 190) invite = [C.coffre.x, CHEST_TOP - 150];
-    if (invite && !fondu.apres && !fin) { const x = cam.sx(invite[0]), y = cam.sy(invite[1]) + Math.sin(temps * 4) * 6; ctx.fillStyle = 'rgba(12,10,20,0.75)'; ctx.strokeStyle = '#e6d6aa'; ctx.lineWidth = 2; ctx.beginPath(); ctx.roundRect(x - 34, y - 30, 68, 52, 10); ctx.fill(); ctx.stroke(); ctx.fillStyle = '#efe4cc'; ctx.font = 'bold 28px Georgia'; ctx.textAlign = 'center'; ctx.fillText('E', x, y + 8); }
-    // bannière d'artefact
-    if (banniere) { const a = Math.min(1, banniere.t * 3, (3 - banniere.t) * 2); ctx.globalAlpha = a; ctx.font = 'bold 34px Georgia'; ctx.textAlign = 'center'; ctx.fillStyle = 'rgba(12,10,20,0.75)'; const w = ctx.measureText(banniere.texte).width + 80; ctx.beginPath(); ctx.roundRect(W / 2 - w / 2, 70, w, 62, 30); ctx.fill(); ctx.fillStyle = '#dfe8ff'; ctx.fillText(banniere.texte, W / 2, 113); ctx.globalAlpha = 1; }
-    pense.dessiner(ctx);
-    // aide des touches
-    if (aide > 0) {
-      const l = ['← →  ou  Q D : marcher   ·   Maj : courir   ·   Espace : sauter', 'X  ou  clic gauche : frapper   ·   E  ou  ↑ : ouvrir, fouiller'];
-      if (h.lancePierre) l.push('Clic droit (ou C) : lance-pierre vers la souris (maintenir pour tendre)');
-      l.push('H : afficher ou cacher l’aide   ·   M : son   ·   Échap : pause');
-      ctx.globalAlpha = Math.min(1, aide); ctx.font = '22px Georgia'; ctx.textAlign = 'left'; ctx.fillStyle = 'rgba(10,8,16,0.6)'; ctx.beginPath(); ctx.roundRect(40, 104, 760, l.length * 32 + 24, 14); ctx.fill();
-      ctx.fillStyle = '#d9ccb0'; l.forEach((s, i) => ctx.fillText(s, 60, 140 + i * 32)); ctx.globalAlpha = 1;
+    const libre = !fondu.apres && !fin && !gel && h.etat !== 'cine';
+    // vies : les lunes de Cacasouille
+    if (!fin) UI.vies(ctx, Math.max(0, h.vie), R.vie, 'lune', temps, coupVie);
+    // icône E au-dessus de ce qu'on peut ouvrir ou examiner
+    let cible = null, cle = null;
+    if (libre) {
+      const p = porteProche();
+      if (cercueilProche()) { cible = [C.cercueil.x, MO.sol - 600]; cle = 'cercueil'; }
+      else if (p) { cible = [p.x, (p.sol || MO.sol) - 660]; cle = p.id; }
+      else if (region === 'alcove' && !etat.coffre.ouvert && Math.abs(h.x - C.coffre.x) < 190) { cible = [C.coffre.x, CHEST_TOP - 170]; cle = 'coffre'; }
     }
+    if (cle !== invite.cle) invite = { cle, t0: temps };
+    if (cible) UI.iconeAgir(ctx, cam.sx(cible[0]), cam.sy(cible[1]), temps, Math.min(1, (temps - invite.t0) / 0.35));
+    msg.dessiner(ctx);
+    // aide des touches (en haut à droite, sur un parchemin)
+    if (aide > 0 && !fin && !menu.ouvert) {
+      const L = TOUCHES.filter(l => !l.lancePierre || h.lancePierre), P = UI.IMG['fond parchemin'];
+      const w = 780, hh = 120 + L.length * 64, x = W - w - 30, y = 24 + (1 - Math.min(1, aide * 2)) * -40;
+      ctx.globalAlpha = Math.min(1, aide * 2); ctx.drawImage(P, x, y, w, hh);
+      L.forEach((l, i) => {
+        const yy = y + 92 + i * 64; let xx = x + 92;
+        for (const k of l.touches) { const lw = UI.touche(ctx, k, xx, yy, 60) || 60; xx += lw / 2 + 36 + (lw > 60 ? lw / 2 - 30 : 0); }
+        UI.texte(ctx, l.action, x + 310, yy + 13, { taille: 36, align: 'left' });
+      });
+      ctx.globalAlpha = 1;
+    }
+    pense.dessiner(ctx);
+    if (intro) intro.dessiner(ctx);
     // fondu
     if (fondu.a > 0) { ctx.fillStyle = `rgba(0,0,0,${fondu.a})`; ctx.fillRect(0, 0, W, H); }
     if (fin) {
-      const a = Math.min(1, fin.t / 0.8); ctx.globalAlpha = a; ctx.textAlign = 'center'; ctx.fillStyle = '#efe4cc'; ctx.font = 'italic 64px Georgia'; ctx.fillText('Fin du test · niveau 2.2', W / 2, H / 2 - 60);
-      ctx.font = '30px Georgia'; ctx.fillStyle = '#cbbd9e'; const m = Math.floor(temps / 60), s = Math.floor(temps % 60);
-      ctx.fillText(`Temps : ${m} min ${String(s).padStart(2, '0')} s   ·   Ennemis vaincus : ${etat.vaincus} / ${C.ennemis.length}   ·   Artefacts : ${etat.artefacts} / 1`, W / 2, H / 2 + 20);
-      ctx.fillText('R : rejouer', W / 2, H / 2 + 90); ctx.globalAlpha = 1;
+      const m = Math.floor(temps / 60), s = Math.floor(temps % 60);
+      UI.carte(ctx, [
+        { t: 'Fin du niveau ' + C.titre.numero, taille: 76 },
+        { t: C.titre.nom, taille: 46, couleur: '#6b4a2c' },
+        { t: `Temps : ${m} min ${String(s).padStart(2, '0')} s`, taille: 38 },
+        { t: `Ennemis vaincus : ${etat.vaincus} sur ${C.ennemis.length}   ·   Artefacts : ${etat.artefacts} sur 1`, taille: 34 },
+        { t: 'R : rejouer', taille: 34, couleur: '#6b4a2c' },
+      ], Math.min(1, fin.t / 0.8), { largeur: 1150 });
     }
-    if (B.enPause) { ctx.fillStyle = 'rgba(0,0,0,0.55)'; ctx.fillRect(0, 0, W, H); ctx.fillStyle = '#efe4cc'; ctx.font = 'italic 64px Georgia'; ctx.textAlign = 'center'; ctx.fillText('Pause', W / 2, H / 2); ctx.font = '26px Georgia'; ctx.fillText('Échap pour reprendre', W / 2, H / 2 + 60); }
+    menu.dessiner(ctx);
     ctx.restore();
   }
   function dessiner() {
     ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
     dessinerFond(); dessinerMur(); dessinerSols(); dessinerObjets(); dessinerActeurs(); part.dessiner(ctx, cam); dessinerAvant();
-    lumieresEtFlammes(); J2D.vignette(ctx, 0.55); interface_();
+    lumieresEtFlammes(); interface_();
   }
 
   // ------------------------------------------------------------ lancement
   const B = J2D.boucle(maj, dessiner);
-  addEventListener('keydown', e => { if (e.code === 'Escape' && !fin) B.enPause = !B.enPause; });
+  B.pause = (dt) => { msg.maj(0); menu.maj(dt, E); };
   charger().then(() => {
-    construire(); document.getElementById('charge').remove();
+    construire();
+    pense = UI.pensees({ modele: MOD.Cacasouille, son });
+    menu = UI.menuPause({ son, touches: TOUCHES, reglages: REG, appliquer: appliquerReglages, recommencer: () => location.reload(), ferme: () => { B.enPause = false; } });
+    appliquerReglages();
+    document.getElementById('charge').remove();
     fondu = { a: 1, cible: 0, vitesse: 1.2, apres: null };
-    plusTard(0.9, () => pense.dire(T('debut')));
+    // le rouleau « Niveau 1 » se déroule, puis la première pensée
+    intro = UI.rouleau('Niveau ' + C.titre.numero, C.titre.nom, { son });
     B.lancer(); window.jeuPret = true;
   }).catch(err => { document.getElementById('charge').textContent = 'Erreur de chargement : ' + err.message; console.error(err); });
 
   // ------------------------------------------------------------ accès pour les tests automatiques
   window.jeu = {
     get etat() { return { region, x: Math.round(h.x), y: Math.round(h.y), vie: h.vie, etatH: h.etat, auSol: h.auSol, lancePierre: h.lancePierre, cam: [Math.round(cam.x), Math.round(cam.y)],
-      ennemis: ennemis.map(e => ({ type: e.type, etat: e.etat, x: Math.round(e.x), y: Math.round(e.y), vie: e.vie })), zombieFini: etat.zombieFini, bouclier: etat.bouclier, sortie: etat.portesOuvertes.has('sortie'), coffre: etat.coffre.ouvert, artefacts: etat.artefacts, fin: !!fin, pensee: pense.actuelle && pense.actuelle.texte }; },
+      ennemis: ennemis.map(e => ({ type: e.type, etat: e.etat, x: Math.round(e.x), y: Math.round(e.y), vie: e.vie })), zombieFini: etat.zombieFini, bouclier: etat.bouclier, sortie: etat.portesOuvertes.has('sortie'), coffre: etat.coffre.ouvert, artefacts: etat.artefacts, fin: !!fin, pensee: pense && pense.actuelle && pense.actuelle.texte, gel, intro: !!(intro && !intro.fini), menu: !!(menu && menu.ouvert), aide: aide > 0 }; },
     placer(x, reg) { region = reg || regionDe(x); h.x = x; h.y = solA(x); h.vy = 0; const Rg = MO.regions[region]; cam.placer(cl(x - W / 2, Rg.x0, Rg.x1 - W), region === 'alcove' ? Rg.y0 : cl(h.y - 880, Rg.y0, 560)); },
     pas(n) { for (let i = 0; i < (n || 1); i++) B.pas(); },
     dessiner, presse: E.presse, relache: E.relache,
@@ -781,5 +879,12 @@
     lancePierre() { h.lancePierre = true; },
     viser(x, y) { E.souris.x = x; E.souris.y = y; E.souris.vue = true; },
     ecran(x, y) { return [cam.sx(x), cam.sy(y)]; },
+    profil() {   // durée de chaque partie du dessin (ms), en forçant le rendu après chacune
+      const f = () => ctx.getImageData(0, 0, 1, 1), r = {}; f();
+      const parts = { fond: dessinerFond, mur: dessinerMur, sols: dessinerSols, objets: dessinerObjets, acteurs: dessinerActeurs, particules: () => part.dessiner(ctx, cam), avant: dessinerAvant, lumieres: lumieresEtFlammes, interface: interface_ };
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      for (const [n, fn] of Object.entries(parts)) { const t0 = performance.now(); fn(); f(); r[n] = Math.round((performance.now() - t0) * 10) / 10; }
+      return r;
+    },
   };
 })();

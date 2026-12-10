@@ -20,15 +20,16 @@
       canvas.style.width = (W * k) + 'px'; canvas.style.height = (H * k) + 'px';
     };
     addEventListener('resize', ajuste); ajuste();
-    return canvas.getContext('2d');
+    return canvas.getContext('2d', { alpha: false });
   }
 
   // ------------------------------------------------------------ touches (codes physiques : ZQSD sur AZERTY = WASD)
   const CARTE = {
     gauche: ['ArrowLeft', 'KeyA'], droite: ['ArrowRight', 'KeyD'], bas: ['ArrowDown', 'KeyS'],
     saut: ['Space'], courir: ['ShiftLeft', 'ShiftRight'],
-    frapper: ['KeyX', 'KeyJ', 'Souris0'], tirer: ['KeyC', 'KeyK', 'Souris2'],
+    frapper: ['KeyQ', 'KeyX', 'KeyJ', 'Souris0'], tirer: ['KeyC', 'KeyK', 'Souris2'],   // KeyQ = la touche A d'un clavier AZERTY
     agir: ['KeyE', 'ArrowUp', 'KeyW', 'Enter'], pause: ['Escape'], aide: ['KeyH'], son: ['KeyM'], rejouer: ['KeyR'],
+    haut: ['ArrowUp', 'KeyW'], valider: ['Enter', 'Space', 'KeyE'], clic: ['Souris0'],
   };
   const tenu = {}, front = {}, lache = {};
   let premierGeste = null;
@@ -54,29 +55,45 @@
   };
 
   // ------------------------------------------------------------ images
+  // version : ajoutée à chaque adresse (?v=…) pour que le navigateur ne garde pas une ancienne version en cache
+  const VERSION = (document.currentScript && new URL(document.currentScript.src).searchParams.get('v')) || '';
   function images(liste, base) {
     const out = {};
     return Promise.all(Object.entries(liste).map(([nom, fichier]) => new Promise((ok, ko) => {
       const im = new Image(); im.onload = () => { out[nom] = im; ok(); };
-      im.onerror = () => ko(new Error('image introuvable : ' + fichier)); im.src = base + encodeURI(fichier);
+      im.onerror = () => ko(new Error('image introuvable : ' + fichier));
+      const [chemin, q] = fichier.split('?');
+      im.src = base + encodeURI(chemin) + (q ? '?' + q : VERSION ? '?v=' + VERSION : '');
     }))).then(() => out);
+  }
+  /** Décode toutes les images et les envoie une fois à la carte graphique, pour qu'aucune ne fasse
+      ramer le jeu la première fois qu'elle apparaît (zombie qui sort, cercueil qui s'ouvre…) */
+  async function prechauffer(ctx, liste) {
+    await Promise.all(liste.map(im => (im.decode ? im.decode().catch(() => {}) : null)));
+    ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 0.01;
+    for (const im of liste) { try { ctx.drawImage(im, 0, 0, Math.min(64, im.width || 64), Math.min(64, im.height || 64)); ctx.drawImage(im, 0, 0); } catch (e) { /* image vide */ } }
+    ctx.restore(); ctx.fillStyle = '#000'; ctx.fillRect(0, 0, W, H);
   }
 
   // ------------------------------------------------------------ boucle fixe, avec gel d'impact (hit-stop)
+  // Chaque image avance exactement du temps écoulé (découpé en pas de 1/60 s au plus) : le mouvement
+  // reste régulier quelle que soit la fréquence de l'écran (60, 75, 120, 144 Hz).
   function boucle(maj, dessiner) {
-    const dt = 1 / 60; let prec = performance.now(), acc = 0;
-    const B = { dt, gel: 0, temps: 0, enPause: false, arret: false };
+    const dt = 1 / 60; let prec = performance.now();
+    const B = { dt, gel: 0, temps: 0, enPause: false, arret: false, pause: null };
     function tour(now) {
       if (B.arret) return;
-      acc += Math.min(0.1, (now - prec) / 1000); prec = now;
-      while (acc >= dt) { pas(); acc -= dt; }
+      const ecoule = Math.min(0.1, Math.max(0, (now - prec) / 1000)); prec = now;
+      if (ecoule > 0.001) { const n = Math.ceil(ecoule / dt - 1e-6); for (let i = 0; i < n; i++) pas(ecoule / n); }
       dessiner(); requestAnimationFrame(tour);
     }
-    function pas() {
-      if (!B.enPause) { if (B.gel > 0) B.gel -= dt; else { maj(dt); B.temps += dt; } }
+    function pas(d) {
+      d = d || dt;
+      if (!B.enPause) { if (B.gel > 0) B.gel -= d; else { maj(d); B.temps += d; } }
+      else if (B.pause) B.pause(d);
       entrees.fin();
     }
-    B.pas = pas; B.lancer = () => requestAnimationFrame(tour);
+    B.pas = pas; B.lancer = () => { prec = performance.now(); requestAnimationFrame(tour); };
     return B;
   }
 
@@ -99,27 +116,36 @@
   }
 
   // ------------------------------------------------------------ lumières : nuit à mi-résolution, trouée par les sources
+  // calculées à quart de résolution (lumières douces : aucune différence visible, quatre fois moins de calcul)
   function lumieres() {
-    const c = document.createElement('canvas'); c.width = W / 2; c.height = H / 2;
-    const g = c.getContext('2d'); const L = { liste: [] };
+    const Q = 4, w = W / Q, h = H / Q;
+    const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d');
+    const c2 = document.createElement('canvas'); c2.width = w; c2.height = h; const g2 = c2.getContext('2d');
+    const L = { liste: [] };
     L.debut = () => { L.liste.length = 0; };
     L.ajouter = (x, y, r, i, couleur) => { if (x + r < 0 || x - r > W || y + r < 0 || y - r > H) return; L.liste.push({ x, y, r, i, couleur }); };
-    L.appliquer = (ctx, obscurite, teinte) => {
-      g.globalCompositeOperation = 'source-over'; g.clearRect(0, 0, W / 2, H / 2);
-      g.fillStyle = teinte || 'rgba(6,5,14,1)'; g.globalAlpha = obscurite; g.fillRect(0, 0, W / 2, H / 2); g.globalAlpha = 1;
+    let vig = null;   // vignette (bords assombris) mêlée à la nuit : une seule image à poser sur l'écran
+    L.appliquer = (ctx, obscurite, teinte, vignette) => {
+      g.globalCompositeOperation = 'source-over'; g.clearRect(0, 0, w, h);
+      g.fillStyle = teinte || 'rgba(6,5,14,1)'; g.globalAlpha = obscurite; g.fillRect(0, 0, w, h); g.globalAlpha = 1;
       g.globalCompositeOperation = 'destination-out';
+      g2.clearRect(0, 0, w, h); let halos = false;
       for (const l of L.liste) {
-        const gr = g.createRadialGradient(l.x / 2, l.y / 2, 0, l.x / 2, l.y / 2, l.r / 2);
+        const x = l.x / Q, y = l.y / Q, r = l.r / Q;
+        const gr = g.createRadialGradient(x, y, 0, x, y, r / 2);
         gr.addColorStop(0, `rgba(0,0,0,${l.i})`); gr.addColorStop(0.45, `rgba(0,0,0,${l.i * 0.62})`); gr.addColorStop(1, 'rgba(0,0,0,0)');
-        g.fillStyle = gr; g.fillRect(l.x / 2 - l.r / 2, l.y / 2 - l.r / 2, l.r, l.r);
+        g.fillStyle = gr; g.fillRect(x - r / 2, y - r / 2, r, r);
+        if (l.couleur) {   // halo coloré, ajouté d'un seul coup ensuite
+          const rr = r * 0.42, gh = g2.createRadialGradient(x, y, 0, x, y, rr);
+          gh.addColorStop(0, l.couleur); gh.addColorStop(1, 'rgba(0,0,0,0)'); g2.globalCompositeOperation = 'lighter'; g2.fillStyle = gh; g2.fillRect(x - rr, y - rr, 2 * rr, 2 * rr); halos = true;
+        }
+      }
+      if (vignette) {
+        if (!vig) { vig = document.createElement('canvas'); vig.width = w; vig.height = h; const gv = vig.getContext('2d'); const gr = gv.createRadialGradient(w / 2, h / 2, h * 0.35, w / 2, h / 2, h); gr.addColorStop(0, 'rgba(0,0,0,0)'); gr.addColorStop(1, 'rgba(0,0,0,1)'); gv.fillStyle = gr; gv.fillRect(0, 0, w, h); }
+        g.globalCompositeOperation = 'source-over'; g.globalAlpha = vignette; g.drawImage(vig, 0, 0); g.globalAlpha = 1;
       }
       ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.imageSmoothingEnabled = true; ctx.drawImage(c, 0, 0, W, H);
-      // halos colorés (addition)
-      ctx.globalCompositeOperation = 'lighter';
-      for (const l of L.liste) if (l.couleur) {
-        const r = l.r * 0.42; const gr = ctx.createRadialGradient(l.x, l.y, 0, l.x, l.y, r);
-        gr.addColorStop(0, l.couleur); gr.addColorStop(1, 'rgba(0,0,0,0)'); ctx.fillStyle = gr; ctx.fillRect(l.x - r, l.y - r, 2 * r, 2 * r);
-      }
+      if (halos) { ctx.globalCompositeOperation = 'lighter'; ctx.drawImage(c2, 0, 0, W, H); }
       ctx.restore();
     };
     return L;
@@ -182,7 +208,7 @@
     const S = { ac: null, muet: false, maitre: null };
     S.init = () => {
       if (S.ac) return; try { S.ac = new AudioContext(); } catch (e) { return; }
-      S.maitre = S.ac.createGain(); S.maitre.gain.value = 0.55; S.maitre.connect(S.ac.destination);
+      S.maitre = S.ac.createGain(); S.maitre.gain.value = S.muet ? 0 : 0.55 * S.volume; S.maitre.connect(S.ac.destination);
       // ambiance : souffle grave et gouttes
       const n = S.ac.createBufferSource(), b = S.ac.createBuffer(1, S.ac.sampleRate * 4, S.ac.sampleRate), d = b.getChannelData(0);
       let l = 0; for (let i = 0; i < d.length; i++) { l = l * 0.995 + (Math.random() * 2 - 1) * 0.05; d[i] = l; }
@@ -219,9 +245,16 @@
       atterrit: () => bruit(0.08, 300, 1, 0.25, 'lowpass', 100),
       goutte: () => ton(1400 + Math.random() * 600, 600, 0.12, 0.04, 'sine'),
       pas: () => bruit(0.05, 500, 1, 0.08, 'lowpass', 200),
+      blip: () => ton(560 + Math.random() * 60, 520, 0.045, 0.045, 'triangle'),
+      page: () => bruit(0.32, 2400, 0.7, 0.16, 'bandpass', 700),
+      clic: () => ton(900, 700, 0.04, 0.06, 'triangle'),
+      toc: () => { bruit(0.07, 420, 2, 0.45, 'bandpass', 250); ton(190, 120, 0.08, 0.18, 'sine'); },
     };
     S.jouer = (nom) => { if (!S.ac || S.muet || !BANQUE[nom]) return; try { BANQUE[nom](); } catch (e) { /* silence */ } };
-    S.basculer = () => { S.muet = !S.muet; if (S.maitre) S.maitre.gain.value = S.muet ? 0 : 0.55; };
+    S.volume = 1;
+    const gain = () => (S.muet ? 0 : 0.55 * S.volume);
+    S.basculer = () => { S.muet = !S.muet; if (S.maitre) S.maitre.gain.value = gain(); };
+    S.reglerVolume = (v) => { S.volume = v; if (S.maitre) S.maitre.gain.value = gain(); };
     return S;
   }
 
@@ -268,5 +301,5 @@
     mul: (A, B) => [A[0] * B[0] + A[2] * B[1], A[1] * B[0] + A[3] * B[1], A[0] * B[2] + A[2] * B[3], A[1] * B[2] + A[3] * B[3], A[0] * B[4] + A[2] * B[5] + A[4], A[1] * B[4] + A[3] * B[5] + A[5]],
   };
 
-  window.J2D = { W, H, cl, lerp, ecran, entrees, images, boucle, camera, lumieres, vignette, flamme, particules, sons, pensees, couper, message, mat };
+  window.J2D = { W, H, cl, lerp, ecran, entrees, images, prechauffer, VERSION, boucle, camera, lumieres, vignette, flamme, particules, sons, pensees, couper, message, mat };
 })();

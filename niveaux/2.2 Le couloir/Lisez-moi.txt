@@ -1,27 +1,39 @@
-NIVEAU 2.2 · LE COULOIR · version de test v0.3 (jouabilité)
+NIVEAU 2.2 · LE COULOIR · version de test v0.4 (jouabilité + interface parchemin)
 Cadeau de Noël interactif · Whippin World
 
 Ouvrir index.html (ou, dans la copie hors ligne, « Jouer au niveau 2.2.html »).
 En ligne : https://louenngiret-ctrl.github.io/cadeau-de-no-l-2026/niveaux/2.2%20Le%20couloir/index.html
+Si la page en ligne montre encore l'ancienne version : Ctrl + F5.
 
 TOUCHES
-  ← →  ou  Q D        marcher          Maj           courir
+  Q D  ou  ← →        marcher          Maj           courir
   Espace              sauter (plus haut en gardant appuyé)
-  X  ou  clic gauche  coup de poing (deux appuis rapides : un-deux)
+  A, X  ou  clic      coup de poing (deux appuis rapides : un-deux)
   clic droit  ou  C   lance-pierre (après le coffre) : la pierre part vers la souris ;
-                      maintenir pour tendre, relâcher pour tirer (des pointillés montrent la trajectoire)
-  E  ou  ↑            ouvrir une porte, ouvrir le coffre
-  H aide · M son · Échap pause · R rejouer (à la fin)
+                      maintenir pour tendre, relâcher pour tirer
+  E  ou  ↑            ouvrir, examiner ; pendant une pensée : continuer (aussi Espace ou clic)
+  Échap               pause : Reprendre, Réglages (volume, aide, plein écran), Touches, Recommencer
+  H aide · M son · R rejouer (à la fin)
 
-LE PARCOURS (de droite à gauche) · v0.3 du 10 déc., d'après les retours de Louenn
-  1. Long couloir : un rat peu après le départ, une seule caisse à sauter.
-  2. Le cercueil s'ouvre, le zombie sort. Vaincu (6 coups), il laisse tomber l'artefact « secondaire n°1 ».
-  3. Porte de l'alcôve (ouverte après le zombie) : la salle aux tableaux, le coffre, le lance-pierre.
-  4. Long couloir presque vide : deux chauves-souris, une seule éveillée à la fois. Avant de piquer,
-     elle crie et rougit ; on s'écarte, on la cogne ou on la vise. Réglages : contenu.js, reglages.chauve.
-  5. Grand pilier, palier, long escalier : viser le bouclier au lance-pierre pour ouvrir la porte du bas.
+L'INTERFACE (thème parchemin, police de Louenn)
+  - Rouleau « Niveau 1 · Le couloir » qui se déroule à l'entrée.
+  - Vies : 5 lunes en haut à gauche.
+  - Pensées : cadre orné en bas, visage de Cacasouille qui parle, texte lettre par lettre.
+    Pendant une pensée tout s'arrête : elle ne bouge pas, les ennemis n'attaquent pas.
+  - Icône E au-dessus de ce qu'on peut ouvrir ou examiner.
+
+LE PARCOURS (de droite à gauche)
+  1. Long couloir : un rat, une seule caisse à sauter.
+  2. Le cercueil : E pour l'examiner. Cacasouille pose la main dessus (« Un cercueil ? »),
+     recule, le zombie sort (« Un zombie ! »). Vaincu (6 coups), il laisse l'artefact (« Voilà le premier artefact ! »).
+  3. Porte de l'alcôve : les tableaux, le coffre, le lance-pierre (« Ce lance-pierre pourra être utile. »).
+  4. Long couloir presque vide : deux chauves-souris, une seule éveillée à la fois.
+  5. Palier, long escalier, porte du bas bloquée (« La porte ne s'ouvre pas… ») :
+     viser le bouclier au lance-pierre pour l'ouvrir.
 
 FICHIERS
-  contenu.js   tout ce qui se règle sans toucher au code : textes, positions, ennemis, vitesses, difficulté
+  contenu.js   tout ce qui se règle sans toucher au code : textes des pensées, positions, ennemis, difficulté
   niveau.js    le code du niveau
-  ../../commun/jeu2d.js et clips.js   la boîte à outils et les animations communes à tous les niveaux 2D
+  ../../commun/interface.js           l'interface parchemin (commune à tous les niveaux 2D)
+  ../../commun/jeu2d.js et clips.js   la boîte à outils et les animations communes
+  ../../assets/Interface parchemin/   le kit d'interface (images et police)

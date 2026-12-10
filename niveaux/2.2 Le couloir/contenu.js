@@ -6,7 +6,8 @@
    Le niveau se parcourt de droite à gauche (départ à droite).
    ===================================================================== */
 const CONTENU = {
-  id: '2.2', nom: 'Le couloir', version: 'v0.3 test (jouabilité)',
+  id: '2.2', nom: 'Le couloir', version: 'v0.4 test (jouabilité + interface)',
+  titre: { numero: 1, nom: 'Le couloir' },   // rouleau « Niveau 1 » à l'entrée (niveau 1 de Cacasouille)
   kit: 'Sous-sols de Chad City',
 
   // ------------------------------------------------------------ réglages de jeu (difficulté gentille)
@@ -135,34 +136,21 @@ const CONTENU = {
   ],
   tailles: { 'chauve-souris': 58, rat: 70, zombie: 350 },
 
-  // ------------------------------------------------------------ textes (bulles de pensée en bas de l'écran)
+  // ------------------------------------------------------------ pensées (cadre en bas de l'écran, visage qui parle, textes de Louenn)
+  // Pendant une pensée, le jeu attend : Cacasouille ne bouge pas, les ennemis n'attaquent pas. E, Espace ou clic pour continuer.
   textes: {
-    debut: 'Les sous-sols de Chad City… Ça sent la cave et les vieux secrets.',
-    chauves: 'Une chauve-souris ! Quand elle crie, elle va piquer : je m’écarte, je la cogne… ou je la vise.',
-    cercueil: 'Un cercueil debout… J’ai un très mauvais pressentiment.',
-    zombie: 'Il bouge !',
-    porteVerrou: 'Pas tant que ce monsieur me regarde comme ça.',
-    zombieKO: 'Il a laissé tomber quelque chose…',
-    artefact: 'Un artefact ! Il brille comme la lune.',
-    alcove: 'Une petite salle cachée… et tous ces tableaux.',
-    cheval: '… Pourquoi ce cheval a un téléphone ?',
-    reine: 'Une reine… Elle me dit quelque chose.',
-    coffreFerme: 'Un coffre. Croisons les doigts.',
-    lancePierre: 'Un lance-pierre ! Je vise avec la souris : clic droit maintenu pour tendre, relâché pour tirer.',
-    escalier: 'Un escalier… et une porte, tout en bas.',
-    bouclier: 'Ce bouclier sur le mur… on dirait un mécanisme. Trop haut pour mon poing.',
-    sansArme: 'Il me faudrait de quoi tirer de loin. Le coffre de l’alcôve, peut-être ?',
-    sortieVerrou: 'Fermée. Ça doit s’ouvrir avec ce bouclier, là-haut.',
-    porteOuverte: 'Clac ! La porte s’ouvre.',
-    fin: 'Plus bas… toujours plus bas.',
-    perdu: 'Aïe… On recommence.',
+    debut: 'Voilà donc à quoi ressemble le monde souterrain de l’ancienne capitale…',
+    cercueil: 'Un cercueil ?',                         // quand elle touche le cercueil, avant qu'il s'ouvre
+    zombie: 'Un zombie !',                             // quand le zombie sort
+    lancePierre: 'Ce lance-pierre pourra être utile.', // quand elle l'obtient
+    artefact: 'Voilà le premier artefact !',           // quand elle ramasse l'artefact du zombie
+    porteBloquee: 'La porte ne s’ouvre pas… Pourtant, la serrure est cassée… Il y a peut-être un mécanisme caché…',
+    // petits messages (onglet en haut de l'écran, le jeu continue)
+    verrou: 'Verrouillée',
+    perdu: 'On recommence…',
   },
-  // déclencheurs de pensées par position (une seule fois chacun)
+  // pensées déclenchées par la position (une seule fois chacune) ; si = condition
   declencheurs: [
-    { x: 8650, texte: 'cercueil' },
-    { x: 2350, texte: 'escalier' },
-    { x: 2200, texte: 'bouclier', sansArme: 'sansArme' },
-    { x: 17250, region: 'alcove', texte: 'cheval', distance: 150 },
-    { x: 16330, region: 'alcove', texte: 'reine', distance: 150 },
+    { x: 420, texte: 'porteBloquee', si: 'sortieFermee' },   // bloquée devant la porte, en bas de l'escalier
   ],
 };
