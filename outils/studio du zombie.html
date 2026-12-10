@@ -1,0 +1,11 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><title>zombie</title></head><body style="margin:0;background:#3b3731">
+<canvas id="c" width="2400" height="1100"></canvas>
+<script src="../moteur/marionnette.js"></script><script src="../commun/clips.js"></script>
+<script src="../marionnettes/zombie/paquet leger.js"></script>
+<script>(async()=>{
+const m0=await Marionnette.charger(MARIONNETTES['Zombie']);const ctx=document.getElementById('c').getContext('2d');
+ctx.fillStyle='#6f665a';ctx.fillRect(0,0,2400,1100);
+const L=[['face','repos',{},0],['face','z face',{},0.5],['profil','repos',{},0],['profil','z marche',{},0.3],['profil','z marche',{},0.8],['profil','z attaque',{},0.5],['profil','z touche',{},0.15]];
+L.forEach(([v,c,p,t],i)=>{const m=m0.creer({vue:v,regard:1});m.jouer(c,p,0);m.maj(t||0.001);if(t)for(let k=0;k<3;k++)m.maj(0.001);
+ const e=900/m.m.hauteur;m.dessiner(ctx,170+i*330,1050,e);ctx.setTransform(1,0,0,1,0,0);ctx.fillStyle='#fff';ctx.font='20px sans-serif';ctx.fillText(v+' '+c+' '+t,90+i*330,30);});
+window.ok=true;})();</script></body></html>

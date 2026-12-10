@@ -209,7 +209,7 @@
   }
   function boiteE(e) {
     if (e.type === 'chauve-souris') return { x0: e.x - 48, x1: e.x + 48, y0: e.y - 55, y1: e.y + 45 };
-    if (e.type === 'rat') { const d = e.dir; return { x0: Math.min(e.x - d * 80, e.x + d * 140), x1: Math.max(e.x - d * 80, e.x + d * 140), y0: e.y - 115, y1: e.y }; }
+    if (e.type === 'rat') { const d = e.dir, k = C.tailles.rat / 105; return { x0: Math.min(e.x - d * 80 * k, e.x + d * 140 * k), x1: Math.max(e.x - d * 80 * k, e.x + d * 140 * k), y0: e.y - 115 * k, y1: e.y }; }
     return { x0: e.x - 70, x1: e.x + 70, y0: e.y - 340, y1: e.y };
   }
   function frapperEnnemi(e, deg, d, px, py) {
@@ -291,7 +291,7 @@
   function majRat(e, dt, hb) {
     const m = e.m;
     if (e.etat === 'mort') { e.x += e.vx * dt; e.vx *= Math.max(0, 1 - 5 * dt); e.y = solA(e.x); e.alpha = Math.max(0, 1 - e.t / 0.9); if (e.t > 0.9) e.etat = 'fini'; return; }
-    if (e.etat === 'attend') { if (region === 'principal' && h.x < 1950) { e.retard = (e.retard || 0) - dt; if (e.retard <= 0) { e.etat = 'patrouille'; e.t = 0; e.dir = 1; } } return; }
+    if (e.etat === 'attend') { if (region === 'principal' && Math.abs(h.x - e.x) < (e.eveil || 800)) { e.retard = (e.retard || 0) - dt; if (e.retard <= 0) { e.etat = 'patrouille'; e.t = 0; e.dir = 1; } } return; }
     const dx = h.x - e.x, proche = Math.abs(dx) < 500 && Math.abs(h.y - e.y) < 220 && h.etat !== 'ko';
     let v = 0;
     if (e.etat === 'patrouille') { v = 130; if (e.x < e.zone[0] + 20) e.dir = 1; if (e.x > e.zone[1] - 20) e.dir = -1; if (proche) { e.etat = 'charge'; e.t = 0; son.jouer('rat'); } }
@@ -382,8 +382,6 @@
       return;
     }
     if (region === 'alcove' && !etat.coffre.ouvert && Math.abs(h.x - C.coffre.x) < 190) { ouvrirCoffre(); return; }
-    const passage = decor.find(d => d.id === 'passage sombre');
-    if (region === 'principal' && passage && Math.abs(h.x - passage.x) < 140) pense.dire(T('passage'), { urgent: true });
   }
   function ouvrirCoffre() {
     etat.coffre.ouvert = true; etat.coffre.t = 0; son.jouer('grince'); plusTard(0.45, () => son.jouer('tresor'));
@@ -422,7 +420,7 @@
     const Rg = MO.regions[region];
     if (cine) { cine.t += dt; cam.maj(dt, cine.x, cine.y, Rg, 3); if (cine.t > cine.duree) cine = null; }
     else if (region === 'alcove') cam.maj(dt, Rg.x0, Rg.y0, Rg, 6);
-    else { h.vise = lerp(h.vise || 0, h.regard * 260, cl(dt * 2.2, 0, 1)); cam.maj(dt, h.x + h.vise - W / 2, h.x < 1980 ? cl(h.y - 880, Rg.y0, 560) : Rg.y0, Rg, 5); }
+    else { h.vise = lerp(h.vise || 0, h.regard * 260, cl(dt * 2.2, 0, 1)); cam.maj(dt, h.x + h.vise - W / 2, h.x < MO.escalier.camera ? cl(h.y - 880, Rg.y0, 560) : Rg.y0, Rg, 5); }
   }
 
   // ------------------------------------------------------------ dessin
@@ -444,7 +442,7 @@
     // murs du fond, salle par salle
     for (const s of MO.salles) {
       if (!vis(s.x0, s.x1)) continue;
-      const bas = s.x1 <= 1900 ? MO.solBas - 92 : MO.sol - (s.sol ? 105 : 92);
+      const bas = s.basse ? MO.solBas - 92 : MO.sol - (s.sol ? 105 : 92);
       ctx.fillStyle = motif(s.mur, s.echelle, s.x0, MO.plafond);
       const x0 = cam.sx(s.x0), x1 = cam.sx(s.x1); ctx.fillRect(x0, cam.sy(MO.plafond), x1 - x0, cam.sy(bas) - cam.sy(MO.plafond));
       // ombres au pied et en haut du mur
@@ -472,8 +470,15 @@
   }
   function dessinerMur() {
     for (const d of decor) {
-      if (d.plan !== 'mur' || !vis(d.x - 300, d.x + 300)) continue;
-      if (d.img === 'banniere') { banniereMur(d); continue; }
+      if (d.plan !== 'mur') continue;
+      if (d.rangee) {   // image répétée bord à bord (frise au pied du mur)
+        if (!vis(d.x0, d.x1) || (d.x0 >= MO.regions.alcove.x0) !== (region === 'alcove')) continue;
+        const im = IMG[d.img], w = im.width * d.e, hh = im.height * d.e;
+        ctx.save(); ctx.beginPath(); ctx.rect(cam.sx(d.x0), 0, cam.sx(d.x1) - cam.sx(d.x0), H); ctx.clip();
+        for (let x = d.x0; x < d.x1; x += w - 2) if (vis(x, x + w)) ctx.drawImage(im, cam.sx(x), cam.sy(d.bas) - hh, w, hh);
+        ctx.restore(); continue;
+      }
+      if (!vis(d.x - 300, d.x + 300)) continue;
       if (d.bas) image(d.img, d.x, d.bas, d.e); else image(d.img, d.x, d.y, d.e, { centre: true });
       if (d.texte) { ctx.save(); ctx.font = 'bold 21px Georgia, serif'; ctx.textAlign = 'center'; ctx.fillStyle = 'rgba(0,0,0,0.7)'; ctx.fillText(d.texte, cam.sx(d.x) + 1, cam.sy(d.y) + 10); ctx.fillStyle = '#d8b66a'; ctx.fillText(d.texte, cam.sx(d.x), cam.sy(d.y) + 8); ctx.restore(); }
     }
@@ -498,18 +503,9 @@
       if (!etat.bouclier) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.18 + 0.12 * Math.sin(temps * 3); ctx.strokeStyle = '#a9c8ff'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(X + w / 2, Y + hh * 0.45, 13, 0.6, 5.7); ctx.stroke(); ctx.restore(); }
     }
   }
-  function banniereMur(d) {
-    const x = cam.sx(d.x), y = cam.sy(d.y) - 170, w = 150, hh = 340, f = Math.sin(temps * 1.3) * 4;
-    ctx.save(); ctx.fillStyle = '#3a2416'; ctx.fillRect(x - w / 2 - 14, y - 10, w + 28, 14);
-    const g = ctx.createLinearGradient(x - w / 2, 0, x + w / 2, 0); g.addColorStop(0, '#1f1430'); g.addColorStop(0.5, '#3a2656'); g.addColorStop(1, '#1a1128');
-    ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(x - w / 2, y); ctx.lineTo(x + w / 2, y); ctx.lineTo(x + w / 2 + f, y + hh); ctx.lineTo(x + f, y + hh - 50); ctx.lineTo(x - w / 2 + f, y + hh); ctx.closePath(); ctx.fill();
-    ctx.strokeStyle = '#b08a2e'; ctx.lineWidth = 3; ctx.stroke();
-    ctx.fillStyle = '#d9c38a'; ctx.beginPath(); ctx.arc(x + f * 0.5, y + 130, 34, 0, 7); ctx.fill(); ctx.fillStyle = '#2d1e44'; ctx.beginPath(); ctx.arc(x + 14 + f * 0.5, y + 120, 30, 0, 7); ctx.fill();
-    ctx.restore();
-  }
   function dessinerSols() {
     if (region === 'alcove') {
-      const s = MO.salles[3]; const y = MO.sol - 110; ctx.fillStyle = motif('sol dalle', 0.8, 0, y); ctx.fillRect(cam.sx(s.x0), cam.sy(y), cam.sx(s.x1) - cam.sx(s.x0), 254);
+      const s = MO.salles.find(q => q.x0 >= MO.regions.alcove.x0); const y = MO.sol - 110; ctx.fillStyle = motif('sol dalle', 0.8, 0, y); ctx.fillRect(cam.sx(s.x0), cam.sy(y), cam.sx(s.x1) - cam.sx(s.x0), 254);
       ctx.fillStyle = '#0b0a0d'; ctx.fillRect(cam.sx(s.x0), cam.sy(y + 250), cam.sx(s.x1) - cam.sx(s.x0), H);
       return;
     }
@@ -525,9 +521,9 @@
     const E0 = MO.escalier, n = E0.marches, tw = (E0.x1 - E0.x0) / n, rh = (MO.solBas - MO.sol) / n;
     const pts = [[0, 1700], [0, MO.solBas + 79], [E0.x0, MO.solBas + 79]];
     for (let i = 0; i < n; i++) { const x0 = E0.x0 + i * tw, ys = MO.solBas - rh * (i + 1); pts.push([x0, ys + 79], [x0 + tw, ys + 79]); }
-    pts.push([8600, MO.sol + 79], [8600, 1700]);
+    const X1 = MO.regions.principal.x1; pts.push([X1, MO.sol + 79], [X1, 1700]);
     maconnerie(pts);
-    bande(1300, 8600, MO.sol); bande(0, E0.x0, MO.solBas);
+    bande(E0.x1, X1, MO.sol); bande(0, E0.x0, MO.solBas);
     if (vis(E0.x0, E0.x1)) {
       const im = IMG['sol pave'], sk = 0.9;
       for (let i = 0; i < n; i++) {
@@ -543,6 +539,7 @@
     for (const d of decor) {
       if (d.plan !== 'sol' || !vis(d.x - 300, d.x + 300)) continue;
       if (d.id === 'socle') continue;
+      if (d.fond) { const im = sombreNet(d.img, d.fond), w = IMG[d.img].width * d.e, hh = IMG[d.img].height * d.e; ctx.drawImage(im, cam.sx(d.x) - w / 2, cam.sy(solA(d.x) - 52) - hh, w, hh); continue; }
       image(d.img, d.x, solA(d.x) - 38, d.e, d.rot ? { rot: d.rot } : null);
     }
     flammes(true, 'sol');
@@ -550,16 +547,32 @@
     if (region === 'alcove') {
       const so = decor.find(d => d.id === 'socle'); const [, Ys, , hs] = image('socle', so.x, MO.sol - 30, so.e);
       const top = Ys + hs * 0.18 + cam.y - cam.oy, cx = C.coffre.x;
-      if (!etat.coffre.ouvert) image('coffre', cx, top + 6, 0.8);
-      else {
-        const u = Math.min(1, etat.coffre.t / 0.5), [Xb, Yb, wb] = image('coffre base', cx, top + 6, 0.8);
-        const lid = IMG['coffre couvercle'], lw = lid.width * 0.8, lh = lid.height * 0.8;
-        ctx.save(); ctx.translate(Xb + wb / 2, Yb + 4); ctx.scale(1, 1 - 0.75 * u); ctx.drawImage(lid, -lw / 2, -lh * (1 + 0.6 * u), lw, lh); ctx.restore();
+      const tc = etat.coffre.t;
+      if (!etat.coffre.ouvert || tc < 0.2) {   // fermé ; à l'ouverture il tressaute d'abord
+        const r = etat.coffre.ouvert ? Math.sin(tc * 60) * 0.025 * (1 - tc / 0.2) : 0;
+        image('coffre', cx, top + 6, 0.8, r ? { rot: r } : null);
+      } else {
+        const [Xb, Yb, wb] = image('coffre base', cx, top + 6, 0.8);
+        const lid = IMG['coffre couvercle'], lw = lid.width * 0.8, lh = lid.height * 0.8, D = lw * 0.36, xc = Xb + wb / 2, yh = Yb + 3;
+        // angle du couvercle : bascule de 0 à 104°, léger rebond en butée
+        const k = Math.min(1, (tc - 0.2) / 0.5), rebond = 1 + 0.12 * Math.sin(k * Math.PI) * (k > 0.6 ? 1 : 0);
+        const ang = Math.min(1, 1 - Math.pow(1 - k, 3)) * 104 * rebond * Math.PI / 180;
+        // intérieur du coffre, éclairé par ce qu'il contient
+        ctx.save(); ctx.fillStyle = '#1a0f08'; ctx.fillRect(xc - lw * 0.46, yh - 5, lw * 0.92, 12);
+        ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = Math.min(1, k * 1.5) * 0.55; const gl = ctx.createLinearGradient(0, yh - 30, 0, yh + 6); gl.addColorStop(0, 'rgba(255,200,120,0)'); gl.addColorStop(1, 'rgba(255,200,120,0.9)'); ctx.fillStyle = gl; ctx.fillRect(xc - lw * 0.44, yh - 30, lw * 0.88, 36); ctx.restore();
+        // dessous du couvercle (visible quand il bascule) puis sa face avant tant qu'elle nous regarde
+        const hs = D * Math.sin(ang), hf = lh * Math.cos(ang);
+        if (hs > 1) {   // le creux du couvercle, éclairé par le bas
+          ctx.save(); ctx.translate(xc, yh); ctx.scale(1, -1); ctx.filter = 'brightness(0.55) sepia(0.35)'; ctx.drawImage(lid, -lw / 2, 0, lw, hs); ctx.filter = 'none';
+          ctx.globalCompositeOperation = 'lighter'; const gc = ctx.createLinearGradient(0, 0, 0, hs); gc.addColorStop(0, 'rgba(255,190,110,0.35)'); gc.addColorStop(1, 'rgba(255,190,110,0)'); ctx.fillStyle = gc; ctx.fillRect(-lw / 2 + 6, 0, lw - 12, hs); ctx.restore();
+        }
+        if (hf > 1) ctx.drawImage(lid, xc - lw / 2, yh - hs - hf, lw, hf);
         // le lance-pierre sort du coffre
-        if (etat.coffre.t < 2.4) {
-          const k = Math.min(1, etat.coffre.t / 1.2), y = top - 40 - 160 * Math.sin(k * Math.PI / 2);
+        const ts = tc - 0.55;
+        if (ts > 0 && ts < 2.2) {
+          const kk = Math.min(1, ts / 1.0), y = top - 30 - 170 * Math.sin(kk * Math.PI / 2);
           ctx.save(); ctx.globalCompositeOperation = 'lighter'; const g = ctx.createRadialGradient(cam.sx(cx), cam.sy(y), 0, cam.sx(cx), cam.sy(y), 160); g.addColorStop(0, 'rgba(255,220,150,0.6)'); g.addColorStop(1, 'rgba(0,0,0,0)'); ctx.fillStyle = g; ctx.fillRect(cam.sx(cx) - 160, cam.sy(y) - 160, 320, 320); ctx.restore();
-          image('lance pierre', cx, y, 0.75, { centre: true, rot: Math.sin(etat.coffre.t * 3) * 0.15 });
+          ctx.save(); ctx.globalAlpha = Math.min(1, ts * 4, (2.2 - ts) * 3); image('lance pierre', cx, y, 0.75, { centre: true, rot: Math.sin(ts * 3) * 0.15 }); ctx.restore();
         }
       }
       CHEST_TOP = top;
@@ -583,12 +596,11 @@
         const base = [k, 0, 0, k, sx - sx * k, sy - sy * k];
         pantin(z, z.x, z.y - 58 * p, base, z.flash > 0 ? 'brightness(2.6) saturate(0.3)' : (p > 0.05 ? `brightness(${1 - 0.55 * p})` : null));
       }
-      for (const e of ennemis) if (e.type === 'rat' && e.etat !== 'attend' && e.etat !== 'fini' && vis(e.x - 200, e.x + 200)) {
-        ombre(e.x, e.y, 60); const a = Math.atan(pente(e.x)), sx = cam.sx(e.x), sy = cam.sy(e.y);
+      for (const e of ennemis) if (e.type === 'rat' && e.etat !== 'fini' && vis(e.x - 200, e.x + 200)) {
+        ombre(e.x, e.y, 60 * C.tailles.rat / 105); const a = Math.atan(pente(e.x)), sx = cam.sx(e.x), sy = cam.sy(e.y);
         let base = mat.rot(sx, sy, a); if (e.etat === 'mort') base = mat.rot(sx, sy - 40, Math.PI * Math.min(1, e.t * 3));
         pantin(e, e.x, e.y, base, e.flash > 0 ? 'brightness(2.6)' : null);
       }
-      for (const e of ennemis) if (e.type === 'rat' && e.etat === 'attend' && vis(e.x - 200, e.x + 200)) { /* caché dans l'ombre */ }
     }
     // artefact
     if (artefact && !artefact.pris && region === 'principal') {
@@ -635,7 +647,7 @@
       if (d.plan !== 'avant') continue;
       const p = d.parallaxe || 1.2, X = (d.x - (cam.x + W / 2)) * p + W / 2 + cam.ox, im = IMG[d.img], w = im.width * d.e, hh = im.height * d.e;
       if (X + w < -100 || X - w > W + 100) continue;
-      if ((d.x < 12000) !== (region === 'principal')) continue;
+      if ((d.x < MO.regions.alcove.x0) !== (region === 'principal')) continue;
       ctx.save(); const src = d.sombre ? assombri(d.img, d.sombre) : im;
       const hx = cam.sx(h.x); if (Math.abs(X - hx) < w / 2 + 70) ctx.globalAlpha = 0.28; else if (Math.abs(X - hx) < w / 2 + 220) ctx.globalAlpha = 0.28 + 0.72 * (Math.abs(X - hx) - w / 2 - 70) / 150;
       if (d.bas) ctx.drawImage(src, X - w / 2, cam.sy(d.bas) - hh + (cam.y - 100) * (p - 1) * -0.3, w, hh);
@@ -644,6 +656,11 @@
     }
   }
   const CACHE = {};
+  function sombreNet(n, k) {   // version assombrie, sans flou (objets posés au fond, contre le mur)
+    const cle = 'net' + n + k; if (CACHE[cle]) return CACHE[cle];
+    const im = IMG[n], c = document.createElement('canvas'); c.width = im.width; c.height = im.height;
+    const g = c.getContext('2d'); g.filter = `brightness(${1 - k})`; g.drawImage(im, 0, 0); return (CACHE[cle] = c);
+  }
   function assombri(n, k) {   // version sombre et floue d'une image de premier plan (calculée une seule fois)
     const cle = n + k; if (CACHE[cle]) return CACHE[cle];
     const im = IMG[n], c = document.createElement('canvas'); c.width = im.width + 16; c.height = im.height + 16;
@@ -668,7 +685,7 @@
     const fl = [];
     for (const d of decor) {
       if (!d.flamme || !vis(d.x - 600, d.x + 600)) continue;
-      if ((d.x >= 12000) !== (region === 'alcove')) continue;
+      if ((d.x >= MO.regions.alcove.x0) !== (region === 'alcove')) continue;
       if (plan && d.plan !== plan) continue;
       const im = IMG[d.img], w = im.width * d.e, hh = im.height * d.e;
       if (d.plan === 'mur') { const x = cam.sx(d.x), y = cam.sy(d.y) - hh / 2 + hh * 0.2; fl.push([x, y, 15, d.graine, true]); }

@@ -1,4 +1,4 @@
-NIVEAU 2.2 · LE COULOIR · version de test v0 (jouabilité)
+NIVEAU 2.2 · LE COULOIR · version de test v0.2 (jouabilité)
 Cadeau de Noël interactif · Whippin World
 
 Ouvrir index.html (ou, dans la copie hors ligne, « Jouer au niveau 2.2.html »).
@@ -12,14 +12,14 @@ TOUCHES
   E  ou  ↑            ouvrir une porte, ouvrir le coffre
   H aide · M son · Échap pause · R rejouer (à la fin)
 
-LE PARCOURS (de droite à gauche)
-  1. Long couloir : des chauves-souris dorment au plafond (4 dans tout le niveau, la première loin du départ).
-     Une seule est éveillée à la fois. Avant de piquer, elle crie et rougit : on s'écarte ou on la cogne
-     (le poing monte plus haut contre elles). Elle ne blesse qu'en piqué. Réglages : contenu.js, reglages.chauve.
-  2. Deuxième couloir : caisses, tonneau et marches à sauter ; le cercueil s'ouvre, le zombie sort.
-     Vaincu (6 coups), il laisse tomber l'artefact « secondaire n°1 ».
-  3. Alcôve du coffre (porte du fond, ouverte après le zombie) : tableaux, coffre, lance-pierre.
-  4. Salle de l'escalier : trois rats ; depuis le palier, tirer sur le bouclier pour ouvrir la porte du bas.
+LE PARCOURS (de droite à gauche) · v0.2 du 10 déc., d'après les retours de Louenn
+  1. Long couloir : un rat peu après le départ, une seule caisse à sauter (les autres caisses et
+     tonneaux sont posés au fond, contre le mur).
+  2. Deux chauves-souris, une seule éveillée à la fois : avant de piquer, elle crie et rougit ;
+     on s'écarte ou on la cogne. Elle ne blesse qu'en piqué. Réglages : contenu.js, reglages.chauve.
+  3. Le cercueil s'ouvre, le zombie sort. Vaincu (6 coups), il laisse tomber l'artefact « secondaire n°1 ».
+  4. Porte de l'alcôve (ouverte après le zombie) : la salle aux tableaux, le coffre, le lance-pierre.
+  5. Grand pilier, palier, long escalier : depuis le palier, tirer sur le bouclier pour ouvrir la porte du bas.
 
 FICHIERS
   contenu.js   tout ce qui se règle sans toucher au code : textes, positions, ennemis, vitesses, difficulté

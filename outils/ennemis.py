@@ -63,6 +63,9 @@ construire('Rat', 0.15, {'profil': (2640, 3200, 'droite', [
 ])}, {'vue unique': 'profil'})
 
 # ---------------- zombie (face pour la sortie du cercueil, profil pour marcher)
+# v2 (10 déc.) : bras de face rentrés sous les manches courtes et passés derrière le torse ;
+# trou de la manche bouché en profil, bras de profil accroché au centre de l'épaule ;
+# jambes remontées sous la tunique (la coupe du haut des jambes ne se voit plus).
 P = 'Asset zombie'
 f22 = charge(P, 22); f21 = charge(P, 21)
 torseF, tx, ty = coupe(f22, 0, 1135)
@@ -72,22 +75,43 @@ torseP, px_, py_ = coupe(f21, 0, 1150)
 jambeP, jx, jy = coupe(f21, 1150, None)
 brasP = charge(P, 23)
 O22 = (1295, 833); O21 = (4019, 806)
+def boucher_trou(t):
+    """Bouche le trou sombre de la manche (profil) avec un morceau de tissu pris plus bas, ombré."""
+    t = t.copy(); h, w = t.shape[:2]
+    lum = cv2.cvtColor(t[:, :, :3], cv2.COLOR_BGR2GRAY)
+    zone = np.zeros((h, w), np.uint8); zone[120:440, 30:330] = 1
+    m = ((lum < 72) & (t[:, :, 3] > 200) & (zone > 0)).astype(np.uint8) * 255
+    m = cv2.morphologyEx(m, cv2.MORPH_CLOSE, np.ones((25, 25), np.uint8))
+    n, lab, st, _ = cv2.connectedComponentsWithStats(m)
+    k = 1 + int(np.argmax(st[1:, cv2.CC_STAT_AREA])); m = (lab == k).astype(np.uint8) * 255
+    m = cv2.dilate(m, np.ones((15, 15), np.uint8))
+    # fond : le trou rempli par diffusion du tissu voisin ; grain : détail du tissu pris 240 px plus bas
+    fond = cv2.inpaint(t[:, :, :3], m, 9, cv2.INPAINT_TELEA).astype(np.float32)
+    sh = np.roll(t[:, :, :3], -240, axis=0).astype(np.float32); sa = np.roll(t[:, :, 3], -240, axis=0)
+    grain = (sh - cv2.GaussianBlur(sh, (0, 0), 6)) * (sa[:, :, None] > 200)
+    tissu = np.clip(fond * 0.82 + grain * 0.9, 0, 255)
+    a = cv2.GaussianBlur(m, (31, 31), 0).astype(np.float32)[:, :, None] / 255
+    t[:, :, :3] = (t[:, :, :3] * (1 - a) + tissu * a).astype(np.uint8)
+    return t
+torseP = boucher_trou(torseP)
+LF, LP = 120, 120   # remontée des jambes (face, profil)
+DB, DH = 190, 50    # bras de face : rentrés vers le torse, abaissés
 construire('Zombie', 0.25, {
- 'face': (3057, 1700, None, [
-    ('jambe G', jgF, O22[0] + jgx, O22[1] + jgy, [1540, 1975], 'bassin', 10),
-    ('jambe D', jdF, O22[0] + jdx, O22[1] + jdy, [1860, 1975], 'bassin', 11),
-    ('bassin', np.zeros((2, 2, 4), np.uint8), 1700, 1940, [1700, 1950], 'racine', 1),
+ 'face': (3057 - LF, 1700, None, [
+    ('jambe G', jgF, O22[0] + jgx, O22[1] + jgy - LF, [1540, 1975 - LF], 'bassin', 10),
+    ('jambe D', jdF, O22[0] + jdx, O22[1] + jdy - LF, [1860, 1975 - LF], 'bassin', 11),
+    ('bassin', np.zeros((2, 2, 4), np.uint8), 1700, 1940 - LF, [1700, 1950 - LF], 'racine', 1),
+    ('bras G', charge(P, 24), 981 + DB, 969 + DH, [1240 + DB, 1060 + DH], 'torse', 15),
+    ('bras D', charge(P, 25), 2105 - DB, 968 + DH, [2160 - DB, 1060 + DH], 'torse', 16),
     ('torse', torseF, O22[0] + tx, O22[1] + ty, [1700, 1900], 'bassin', 20),
     ('tete', charge(P, 5), 1546, 392, [1700, 860], 'torse', 30),
-    ('bras G', charge(P, 24), 981, 969, [1240, 1040], 'torse', 25),
-    ('bras D', charge(P, 25), 2105, 968, [2160, 1040], 'torse', 26),
  ]),
- 'profil': (3053, 4270, 'droite', [
-    ('bras arriere', assombrir(brasP, 0.62), 4140, 925, [4290, 965], 'torse', 5),
-    ('jambe arriere', assombrir(jambeP, 0.62), O21[0] + jx, O21[1] + jy, [4269, 1990], 'bassin', 8),
-    ('bassin', np.zeros((2, 2, 4), np.uint8), 4270, 1960, [4270, 1970], 'racine', 1),
-    ('jambe', jambeP, O21[0] + jx, O21[1] + jy, [4269, 1990], 'bassin', 12),
+ 'profil': (3053 - LP, 4270, 'droite', [
+    ('bras arriere', assombrir(brasP, 0.62), 4060, 940, [4225, 1030], 'torse', 5),
+    ('jambe arriere', assombrir(jambeP, 0.62), O21[0] + jx, O21[1] + jy - LP, [4269, 1990 - LP], 'bassin', 8),
+    ('bassin', np.zeros((2, 2, 4), np.uint8), 4270, 1960 - LP, [4270, 1970 - LP], 'racine', 1),
+    ('jambe', jambeP, O21[0] + jx, O21[1] + jy - LP, [4269, 1990 - LP], 'bassin', 12),
     ('torse', torseP, O21[0] + px_, O21[1] + py_, [4270, 1940], 'bassin', 20),
     ('tete', charge(P, 6), 4182, 392, [4300, 870], 'torse', 30),
-    ('bras', brasP, 4115, 920, [4270, 960], 'torse', 40),
+    ('bras', brasP, 4029, 946, [4194, 1036], 'torse', 40),
  ])})

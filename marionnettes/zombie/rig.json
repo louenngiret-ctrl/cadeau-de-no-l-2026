@@ -3,19 +3,19 @@
  "format": "marionnette v2",
  "vues": {
   "face": {
-   "sol": 3057,
+   "sol": 2937,
    "centre": 1700,
    "parties": [
     {
      "id": "jambe G",
      "image": "pieces/face/jambe G.webp",
      "x": 1295,
-     "y": 1968,
+     "y": 1848,
      "w": 404,
      "h": 1089,
      "pivot": [
       1540,
-      1975
+      1855
      ],
      "parent": "bassin",
      "z": 10
@@ -24,12 +24,12 @@
      "id": "jambe D",
      "image": "pieces/face/jambe D.webp",
      "x": 1709,
-     "y": 1968,
+     "y": 1848,
      "w": 426,
      "h": 1073,
      "pivot": [
       1860,
-      1975
+      1855
      ],
      "parent": "bassin",
      "z": 11
@@ -38,15 +38,43 @@
      "id": "bassin",
      "image": "pieces/face/bassin.webp",
      "x": 1700,
-     "y": 1940,
+     "y": 1820,
      "w": 2,
      "h": 2,
      "pivot": [
       1700,
-      1950
+      1830
      ],
      "parent": "racine",
      "z": 1
+    },
+    {
+     "id": "bras G",
+     "image": "pieces/face/bras G.webp",
+     "x": 1171,
+     "y": 1019,
+     "w": 312,
+     "h": 970,
+     "pivot": [
+      1430,
+      1110
+     ],
+     "parent": "torse",
+     "z": 15
+    },
+    {
+     "id": "bras D",
+     "image": "pieces/face/bras D.webp",
+     "x": 1915,
+     "y": 1018,
+     "w": 306,
+     "h": 955,
+     "pivot": [
+      1970,
+      1110
+     ],
+     "parent": "torse",
+     "z": 16
     },
     {
      "id": "torse",
@@ -75,51 +103,23 @@
      ],
      "parent": "torse",
      "z": 30
-    },
-    {
-     "id": "bras G",
-     "image": "pieces/face/bras G.webp",
-     "x": 981,
-     "y": 969,
-     "w": 312,
-     "h": 970,
-     "pivot": [
-      1240,
-      1040
-     ],
-     "parent": "torse",
-     "z": 25
-    },
-    {
-     "id": "bras D",
-     "image": "pieces/face/bras D.webp",
-     "x": 2105,
-     "y": 968,
-     "w": 306,
-     "h": 955,
-     "pivot": [
-      2160,
-      1040
-     ],
-     "parent": "torse",
-     "z": 26
     }
    ]
   },
   "profil": {
-   "sol": 3053,
+   "sol": 2933,
    "centre": 4270,
    "parties": [
     {
      "id": "bras arriere",
      "image": "pieces/profil/bras arriere.webp",
-     "x": 4140,
-     "y": 925,
+     "x": 4060,
+     "y": 940,
      "w": 310,
      "h": 1025,
      "pivot": [
-      4290,
-      965
+      4225,
+      1030
      ],
      "parent": "torse",
      "z": 5
@@ -128,12 +128,12 @@
      "id": "jambe arriere",
      "image": "pieces/profil/jambe arriere.webp",
      "x": 4083,
-     "y": 1956,
+     "y": 1836,
      "w": 473,
      "h": 1097,
      "pivot": [
       4269,
-      1990
+      1870
      ],
      "parent": "bassin",
      "z": 8
@@ -142,12 +142,12 @@
      "id": "bassin",
      "image": "pieces/profil/bassin.webp",
      "x": 4270,
-     "y": 1960,
+     "y": 1840,
      "w": 2,
      "h": 2,
      "pivot": [
       4270,
-      1970
+      1850
      ],
      "parent": "racine",
      "z": 1
@@ -156,12 +156,12 @@
      "id": "jambe",
      "image": "pieces/profil/jambe.webp",
      "x": 4083,
-     "y": 1956,
+     "y": 1836,
      "w": 473,
      "h": 1097,
      "pivot": [
       4269,
-      1990
+      1870
      ],
      "parent": "bassin",
      "z": 12
@@ -197,13 +197,13 @@
     {
      "id": "bras",
      "image": "pieces/profil/bras.webp",
-     "x": 4115,
-     "y": 920,
+     "x": 4029,
+     "y": 946,
      "w": 310,
      "h": 1025,
      "pivot": [
-      4270,
-      960
+      4194,
+      1036
      ],
      "parent": "torse",
      "z": 40
