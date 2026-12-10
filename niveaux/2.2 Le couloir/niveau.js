@@ -129,7 +129,9 @@
       if (T0.lache < 0) {
         T0.charge = Math.min(1, h.t / R.caillou.charge); m.parametres({ charge: T0.charge });
         if (!E.tenu('tirer') || bloque) { T0.lache = 0; m.parametres({ lache: 0 }); lancerCaillou(T0.charge); }
-        if (g) { h.regard = g; m.tourner('profil', g); } g = 0;
+        const vise = cibleVisee(); if (vise) { const d = Math.sign(vise.x - h.x) || h.regard; if (d !== h.regard) { h.regard = d; m.tourner('profil', d); } }
+        else if (g) { h.regard = g; m.tourner('profil', g); }
+        g = 0;
       } else { T0.lache += dt; m.parametres({ lache: T0.lache }); if (T0.lache > 0.22) h.etat = 'libre'; g = 0; }
     }
     // --- déplacement horizontal
@@ -194,11 +196,35 @@
       if (recouvre(e.type === 'chauve-souris' ? zoneHaute : zone, boiteE(e))) { h.frappe.touches.add(e.id); frapperEnnemi(e, P.degats, d, h.x + d * 110, h.y - HH * 0.6); }
     }
   }
+  function cibleVisee() {   // point du monde sous le curseur (null si la souris n'a pas encore bougé)
+    const S = E.souris; if (!S || !S.vue) return null;
+    return { x: S.x + cam.x - cam.ox, y: S.y + cam.y - cam.oy };
+  }
+  function departCaillou() {
+    const mainD = h.m.pointEcran('main D');
+    return { x: mainD ? mainD[0] + cam.x - cam.ox : h.x + h.regard * 70, y: mainD ? mainD[1] + cam.y - cam.oy : h.y - HH * 0.65 };
+  }
+  function vitesseCaillou(ch, o) {   // vers le curseur si on vise, sinon droit devant comme avant
+    const P = R.caillou, v = P.vitesse + P.bonus * ch, c = cibleVisee();
+    if (c) {
+      const dx = c.x - o.x, dy = c.y - o.y, dist = Math.hypot(dx, dy);
+      if (dist > 40) { const t = Math.max(0.12, dist / v); return { vx: dx / t, vy: dy / t - 0.5 * P.gravite * t }; }
+    }
+    return { vx: h.regard * v, vy: -60 - 120 * ch };
+  }
   function lancerCaillou(ch) {
-    const P = R.caillou, mainD = h.m.pointEcran('main D');
-    const sx = mainD ? mainD[0] + cam.x - cam.ox : h.x + h.regard * 70, sy = mainD ? mainD[1] + cam.y - cam.oy : h.y - HH * 0.65;
-    cailloux.push({ x: sx, y: sy, vx: h.regard * (P.vitesse + P.bonus * ch), vy: -60 - 120 * ch, t: 0, rot: 0 });
+    const o = departCaillou(), V = vitesseCaillou(ch, o);
+    cailloux.push({ x: o.x, y: o.y, vx: V.vx, vy: V.vy, t: 0, rot: 0 });
     son.jouer('elastique'); son.jouer('caillou');
+  }
+  function dessinerVisee() {   // pointillés de la trajectoire pendant la tension
+    if (!cibleVisee() || !h.tir || h.tir.lache >= 0) return;
+    const o = departCaillou(), V = vitesseCaillou(h.tir.charge, o), g = R.caillou.gravite, c = cibleVisee();
+    const tf = Math.hypot(c.x - o.x, c.y - o.y) / Math.hypot(V.vx, V.vy) * 1.15;
+    ctx.save(); ctx.fillStyle = '#f3e7c4';
+    for (let i = 1; i <= 12; i++) { const t = tf * i / 12, x = o.x + V.vx * t, y = o.y + V.vy * t + 0.5 * g * t * t; ctx.globalAlpha = 0.85 * (1 - i / 16); ctx.beginPath(); ctx.arc(cam.sx(x), cam.sy(y), 6, 0, 7); ctx.fill(); }
+    ctx.globalAlpha = 0.95; ctx.strokeStyle = '#f3e7c4'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(cam.sx(c.x), cam.sy(c.y), 14 + 3 * Math.sin(temps * 8), 0, 7); ctx.stroke();
+    ctx.restore();
   }
 
   // ------------------------------------------------------------ ennemis
@@ -386,7 +412,7 @@
   function ouvrirCoffre() {
     etat.coffre.ouvert = true; etat.coffre.t = 0; son.jouer('grince'); plusTard(0.45, () => son.jouer('tresor'));
     h.m.tourner('face'); h.repos = 0; clip('ramasse', {}, 0.1); h.etat = 'cine'; h.t = 0;
-    plusTard(1.5, () => { h.lancePierre = true; h.etat = 'libre'; clip('joie', {}, 0.1); h.m.expression('joie'); pense.dire(T('lancePierre'), { urgent: true, duree: 5 }); aide = 9;
+    plusTard(1.5, () => { h.lancePierre = true; document.getElementById('jeu').style.cursor = 'crosshair'; h.etat = 'libre'; clip('joie', {}, 0.1); h.m.expression('joie'); pense.dire(T('lancePierre'), { urgent: true, duree: 5 }); aide = 9;
       plusTard(1.6, () => { h.m.expression('neutre'); if (h.clip === 'joie') clip('repos', {}, 0.2); }); });
   }
   function allerA(x, reg, apres) {
@@ -612,7 +638,7 @@
     // héroïne
     const sup = appui(h.x, LH * 0.6, h.y); if (sup < Infinity) ombre(h.x, sup, 62 * Math.max(0.4, 1 - (sup - h.y) / 600));
     h.m.dessiner(ctx, cam.sx(h.x), cam.sy(h.y), h.ech, { base: [1, 0, 0, 1, 0, 0] }); ctx.setTransform(1, 0, 0, 1, 0, 0);
-    if (h.etat === 'tir') dessinerLancePierre();
+    if (h.etat === 'tir') { dessinerLancePierre(); dessinerVisee(); }
     // chauves-souris
     if (region === 'principal') for (const e of ennemis) if (e.type === 'chauve-souris' && e.etat !== 'fini' && vis(e.x - 200, e.x + 200)) {
       const sx = cam.sx(e.x), sy = cam.sy(e.y); let base = [1, 0, 0, 1, 0, 0];
@@ -711,7 +737,7 @@
     // aide des touches
     if (aide > 0) {
       const l = ['← →  ou  Q D : marcher   ·   Maj : courir   ·   Espace : sauter', 'X  ou  clic gauche : frapper   ·   E  ou  ↑ : ouvrir, fouiller'];
-      if (h.lancePierre) l.push('C  ou  clic droit : lance-pierre (maintenir pour tendre)');
+      if (h.lancePierre) l.push('Clic droit (ou C) : lance-pierre vers la souris (maintenir pour tendre)');
       l.push('H : afficher ou cacher l’aide   ·   M : son   ·   Échap : pause');
       ctx.globalAlpha = Math.min(1, aide); ctx.font = '22px Georgia'; ctx.textAlign = 'left'; ctx.fillStyle = 'rgba(10,8,16,0.6)'; ctx.beginPath(); ctx.roundRect(40, 104, 760, l.length * 32 + 24, 14); ctx.fill();
       ctx.fillStyle = '#d9ccb0'; l.forEach((s, i) => ctx.fillText(s, 60, 140 + i * 32)); ctx.globalAlpha = 1;
@@ -753,5 +779,7 @@
     invincible(v) { h.dieu = !!v; },
     figer(v) { B.arret = !!v; if (!v) B.lancer(); },
     lancePierre() { h.lancePierre = true; },
+    viser(x, y) { E.souris.x = x; E.souris.y = y; E.souris.vue = true; },
+    ecran(x, y) { return [cam.sx(x), cam.sy(y)]; },
   };
 })();

@@ -12,8 +12,9 @@
   const lerp = (a, b, t) => a + (b - a) * t;
 
   // ------------------------------------------------------------ écran
+  let toile = null;
   function ecran(canvas) {
-    canvas.width = W; canvas.height = H;
+    toile = canvas; canvas.width = W; canvas.height = H;
     const ajuste = () => {
       const k = Math.min(innerWidth / W, innerHeight / H);
       canvas.style.width = (W * k) + 'px'; canvas.style.height = (H * k) + 'px';
@@ -35,7 +36,11 @@
   function relache(code) { if (tenu[code]) lache[code] = true; tenu[code] = false; }
   addEventListener('keydown', e => { if (['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Tab'].includes(e.code)) e.preventDefault(); if (!e.repeat) presse(e.code); });
   addEventListener('keyup', e => relache(e.code));
-  addEventListener('mousedown', e => presse('Souris' + e.button));
+  // position de la souris en pixels d'écran du jeu (1920 × 1080), pour viser
+  const souris = { x: W / 2, y: H / 2, vue: false };
+  function placerSouris(e) { if (!toile) return; const r = toile.getBoundingClientRect(); souris.x = (e.clientX - r.left) * W / r.width; souris.y = (e.clientY - r.top) * H / r.height; souris.vue = true; }
+  addEventListener('mousemove', placerSouris);
+  addEventListener('mousedown', e => { placerSouris(e); presse('Souris' + e.button); });
   addEventListener('mouseup', e => relache('Souris' + e.button));
   addEventListener('contextmenu', e => e.preventDefault());
   addEventListener('blur', () => { for (const k in tenu) relache(k); });
@@ -44,7 +49,7 @@
     appuye: (a) => CARTE[a].some(c => front[c]),
     lache: (a) => CARTE[a].some(c => lache[c]),
     fin() { for (const k in front) delete front[k]; for (const k in lache) delete lache[k]; },
-    presse, relache, CARTE,
+    presse, relache, CARTE, souris,
     auPremierGeste(f) { premierGeste = f; },
   };
 

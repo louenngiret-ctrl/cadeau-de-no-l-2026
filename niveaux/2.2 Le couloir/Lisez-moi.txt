@@ -1,4 +1,4 @@
-NIVEAU 2.2 · LE COULOIR · version de test v0.2 (jouabilité)
+NIVEAU 2.2 · LE COULOIR · version de test v0.3 (jouabilité)
 Cadeau de Noël interactif · Whippin World
 
 Ouvrir index.html (ou, dans la copie hors ligne, « Jouer au niveau 2.2.html »).
@@ -8,18 +8,18 @@ TOUCHES
   ← →  ou  Q D        marcher          Maj           courir
   Espace              sauter (plus haut en gardant appuyé)
   X  ou  clic gauche  coup de poing (deux appuis rapides : un-deux)
-  C  ou  clic droit   lance-pierre (après le coffre ; maintenir pour tendre, relâcher pour tirer)
+  clic droit  ou  C   lance-pierre (après le coffre) : la pierre part vers la souris ;
+                      maintenir pour tendre, relâcher pour tirer (des pointillés montrent la trajectoire)
   E  ou  ↑            ouvrir une porte, ouvrir le coffre
   H aide · M son · Échap pause · R rejouer (à la fin)
 
-LE PARCOURS (de droite à gauche) · v0.2 du 10 déc., d'après les retours de Louenn
-  1. Long couloir : un rat peu après le départ, une seule caisse à sauter (les autres caisses et
-     tonneaux sont posés au fond, contre le mur).
-  2. Deux chauves-souris, une seule éveillée à la fois : avant de piquer, elle crie et rougit ;
-     on s'écarte ou on la cogne. Elle ne blesse qu'en piqué. Réglages : contenu.js, reglages.chauve.
-  3. Le cercueil s'ouvre, le zombie sort. Vaincu (6 coups), il laisse tomber l'artefact « secondaire n°1 ».
-  4. Porte de l'alcôve (ouverte après le zombie) : la salle aux tableaux, le coffre, le lance-pierre.
-  5. Grand pilier, palier, long escalier : depuis le palier, tirer sur le bouclier pour ouvrir la porte du bas.
+LE PARCOURS (de droite à gauche) · v0.3 du 10 déc., d'après les retours de Louenn
+  1. Long couloir : un rat peu après le départ, une seule caisse à sauter.
+  2. Le cercueil s'ouvre, le zombie sort. Vaincu (6 coups), il laisse tomber l'artefact « secondaire n°1 ».
+  3. Porte de l'alcôve (ouverte après le zombie) : la salle aux tableaux, le coffre, le lance-pierre.
+  4. Long couloir presque vide : deux chauves-souris, une seule éveillée à la fois. Avant de piquer,
+     elle crie et rougit ; on s'écarte, on la cogne ou on la vise. Réglages : contenu.js, reglages.chauve.
+  5. Grand pilier, palier, long escalier : viser le bouclier au lance-pierre pour ouvrir la porte du bas.
 
 FICHIERS
   contenu.js   tout ce qui se règle sans toucher au code : textes, positions, ennemis, vitesses, difficulté
