@@ -1,0 +1,745 @@
+{
+ "nom": "Forêt de Brocèlyendeux",
+ "version": "v1",
+ "elements": {
+  "arbre loin 01": {
+   "fichier": "arbre loin 01.webp",
+   "type": "arbre",
+   "taille": [
+    480,
+    625
+   ],
+   "source": "meye.dk (Mikkel Eye)"
+  },
+  "arbre loin 02": {
+   "fichier": "arbre loin 02.webp",
+   "type": "arbre",
+   "taille": [
+    479,
+    645
+   ],
+   "source": "meye.dk (Mikkel Eye)"
+  },
+  "arbre loin 03": {
+   "fichier": "arbre loin 03.webp",
+   "type": "arbre",
+   "taille": [
+    480,
+    952
+   ],
+   "source": "meye.dk (Mikkel Eye)"
+  },
+  "arbre loin 04": {
+   "fichier": "arbre loin 04.webp",
+   "type": "arbre",
+   "taille": [
+    480,
+    743
+   ],
+   "source": "meye.dk (Mikkel Eye)"
+  },
+  "arbre loin 05": {
+   "fichier": "arbre loin 05.webp",
+   "type": "arbre",
+   "taille": [
+    480,
+    595
+   ],
+   "source": "meye.dk (Mikkel Eye)"
+  },
+  "arbre loin 06": {
+   "fichier": "arbre loin 06.webp",
+   "type": "arbre",
+   "taille": [
+    480,
+    505
+   ],
+   "source": "meye.dk (Mikkel Eye)"
+  },
+  "arbre loin 07": {
+   "fichier": "arbre loin 07.webp",
+   "type": "arbre",
+   "taille": [
+    1677,
+    1997
+   ],
+   "source": "meye.dk (Mikkel Eye)"
+  },
+  "arbre loin 08": {
+   "fichier": "arbre loin 08.webp",
+   "type": "arbre",
+   "taille": [
+    480,
+    546
+   ],
+   "source": "meye.dk (Mikkel Eye)"
+  },
+  "arbre loin 09": {
+   "fichier": "arbre loin 09.webp",
+   "type": "arbre",
+   "taille": [
+    480,
+    590
+   ],
+   "source": "meye.dk (Mikkel Eye)"
+  },
+  "arbre loin 10": {
+   "fichier": "arbre loin 10.webp",
+   "type": "arbre",
+   "taille": [
+    479,
+    638
+   ],
+   "source": "meye.dk (Mikkel Eye)"
+  },
+  "arbre loin 11": {
+   "fichier": "arbre loin 11.webp",
+   "type": "arbre",
+   "taille": [
+    480,
+    696
+   ],
+   "source": "meye.dk (Mikkel Eye)"
+  },
+  "arbre loin 12": {
+   "fichier": "arbre loin 12.webp",
+   "type": "arbre",
+   "taille": [
+    480,
+    389
+   ],
+   "source": "meye.dk (Mikkel Eye)"
+  },
+  "arbre loin 13": {
+   "fichier": "arbre loin 13.webp",
+   "type": "arbre",
+   "taille": [
+    480,
+    416
+   ],
+   "source": "meye.dk (Mikkel Eye)"
+  },
+  "arbre loin 14": {
+   "fichier": "arbre loin 14.webp",
+   "type": "arbre",
+   "taille": [
+    480,
+    539
+   ],
+   "source": "meye.dk (Mikkel Eye)"
+  },
+  "arbre loin 15": {
+   "fichier": "arbre loin 15.webp",
+   "type": "arbre",
+   "taille": [
+    480,
+    432
+   ],
+   "source": "meye.dk (Mikkel Eye)"
+  },
+  "arbre loin 16": {
+   "fichier": "arbre loin 16.webp",
+   "type": "arbre",
+   "taille": [
+    318,
+    1006
+   ],
+   "source": "meye.dk (Mikkel Eye)"
+  },
+  "arbre loin 17": {
+   "fichier": "arbre loin 17.webp",
+   "type": "arbre",
+   "taille": [
+    478,
+    449
+   ],
+   "source": "meye.dk (Mikkel Eye)"
+  },
+  "arbre loin 18": {
+   "fichier": "arbre loin 18.webp",
+   "type": "arbre",
+   "taille": [
+    478,
+    646
+   ],
+   "source": "meye.dk (Mikkel Eye)"
+  },
+  "arbre loin 19": {
+   "fichier": "arbre loin 19.webp",
+   "type": "arbre",
+   "taille": [
+    480,
+    857
+   ],
+   "source": "meye.dk (Mikkel Eye)"
+  },
+  "arbre proche 01": {
+   "fichier": "arbre proche 01.webp",
+   "type": "arbre",
+   "taille": [
+    1037,
+    1700
+   ],
+   "source": "gamma22 (Mariusz Rawski)"
+  },
+  "arbre proche 02": {
+   "fichier": "arbre proche 02.webp",
+   "type": "arbre",
+   "taille": [
+    2056,
+    1700
+   ],
+   "source": "gamma22 (Mariusz Rawski)"
+  },
+  "arbre proche 03": {
+   "fichier": "arbre proche 03.webp",
+   "type": "arbre",
+   "taille": [
+    1825,
+    1700
+   ],
+   "source": "gamma22 (Mariusz Rawski)"
+  },
+  "arbre proche 04": {
+   "fichier": "arbre proche 04.webp",
+   "type": "arbre",
+   "taille": [
+    972,
+    1700
+   ],
+   "source": "gamma22 (Mariusz Rawski)"
+  },
+  "arbre proche 05": {
+   "fichier": "arbre proche 05.webp",
+   "type": "arbre",
+   "taille": [
+    1799,
+    1700
+   ],
+   "source": "gamma22 (Mariusz Rawski)"
+  },
+  "arbre proche 06": {
+   "fichier": "arbre proche 06.webp",
+   "type": "arbre",
+   "taille": [
+    1548,
+    1700
+   ],
+   "source": "gamma22 (Mariusz Rawski)"
+  },
+  "buisson 01": {
+   "fichier": "buisson 01.webp",
+   "type": "buisson",
+   "taille": [
+    747,
+    800
+   ],
+   "source": "gamma22 (Mariusz Rawski)"
+  },
+  "buisson 02": {
+   "fichier": "buisson 02.webp",
+   "type": "buisson",
+   "taille": [
+    810,
+    800
+   ],
+   "source": "gamma22 (Mariusz Rawski)"
+  },
+  "buisson 03": {
+   "fichier": "buisson 03.webp",
+   "type": "buisson",
+   "taille": [
+    1289,
+    800
+   ],
+   "source": "gamma22 (Mariusz Rawski)"
+  },
+  "fougere 01": {
+   "fichier": "fougere 01.webp",
+   "type": "fougere",
+   "taille": [
+    700,
+    675
+   ],
+   "source": "planches de Louenn"
+  },
+  "fougere 02": {
+   "fichier": "fougere 02.webp",
+   "type": "fougere",
+   "taille": [
+    700,
+    572
+   ],
+   "source": "planches de Louenn"
+  },
+  "fougere 03": {
+   "fichier": "fougere 03.webp",
+   "type": "fougere",
+   "taille": [
+    700,
+    481
+   ],
+   "source": "planches de Louenn"
+  },
+  "fougere 04": {
+   "fichier": "fougere 04.webp",
+   "type": "fougere",
+   "taille": [
+    700,
+    578
+   ],
+   "source": "planches de Louenn"
+  },
+  "fougere 05": {
+   "fichier": "fougere 05.webp",
+   "type": "fougere",
+   "taille": [
+    700,
+    357
+   ],
+   "source": "planches de Louenn"
+  },
+  "souche 01": {
+   "fichier": "souche 01.webp",
+   "type": "souche",
+   "taille": [
+    800,
+    655
+   ],
+   "source": "planches de Louenn"
+  },
+  "souche 02": {
+   "fichier": "souche 02.webp",
+   "type": "souche",
+   "taille": [
+    776,
+    800
+   ],
+   "source": "planches de Louenn"
+  },
+  "souche 03": {
+   "fichier": "souche 03.webp",
+   "type": "souche",
+   "taille": [
+    800,
+    542
+   ],
+   "source": "planches de Louenn"
+  },
+  "souche 04": {
+   "fichier": "souche 04.webp",
+   "type": "souche",
+   "taille": [
+    739,
+    800
+   ],
+   "source": "planches de Louenn"
+  },
+  "souche 05": {
+   "fichier": "souche 05.webp",
+   "type": "souche",
+   "taille": [
+    792,
+    800
+   ],
+   "source": "planches de Louenn"
+  },
+  "souche 06": {
+   "fichier": "souche 06.webp",
+   "type": "souche",
+   "taille": [
+    350,
+    314
+   ],
+   "source": "planches de Louenn"
+  },
+  "souche 07": {
+   "fichier": "souche 07.webp",
+   "type": "souche",
+   "taille": [
+    489,
+    297
+   ],
+   "source": "planches de Louenn"
+  },
+  "souche 08": {
+   "fichier": "souche 08.webp",
+   "type": "souche",
+   "taille": [
+    628,
+    646
+   ],
+   "source": "planches de Louenn"
+  },
+  "souche 09": {
+   "fichier": "souche 09.webp",
+   "type": "souche",
+   "taille": [
+    625,
+    547
+   ],
+   "source": "planches de Louenn"
+  },
+  "tronc couche 01": {
+   "fichier": "tronc couche 01.webp",
+   "type": "tronc couche",
+   "taille": [
+    900,
+    393
+   ],
+   "source": "planches de Louenn"
+  },
+  "tronc couche 02": {
+   "fichier": "tronc couche 02.webp",
+   "type": "tronc couche",
+   "taille": [
+    900,
+    240
+   ],
+   "source": "planches de Louenn"
+  },
+  "tronc couche 03": {
+   "fichier": "tronc couche 03.webp",
+   "type": "tronc couche",
+   "taille": [
+    900,
+    210
+   ],
+   "source": "planches de Louenn"
+  },
+  "tronc couche 04": {
+   "fichier": "tronc couche 04.webp",
+   "type": "tronc couche",
+   "taille": [
+    839,
+    362
+   ],
+   "source": "planches de Louenn"
+  },
+  "tronc couche 05": {
+   "fichier": "tronc couche 05.webp",
+   "type": "tronc couche",
+   "taille": [
+    900,
+    236
+   ],
+   "source": "planches de Louenn"
+  },
+  "tronc couche 06": {
+   "fichier": "tronc couche 06.webp",
+   "type": "tronc couche",
+   "taille": [
+    900,
+    383
+   ],
+   "source": "planches de Louenn"
+  },
+  "tronc couche 07": {
+   "fichier": "tronc couche 07.webp",
+   "type": "tronc couche",
+   "taille": [
+    900,
+    246
+   ],
+   "source": "planches de Louenn"
+  },
+  "tronc couche 08": {
+   "fichier": "tronc couche 08.webp",
+   "type": "tronc couche",
+   "taille": [
+    828,
+    333
+   ],
+   "source": "planches de Louenn"
+  },
+  "tronc couche 09": {
+   "fichier": "tronc couche 09.webp",
+   "type": "tronc couche",
+   "taille": [
+    789,
+    199
+   ],
+   "source": "planches de Louenn"
+  },
+  "tronc couche 10": {
+   "fichier": "tronc couche 10.webp",
+   "type": "tronc couche",
+   "taille": [
+    888,
+    450
+   ],
+   "source": "planches de Louenn"
+  },
+  "tronc couche 11": {
+   "fichier": "tronc couche 11.webp",
+   "type": "tronc couche",
+   "taille": [
+    900,
+    398
+   ],
+   "source": "planches de Louenn"
+  },
+  "tronc couche 12": {
+   "fichier": "tronc couche 12.webp",
+   "type": "tronc couche",
+   "taille": [
+    900,
+    394
+   ],
+   "source": "planches de Louenn"
+  },
+  "tronc couche 13": {
+   "fichier": "tronc couche 13.webp",
+   "type": "tronc couche",
+   "taille": [
+    900,
+    409
+   ],
+   "source": "planches de Louenn"
+  },
+  "tronc couche 14": {
+   "fichier": "tronc couche 14.webp",
+   "type": "tronc couche",
+   "taille": [
+    900,
+    339
+   ],
+   "source": "planches de Louenn"
+  },
+  "bois mort 01": {
+   "fichier": "bois mort 01.webp",
+   "type": "bois mort",
+   "taille": [
+    700,
+    156
+   ],
+   "source": "planches de Louenn"
+  },
+  "bois mort 02": {
+   "fichier": "bois mort 02.webp",
+   "type": "bois mort",
+   "taille": [
+    633,
+    366
+   ],
+   "source": "planches de Louenn"
+  },
+  "bois mort 03": {
+   "fichier": "bois mort 03.webp",
+   "type": "bois mort",
+   "taille": [
+    700,
+    394
+   ],
+   "source": "planches de Louenn"
+  },
+  "rocher 01": {
+   "fichier": "rocher 01.webp",
+   "type": "rocher",
+   "taille": [
+    800,
+    436
+   ],
+   "source": "planches de Louenn"
+  },
+  "rocher 02": {
+   "fichier": "rocher 02.webp",
+   "type": "rocher",
+   "taille": [
+    800,
+    445
+   ],
+   "source": "planches de Louenn"
+  },
+  "rocher 03": {
+   "fichier": "rocher 03.webp",
+   "type": "rocher",
+   "taille": [
+    800,
+    391
+   ],
+   "source": "planches de Louenn"
+  },
+  "rocher 04": {
+   "fichier": "rocher 04.webp",
+   "type": "rocher",
+   "taille": [
+    800,
+    463
+   ],
+   "source": "planches de Louenn"
+  },
+  "rocher 05": {
+   "fichier": "rocher 05.webp",
+   "type": "rocher",
+   "taille": [
+    800,
+    314
+   ],
+   "source": "planches de Louenn"
+  },
+  "rocher 06": {
+   "fichier": "rocher 06.webp",
+   "type": "rocher",
+   "taille": [
+    800,
+    321
+   ],
+   "source": "planches de Louenn"
+  },
+  "rocher 07": {
+   "fichier": "rocher 07.webp",
+   "type": "rocher",
+   "taille": [
+    432,
+    439
+   ],
+   "source": "planches de Louenn"
+  },
+  "rocher 08": {
+   "fichier": "rocher 08.webp",
+   "type": "rocher",
+   "taille": [
+    545,
+    442
+   ],
+   "source": "planches de Louenn"
+  },
+  "rocher 09": {
+   "fichier": "rocher 09.webp",
+   "type": "rocher",
+   "taille": [
+    800,
+    327
+   ],
+   "source": "planches de Louenn"
+  },
+  "rocher 10": {
+   "fichier": "rocher 10.webp",
+   "type": "rocher",
+   "taille": [
+    575,
+    436
+   ],
+   "source": "planches de Louenn"
+  },
+  "rocher 11": {
+   "fichier": "rocher 11.webp",
+   "type": "rocher",
+   "taille": [
+    447,
+    435
+   ],
+   "source": "planches de Louenn"
+  },
+  "arbre mort 01": {
+   "fichier": "arbre mort 01.webp",
+   "type": "arbre mort",
+   "taille": [
+    232,
+    749
+   ],
+   "source": "planches de Louenn"
+  },
+  "arbre mort 02": {
+   "fichier": "arbre mort 02.webp",
+   "type": "arbre mort",
+   "taille": [
+    391,
+    1065
+   ],
+   "source": "planches de Louenn"
+  },
+  "arbre mort 03": {
+   "fichier": "arbre mort 03.webp",
+   "type": "arbre mort",
+   "taille": [
+    638,
+    985
+   ],
+   "source": "planches de Louenn"
+  },
+  "liane 01": {
+   "fichier": "liane 01.webp",
+   "type": "liane",
+   "taille": [
+    648,
+    1100
+   ],
+   "source": "planches de Louenn"
+  },
+  "liane 02": {
+   "fichier": "liane 02.webp",
+   "type": "liane",
+   "taille": [
+    931,
+    1100
+   ],
+   "source": "planches de Louenn"
+  },
+  "champignons 01": {
+   "fichier": "champignons 01.webp",
+   "type": "champignons",
+   "taille": [
+    446,
+    600
+   ],
+   "source": "kuschelirmel-stock (DeviantArt), crédit"
+  },
+  "champignons 02": {
+   "fichier": "champignons 02.webp",
+   "type": "champignons",
+   "taille": [
+    600,
+    475
+   ],
+   "source": "kuschelirmel-stock (DeviantArt), crédit"
+  },
+  "sol bande": {
+   "fichier": "sol bande.webp",
+   "type": "sol",
+   "taille": [
+    2048,
+    380
+   ],
+   "ligne des pieds": 150,
+   "source": "Poly Haven (CC0) : forrest ground 01, stony dirt path, rocky terrain 02, sparse grass"
+  },
+  "sol litiere": {
+   "fichier": "sol litiere.webp",
+   "type": "texture",
+   "taille": [
+    1024,
+    1024
+   ],
+   "source": "Poly Haven (CC0)"
+  },
+  "sol mousse": {
+   "fichier": "sol mousse.webp",
+   "type": "texture",
+   "taille": [
+    1024,
+    1024
+   ],
+   "source": "Poly Haven (CC0)"
+  },
+  "sol chemin": {
+   "fichier": "sol chemin.webp",
+   "type": "texture",
+   "taille": [
+    1024,
+    1024
+   ],
+   "source": "Poly Haven (CC0)"
+  },
+  "sol herbe": {
+   "fichier": "sol herbe.webp",
+   "type": "texture",
+   "taille": [
+    1024,
+    1024
+   ],
+   "source": "Poly Haven (CC0)"
+  }
+ }
+}

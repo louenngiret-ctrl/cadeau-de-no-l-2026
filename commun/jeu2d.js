@@ -204,17 +204,25 @@
   }
 
   // ------------------------------------------------------------ sons de synthèse (Web Audio, aucun fichier)
-  function sons() {
+  // ambiance : 'sous-sol' (souffle grave et gouttes, par défaut) ou 'foret' (vent dans les feuilles et oiseaux)
+  function sons(ambiance) {
     const S = { ac: null, muet: false, maitre: null };
     S.init = () => {
       if (S.ac) return; try { S.ac = new AudioContext(); } catch (e) { return; }
       S.maitre = S.ac.createGain(); S.maitre.gain.value = S.muet ? 0 : 0.55 * S.volume; S.maitre.connect(S.ac.destination);
-      // ambiance : souffle grave et gouttes
       const n = S.ac.createBufferSource(), b = S.ac.createBuffer(1, S.ac.sampleRate * 4, S.ac.sampleRate), d = b.getChannelData(0);
-      let l = 0; for (let i = 0; i < d.length; i++) { l = l * 0.995 + (Math.random() * 2 - 1) * 0.05; d[i] = l; }
-      n.buffer = b; n.loop = true; const f = S.ac.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 220;
-      const g = S.ac.createGain(); g.gain.value = 0.5; n.connect(f).connect(g).connect(S.maitre); n.start();
-      setInterval(() => { if (!S.muet && Math.random() < 0.5) S.jouer('goutte'); }, 2300);
+      if (ambiance === 'foret') {   // vent dans les feuilles : bruit doux qui monte et descend
+        for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+        n.buffer = b; n.loop = true; const f = S.ac.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = 700; f.Q.value = 0.6;
+        const g = S.ac.createGain(); g.gain.value = 0.05; n.connect(f).connect(g).connect(S.maitre); n.start();
+        const lfo = S.ac.createOscillator(), lg = S.ac.createGain(); lfo.frequency.value = 0.09; lg.gain.value = 0.035; lfo.connect(lg).connect(g.gain); lfo.start();
+        setInterval(() => { if (!S.muet && Math.random() < 0.55) S.jouer('oiseau'); }, 2600);
+      } else {                      // sous-sol : souffle grave et gouttes
+        let l = 0; for (let i = 0; i < d.length; i++) { l = l * 0.995 + (Math.random() * 2 - 1) * 0.05; d[i] = l; }
+        n.buffer = b; n.loop = true; const f = S.ac.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 220;
+        const g = S.ac.createGain(); g.gain.value = 0.5; n.connect(f).connect(g).connect(S.maitre); n.start();
+        setInterval(() => { if (!S.muet && Math.random() < 0.5) S.jouer('goutte'); }, 2300);
+      }
     };
     function bruit(duree, freq, q, vol, type, glisse) {
       const ac = S.ac, t = ac.currentTime, n = ac.createBufferSource(), b = ac.createBuffer(1, Math.ceil(ac.sampleRate * duree), ac.sampleRate), d = b.getChannelData(0);
@@ -248,6 +256,8 @@
       blip: () => ton(560 + Math.random() * 60, 520, 0.045, 0.045, 'triangle'),
       page: () => bruit(0.32, 2400, 0.7, 0.16, 'bandpass', 700),
       clic: () => ton(900, 700, 0.04, 0.06, 'triangle'),
+      oiseau: () => { const f = 2600 + Math.random() * 1600, n = 2 + Math.floor(Math.random() * 3); for (let i = 0; i < n; i++) ton(f * (1 + Math.random() * 0.2), f * (1.3 + Math.random() * 0.3), 0.07 + Math.random() * 0.05, 0.025, 'sine', i * (0.1 + Math.random() * 0.06)); },
+      feuilles: () => bruit(0.07, 1800, 0.8, 0.06, 'bandpass', 900),
       toc: () => { bruit(0.07, 420, 2, 0.45, 'bandpass', 250); ton(190, 120, 0.08, 0.18, 'sine'); },
     };
     S.jouer = (nom) => { if (!S.ac || S.muet || !BANQUE[nom]) return; try { BANQUE[nom](); } catch (e) { /* silence */ } };

@@ -1,0 +1,12 @@
+KIT « FORÊT DE BROCÈLYENDEUX » · sources des images (assets choisis par Louenn)
+
+Arbres « arbre loin » : meye.dk, Mikkel Eye (arbres photographiés à Copenhague, détourés). Libres d'usage dans une
+  composition, pas comme image seule ni en publicité.
+Arbres « arbre proche » et « buisson » : Gamma 2.2, Mariusz Rawski (gamma22.gumroad.com, « 15 free cutouts »), usage
+  commercial autorisé, revente interdite.
+Fougères, souches, troncs couchés, bois mort, rochers, arbres morts, lianes : planches préparées par Louenn.
+Champignons : « Cut Out Mushrooms Pack 02 », kuschelirmel-stock (DeviantArt) : crédit demandé.
+Sols : Poly Haven (CC0) : forrest ground 01, stony dirt path, rocky terrain 02, sparse grass.
+
+Tout a été étalonné ensemble par Claude (outils/foret kit.py) : mêmes verts, même lumière.
+Écartés : les chênes peints (oak_*), pas des photos ; les arbres de jardin taillés ou en bac.
