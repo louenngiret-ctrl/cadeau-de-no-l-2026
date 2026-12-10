@@ -13,7 +13,9 @@ TOUCHES
   H aide · M son · Échap pause · R rejouer (à la fin)
 
 LE PARCOURS (de droite à gauche)
-  1. Long couloir : cinq chauves-souris dorment au plafond, se réveillent et piquent une par une.
+  1. Long couloir : des chauves-souris dorment au plafond (4 dans tout le niveau, la première loin du départ).
+     Une seule est éveillée à la fois. Avant de piquer, elle crie et rougit : on s'écarte ou on la cogne
+     (le poing monte plus haut contre elles). Elle ne blesse qu'en piqué. Réglages : contenu.js, reglages.chauve.
   2. Deuxième couloir : caisses, tonneau et marches à sauter ; le cercueil s'ouvre, le zombie sort.
      Vaincu (6 coups), il laisse tomber l'artefact « secondaire n°1 ».
   3. Alcôve du coffre (porte du fond, ouverte après le zombie) : tableaux, coffre, lance-pierre.

@@ -187,9 +187,11 @@
   function toucherAuPoing() {
     const d = h.regard, P = R.poing;
     const zone = { x0: Math.min(h.x + d * 20, h.x + d * P.portee), x1: Math.max(h.x + d * 20, h.x + d * P.portee), y0: h.y - HH * 0.95, y1: h.y - 15 };
+    // contre les chauves-souris, le poing monte plus haut et porte un peu plus loin (coup vers le haut)
+    const zoneHaute = { x0: Math.min(h.x + d * 10, h.x + d * (P.portee + 40)), x1: Math.max(h.x + d * 10, h.x + d * (P.portee + 40)), y0: h.y - HH * 1.35, y1: h.y - 15 };
     for (const e of ennemis) {
       if (h.frappe.touches.has(e.id) || !vulnerable(e)) continue;
-      if (recouvre(zone, boiteE(e))) { h.frappe.touches.add(e.id); frapperEnnemi(e, P.degats, d, h.x + d * 110, h.y - HH * 0.6); }
+      if (recouvre(e.type === 'chauve-souris' ? zoneHaute : zone, boiteE(e))) { h.frappe.touches.add(e.id); frapperEnnemi(e, P.degats, d, h.x + d * 110, h.y - HH * 0.6); }
     }
   }
   function lancerCaillou(ch) {
@@ -206,7 +208,7 @@
     return true;
   }
   function boiteE(e) {
-    if (e.type === 'chauve-souris') return { x0: e.x - 60, x1: e.x + 60, y0: e.y - 70, y1: e.y + 60 };
+    if (e.type === 'chauve-souris') return { x0: e.x - 48, x1: e.x + 48, y0: e.y - 55, y1: e.y + 45 };
     if (e.type === 'rat') { const d = e.dir; return { x0: Math.min(e.x - d * 80, e.x + d * 140), x1: Math.max(e.x - d * 80, e.x + d * 140), y0: e.y - 115, y1: e.y }; }
     return { x0: e.x - 70, x1: e.x + 70, y0: e.y - 340, y1: e.y };
   }
@@ -236,34 +238,55 @@
     ennemis = ennemis.filter(e => e.etat !== 'fini' || e.type === 'zombie');
   }
   function majChauve(e, dt, hb) {
-    const m = e.m;
-    if (e.etat === 'dort') { if (region === 'principal' && Math.abs(h.x - e.x) < 560) { e.etat = 'reveil'; e.t = 0; m.jouer('cs vol', { battement: 9 }, 0.2); son.jouer('couic'); pense.dire(T('chauves'), { une: 'chauves' }); } return; }
-    if (e.etat === 'reveil') { e.rot = Math.PI * (1 - Math.min(1, e.t / 0.45)); e.y = lerp(MO.plafond + 78, MO.plafond + 210, Math.min(1, e.t / 0.6)); if (e.t > 0.6) { e.etat = 'vol'; e.t = 0; e.rot = 0; e.vx = 0; e.vy = 0; } return; }
+    const m = e.m, RC = R.chauve, haut = MO.plafond + 78;
+    const eveillee = o => o.type === 'chauve-souris' && !['dort', 'mort', 'fini'].includes(o.etat);
+    const loin = Math.abs(h.x - e.hx) > RC.rentre || region !== 'principal';
+    if (e.etat === 'dort') {
+      // une seule à la fois : les autres attendent qu'elle soit abattue ou rentrée
+      if (region === 'principal' && Math.abs(h.x - e.x) < RC.reveil && h.etat !== 'ko' && !ennemis.some(o => o !== e && eveillee(o))) {
+        e.etat = 'reveil'; e.t = 0; m.jouer('cs vol', { battement: 9 }, 0.2); son.jouer('couic'); pense.dire(T('chauves'), { une: 'chauves' });
+      }
+      return;
+    }
+    if (e.etat === 'reveil') { e.rot = Math.PI * (1 - Math.min(1, e.t / 0.45)); e.y = lerp(haut, MO.plafond + 210, Math.min(1, e.t / 0.6)); if (e.t > 0.6) { e.etat = 'vol'; e.t = 0; e.rot = 0; e.vx = 0; e.vy = 0; e.cd = RC.premier; } return; }
     if (e.etat === 'mort') {
       e.vy += 1500 * dt; e.x += e.vx * dt; e.y += e.vy * dt; const s = solA(e.x) - 30;
       if (e.y > s) { e.y = s; e.vx *= 0.5; e.vy = 0; e.posee = (e.posee || 0) + dt; e.alpha = Math.max(0, 1 - e.posee / 0.9); if (e.posee > 0.9) e.etat = 'fini'; }
       return;
     }
+    if (e.etat === 'rentre') {   // l'héroïne est partie : retour au plafond, elle se rendort
+      const dx = e.hx - e.x, dy = haut - e.y, d = Math.hypot(dx, dy);
+      m.parametres({ cri: 0, battement: 8 });
+      if (d < 12) { e.x = e.hx; e.y = haut; e.etat = 'dort'; e.t = 0; m.jouer('cs dort', {}, 0.2); return; }
+      const v = Math.min(d, 320 * dt); e.x += dx / d * v; e.y += dy / d * v; return;
+    }
+    if (loin && e.etat !== 'pique') { e.etat = 'rentre'; e.t = 0; return; }
     const cible = { x: h.x, y: h.y - HH * 0.72 };
     if (e.etat === 'vol') {
-      const tx = cl(h.x + e.cote * (260 + (e.id % 3) * 110) + Math.sin(e.t * 0.8 + e.graine) * 90, e.hx - 1100, e.hx + 700), ty = MO.plafond + 200 + (e.id % 2) * 70 + Math.sin(e.t * 2.3 + e.graine) * 45;
-      for (const o of ennemis) if (o !== e && o.type === 'chauve-souris' && o.etat !== 'dort' && o.etat !== 'mort') { const dx = e.x - o.x, dy = e.y - o.y, d2 = dx * dx + dy * dy; if (d2 < 220 * 220 && d2 > 1) { const k = 900 / Math.sqrt(d2); e.vx += dx / Math.sqrt(d2) * k * dt * 3; e.vy += dy / Math.sqrt(d2) * k * dt; } }
+      // tourne autour de l'héroïne, sans quitter sa zone
+      const tx = cl(h.x + e.cote * 300 + Math.sin(e.t * 0.8 + e.graine) * 90, e.hx - RC.zone, e.hx + RC.zone), ty = MO.plafond + 210 + Math.sin(e.t * 2.3 + e.graine) * 45;
       e.vx += ((tx - e.x) * 2.6 - e.vx * 1.6) * dt; e.vy += ((ty - e.y) * 3.2 - e.vy * 2) * dt;
-      const v = Math.hypot(e.vx, e.vy); if (v > 340) { e.vx *= 340 / v; e.vy *= 340 / v; }
+      const v = Math.hypot(e.vx, e.vy); if (v > 300) { e.vx *= 300 / v; e.vy *= 300 / v; }
       e.x += e.vx * dt; e.y += e.vy * dt; e.cd -= dt;
       m.parametres({ cri: 0, battement: 7 });
-      const occupe = ennemis.some(o => o !== e && o.type === 'chauve-souris' && o.etat === 'pique');
-      if (e.cd <= 0 && !occupe && h.inv <= 0 && Math.abs(h.x - e.x) < 650 && h.etat !== 'ko' && region === 'principal') { e.etat = 'pique'; e.t = 0; e.p0 = { x: e.x, y: e.y }; e.cib = { ...cible }; son.jouer('couic'); }
+      if (e.cd <= 0 && h.inv <= 0 && h.etat !== 'ko' && Math.abs(h.x - e.x) < 620 && Math.abs(h.x - e.hx) < RC.zone) { e.etat = 'annonce'; e.t = 0; son.jouer('couic'); }
+    } else if (e.etat === 'annonce') {   // avertissement : elle s'arrête, crie et frémit avant de piquer
+      e.vx *= Math.max(0, 1 - 8 * dt); e.vy *= Math.max(0, 1 - 8 * dt); e.x += e.vx * dt; e.y += e.vy * dt - 40 * dt;
+      e.tremble = Math.sin(e.t * 70) * 5;
+      m.parametres({ cri: 1, battement: 15 });
+      if (e.t >= RC.annonce) { e.tremble = 0; e.etat = 'pique'; e.t = 0; e.p0 = { x: e.x, y: e.y }; e.cib = { ...cible }; }
     } else if (e.etat === 'pique') {
-      const u = Math.min(1, e.t / 1.05), P0 = e.p0, Pc = e.cib, P1 = { x: Pc.x, y: Pc.y + 190 }, P2 = { x: Pc.x + (Pc.x - P0.x) * 0.85, y: P0.y - 10 };
+      const u = Math.min(1, e.t / RC.pique), P0 = e.p0, Pc = e.cib, P1 = { x: Pc.x, y: Pc.y + 190 }, P2 = { x: Pc.x + (Pc.x - P0.x) * 0.85, y: P0.y - 10 };
       const a = (1 - u) * (1 - u), b = 2 * u * (1 - u), c = u * u;
       e.x = a * P0.x + b * P1.x + c * P2.x; e.y = a * P0.y + b * P1.y + c * P2.y;
       m.parametres({ cri: 1, battement: 11 });
-      if (u >= 1) { e.etat = 'vol'; e.t = 0; e.cd = 2.4 + Math.random() * 1.6; e.cote = -e.cote; e.vx = 0; e.vy = 0; }
+      if (u >= 1) { e.etat = 'vol'; e.t = 0; e.cd = RC.recharge[0] + Math.random() * (RC.recharge[1] - RC.recharge[0]); e.cote = -e.cote; e.vx = 0; e.vy = 0; }
     } else if (e.etat === 'recule') {
-      e.y -= 260 * dt; e.x += e.dirR * 200 * dt; if (e.t > 0.55) { e.etat = 'vol'; e.t = 0; e.cd = 2.2; }
+      e.y -= 260 * dt; e.x += e.dirR * 200 * dt; if (e.t > 0.55) { e.etat = 'vol'; e.t = 0; e.cd = RC.recharge[0]; }
     }
-    if ((e.etat === 'pique' || e.etat === 'vol') && recouvre(hb, boiteE(e)) && h.inv <= 0 && h.etat !== 'ko') { blesser(e.x, 1); e.etat = 'recule'; e.t = 0; e.dirR = Math.sign(e.x - h.x) || 1; }
+    // elle ne blesse qu'en piqué
+    const corps = { x0: h.x - 28, x1: h.x + 28, y0: h.y - HH * 0.8, y1: h.y - HH * 0.15 };   // on n'est touchée qu'au corps, pas au bout des cheveux
+    if (e.etat === 'pique' && recouvre(corps, boiteE(e)) && h.inv <= 0 && h.etat !== 'ko') { blesser(e.x, 1); e.etat = 'recule'; e.t = 0; e.dirR = Math.sign(e.x - h.x) || 1; }
   }
   function majRat(e, dt, hb) {
     const m = e.m;
@@ -581,8 +604,9 @@
     // chauves-souris
     if (region === 'principal') for (const e of ennemis) if (e.type === 'chauve-souris' && e.etat !== 'fini' && vis(e.x - 200, e.x + 200)) {
       const sx = cam.sx(e.x), sy = cam.sy(e.y); let base = [1, 0, 0, 1, 0, 0];
+      if (e.tremble) base = [1, 0, 0, 1, e.tremble, 0];
       if (e.etat === 'dort') base = mat.rot(sx, sy, Math.PI); else if (e.etat === 'reveil') base = mat.rot(sx, sy, e.rot || 0);
-      pantin(e, e.x, e.y, base, e.flash > 0 ? 'brightness(2.6)' : null);
+      pantin(e, e.x, e.y, base, e.flash > 0 ? 'brightness(2.6)' : (e.etat === 'annonce' ? `brightness(${1.5 + 0.5 * Math.sin(temps * 30)})` : null));
     }
     // cailloux
     for (const c of cailloux) { image('caillou', c.x, c.y, 0.85, { centre: true, rot: c.rot }); ctx.save(); ctx.globalAlpha = 0.25; ctx.strokeStyle = '#ddd'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(cam.sx(c.x), cam.sy(c.y)); ctx.lineTo(cam.sx(c.x - c.vx * 0.035), cam.sy(c.y - c.vy * 0.035)); ctx.stroke(); ctx.restore(); }
@@ -629,6 +653,11 @@
     lum.debut();
     for (const [x, y, t, g, mur] of flammes(false)) { const f = 0.92 + 0.08 * Math.sin(temps * 11 + g); if (mur) lum.ajouter(x, y, 640 * f, 0.97, 'rgba(255,130,45,0.20)'); else if (t > 6.5) lum.ajouter(x, y, 380 * f, 0.9, 'rgba(255,170,80,0.16)'); }
     lum.ajouter(cam.sx(h.x), cam.sy(h.y - HH * 0.6), 560, 0.62, 'rgba(110,140,255,0.05)');
+    // la chauve-souris éveillée reste visible dans le noir ; sa lueur rougit et pulse quand elle va piquer
+    if (region === 'principal') for (const e of ennemis) if (e.type === 'chauve-souris' && ['vol', 'annonce', 'pique', 'recule', 'reveil'].includes(e.etat)) {
+      const alerte = e.etat === 'annonce' || e.etat === 'pique', k = alerte ? 0.75 + 0.25 * Math.sin(temps * 30) : 1;
+      lum.ajouter(cam.sx(e.x), cam.sy(e.y), (alerte ? 300 : 230) * k, alerte ? 0.85 : 0.6, alerte ? 'rgba(255,70,50,0.30)' : 'rgba(170,190,255,0.10)');
+    }
     if (artefact && !artefact.pris && region === 'principal') lum.ajouter(cam.sx(artefact.x), cam.sy(artefact.y), 420, 0.95, 'rgba(160,190,255,0.25)');
     if (region === 'alcove' && etat.coffre.ouvert) lum.ajouter(cam.sx(C.coffre.x), cam.sy(CHEST_TOP - 60), 520, Math.max(0.5, 1 - etat.coffre.t / 4), 'rgba(255,210,140,0.22)');
     if (region === 'principal' && etat.sortieOuverte > 0) { const p = C.portes.find(q => q.id === 'sortie'); lum.ajouter(cam.sx(p.x), cam.sy(p.sol - 300), 620 * etat.sortieOuverte, 0.9, 'rgba(255,200,130,0.18)'); }

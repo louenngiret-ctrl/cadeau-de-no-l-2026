@@ -16,7 +16,9 @@ const CONTENU = {
     marche: 330, course: 560,
     saut: { hauteur: 310, montee: 0.36, chute: 1.6 },   // hauteur max, temps de montée (s), gravité en descente ×
     coyote: 0.1, tampon: 0.12,                          // tolérances de saut (s)
-    invincible: 1.0,                                    // après un coup reçu (s)
+    invincible: 1.4,                                    // après un coup reçu (s)
+    // chauves-souris : une seule éveillée à la fois ; elle ne blesse qu'en piqué, après un cri d'avertissement
+    chauve: { reveil: 430, zone: 650, rentre: 820, premier: 2.0, recharge: [3.8, 5.2], annonce: 0.6, pique: 1.25 },
     poing: { degats: 1, portee: 150, recharge: 0.2 },
     caillou: { vitesse: 950, bonus: 900, gravite: 650, charge: 0.6, recharge: 0.25 },
     obscurite: 0.8,         // 0 = plein jour, 1 = noir complet
@@ -142,8 +144,9 @@ const CONTENU = {
 
   // ------------------------------------------------------------ ennemis
   ennemis: [
-    { type: 'chauve-souris', x: 7550 }, { type: 'chauve-souris', x: 7150 }, { type: 'chauve-souris', x: 6650 },
-    { type: 'chauve-souris', x: 6100 }, { type: 'chauve-souris', x: 5500 },
+    // 4 chauves-souris en tout, bien espacées : une seule éveillée à la fois (voir réglages.chauve)
+    { type: 'chauve-souris', x: 6600 }, { type: 'chauve-souris', x: 5450 },
+    { type: 'chauve-souris', x: 4750 }, { type: 'chauve-souris', x: 2450 },
     { type: 'zombie', x: 3300, vie: 6, zone: [2620, 3620] },
     { type: 'rat', x: 260, zone: [40, 1250] }, { type: 'rat', x: 560, zone: [40, 1250] }, { type: 'rat', x: 700, zone: [40, 1250], retard: 1.5 },
   ],
@@ -152,7 +155,7 @@ const CONTENU = {
   // ------------------------------------------------------------ textes (bulles de pensée en bas de l'écran)
   textes: {
     debut: 'Les sous-sols de Chad City… Ça sent la cave et les vieux secrets.',
-    chauves: 'Des chauves-souris ! Je passe en dessous… ou je les cogne.',
+    chauves: 'Une chauve-souris ! Quand elle crie, elle va piquer : je m’écarte… ou je la cogne.',
     passage: 'Trop sombre, là-dedans. Je préfère suivre le couloir.',
     cercueil: 'Un cercueil debout… J’ai un très mauvais pressentiment.',
     zombie: 'Il bouge !',
