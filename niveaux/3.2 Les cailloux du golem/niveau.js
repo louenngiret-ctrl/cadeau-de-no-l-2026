@@ -34,7 +34,7 @@
   let fondu = { a: 1, cible: 0, vitesse: 1.2, apres: null, blanc: false };
   const etat = {
     quete: 'avant', sac: [], donnes: 0, baton: false, principal: false, secondaire: false, artefacts: 0,
-    sangliers: 'caches', sangliersFrappes: false, loupVu: false, golemParti: false, quinze: false, cpt: 0, cptT: 0, ramasses: 0,
+    sangliers: 'caches', sangliersFrappes: false, notes: {}, loupVu: false, golemParti: false, quinze: false, cpt: 0, cptT: 0, ramasses: 0,
   };
   const minuteries = [];
   function plusTard(s, f) { minuteries.push({ t: s, f }); }
@@ -64,8 +64,12 @@
     const z = (x, d) => ZONES.push([x - d, x + d]);
     z(C.barriere.x, 900); z(C.amas.x, 330); z(C.chene.x, 420); z(C.panneau.x, 260); z(MO.golem, 360); z(C.souche.x, 200); z((C.pont.x0 + C.pont.x1) / 2, 820);
     for (const b of C.buissons) z(b.x, 200);
+    for (const c of C.caches || []) z(c.x, 160);
+    z(C.baton.x, 260);
     for (const r of C.reliefs) z(r.x, r.demi + 60);
-    F.libre = (cx, d) => !ZONES.some(([a, b]) => cx + d * 0.4 > a && cx - d * 0.4 < b);
+    // passages calmes : un îlot de décor sur deux seulement
+    const calme = (cx) => (C.calmes || []).some(([a, b]) => cx > a && cx < b);
+    F.libre = (cx, d) => !ZONES.some(([a, b]) => cx + d * 0.4 > a && cx - d * 0.4 < b) && !(calme(cx) && Math.floor(cx / 211) % 2 === 0);
     // souche à franchir
     const S = C.souche, im = F.IMG[S.nom], sw = S.hauteur * im.width / im.height;
     plates.push({ x0: S.x - sw * 0.36, x1: S.x + sw * 0.36, y: solA(S.x) - S.hauteur * 0.86, solide: true, souche: true, w: sw });
@@ -117,6 +121,9 @@
     IMGP.amas = toile(620, 300); { const g = IMGP.amas.getContext('2d'); const pos = [[90, 270, 120], [230, 280, 170], [400, 275, 150], [520, 285, 110], [170, 200, 130], [330, 190, 150], [460, 215, 105], [260, 120, 110]];
       for (const [x, y, hh] of pos) { const n = roches[Math.floor(r() * roches.length)], im = F.IMG[n], w = hh * im.width / im.height; g.drawImage(im, x - w / 2, y - hh, w, hh); }
       g.globalCompositeOperation = 'source-atop'; const gr = g.createLinearGradient(0, 120, 0, 300); gr.addColorStop(0, 'rgba(22,36,26,0)'); gr.addColorStop(1, 'rgba(22,36,26,0.45)'); g.fillStyle = gr; g.fillRect(0, 0, 620, 300); }
+    // tronc du grand chêne à sa taille d'écran, le bas assombri (il sort de l'ombre du sol)
+    { const im = F.IMG['grand chene tronc'], hh = CHENE.hauteur, w = Math.round(hh * im.width / im.height); IMGP.chene = toile(w, hh); const g = IMGP.chene.getContext('2d'); g.drawImage(im, 0, 0, w, hh);
+      g.globalCompositeOperation = 'source-atop'; const gr = g.createLinearGradient(0, hh - 420, 0, hh); gr.addColorStop(0, 'rgba(14,20,12,0)'); gr.addColorStop(0.7, 'rgba(14,20,12,0.32)'); gr.addColorStop(1, 'rgba(14,20,12,0.62)'); g.fillStyle = gr; g.fillRect(0, hh - 420, w, 420); }
     // couronne du grand chêne : feuillages photo assombris
     IMGP.couronne = toile(1900, 760); { const g = IMGP.couronne.getContext('2d'); const L = [['arbre proche 02', 120, 0, 1250], ['arbre proche 03', 820, 30, 1200], ['arbre loin 07', 430, -80, 1100]];
       for (const [n, x, y, w] of L) { const im = F.IMG[n]; if (!im) continue; const hh = w * im.height / im.width; g.drawImage(im, 0, 0, im.width, im.height * 0.62, x, y, w, hh * 0.62); }
@@ -322,7 +329,8 @@
     if (D.i >= D.liste.length) { dialogue = null; golem.parle = false; const f = D.apres; if (f) f(); return; }
     const it = D.liste[D.i++];
     if (Array.isArray(it)) {
-      const [qui, t, o] = it, texte = remplir(t, D.vars);
+      const [qui, t, o] = it, morceaux = couperLongue(remplir(t, D.vars)), texte = morceaux[0];
+      if (morceaux.length > 1) D.liste.splice(D.i, 0, ...morceaux.slice(1).map(m => [qui, m, { deja: true }]));
       D.ligne = { qui, texte, t: 0, n: 0, fin: false, blip: 0 };
       golem.parle = qui === 'G';
       if (qui === 'R') { if (o && o.expression) h.m.expression(o.expression); h.m.dire(texte.replace(/[…?!.]/g, ' '), texte.length / 34); if (h.clip === 'repos') clip('parle', {}, 0.2); }
@@ -330,6 +338,17 @@
     } else if (it.action) { D.ligne = null; D.attente = true; golem.parle = false; ACTIONS[it.action](() => { D.attente = false; suivante(); }); }
     else if (it.choix) { D.ligne = null; golem.parle = false; choix = { liste: it.choix, Q: UI.choix(it.choix.map(c => c[0]), { son }) }; }
     else if (it.aller) { D.liste = C.dialogues[it.aller].slice(); D.i = 0; suivante(); }
+    else if (it.noter) { etat.notes[it.noter] = true; suivante(); }
+    else if (it.si) { D.liste = C.dialogues[etat.notes[it.si] ? it.alors : it.sinon].slice(); D.i = 0; suivante(); }
+  }
+  /** une réplique trop longue pour une bulle est coupée à la fin d'une phrase, au plus près du milieu */
+  function couperLongue(t) {
+    if (t.length <= 96) return [t];
+    const coupes = [], re = /[.!?…]+ /g; let mm;
+    while ((mm = re.exec(t))) coupes.push(mm.index + mm[0].length);
+    const mil = t.length / 2; let k = -1;
+    for (const c of coupes) if (c > 24 && t.length - c > 24 && (k < 0 || Math.abs(c - mil) < Math.abs(k - mil))) k = c;
+    return k < 0 ? [t] : [t.slice(0, k).trim(), ...couperLongue(t.slice(k).trim())];
   }
   /** insère des répliques juste après le moment en cours (réaction du golem aux mauvais cailloux…) */
   function inserer(nom, vars) { if (!dialogue) return; const L = C.dialogues[nom].map(l => Array.isArray(l) ? [l[0], remplir(l[1], vars || {}), l[2]] : l); dialogue.liste.splice(dialogue.i, 0, ...L); }
@@ -385,7 +404,7 @@
       golem.eCible = 1; son.jouer('golem'); cam.secouer(0.25);
       plusTard(0.6, () => { golem.etat = 'leve'; golem.m.jouer('g leve', {}, 0.1); });
       plusTard(1.6, () => { son.jouer('lourd'); cam.secouer(0.35); part.emettre('poussiere', golem.x, SOL - 6, 18, { vitesse: 260, vie: 1, taille: 14, couleur: '#7d7563', gravite: -30 }); });
-      plusTard(2.6, () => { golem.etat = 'debout'; golem.m.jouer('g debout', {}, 0.3); etat.quete = 'finie'; bandeau.montrer(MS.queteFinie[0], MS.queteFinie[1]); fini(); });
+      plusTard(2.6, () => { golem.etat = 'debout'; golem.m.jouer('g debout', {}, 0.3); etat.quete = 'finie'; bandeau.montrer(MS.queteFinie[0], MS.queteFinie[1]); plusTard(4.25, fini); });   // il parle quand le bandeau est parti
     },
     donne(fini) {
       golem.etat = 'donne'; golem.m.jouer('g donne', {}, 0.2); clip('tend', {}, 0.2);
@@ -423,29 +442,51 @@
 
   // ------------------------------------------------------------ sangliers
   function boiteA(e) { const k = e.ech * e.m.m.hauteur; return { x0: e.x - k * 0.75, x1: e.x + k * 0.75, y0: e.y - k * 0.95, y1: e.y }; }
+  // la rencontre : elle s'arrête net → le buisson tremble → les sangliers sortent et lui font face
+  // → elle ne bouge pas, bulle de pensée → ils chargent (on peut fuir : ils s'arrêtent et rentrent)
   function majSangliers(dt) {
     const S = C.sangliers, bu = buissons.find(b => b.id === S.buisson);
-    if (etat.sangliers === 'caches' && etat.quete !== 'avant' && h.x < bu.x + S.distance && h.x > bu.x - 200 && h.etat === 'libre') {
-      etat.sangliers = 'tremble'; bu.secoue = 1.3; son.jouer('buisson'); plusTard(0.5, () => son.jouer('sanglier'));
-      plusTard(1.3, () => {   // ils surgissent du buisson
-        etat.sangliers = 'chasse'; son.jouer('sanglier'); cam.secouer(0.3);
-        part.emettre('poussiere', bu.x, solA(bu.x) - 110, 22, { vitesse: 320, vie: 1, taille: 8, couleur: '#5d7a3a', gravite: 300 });
+    if (etat.sangliers === 'caches' && etat.quete !== 'avant' && h.x < bu.x + S.distance && h.x > bu.x - 200 && h.etat === 'libre' && h.auSol && !h.auto) {
+      etat.sangliers = 'tremble'; h.etat = 'cine'; h.vx = 0;
+      h.regard = Math.sign(bu.x - h.x) || -1; h.m.tourner('profil', h.regard); clip('repos', {}, 0.12); h.m.expression('surprise');
+      bu.secoue = 1.5; son.jouer('buisson'); plusTard(0.6, () => { son.jouer('buisson'); son.jouer('sanglier'); });
+      part.emettre('poussiere', bu.x, solA(bu.x) - 140, 10, { vitesse: 200, vie: 0.9, taille: 7, couleur: '#5d7a3a', gravite: 260 });
+      plusTard(1.45, () => {   // ils sortent du buisson, l'un après l'autre
+        etat.sangliers = 'sortent'; son.jouer('sanglier'); cam.secouer(0.18);
+        part.emettre('poussiere', bu.x, solA(bu.x) - 110, 18, { vitesse: 300, vie: 1, taille: 8, couleur: '#5d7a3a', gravite: 300 });
+        const dir = Math.sign(h.x - bu.x) || 1;
         sangliers = S.tailles.map((t, i) => {
-          const m = MOD.Sanglier.creer({ vue: 'profil', regard: 1 }); m.tourner('profil', 1); m.jouer('qd marche', { cadence: 15, amplitude: 1 }, 0);
-          return { m, ech: t / m.m.hauteur, x: bu.x + 40 - i * 60, y: solA(bu.x), dir: 1, etat: 'charge', t: -i * 0.35, v: S.vitesse[i], alpha: 0, flash: 0, k: i };
+          const m = MOD.Sanglier.creer({ vue: 'profil', regard: dir }); m.tourner('profil', dir); m.jouer('qd marche', { cadence: 9, amplitude: 0.7 }, 0);
+          return { m, ech: t / m.m.hauteur, x: bu.x - dir * 10, y: solA(bu.x), dir, etat: 'sort', t: -i * 0.35, v: S.vitesse[i], alpha: 0, flash: 0, k: i, cible: bu.x + dir * S.sortie[i] };
         });
-        h.m.expression('peur');
-        pense.dire(PE.sangliers, { expression: 'peur', apres: () => h.m.expression('neutre') });
       });
+    }
+    // tous dehors, face à elle : un temps, puis sa pensée ; à la fin de la pensée, ils chargent
+    if (etat.sangliers === 'sortent' && sangliers.length && sangliers.every(s => s.etat === 'face')) {
+      etat.sangliers = 'face'; h.m.expression('peur');
+      plusTard(0.55, () => pense.dire(PE.sangliers, { expression: 'peur', apres: () => {
+        etat.sangliers = 'chasse'; son.jouer('sanglier'); cam.secouer(0.25);
+        for (const s of sangliers) { s.etat = 'charge'; s.t = -s.k * 0.3; s.m.jouer('qd marche', { cadence: 15, amplitude: 1 }, 0.08); }
+        h.etat = 'libre'; clip('repos', {}, 0.1);
+      } }));
     }
     const rentrer = () => { for (const s of sangliers) if (s.etat !== 'parti') { s.etat = 'retour'; s.t = 0; } };
     for (const s of sangliers) {
       if (gel) { s.m.maj(dt * 0.3); continue; }
       s.t += dt; if (s.flash > 0) s.flash -= dt;
       if (s.etat === 'parti') continue;
+      if (s.etat === 'sort') {   // il sort du buisson au pas et s'arrête à sa place
+        if (s.t < 0) continue;
+        s.alpha = Math.min(1, s.t / 0.35);
+        const dx = s.cible - s.x;
+        if (Math.abs(dx) > 4) { s.x += Math.sign(dx) * Math.min(Math.abs(dx), 240 * dt); s.m.parametres({ cadence: 11, amplitude: 0.8, cri: 0 }); }
+        else { s.etat = 'face'; s.t = 0; s.m.jouer('qd repos', { flaire: 1 }, 0.25); if (s.k === 0) son.jouer('sanglier'); }
+        s.y = solA(s.x); s.m.maj(dt); continue;
+      }
+      if (s.etat === 'face') { s.alpha = 1; s.y = solA(s.x); s.m.maj(dt); continue; }
       s.alpha = Math.min(1, s.alpha + dt * 4);
       if (s.etat === 'charge') {
-        if (s.t < 0) continue;
+        if (s.t < 0) { s.y = solA(s.x); s.m.maj(dt); continue; }
         const dx = h.x - s.x; if (Math.abs(dx) > 60) s.dir = Math.sign(dx);
         s.x += s.dir * s.v * dt; s.m.tourner('profil', s.dir); s.m.parametres({ cadence: 16 - s.k * 2, amplitude: 1, cri: 1 });
         if (recouvre(boiteH(), boiteA(s)) && Math.abs(h.y - s.y) < 120 && h.inv <= 0) { blesser(s.x); s.etat = 'touche'; s.t = 0; s.m.jouer('qd touche', {}, 0.05); son.jouer('sanglier'); }
@@ -537,7 +578,9 @@
     if (fondu.cible !== fondu.a) { fondu.a = fondu.cible > fondu.a ? Math.min(1, fondu.a + dt * fondu.vitesse) : Math.max(0, fondu.a - dt * fondu.vitesse); if (fondu.a === 1 && fondu.apres) { const f = fondu.apres; fondu.apres = null; f(); if (!fin) { fondu.cible = 0; fondu.vitesse = 2.5; } } }
     // caméra : pendant un dialogue, cadrée sur les deux personnages
     const duo = dialogue || (h.etat === 'cine' && etat.quete === 'avant');
-    cam.maj(dt, duo ? (h.x + golem.x) / 2 - W / 2 : h.x - W / 2 + h.regard * 180, 0, { x0: MO.x0, x1: MO.x1, y0: 0, y1: H }, duo ? 2.5 : 4);
+    const scene = ['tremble', 'sortent', 'face'].includes(etat.sangliers) ? buissons.find(b => b.id === C.sangliers.buisson) : null;   // la rencontre des sangliers : les deux dans le cadre
+    const vise = duo ? (h.x + golem.x) / 2 - W / 2 : scene ? (h.x + scene.x) / 2 - W / 2 + 60 : h.x - W / 2 + h.regard * 180;
+    cam.maj(dt, vise, 0, { x0: MO.x0, x1: MO.x1, y0: 0, y1: H }, duo || scene ? 2.5 : 4);
   }
   function majVolants(dt) {
     for (const v of volants) {
@@ -556,11 +599,12 @@
   const vis = (x0, x1) => x1 >= cam.x - 80 && x0 <= cam.x + W + 80;
   function poserMonde(nom, x, base, hh, o) { return F.poser({ nom, x: cam.sx(x), hh, miroir: o && o.miroir, hmax: o && o.hmax }, cam.sy(base), o); }
   function dessinerArriere() {
-    // tronc géant couché et ronces : la fin du niveau à gauche
+    // grand arbre déraciné, couché, et ronces : la fin du niveau à gauche
     const Bx = C.barriere.x;
-    if (vis(Bx - 900, Bx + 900)) {
-      poserMonde('arbuste 03', Bx - 380, SOL - 30, 520); poserMonde('buisson 04', Bx + 240, SOL - 26, 330); poserMonde('arbuste 05', Bx - 760, SOL - 30, 430);
-      poserMonde('tronc couche 10', Bx, SOL + 40, 520, { hmax: 520 });
+    if (vis(Bx - 1000, Bx + 900)) {
+      poserMonde('arbuste 03', Bx - 420, SOL - 30, 540); poserMonde('arbuste 05', Bx - 820, SOL - 30, 450);
+      poserMonde('tronc couche 12', Bx - 60, SOL + 30, 500, { hmax: 500 });
+      poserMonde('buisson 04', Bx + 420, SOL - 20, 260); poserMonde('buisson 05', Bx - 200, SOL - 10, 120);
     }
     // amas de pierres
     if (vis(C.amas.x - 320, C.amas.x + 320)) { const w = 560, hh = w * IMGP.amas.height / IMGP.amas.width; F.ombre(cam.sx(C.amas.x), cam.sy(SOL - 30), w * 1.1, 0.9); ctx.drawImage(IMGP.amas, cam.sx(C.amas.x) - w / 2, cam.sy(SOL - 22) - hh, w, hh); }
@@ -579,13 +623,19 @@
     // panneau en bois
     if (vis(C.panneau.x - 300, C.panneau.x + 300)) poserMonde('panneau', C.panneau.x, solA(C.panneau.x) - 12, 360, { hmax: 360 });
   }
+  // grand chêne : tronc enfoncé dans le sol (la lèvre de mousse passe devant son pied), racines qui plongent,
+  // bas du tronc assombri ; devant : fougères, petit buisson, champignons (voir dessinerCheneDevant)
+  const CHENE = { hauteur: 1560, enfonce: 58 };
   function dessinerChene() {
     const x = C.chene.x; if (!vis(x - 1000, x + 1000)) return;
-    const im = F.IMG['grand chene tronc'], hh = 1560, w = hh * im.width / im.height, base = solA(x) - 4;
-    F.ombre(cam.sx(x), cam.sy(base), w * 1.5, 1);
-    ctx.drawImage(im, cam.sx(x) - w / 2, cam.sy(base) - hh, w, hh);
+    const im = IMGP.chene, hh = CHENE.hauteur, w = im.width, base = solA(x) + CHENE.enfonce, sx = cam.sx(x), sb = cam.sy(base);
+    F.ombre(sx, cam.sy(solA(x)) + 6, w * 1.9, 1); F.ombre(sx, cam.sy(solA(x)) + 2, w * 1.2, 0.9);
+    // racines qui partent du pied et plongent dans le sol (derrière la lèvre)
+    racine('racine 02', x - w * 0.47, solA(x) + 10, 120, -0.1, true);
+    racine('racine 01', x + w * 0.5, solA(x) + 16, 110, 0.18, false);
+    ctx.drawImage(im, sx - w / 2, sb - hh, w, hh);
     // le creux : sombre, avec un reflet tant que l'artefact y est
-    const cx = cam.sx(x + C.chene.creux.dx), cy = cam.sy(base - C.chene.creux.haut);
+    const cx = cam.sx(x + C.chene.creux.dx), cy = cam.sy(solA(x) - C.chene.creux.haut);
     ctx.save(); ctx.translate(cx, cy); ctx.scale(1, 1.5);
     let g = ctx.createRadialGradient(0, 0, 4, 0, 0, 58); g.addColorStop(0, 'rgba(8,6,4,0.95)'); g.addColorStop(0.7, 'rgba(14,10,6,0.85)'); g.addColorStop(1, 'rgba(30,22,14,0)'); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, 0, 58, 0, 7); ctx.fill();
     ctx.restore();
@@ -594,12 +644,43 @@
       g = ctx.createRadialGradient(cx, cy + 10, 0, cx, cy + 10, 60); g.addColorStop(0, `rgba(255,220,140,${0.35 + 0.3 * p})`); g.addColorStop(1, 'rgba(255,220,140,0)'); ctx.fillStyle = g; ctx.fillRect(cx - 60, cy - 50, 120, 120);
       etincelle(cx + 8 * Math.sin(temps * 1.3), cy + 12, 14 * p + 6); ctx.restore();
     }
-    // le bâton, posé contre ses racines
-    if (!etat.baton) {
-      const b = F.IMG.baton, bh = 210, bw = bh * b.width / b.height, bx = cam.sx(C.baton.x), by = cam.sy(solA(C.baton.x) - 6);
-      ctx.save(); ctx.translate(bx, by); ctx.rotate(-1.25); ctx.drawImage(b, -bw / 2, -bh, bw, bh); ctx.restore();
-      ctx.save(); ctx.globalCompositeOperation = 'lighter'; etincelle(bx + 60 * Math.cos(temps * 0.8), by - 20, 10 + 8 * Math.max(0, Math.sin(temps * 3))); ctx.restore();
-    }
+  }
+  function racine(nom, x, y, hh, rot, miroir) {   // racine qui part du pied d'un arbre
+    const im = F.IMG[nom]; if (!im) return; const w = hh * im.width / im.height;
+    ctx.save(); ctx.translate(cam.sx(x), cam.sy(y)); ctx.rotate(rot); if (miroir) ctx.scale(-1, 1);
+    ctx.drawImage(im, -w * 0.12, -hh * 0.92, w * 0.55, hh); ctx.restore();
+  }
+  function dessinerCheneDevant() {   // après la lèvre de sol : ce qui pousse devant le pied du chêne, et le bâton
+    const x = C.chene.x; if (!vis(x - 1000, x + 1000)) return;
+    const w = IMGP.chene.width, y = solA(x);
+    poserMonde('buisson 06', x - w * 0.36, y + 18, 92, { ombre: 0.4, enfonce: 10 });
+    poserMonde('fougere touffe 01', x - w * 0.56, y + 16, 170, { ombre: 0.5, enfonce: 8, miroir: true });
+    poserMonde('champignon grand 02', x - w * 0.18, y + 14, 70, { ombre: 0.3, enfonce: 6 });
+    poserMonde('buisson 05', x + w * 0.28, y + 18, 70, { ombre: 0.4, enfonce: 8 });
+    dessinerBatonSol();
+  }
+  // le bâton, appuyé contre une pierre moussue, dans un rayon de lumière : on le voit de loin
+  function dessinerBatonSol() {
+    if (etat.baton) return;
+    const bx = C.baton.x, y = solA(bx), X = cam.sx(bx), Y = cam.sy(y), p = 0.5 + 0.5 * Math.sin(temps * 2.2);
+    if (X < -400 || X > W + 400) return;
+    // rayon de lumière qui tombe sur lui, et flaque de lumière au sol
+    ctx.save(); ctx.globalCompositeOperation = 'lighter';
+    let g = ctx.createLinearGradient(0, Y - 900, 0, Y); g.addColorStop(0, 'rgba(255,230,160,0)'); g.addColorStop(1, `rgba(255,230,160,${0.16 + 0.05 * p})`);
+    ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(X - 40 + 160, Y - 900); ctx.lineTo(X + 70 + 160, Y - 900); ctx.lineTo(X + 130, Y); ctx.lineTo(X - 130, Y); ctx.fill();
+    ctx.save(); ctx.translate(X, Y - 4); ctx.scale(1, 0.22); g = ctx.createRadialGradient(0, 0, 0, 0, 0, 220); g.addColorStop(0, `rgba(255,226,150,${0.38 + 0.12 * p})`); g.addColorStop(1, 'rgba(255,226,150,0)'); ctx.fillStyle = g; ctx.fillRect(-220, -220, 440, 440); ctx.restore();
+    ctx.restore();
+    poserMonde('rocher 05', bx + 70, y + 10, 64, { ombre: 0.6, enfonce: 10 });
+    // le bâton, presque debout, avec un liseré doré qui palpite
+    const b = F.IMG.baton, bh = 270, bw = bh * b.width / b.height;
+    ctx.save(); ctx.translate(X - 10, Y + 6); ctx.rotate(0.42);
+    ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.shadowColor = 'rgba(255,214,120,1)'; ctx.shadowBlur = 18 + 10 * p; ctx.globalAlpha = 0.55 + 0.35 * p; ctx.drawImage(b, -bw / 2, -bh, bw, bh); ctx.restore();
+    ctx.drawImage(b, -bw / 2, -bh, bw, bh);
+    ctx.restore();
+    // étincelles qui montent le long du bâton
+    ctx.save(); ctx.globalCompositeOperation = 'lighter';
+    for (let i = 0; i < 3; i++) { const u = (temps * 0.35 + i / 3) % 1, a = Math.sin(u * Math.PI); const ex = X - 10 + Math.sin(0.42) * bh * u, ey = Y + 6 - Math.cos(0.42) * bh * u; ctx.globalAlpha = a; etincelle(ex + 6 * Math.sin(temps * 3 + i), ey, 5 + 7 * a); }
+    ctx.restore();
   }
   function dessinerCouronne() {   // feuillage du grand chêne, en haut, devant le ciel
     const x = C.chene.x; if (!vis(x - 1100, x + 1100)) return;
@@ -631,6 +712,9 @@
       F.ombre((x0 + x1) / 2, cam.sy(SOL), (x1 - x0) * 0.8, 0.5);
       ctx.drawImage(im, 0, 0, im.width, im.height, x0, cam.sy(y) - hh + 34, x1 - x0, hh);
     }
+    dessinerCheneDevant();
+    // petits décors devant les cailloux à moitié cachés
+    for (const c of C.caches || []) if (vis(c.x - 300, c.x + 300)) poserMonde(c.nom, c.x, solA(c.x) + 14, c.hauteur, { ombre: 0.5, enfonce: 8 });
     // souche à franchir
     const S = C.souche, p = plates[0];
     if (vis(S.x - 300, S.x + 300)) poserMonde(S.nom, S.x, solA(S.x) + 6, S.hauteur, { hmax: S.hauteur, enfonce: 2 });
@@ -658,7 +742,19 @@
     if (yeux) lueur([yeux[0] - 40 * (g.m.regard < 0 ? 1 : -1), yeux[1] - 70], 90, 1.2);
     if (coeur) { lueur([coeur[0], coeur[1] - 230], 260, 0.8); lueur([coeur[0] + 120 * (g.m.regard < 0 ? 1 : -1), coeur[1] - 430], 140, 1.4); }
     ctx.restore();
-    g.tete = yeux;
+    g.tete = yeux; g.cadre = cadre(g.m, o); g.cadreTete = cadre(g.m, o, ['tete']);
+  }
+  /** cadre à l'écran d'une marionnette (ou de quelques-unes de ses parties), d'après son dernier dessin */
+  function cadre(m, o, ids) {
+    const info = m._info; if (!info) return null; let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
+    for (const id of ids || Object.keys(info.parts)) {
+      const p = info.parts[id]; if (!p || p.type === 'main') continue;
+      for (const [u, v] of [[p.x, p.y], [p.x + p.w, p.y], [p.x, p.y + p.h], [p.x + p.w, p.y + p.h]]) {
+        const q = m.pointEcran(id, [u - p.pivot[0], v - p.pivot[1]]); if (!q) continue;
+        x0 = Math.min(x0, q[0] + o.ox); x1 = Math.max(x1, q[0] + o.ox); y0 = Math.min(y0, q[1] + o.oy); y1 = Math.max(y1, q[1] + o.oy);
+      }
+    }
+    return x0 < x1 ? { x0, y0, x1, y1 } : null;
   }
   function dessinerHeroine() {
     const sx = cam.sx(h.x), sy = cam.sy(h.y), sup = appui(h.x, LH * 0.6, h.y), k = cl(1 - (sup - h.y) / 400, 0.35, 1);
@@ -668,6 +764,7 @@
       if (etat.baton) dessinerBaton(g);
     }, sx, sy, { soleil: F.lumiere(sx, sy - 160) });
     const t = h.m.pointEcran('tete'); h.tete = t ? [t[0] + o.ox, t[1] + o.oy] : [sx, sy - 300];
+    h.cadreTete = cadre(h.m, o, ['tete']);
   }
   function dessinerBaton(g) {   // le bâton tenu dans la main proche, dans l'axe de l'avant-bras
     const m = h.m, p1 = m.pointEcran('avant bras D'), p2 = m.pointEcran('main D'); if (!p1 || !p2) return;
@@ -697,15 +794,23 @@
     ctx.fillStyle = '#f2c95c'; ctx.beginPath(); ctx.arc(0, 0, 26 * k, 0, 7); ctx.fill(); ctx.fillStyle = '#fff4cf'; ctx.beginPath(); ctx.arc(-6 * k, -6 * k, 10 * k, 0, 7); ctx.fill();
     ctx.restore();
   }
+  let derniereBulle = null;
   function dessinerBulles() {
-    const L = dialogue && dialogue.ligne; if (!L) return;
+    const L = dialogue && dialogue.ligne; if (!L) { derniereBulle = null; return; }
     const a = Math.min(1, L.t / 0.15), inv = L.fin ? temps : 0;
-    if (L.qui === 'R') {
-      const p = h.tete || [cam.sx(h.x), cam.sy(h.y) - 300], allongee = h.clip === 'allongee';
-      UI.bulle(ctx, L.texte, p[0] + (allongee ? 60 : 30), p[1] - (allongee ? 40 : 90), 'papier', a, { n: L.n, haut: 20, invite: inv });
-    } else {
-      const p = golem.tete || [cam.sx(golem.x), cam.sy(golem.y) - 500];
-      UI.bulle(ctx, L.texte, p[0] - 90, p[1] - 80, 'carton', a, { n: L.n, haut: 20, invite: inv });
+    if (L.qui === 'R') {   // au-dessus de sa tête, la queue sur le haut de son crâne
+      const c = h.cadreTete, allongee = h.clip === 'allongee';
+      const p = c ? [c.x0 + (c.x1 - c.x0) * 0.62, c.y0 - 8] : (h.tete || [cam.sx(h.x), cam.sy(h.y) - 300]);
+      derniereBulle = UI.bulle(ctx, L.texte, p[0] + (allongee ? 20 : 0), p[1], 'papier', a, { n: L.n, haut: 16, invite: inv, taille: 34, largeur: 380 });
+      derniereBulle.qui = 'R';
+    } else {   // centrée au-dessus du golem, la queue sur le haut de sa tête (jamais sur son visage) ;
+      // debout, sa tête est trop haut : la bulle se met à côté de son visage, du côté où il regarde
+      const c = golem.cadre, t = golem.cadreTete, g = golem.m.regard < 0 ? -1 : 1;
+      const xq = t ? t.x0 + (t.x1 - t.x0) * (g < 0 ? 0.4 : 0.6) : cam.sx(golem.x), yq = t ? t.y0 - 10 : cam.sy(golem.y) - 560;
+      let cote = g; if (t && g > 0 && t.x1 + 700 > W) cote = -1; if (t && g < 0 && t.x0 - 700 < 0) cote = 1;   // du côté où il regarde, s'il y a la place
+      const repli = t ? { x: cote < 0 ? t.x0 - 6 : t.x1 + 6, y: t.y0 + (t.y1 - t.y0) * 0.42, cote } : null;
+      derniereBulle = UI.bulle(ctx, L.texte, xq, yq, 'carton', a, { n: L.n, haut: 14, invite: inv, taille: 34, largeur: 430, centre: c ? (c.x0 + c.x1) / 2 : xq, repli });
+      derniereBulle.qui = 'G'; derniereBulle.tete = t;
     }
   }
   function interface_() {
@@ -725,7 +830,7 @@
     if (libreUI) {
       const b = procheBuisson();
       if (etat.quete === 'en cours' && procheGolem()) { cible = [golem.x - 60, golem.y - 560]; cle = 'golem'; }
-      else if (procheBaton()) { cible = [C.baton.x, solA(C.baton.x) - 260]; cle = 'baton'; }
+      else if (procheBaton()) { cible = [C.baton.x + 40, solA(C.baton.x) - 340]; cle = 'baton'; }
       else if (procheCreux()) { cible = [C.chene.x + C.chene.creux.dx, solA(C.chene.x) - C.chene.creux.haut - 150]; cle = 'creux'; }
       else if (b) { cible = [b.x, solA(b.x) - b.hauteur - 90]; cle = b.id; }
     }
@@ -812,6 +917,7 @@
     passerLigne() { if (dialogue && dialogue.ligne) { dialogue.ligne.n = dialogue.ligne.texte.length; dialogue.ligne.fin = true; son.jouer('page'); suivante(); } },
     passerPensee() { if (pense) pense.passer(); },
     donnerCailloux(nb, mauvais) { for (let i = 0; i < nb; i++) etat.sac.push(true); for (let i = 0; i < (mauvais || 0); i++) etat.sac.push(false); },
+    cadres() { return { golem: golem.cadre, golemTete: golem.cadreTete, golemYeux: golem.tete, heroineTete: h.cadreTete, bulle: derniereBulle }; },
     tout() { return { cailloux: cailloux.map(c => [c.x, c.bon, c.pris]), buissons: buissons.map(b => [b.id, b.fouille]) }; },
     profil() {
       const f = () => ctx.getImageData(0, 0, 1, 1), r = {}; f(); ctx.setTransform(1, 0, 0, 1, 0, 0);

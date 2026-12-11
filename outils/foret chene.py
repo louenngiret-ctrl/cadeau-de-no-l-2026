@@ -1,5 +1,8 @@
 # Grand chêne du niveau 3.2 : tronc photo. Écorce synthétisée par patchs (pris dans les souches) sur une forme de tronc,
 # ombrée en cylindre, posée sur le pied évasé de la souche 05.
+# v0.2 : le bas du tronc se resserre sur le pied (plus de marche sur le côté) et se fond dans le pied
+# sur une bande haute et irrégulière (plus de couture droite) ; mèche transparente du pied effacée.
+# Usage : python3 "outils/foret chene.py" "assets/Forêt de Brocèlyendeux/"
 import cv2, numpy as np, sys
 from PIL import Image
 K=sys.argv[1]; rng=np.random.default_rng(7)
@@ -29,8 +32,11 @@ for i in range(900):
 # forme du tronc : légère courbe, rétréci vers le haut, bords irréguliers
 alpha=np.zeros((total,OW),np.float32)
 bx0,bx1=larg(s,int(H*0.45)+5); bw=bx1-bx0
+FONDU=240                                   # hauteur de la bande où le tronc se fond dans le pied
 for Y in range(total):
     u=min(1,Y/haut); w=bw*(0.74+0.26*u**1.5); c=OW/2+30*np.sin(u*2.4+0.4)
+    v=np.clip((Y-(haut-90-FONDU-120))/(FONDU+120),0,1); v=v*v*(3-2*v)   # en bas : centré et calé sur le haut du pied
+    c=c*(1-v)+(bx0+bx1)/2*v; w=w*(1-v)+bw*0.97*v
     e=10*np.sin(Y*0.007+1)+6*np.sin(Y*0.019)+2*np.sin(Y*0.05)
     x0=int(c-w/2+e); x1=int(c+w/2-e*0.7)
     alpha[Y,max(0,x0):min(OW,x1)]=1
@@ -40,14 +46,20 @@ for Y in range(total):
     tex[Y]*=sh[:,None]
 alpha=cv2.GaussianBlur(alpha,(0,0),1.5)
 out=np.zeros((total,OW,4),np.uint8); out[:,:,:3]=np.clip(tex,0,255); out[:,:,3]=(alpha*255).astype(np.uint8)
-# pied évasé de la souche, fondu par le haut
+# pied évasé de la souche, fondu par le haut sur une bande irrégulière
+base=base.copy(); base[:int(0.2*bh),int(OW*0.86):,3]=np.where(base[:int(0.2*bh),int(OW*0.86):,3]<235,0,base[:int(0.2*bh),int(OW*0.86):,3])   # mèche d'herbe transparente
 y0=haut-90
+xs=np.arange(OW); bruit=(60*np.sin(xs*0.021+0.7)+35*np.sin(xs*0.057+2.1)+18*np.sin(xs*0.13))   # bord du fondu, pas droit
 for i in range(bh):
     Y=y0+i
     if Y>=total: break
-    k=min(1,i/90); srcp=base[i].astype(np.float32); dst=out[Y].astype(np.float32)
-    al=(srcp[:,3:4]/255)*k; mix=srcp*al+dst*(1-al); mix[:,3]=np.maximum(dst[:,3]*(1 if i<90 else 0)+0,srcp[:,3]) if i>=90 else np.maximum(dst[:,3],srcp[:,3]*k)
+    srcp=base[i].astype(np.float32); dst=out[Y].astype(np.float32)
+    k=np.clip((i-70+bruit*0.6)/(FONDU*0.5),0,1)[:,None]; k=k*k*(3-2*k)
+    al=(srcp[:,3:4]/255)*k
+    mix=srcp*al+dst*(1-al)
+    mix[:,3]=np.maximum(dst[:,3]*(1-k[:,0]*(srcp[:,3]<10)),srcp[:,3]*k[:,0])   # le tronc s'efface seulement là où le pied n'a rien
     out[Y]=np.clip(mix,0,255)
+bas=out[-460:,:,3]; bas[bas<150]=0; out[-460:,:,3]=cv2.GaussianBlur(bas,(0,0),0.8)   # pas de voile transparent autour du pied
 g=np.linspace(0.6,1,total)[:,None]; out[:,:,:3]=(out[:,:,:3]*g[:,:,None]).astype(np.uint8)
 ys,xs=np.where(out[:,:,3]>10); out=out[ys.min():ys.max()+1,xs.min():xs.max()+1]
 cv2.imwrite('/tmp/chene.png',out); Image.open('/tmp/chene.png').save(K+'grand chene tronc.webp','WEBP',quality=86,method=5)

@@ -341,25 +341,84 @@
   // style : 'carton' (queue à droite), 'papier' ou 'froissee' (queue à gauche) ; x, y = pointe de la queue
   // o.n : nombre de lettres visibles (texte qui s'écrit ; la bulle a tout de suite sa taille finale) ; o.haut : la bulle ne monte pas plus haut
   // o.invite : touche E qui clignote dans le coin (on peut continuer) ; renvoie le cadre de la bulle
+  // La bulle se met en page pour tenir au-dessus de la pointe : si elle est trop haute, le texte rapetisse un peu
+  // et la bulle s'élargit (elle ne descend jamais sur le visage de celui qui parle).
+  // o.centre (carton) : x du centre voulu de la bulle (par exemple le milieu du personnage) ; la queue reste sur la pointe.
+  // o.repli = { x, y, cote } : si la bulle ne tient pas au-dessus de la pointe à sa taille normale, elle se met à côté de ce point
   UI.bulle = function (ctx, texte, x, y, style, a, o) {
     o = o || {};
-    const n = 'bulle ' + (style || 'papier'), I = UI.IMG[n];
-    ctx.save(); ctx.font = f(o.taille || 36); const lignes = UI.couper(ctx, texte, o.largeur || 420);
-    const tw = Math.max(...lignes.map(l => ctx.measureText(l).width)), li = (o.taille || 36) * 1.22;
-    const w = Math.max(320, tw * 1.45 + 60), h = Math.max(I.height * w / I.width, lignes.length * li * 1.9 + 40);
-    const queue = style === 'carton' ? [0.66, 0.95] : [0.02, 0.97];   // position de la pointe dans l'image (fractions)
-    let bx = x - w * queue[0], by = y - h * queue[1];
-    if (o.haut !== undefined && by < o.haut) by = o.haut;
-    bx = cl(bx, 12, W - w - 12);
-    ctx.globalAlpha = cl(a === undefined ? 1 : a, 0, 1);
-    ctx.drawImage(I, bx, by, w, h);
-    const cx = bx + w * 0.5, cy = by + h * (style === 'carton' ? 0.42 : 0.44) - (lignes.length - 1) * li / 2;
-    ctx.textAlign = 'center'; ctx.fillStyle = ENCRE;
+    const carton = style === 'carton', I = UI.IMG['bulle ' + (style || 'papier')];
+    const T0 = o.taille || 36, L0 = o.largeur || 420, haut = o.haut === undefined ? -1e9 : o.haut;
+    // carton : le corps (au-dessus de la queue) s'étire, la queue garde sa forme
+    const CORPS = 0.81, Q = { x0: 0.62, x1: 0.79, y0: 0.78, pointe: [0.656, 0.973] };
+    const mise = (k) => {
+      const taille = Math.round(T0 * k[0]); ctx.save(); ctx.font = f(taille);
+      const lignes = UI.couper(ctx, texte, L0 * k[1]), tw = Math.max(...lignes.map(l => ctx.measureText(l).width)); ctx.restore();
+      const li = taille * 1.22, bloc = lignes.length * li;
+      let w, hc, hq, kq;
+      if (carton) { w = Math.max(320, tw / 0.74 + 40); hc = Math.max(0.42 * w, bloc / 0.62 + 26); kq = cl(w / I.width, 0.75, 1.25); hq = (1 - Q.y0) * I.height * kq; }
+      else { w = Math.max(320, tw / 0.74 + 30); hc = Math.max(0.52 * w, bloc / 0.58 + 30); hq = 0; }
+      return { taille, lignes, li, w, hc, hq, kq, total: carton ? hc + hq * 0.86 : hc };
+    };
+    let m = null, tient = false;
+    for (const k of [[1, 1], [0.93, 1.04], [0.86, 1.08], [0.8, 1.1], [0.74, 1.12]]) {
+      m = mise(k);
+      if (o.cote || y - m.total >= haut) { tient = true; break; }
+    }
+    if (!tient && carton && o.repli) { m = mise([1, 1]); o = Object.assign({}, o, { cote: o.repli.cote }); x = o.repli.x; y = o.repli.y; }   // pas la place au-dessus : à côté du visage
+    const { taille, lignes, li, w, hc, kq } = m;
+    ctx.save(); ctx.font = f(taille); ctx.globalAlpha = cl(a === undefined ? 1 : a, 0, 1);
+    let bx, by, cy;
+    if (carton && o.cote) {
+      // à côté de la tête (o.cote = -1 : la bulle à gauche de la pointe, 1 : à droite) ; la queue, couchée, pointe vers le visage
+      const qw = (Q.x1 - Q.x0) * I.width * kq, qh = (1 - Q.y0) * I.height * kq;
+      const px = (Q.pointe[0] - Q.x0) * I.width * kq, py = (Q.pointe[1] - Q.y0) * I.height * kq, bord = (CORPS - Q.y0) * I.height * kq;
+      const L = py - bord;   // longueur de la queue hors du corps
+      bx = o.cote < 0 ? x - L - w + 2 : x + L - 2; by = cl(y - 30 * kq - hc / 2, haut, H - hc - 12);
+      bx = cl(bx, 12, W - w - 12);
+      ctx.save(); ctx.translate(x, y); ctx.rotate(o.cote < 0 ? -Math.PI / 2 : Math.PI / 2);
+      if (o.cote > 0) ctx.scale(-1, 1);   // la queue penche vers le bas des deux côtés
+      ctx.drawImage(I, Q.x0 * I.width, Q.y0 * I.height, (Q.x1 - Q.x0) * I.width, (1 - Q.y0) * I.height, -px, -py, qw, qh);
+      ctx.restore();
+      ctx.drawImage(I, 0, 0, I.width, CORPS * I.height, bx, by, w, hc);
+      cy = by + hc * 0.5 - (lignes.length - 1) * li / 2;
+      m.queue = [x, y]; m.hq = 0;
+    } else if (carton) {
+      // queue : sa pointe sur (x, y) ; le corps au-dessus, centré sur o.centre si on le donne
+      const qw = (Q.x1 - Q.x0) * I.width * kq, qh = (1 - Q.y0) * I.height * kq;
+      const px = (Q.pointe[0] - Q.x0) * I.width * kq, py = (Q.pointe[1] - Q.y0) * I.height * kq;
+      const qy = Math.max(y - py, haut + hc - (CORPS - Q.y0) * I.height * kq);
+      by = qy + (CORPS - Q.y0) * I.height * kq - hc;
+      const c = o.centre === undefined ? x - w * 0.16 : o.centre;
+      bx = cl(c - w / 2, x - w * 0.82, x - w * 0.18); bx = cl(bx, 12, W - w - 12);
+      const miroir = x < bx + w / 2;   // queue à gauche du centre : on retourne la bulle pour que la queue penche du bon côté
+      const dp = miroir ? qw - px : px;
+      const qx = cl(x - dp, bx + w * 0.1, bx + w * 0.9 - qw);
+      ctx.save();
+      if (miroir) { ctx.translate(bx * 2 + w, 0); ctx.scale(-1, 1); }
+      const qxl = miroir ? bx * 2 + w - qx - qw : qx;
+      ctx.drawImage(I, Q.x0 * I.width, Q.y0 * I.height, (Q.x1 - Q.x0) * I.width, (1 - Q.y0) * I.height, qxl, qy, qw, qh);
+      ctx.drawImage(I, 0, 0, I.width, CORPS * I.height, bx, by, w, hc);
+      ctx.restore();
+      cy = by + hc * 0.5 - (lignes.length - 1) * li / 2;
+      m.queue = [qx + dp, qy + py];
+    } else {
+      bx = x - w * 0.02; by = y - hc * 0.97;
+      if (by < haut) by = haut;
+      bx = cl(bx, 12, W - w - 12);
+      ctx.drawImage(I, bx, by, w, hc);
+      cy = by + hc * 0.44 - (lignes.length - 1) * li / 2;
+    }
+    const cx = bx + w * 0.5; ctx.fillStyle = ENCRE; ctx.textAlign = 'left';
     let reste = o.n === undefined ? 1e9 : Math.floor(o.n);
-    lignes.forEach((l, i) => { const vis = l.slice(0, Math.max(0, reste)); reste -= l.length + 1; if (vis) { const lw = ctx.measureText(l).width; ctx.textAlign = 'left'; ctx.fillText(vis, cx - lw / 2, cy + 12 + i * li); } });
-    if (o.invite) { ctx.globalAlpha *= 0.6 + 0.4 * Math.sin(o.invite * 6); ctx.drawImage(UI.IMG['touche E'], bx + w * (style === 'carton' ? 0.13 : 0.84) - 24, by + h * (style === 'carton' ? 0.62 : 0.7) - 24 + Math.sin(o.invite * 5) * 3, 48, 48); }
+    lignes.forEach((l, i) => { const vis = l.slice(0, Math.max(0, reste)); reste -= l.length + 1; if (vis) { const lw = ctx.measureText(l).width; ctx.fillText(vis, cx - lw / 2, cy + taille * 0.34 + i * li); } });
+    if (o.invite) {   // touche E qui clignote, sur le coin bas de la bulle, à l'opposé de la queue
+      const ex = carton ? (m.queue[0] > cx ? bx + w * 0.12 : bx + w * 0.88) : bx + w * 0.86, ey = carton ? by + hc - 16 : by + hc * 0.78;
+      // (bulle à côté : la touche E au coin bas, à l'opposé de la queue, comme au-dessus)
+      ctx.globalAlpha *= 0.6 + 0.4 * Math.sin(o.invite * 6); ctx.drawImage(UI.IMG['touche E'], ex - 24, ey - 24 + Math.sin(o.invite * 5) * 3, 48, 48);
+    }
     ctx.restore();
-    return { x: bx, y: by, w, h };
+    return { x: bx, y: by, w, h: hc + (carton ? m.hq : 0), taille, lignes: lignes.length, queue: m.queue };
   };
 
   // ------------------------------------------------------------ choix de réponse (cliquables) : onglets de parchemin en bas de l'écran
