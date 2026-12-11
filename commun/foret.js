@@ -38,7 +38,8 @@
     // ---------------------------------------------------------- chargement
     F.charger = async function () {
       let kit = null;
-      try { kit = await (await fetch(KIT + 'kit.json?v=' + J2D.VERSION)).json(); } catch (e) { kit = null; }   // en double-clic (file://) : liste de secours
+      if (location.protocol === 'file:' && window.KIT_FORET) kit = window.KIT_FORET;
+      else try { kit = await (await fetch(KIT + 'kit.json?v=' + J2D.VERSION)).json(); } catch (e) { kit = window.KIT_FORET || null; }   // en double-clic (file://) : kit.js, sinon liste de secours
       const els = kit ? kit.elements : SECOURS;
       const liste = {}; for (const [nom, el] of Object.entries(els)) liste[nom] = el.fichier;
       F.IMG = await J2D.images(liste, KIT);
