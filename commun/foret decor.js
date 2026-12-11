@@ -39,7 +39,7 @@ window.FORET_DECOR = {
       groupes: [{ famille: 'arbre loin', nombre: 16, hauteur: [700, 1000], ecart: 140, couronne: 0.5 }] },
   ],
   // éléments du kit à ne pas utiliser : buisson fleuri trop « jardin », liane en morceaux, buisson rose trop « jardin »
-  exclus: ['buisson 03', 'liane 01', 'arbuste 01'],
+  exclus: ['buisson 03', 'liane 01', 'arbuste 01', 'tronc couche 10'],
   largeurBande: 3840,      // largeur d'une bande avant qu'elle se répète (deux écrans)
 
   // ------------------------------------------------------------ brume qui dérive entre les couches
