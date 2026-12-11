@@ -150,18 +150,16 @@
       SOLR = toile(w, h); let g = SOLR.getContext('2d'); g.drawImage(S, 0, 0);
       g.globalCompositeOperation = 'destination-out'; let gr = g.createLinearGradient(0, h - 90, 0, h); gr.addColorStop(0, 'rgba(0,0,0,0)'); gr.addColorStop(1, 'rgba(0,0,0,1)'); g.fillStyle = gr; g.fillRect(0, h - 90, w, 90);
       const L = C.sol.levre || { haut: 118, fondu: 16, bosses: 9 };
-      const mk = (src) => {
-        const c = toile(w, h), gc = c.getContext('2d'); gc.drawImage(src, 0, 0);
-        const im = gc.getImageData(0, 0, w, h), d = im.data, r = hasard(C.graine + 5);
-        // bord du haut irrégulier et raccordable : somme de sinus périodiques + touffes
-        const ph = [r() * 6.28, r() * 6.28, r() * 6.28], touf = []; for (let i = 0; i < 70; i++) touf.push([r() * w, 4 + r() * 10, 6 + r() * 12]);
-        for (let x = 0; x < w; x++) {
-          let e = L.haut + L.bosses * (0.5 * Math.sin(x / w * 6.283 * 7 + ph[0]) + 0.3 * Math.sin(x / w * 6.283 * 19 + ph[1]) + 0.2 * Math.sin(x / w * 6.283 * 43 + ph[2]));
-          for (const [tx, tw, th] of touf) { let dx = Math.abs(x - tx); dx = Math.min(dx, w - dx); if (dx < tw) e -= th * (1 - dx / tw); }
-          for (let y = 0; y < h; y++) { const k = cl((y - e) / L.fondu, 0, 1); d[(y * w + x) * 4 + 3] *= k; }
-        }
-        gc.putImageData(im, 0, 0); return c;
-      };
+      // masque fabriqué à part (sans relire les pixels de la photo : ouvert en double-clic, le navigateur l'interdit)
+      const masque = toile(w, h), gm = masque.getContext('2d'), im = gm.createImageData(w, h), d = im.data, r = hasard(C.graine + 5);
+      const ph = [r() * 6.28, r() * 6.28, r() * 6.28], touf = []; for (let i = 0; i < 70; i++) touf.push([r() * w, 4 + r() * 10, 6 + r() * 12]);
+      for (let x = 0; x < w; x++) {
+        let e = L.haut + L.bosses * (0.5 * Math.sin(x / w * 6.283 * 7 + ph[0]) + 0.3 * Math.sin(x / w * 6.283 * 19 + ph[1]) + 0.2 * Math.sin(x / w * 6.283 * 43 + ph[2]));
+        for (const [tx, tw, th] of touf) { let dx = Math.abs(x - tx); dx = Math.min(dx, w - dx); if (dx < tw) e -= th * (1 - dx / tw); }
+        for (let y = 0; y < h; y++) d[(y * w + x) * 4 + 3] = 255 * cl((y - e) / L.fondu, 0, 1);
+      }
+      gm.putImageData(im, 0, 0);
+      const mk = (src) => { const c = toile(w, h), gc = c.getContext('2d'); gc.drawImage(src, 0, 0); gc.globalCompositeOperation = 'destination-in'; gc.drawImage(masque, 0, 0); return c; };
       LEVRE = mk(S); LEVRER = mk(SOLR);
     }
     // version prête d'un élément de décor : réduite, bas assombri (là où il entre dans l'ombre du sol)
