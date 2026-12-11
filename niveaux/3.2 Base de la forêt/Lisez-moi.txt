@@ -1,39 +1,12 @@
-3.2 · BASE DE LA FORÊT DE BROCÈLYENDEUX · v0.1 (décor et sol, à valider)
-Cadeau de Noël interactif · Whippin World
+BASE DE LA FORÊT DE BROCÈLYENDEUX · v0.2 (11 décembre 2026)
+Banc d'essai du décor commun aux niveaux 3.2 et 3.3 : on s'y promène avec Roromanus, à l'infini.
 
-Ouvrir index.html (ou, dans la copie hors ligne, « Jouer à la base de la forêt.html »).
-En ligne : https://louenngiret-ctrl.github.io/cadeau-de-no-l-2026/niveaux/3.2%20Base%20de%20la%20for%C3%AAt/index.html
-Si la page en ligne montre encore l'ancienne version : Ctrl + F5.
-
-C'EST QUOI
-  La base commune des niveaux 3.2 et 3.3 de Roromanus : le fond de forêt en couches et le sol.
-  On s'y promène avec Roromanus, dans les deux sens, sans fin. Chaque niveau y ajoutera ensuite
-  ses arbres particuliers, ses plateformes, ses ennemis, ses petits décors.
-
-TOUCHES (les mêmes que le niveau 1)
-  Q D ou ← →  marcher · Maj  courir · Espace  sauter · A, X ou clic  frapper · Échap  pause · H aide · M son
-
-COMMENT LA FORÊT EST FAITE (de loin à près)
-  1. Ciel brumeux, plus lumineux en haut à droite (le soleil est derrière les feuillages).
-  2. « Lointain », « loin », « milieu » : tes arbres photo, de plus en plus grands, de moins en moins
-     dans la brume. Plus c'est loin, plus c'est clair, flou et fondu ; plus c'est proche, plus c'est net et sombre.
-  3. « Proche » : les grands troncs (on ne voit que le bas des arbres), buissons, fougères, troncs couchés.
-  4. « Canopée » : des couronnes de feuillage qui ferment le ciel, au bord adouci.
-  5. Entre les couches : nappes de brume qui dérivent lentement.
-  6. Rayons de soleil doux (derrière et devant Roromanus), poussières qui brillent dans les rayons,
-     taches de lumière sur le chemin.
-  7. Le sol : une bande photo qui se raccorde sans fin (mousse en lisière, chemin clair, litière de feuilles),
-     avec des fougères, rochers moussus, souches, troncs et champignons posés dessus.
-  8. Avant-plan flou et sombre : grandes fougères en bas, parfois une liane de mousse en haut.
-  Chaque couche est fabriquée au chargement, à partir des photos du kit, avec une graine :
-  change « graine » dans contenu.js et tu obtiens une autre forêt, avec la même ambiance.
-
-RÉGLER L'AMBIANCE (contenu.js)
-  ambiance : couleurs de la brume, des ombres, des rayons, du ciel ; ombre de la canopée ; vignette.
-  couches : nombre d'arbres, tailles, brume, flou, vitesse de défilement de chaque couche.
-  exclus : les éléments du kit à ne pas utiliser (ex. 'arbre proche 06', le marronnier en fleurs).
-  rayons, brumes, decorSol, avantPlan : quantité et force de chaque effet.
-
-FICHIERS
-  contenu.js   tous les réglages      niveau.js   le code
-  ../../assets/Forêt de Brocèlyendeux/   le kit (77 éléments étalonnés ensemble + le sol + 4 textures)
+v0.2
+- Le moteur du décor est partagé : commun/foret.js ; ses réglages : commun/foret decor.js.
+- Petits décors ancrés dans le sol : pied enfoncé, ombre de contact, bas assombri, et la lisière
+  de mousse redessinée devant leur pied.
+- Petits décors posés par îlots variés (buisson, baies, arbuste, souche, rochers, bois mort,
+  racine, fougères, champignons) ; jamais deux fois le même îlot à la suite ; moins de fougères.
+- Mousse pendante : seulement la liane d'un seul tenant, accrochée au-dessus de l'écran.
+- Nouveaux éléments du kit (planches du 11 décembre) : 7 buissons, 5 arbustes, une touffe de
+  fougère, 15 champignons, 2 racines, le bâton et le panneau.

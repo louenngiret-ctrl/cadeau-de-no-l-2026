@@ -10,3 +10,8 @@ Sols : Poly Haven (CC0) : forrest ground 01, stony dirt path, rocky terrain 02, 
 
 Tout a été étalonné ensemble par Claude (outils/foret kit.py) : mêmes verts, même lumière.
 Écartés : les chênes peints (oak_*), pas des photos ; les arbres de jardin taillés ou en bac.
+
+11 décembre 2026 · ajouts du kit v2
+- buisson 04 à 07, buisson baies 01 à 03, arbuste 01 à 05, fougere touffe 01, champignon 01 à 13, champignon grand 01 et 02, racine 01 et 02 : planches de Louenn (« Asset buisson », « asset plantes », « asset plante et champignons diverse », « Asset racine »).
+- baton : planche de Louenn (« asset objet baton roromanus ») ; panneau : photo de Louenn (« asset panneau »).
+- grand chene tronc : construit par Claude à partir de « souche 05 » (écorce recomposée par morceaux, outils/foret chene.py).

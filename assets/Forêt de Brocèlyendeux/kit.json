@@ -1,6 +1,6 @@
 {
  "nom": "Forêt de Brocèlyendeux",
- "version": "v1",
+ "version": "v2",
  "elements": {
   "arbre loin 01": {
    "fichier": "arbre loin 01.webp",
@@ -9,7 +9,8 @@
     480,
     625
    ],
-   "source": "meye.dk (Mikkel Eye)"
+   "source": "meye.dk (Mikkel Eye)",
+   "pied": 0.675
   },
   "arbre loin 02": {
    "fichier": "arbre loin 02.webp",
@@ -18,7 +19,8 @@
     479,
     645
    ],
-   "source": "meye.dk (Mikkel Eye)"
+   "source": "meye.dk (Mikkel Eye)",
+   "pied": 0.696
   },
   "arbre loin 03": {
    "fichier": "arbre loin 03.webp",
@@ -27,7 +29,8 @@
     480,
     952
    ],
-   "source": "meye.dk (Mikkel Eye)"
+   "source": "meye.dk (Mikkel Eye)",
+   "pied": 0.605
   },
   "arbre loin 04": {
    "fichier": "arbre loin 04.webp",
@@ -36,7 +39,8 @@
     480,
     743
    ],
-   "source": "meye.dk (Mikkel Eye)"
+   "source": "meye.dk (Mikkel Eye)",
+   "pied": 0.742
   },
   "arbre loin 05": {
    "fichier": "arbre loin 05.webp",
@@ -45,7 +49,8 @@
     480,
     595
    ],
-   "source": "meye.dk (Mikkel Eye)"
+   "source": "meye.dk (Mikkel Eye)",
+   "pied": 0.686
   },
   "arbre loin 06": {
    "fichier": "arbre loin 06.webp",
@@ -54,7 +59,8 @@
     480,
     505
    ],
-   "source": "meye.dk (Mikkel Eye)"
+   "source": "meye.dk (Mikkel Eye)",
+   "pied": 0.822
   },
   "arbre loin 07": {
    "fichier": "arbre loin 07.webp",
@@ -63,7 +69,8 @@
     1677,
     1997
    ],
-   "source": "meye.dk (Mikkel Eye)"
+   "source": "meye.dk (Mikkel Eye)",
+   "pied": 0.758
   },
   "arbre loin 08": {
    "fichier": "arbre loin 08.webp",
@@ -72,7 +79,8 @@
     480,
     546
    ],
-   "source": "meye.dk (Mikkel Eye)"
+   "source": "meye.dk (Mikkel Eye)",
+   "pied": 0.773
   },
   "arbre loin 09": {
    "fichier": "arbre loin 09.webp",
@@ -81,7 +89,8 @@
     480,
     590
    ],
-   "source": "meye.dk (Mikkel Eye)"
+   "source": "meye.dk (Mikkel Eye)",
+   "pied": 0.776
   },
   "arbre loin 10": {
    "fichier": "arbre loin 10.webp",
@@ -90,7 +99,8 @@
     479,
     638
    ],
-   "source": "meye.dk (Mikkel Eye)"
+   "source": "meye.dk (Mikkel Eye)",
+   "pied": 0.743
   },
   "arbre loin 11": {
    "fichier": "arbre loin 11.webp",
@@ -99,7 +109,8 @@
     480,
     696
    ],
-   "source": "meye.dk (Mikkel Eye)"
+   "source": "meye.dk (Mikkel Eye)",
+   "pied": 0.717
   },
   "arbre loin 12": {
    "fichier": "arbre loin 12.webp",
@@ -108,7 +119,8 @@
     480,
     389
    ],
-   "source": "meye.dk (Mikkel Eye)"
+   "source": "meye.dk (Mikkel Eye)",
+   "pied": 0.769
   },
   "arbre loin 13": {
    "fichier": "arbre loin 13.webp",
@@ -117,7 +129,8 @@
     480,
     416
    ],
-   "source": "meye.dk (Mikkel Eye)"
+   "source": "meye.dk (Mikkel Eye)",
+   "pied": 0.762
   },
   "arbre loin 14": {
    "fichier": "arbre loin 14.webp",
@@ -126,7 +139,8 @@
     480,
     539
    ],
-   "source": "meye.dk (Mikkel Eye)"
+   "source": "meye.dk (Mikkel Eye)",
+   "pied": 0.735
   },
   "arbre loin 15": {
    "fichier": "arbre loin 15.webp",
@@ -135,7 +149,8 @@
     480,
     432
    ],
-   "source": "meye.dk (Mikkel Eye)"
+   "source": "meye.dk (Mikkel Eye)",
+   "pied": 0.734
   },
   "arbre loin 16": {
    "fichier": "arbre loin 16.webp",
@@ -144,7 +159,8 @@
     318,
     1006
    ],
-   "source": "meye.dk (Mikkel Eye)"
+   "source": "meye.dk (Mikkel Eye)",
+   "pied": 0.883
   },
   "arbre loin 17": {
    "fichier": "arbre loin 17.webp",
@@ -153,7 +169,8 @@
     478,
     449
    ],
-   "source": "meye.dk (Mikkel Eye)"
+   "source": "meye.dk (Mikkel Eye)",
+   "pied": 0.822
   },
   "arbre loin 18": {
    "fichier": "arbre loin 18.webp",
@@ -162,7 +179,8 @@
     478,
     646
    ],
-   "source": "meye.dk (Mikkel Eye)"
+   "source": "meye.dk (Mikkel Eye)",
+   "pied": 0.683
   },
   "arbre loin 19": {
    "fichier": "arbre loin 19.webp",
@@ -171,7 +189,8 @@
     480,
     857
    ],
-   "source": "meye.dk (Mikkel Eye)"
+   "source": "meye.dk (Mikkel Eye)",
+   "pied": 0.665
   },
   "arbre proche 01": {
    "fichier": "arbre proche 01.webp",
@@ -180,7 +199,8 @@
     1037,
     1700
    ],
-   "source": "gamma22 (Mariusz Rawski)"
+   "source": "gamma22 (Mariusz Rawski)",
+   "pied": 0.66
   },
   "arbre proche 02": {
    "fichier": "arbre proche 02.webp",
@@ -189,7 +209,8 @@
     2056,
     1700
    ],
-   "source": "gamma22 (Mariusz Rawski)"
+   "source": "gamma22 (Mariusz Rawski)",
+   "pied": 0.611
   },
   "arbre proche 03": {
    "fichier": "arbre proche 03.webp",
@@ -198,7 +219,8 @@
     1825,
     1700
    ],
-   "source": "gamma22 (Mariusz Rawski)"
+   "source": "gamma22 (Mariusz Rawski)",
+   "pied": 0.499
   },
   "arbre proche 04": {
    "fichier": "arbre proche 04.webp",
@@ -207,7 +229,8 @@
     972,
     1700
    ],
-   "source": "gamma22 (Mariusz Rawski)"
+   "source": "gamma22 (Mariusz Rawski)",
+   "pied": 0.636
   },
   "arbre proche 05": {
    "fichier": "arbre proche 05.webp",
@@ -216,7 +239,8 @@
     1799,
     1700
    ],
-   "source": "gamma22 (Mariusz Rawski)"
+   "source": "gamma22 (Mariusz Rawski)",
+   "pied": 0.901
   },
   "arbre proche 06": {
    "fichier": "arbre proche 06.webp",
@@ -225,7 +249,8 @@
     1548,
     1700
    ],
-   "source": "gamma22 (Mariusz Rawski)"
+   "source": "gamma22 (Mariusz Rawski)",
+   "pied": 0.838
   },
   "buisson 01": {
    "fichier": "buisson 01.webp",
@@ -234,7 +259,8 @@
     747,
     800
    ],
-   "source": "gamma22 (Mariusz Rawski)"
+   "source": "gamma22 (Mariusz Rawski)",
+   "pied": 0.845
   },
   "buisson 02": {
    "fichier": "buisson 02.webp",
@@ -243,7 +269,8 @@
     810,
     800
    ],
-   "source": "gamma22 (Mariusz Rawski)"
+   "source": "gamma22 (Mariusz Rawski)",
+   "pied": 0.964
   },
   "buisson 03": {
    "fichier": "buisson 03.webp",
@@ -252,7 +279,8 @@
     1289,
     800
    ],
-   "source": "gamma22 (Mariusz Rawski)"
+   "source": "gamma22 (Mariusz Rawski)",
+   "pied": 0.863
   },
   "fougere 01": {
    "fichier": "fougere 01.webp",
@@ -261,7 +289,8 @@
     700,
     675
    ],
-   "source": "planches de Louenn"
+   "source": "planches de Louenn",
+   "pied": 0.764
   },
   "fougere 02": {
    "fichier": "fougere 02.webp",
@@ -270,7 +299,8 @@
     700,
     572
    ],
-   "source": "planches de Louenn"
+   "source": "planches de Louenn",
+   "pied": 0.949
   },
   "fougere 03": {
    "fichier": "fougere 03.webp",
@@ -279,7 +309,8 @@
     700,
     481
    ],
-   "source": "planches de Louenn"
+   "source": "planches de Louenn",
+   "pied": 0.838
   },
   "fougere 04": {
    "fichier": "fougere 04.webp",
@@ -288,7 +319,8 @@
     700,
     578
    ],
-   "source": "planches de Louenn"
+   "source": "planches de Louenn",
+   "pied": 0.862
   },
   "fougere 05": {
    "fichier": "fougere 05.webp",
@@ -297,7 +329,8 @@
     700,
     357
    ],
-   "source": "planches de Louenn"
+   "source": "planches de Louenn",
+   "pied": 0.84
   },
   "souche 01": {
    "fichier": "souche 01.webp",
@@ -306,7 +339,8 @@
     800,
     655
    ],
-   "source": "planches de Louenn"
+   "source": "planches de Louenn",
+   "pied": 0.968
   },
   "souche 02": {
    "fichier": "souche 02.webp",
@@ -315,7 +349,8 @@
     776,
     800
    ],
-   "source": "planches de Louenn"
+   "source": "planches de Louenn",
+   "pied": 0.99
   },
   "souche 03": {
    "fichier": "souche 03.webp",
@@ -324,7 +359,8 @@
     800,
     542
    ],
-   "source": "planches de Louenn"
+   "source": "planches de Louenn",
+   "pied": 0.882
   },
   "souche 04": {
    "fichier": "souche 04.webp",
@@ -333,7 +369,8 @@
     739,
     800
    ],
-   "source": "planches de Louenn"
+   "source": "planches de Louenn",
+   "pied": 0.98
   },
   "souche 05": {
    "fichier": "souche 05.webp",
@@ -342,7 +379,8 @@
     792,
     800
    ],
-   "source": "planches de Louenn"
+   "source": "planches de Louenn",
+   "pied": 0.966
   },
   "souche 06": {
    "fichier": "souche 06.webp",
@@ -351,7 +389,8 @@
     350,
     314
    ],
-   "source": "planches de Louenn"
+   "source": "planches de Louenn",
+   "pied": 0.85
   },
   "souche 07": {
    "fichier": "souche 07.webp",
@@ -360,7 +399,8 @@
     489,
     297
    ],
-   "source": "planches de Louenn"
+   "source": "planches de Louenn",
+   "pied": 0.69
   },
   "souche 08": {
    "fichier": "souche 08.webp",
@@ -369,7 +409,8 @@
     628,
     646
    ],
-   "source": "planches de Louenn"
+   "source": "planches de Louenn",
+   "pied": 0.913
   },
   "souche 09": {
    "fichier": "souche 09.webp",
@@ -378,7 +419,8 @@
     625,
     547
    ],
-   "source": "planches de Louenn"
+   "source": "planches de Louenn",
+   "pied": 0.907
   },
   "tronc couche 01": {
    "fichier": "tronc couche 01.webp",
@@ -387,7 +429,8 @@
     900,
     393
    ],
-   "source": "planches de Louenn"
+   "source": "planches de Louenn",
+   "pied": 0.85
   },
   "tronc couche 02": {
    "fichier": "tronc couche 02.webp",
@@ -396,7 +439,8 @@
     900,
     240
    ],
-   "source": "planches de Louenn"
+   "source": "planches de Louenn",
+   "pied": 0.833
   },
   "tronc couche 03": {
    "fichier": "tronc couche 03.webp",
@@ -405,7 +449,8 @@
     900,
     210
    ],
-   "source": "planches de Louenn"
+   "source": "planches de Louenn",
+   "pied": 0.781
   },
   "tronc couche 04": {
    "fichier": "tronc couche 04.webp",
@@ -414,7 +459,8 @@
     839,
     362
    ],
-   "source": "planches de Louenn"
+   "source": "planches de Louenn",
+   "pied": 0.906
   },
   "tronc couche 05": {
    "fichier": "tronc couche 05.webp",
@@ -423,7 +469,8 @@
     900,
     236
    ],
-   "source": "planches de Louenn"
+   "source": "planches de Louenn",
+   "pied": 0.919
   },
   "tronc couche 06": {
    "fichier": "tronc couche 06.webp",
@@ -432,7 +479,8 @@
     900,
     383
    ],
-   "source": "planches de Louenn"
+   "source": "planches de Louenn",
+   "pied": 0.966
   },
   "tronc couche 07": {
    "fichier": "tronc couche 07.webp",
@@ -441,7 +489,8 @@
     900,
     246
    ],
-   "source": "planches de Louenn"
+   "source": "planches de Louenn",
+   "pied": 0.976
   },
   "tronc couche 08": {
    "fichier": "tronc couche 08.webp",
@@ -450,7 +499,8 @@
     828,
     333
    ],
-   "source": "planches de Louenn"
+   "source": "planches de Louenn",
+   "pied": 0.94
   },
   "tronc couche 09": {
    "fichier": "tronc couche 09.webp",
@@ -459,7 +509,8 @@
     789,
     199
    ],
-   "source": "planches de Louenn"
+   "source": "planches de Louenn",
+   "pied": 0.95
   },
   "tronc couche 10": {
    "fichier": "tronc couche 10.webp",
@@ -468,7 +519,8 @@
     888,
     450
    ],
-   "source": "planches de Louenn"
+   "source": "planches de Louenn",
+   "pied": 0.9
   },
   "tronc couche 11": {
    "fichier": "tronc couche 11.webp",
@@ -477,7 +529,8 @@
     900,
     398
    ],
-   "source": "planches de Louenn"
+   "source": "planches de Louenn",
+   "pied": 0.91
   },
   "tronc couche 12": {
    "fichier": "tronc couche 12.webp",
@@ -486,7 +539,8 @@
     900,
     394
    ],
-   "source": "planches de Louenn"
+   "source": "planches de Louenn",
+   "pied": 0.85
   },
   "tronc couche 13": {
    "fichier": "tronc couche 13.webp",
@@ -495,7 +549,8 @@
     900,
     409
    ],
-   "source": "planches de Louenn"
+   "source": "planches de Louenn",
+   "pied": 0.978
   },
   "tronc couche 14": {
    "fichier": "tronc couche 14.webp",
@@ -504,7 +559,8 @@
     900,
     339
    ],
-   "source": "planches de Louenn"
+   "source": "planches de Louenn",
+   "pied": 0.968
   },
   "bois mort 01": {
    "fichier": "bois mort 01.webp",
@@ -513,7 +569,8 @@
     700,
     156
    ],
-   "source": "planches de Louenn"
+   "source": "planches de Louenn",
+   "pied": 0.853
   },
   "bois mort 02": {
    "fichier": "bois mort 02.webp",
@@ -522,7 +579,8 @@
     633,
     366
    ],
-   "source": "planches de Louenn"
+   "source": "planches de Louenn",
+   "pied": 0.945
   },
   "bois mort 03": {
    "fichier": "bois mort 03.webp",
@@ -531,7 +589,8 @@
     700,
     394
    ],
-   "source": "planches de Louenn"
+   "source": "planches de Louenn",
+   "pied": 0.868
   },
   "rocher 01": {
    "fichier": "rocher 01.webp",
@@ -540,7 +599,8 @@
     800,
     436
    ],
-   "source": "planches de Louenn"
+   "source": "planches de Louenn",
+   "pied": 0.956
   },
   "rocher 02": {
    "fichier": "rocher 02.webp",
@@ -549,7 +609,8 @@
     800,
     445
    ],
-   "source": "planches de Louenn"
+   "source": "planches de Louenn",
+   "pied": 0.987
   },
   "rocher 03": {
    "fichier": "rocher 03.webp",
@@ -558,7 +619,8 @@
     800,
     391
    ],
-   "source": "planches de Louenn"
+   "source": "planches de Louenn",
+   "pied": 0.957
   },
   "rocher 04": {
    "fichier": "rocher 04.webp",
@@ -567,7 +629,8 @@
     800,
     463
    ],
-   "source": "planches de Louenn"
+   "source": "planches de Louenn",
+   "pied": 0.968
   },
   "rocher 05": {
    "fichier": "rocher 05.webp",
@@ -576,7 +639,8 @@
     800,
     314
    ],
-   "source": "planches de Louenn"
+   "source": "planches de Louenn",
+   "pied": 0.987
   },
   "rocher 06": {
    "fichier": "rocher 06.webp",
@@ -585,7 +649,8 @@
     800,
     321
    ],
-   "source": "planches de Louenn"
+   "source": "planches de Louenn",
+   "pied": 0.984
   },
   "rocher 07": {
    "fichier": "rocher 07.webp",
@@ -594,7 +659,8 @@
     432,
     439
    ],
-   "source": "planches de Louenn"
+   "source": "planches de Louenn",
+   "pied": 0.973
   },
   "rocher 08": {
    "fichier": "rocher 08.webp",
@@ -603,7 +669,8 @@
     545,
     442
    ],
-   "source": "planches de Louenn"
+   "source": "planches de Louenn",
+   "pied": 0.968
   },
   "rocher 09": {
    "fichier": "rocher 09.webp",
@@ -612,7 +679,8 @@
     800,
     327
    ],
-   "source": "planches de Louenn"
+   "source": "planches de Louenn",
+   "pied": 0.893
   },
   "rocher 10": {
    "fichier": "rocher 10.webp",
@@ -621,7 +689,8 @@
     575,
     436
    ],
-   "source": "planches de Louenn"
+   "source": "planches de Louenn",
+   "pied": 0.927
   },
   "rocher 11": {
    "fichier": "rocher 11.webp",
@@ -630,7 +699,8 @@
     447,
     435
    ],
-   "source": "planches de Louenn"
+   "source": "planches de Louenn",
+   "pied": 0.945
   },
   "arbre mort 01": {
    "fichier": "arbre mort 01.webp",
@@ -639,7 +709,8 @@
     232,
     749
    ],
-   "source": "planches de Louenn"
+   "source": "planches de Louenn",
+   "pied": 0.999
   },
   "arbre mort 02": {
    "fichier": "arbre mort 02.webp",
@@ -648,7 +719,8 @@
     391,
     1065
    ],
-   "source": "planches de Louenn"
+   "source": "planches de Louenn",
+   "pied": 0.995
   },
   "arbre mort 03": {
    "fichier": "arbre mort 03.webp",
@@ -657,7 +729,8 @@
     638,
     985
    ],
-   "source": "planches de Louenn"
+   "source": "planches de Louenn",
+   "pied": 0.982
   },
   "liane 01": {
    "fichier": "liane 01.webp",
@@ -666,7 +739,8 @@
     648,
     1100
    ],
-   "source": "planches de Louenn"
+   "source": "planches de Louenn",
+   "pied": 0.819
   },
   "liane 02": {
    "fichier": "liane 02.webp",
@@ -675,7 +749,8 @@
     931,
     1100
    ],
-   "source": "planches de Louenn"
+   "source": "planches de Louenn",
+   "pied": 0.665
   },
   "champignons 01": {
    "fichier": "champignons 01.webp",
@@ -684,7 +759,8 @@
     446,
     600
    ],
-   "source": "kuschelirmel-stock (DeviantArt), crédit"
+   "source": "kuschelirmel-stock (DeviantArt), crédit",
+   "pied": 0.905
   },
   "champignons 02": {
    "fichier": "champignons 02.webp",
@@ -693,7 +769,8 @@
     600,
     475
    ],
-   "source": "kuschelirmel-stock (DeviantArt), crédit"
+   "source": "kuschelirmel-stock (DeviantArt), crédit",
+   "pied": 0.859
   },
   "sol bande": {
    "fichier": "sol bande.webp",
@@ -712,7 +789,8 @@
     1024,
     1024
    ],
-   "source": "Poly Haven (CC0)"
+   "source": "Poly Haven (CC0)",
+   "pied": 1.0
   },
   "sol mousse": {
    "fichier": "sol mousse.webp",
@@ -721,7 +799,8 @@
     1024,
     1024
    ],
-   "source": "Poly Haven (CC0)"
+   "source": "Poly Haven (CC0)",
+   "pied": 1.0
   },
   "sol chemin": {
    "fichier": "sol chemin.webp",
@@ -730,7 +809,8 @@
     1024,
     1024
    ],
-   "source": "Poly Haven (CC0)"
+   "source": "Poly Haven (CC0)",
+   "pied": 1.0
   },
   "sol herbe": {
    "fichier": "sol herbe.webp",
@@ -739,7 +819,337 @@
     1024,
     1024
    ],
-   "source": "Poly Haven (CC0)"
+   "source": "Poly Haven (CC0)",
+   "pied": 1.0
+  },
+  "buisson 04": {
+   "fichier": "buisson 04.webp",
+   "type": "buisson",
+   "taille": [
+    1000,
+    448
+   ],
+   "source": "planches de Louenn (11 déc.)",
+   "pied": 0.955
+  },
+  "buisson 05": {
+   "fichier": "buisson 05.webp",
+   "type": "buisson",
+   "taille": [
+    1000,
+    282
+   ],
+   "source": "planches de Louenn (11 déc.)",
+   "pied": 0.94
+  },
+  "buisson 06": {
+   "fichier": "buisson 06.webp",
+   "type": "buisson",
+   "taille": [
+    1000,
+    329
+   ],
+   "source": "planches de Louenn (11 déc.)",
+   "pied": 0.863
+  },
+  "buisson 07": {
+   "fichier": "buisson 07.webp",
+   "type": "buisson",
+   "taille": [
+    1000,
+    473
+   ],
+   "source": "planches de Louenn (11 déc.)",
+   "pied": 0.901
+  },
+  "buisson baies 01": {
+   "fichier": "buisson baies 01.webp",
+   "type": "buisson",
+   "taille": [
+    900,
+    458
+   ],
+   "source": "planches de Louenn (11 déc.)",
+   "pied": 0.974
+  },
+  "buisson baies 02": {
+   "fichier": "buisson baies 02.webp",
+   "type": "buisson",
+   "taille": [
+    854,
+    598
+   ],
+   "source": "planches de Louenn (11 déc.)",
+   "pied": 0.878
+  },
+  "buisson baies 03": {
+   "fichier": "buisson baies 03.webp",
+   "type": "buisson",
+   "taille": [
+    900,
+    362
+   ],
+   "source": "planches de Louenn (11 déc.)",
+   "pied": 0.923
+  },
+  "arbuste 01": {
+   "fichier": "arbuste 01.webp",
+   "type": "arbuste",
+   "taille": [
+    1000,
+    305
+   ],
+   "source": "planches de Louenn (11 déc.)",
+   "pied": 0.875
+  },
+  "arbuste 02": {
+   "fichier": "arbuste 02.webp",
+   "type": "arbuste",
+   "taille": [
+    1000,
+    671
+   ],
+   "source": "planches de Louenn (11 déc.)",
+   "pied": 0.931
+  },
+  "arbuste 03": {
+   "fichier": "arbuste 03.webp",
+   "type": "arbuste",
+   "taille": [
+    1000,
+    891
+   ],
+   "source": "planches de Louenn (11 déc.)",
+   "pied": 0.816
+  },
+  "arbuste 04": {
+   "fichier": "arbuste 04.webp",
+   "type": "arbuste",
+   "taille": [
+    1000,
+    981
+   ],
+   "source": "planches de Louenn (11 déc.)",
+   "pied": 0.976
+  },
+  "arbuste 05": {
+   "fichier": "arbuste 05.webp",
+   "type": "arbuste",
+   "taille": [
+    1000,
+    831
+   ],
+   "source": "planches de Louenn (11 déc.)",
+   "pied": 0.895
+  },
+  "fougere touffe 01": {
+   "fichier": "fougere touffe 01.webp",
+   "type": "fougere",
+   "taille": [
+    700,
+    695
+   ],
+   "source": "planches de Louenn (11 déc.)",
+   "pied": 0.918
+  },
+  "champignon grand 01": {
+   "fichier": "champignon grand 01.webp",
+   "type": "champignon",
+   "taille": [
+    452,
+    700
+   ],
+   "source": "planches de Louenn (11 déc.)",
+   "pied": 0.31
+  },
+  "champignon grand 02": {
+   "fichier": "champignon grand 02.webp",
+   "type": "champignon",
+   "taille": [
+    419,
+    700
+   ],
+   "source": "planches de Louenn (11 déc.)",
+   "pied": 0.521
+  },
+  "champignon 01": {
+   "fichier": "champignon 01.webp",
+   "type": "champignon",
+   "taille": [
+    385,
+    260
+   ],
+   "source": "planches de Louenn (11 déc.)",
+   "pied": 0.565
+  },
+  "champignon 02": {
+   "fichier": "champignon 02.webp",
+   "type": "champignon",
+   "taille": [
+    339,
+    343
+   ],
+   "source": "planches de Louenn (11 déc.)",
+   "pied": 0.971
+  },
+  "champignon 03": {
+   "fichier": "champignon 03.webp",
+   "type": "champignon",
+   "taille": [
+    326,
+    345
+   ],
+   "source": "planches de Louenn (11 déc.)",
+   "pied": 0.89
+  },
+  "champignon 04": {
+   "fichier": "champignon 04.webp",
+   "type": "champignon",
+   "taille": [
+    403,
+    391
+   ],
+   "source": "planches de Louenn (11 déc.)",
+   "pied": 0.908
+  },
+  "champignon 05": {
+   "fichier": "champignon 05.webp",
+   "type": "champignon",
+   "taille": [
+    302,
+    346
+   ],
+   "source": "planches de Louenn (11 déc.)",
+   "pied": 0.532
+  },
+  "champignon 06": {
+   "fichier": "champignon 06.webp",
+   "type": "champignon",
+   "taille": [
+    182,
+    420
+   ],
+   "source": "planches de Louenn (11 déc.)",
+   "pied": 0.967
+  },
+  "champignon 07": {
+   "fichier": "champignon 07.webp",
+   "type": "champignon",
+   "taille": [
+    137,
+    420
+   ],
+   "source": "planches de Louenn (11 déc.)",
+   "pied": 0.976
+  },
+  "champignon 08": {
+   "fichier": "champignon 08.webp",
+   "type": "champignon",
+   "taille": [
+    416,
+    420
+   ],
+   "source": "planches de Louenn (11 déc.)",
+   "pied": 0.876
+  },
+  "champignon 09": {
+   "fichier": "champignon 09.webp",
+   "type": "champignon",
+   "taille": [
+    280,
+    420
+   ],
+   "source": "planches de Louenn (11 déc.)",
+   "pied": 0.669
+  },
+  "champignon 10": {
+   "fichier": "champignon 10.webp",
+   "type": "champignon",
+   "taille": [
+    359,
+    420
+   ],
+   "source": "planches de Louenn (11 déc.)",
+   "pied": 0.89
+  },
+  "champignon 11": {
+   "fichier": "champignon 11.webp",
+   "type": "champignon",
+   "taille": [
+    189,
+    420
+   ],
+   "source": "planches de Louenn (11 déc.)",
+   "pied": 0.94
+  },
+  "champignon 12": {
+   "fichier": "champignon 12.webp",
+   "type": "champignon",
+   "taille": [
+    310,
+    420
+   ],
+   "source": "planches de Louenn (11 déc.)",
+   "pied": 0.602
+  },
+  "champignon 13": {
+   "fichier": "champignon 13.webp",
+   "type": "champignon",
+   "taille": [
+    383,
+    420
+   ],
+   "source": "planches de Louenn (11 déc.)",
+   "pied": 0.924
+  },
+  "racine 01": {
+   "fichier": "racine 01.webp",
+   "type": "racine",
+   "taille": [
+    1500,
+    495
+   ],
+   "source": "planches de Louenn (11 déc.)",
+   "pied": 0.952
+  },
+  "racine 02": {
+   "fichier": "racine 02.webp",
+   "type": "racine",
+   "taille": [
+    1500,
+    408
+   ],
+   "source": "planches de Louenn (11 déc.)",
+   "pied": 0.892
+  },
+  "baton": {
+   "fichier": "baton.webp",
+   "type": "objet",
+   "taille": [
+    105,
+    1000
+   ],
+   "source": "planches de Louenn (11 déc.)",
+   "pied": 0.997
+  },
+  "panneau": {
+   "fichier": "panneau.webp",
+   "type": "objet",
+   "taille": [
+    728,
+    1100
+   ],
+   "source": "planches de Louenn (11 déc.)",
+   "pied": 0.408
+  },
+  "grand chene tronc": {
+   "fichier": "grand chene tronc.webp",
+   "type": "objet",
+   "taille": [
+    792,
+    2250
+   ],
+   "source": "construit à partir de la souche 05 (outils/foret chene.py)"
   }
  }
 }

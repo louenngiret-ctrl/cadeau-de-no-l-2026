@@ -339,18 +339,83 @@
 
   // ------------------------------------------------------------ bulle de dialogue au-dessus d'une tête (niveaux suivants)
   // style : 'carton' (queue à droite), 'papier' ou 'froissee' (queue à gauche) ; x, y = pointe de la queue
-  UI.bulle = function (ctx, texte, x, y, style, a) {
+  // o.n : nombre de lettres visibles (texte qui s'écrit ; la bulle a tout de suite sa taille finale) ; o.haut : la bulle ne monte pas plus haut
+  // o.invite : touche E qui clignote dans le coin (on peut continuer) ; renvoie le cadre de la bulle
+  UI.bulle = function (ctx, texte, x, y, style, a, o) {
+    o = o || {};
     const n = 'bulle ' + (style || 'papier'), I = UI.IMG[n];
-    ctx.save(); ctx.font = f(36); const lignes = UI.couper(ctx, texte, 420);
-    const tw = Math.max(...lignes.map(l => ctx.measureText(l).width));
-    const w = Math.max(320, tw * 1.45 + 60), h = I.height * w / I.width;
+    ctx.save(); ctx.font = f(o.taille || 36); const lignes = UI.couper(ctx, texte, o.largeur || 420);
+    const tw = Math.max(...lignes.map(l => ctx.measureText(l).width)), li = (o.taille || 36) * 1.22;
+    const w = Math.max(320, tw * 1.45 + 60), h = Math.max(I.height * w / I.width, lignes.length * li * 1.9 + 40);
     const queue = style === 'carton' ? [0.66, 0.95] : [0.02, 0.97];   // position de la pointe dans l'image (fractions)
-    const bx = x - w * queue[0], by = y - h * queue[1];
+    let bx = x - w * queue[0], by = y - h * queue[1];
+    if (o.haut !== undefined && by < o.haut) by = o.haut;
+    bx = cl(bx, 12, W - w - 12);
     ctx.globalAlpha = cl(a === undefined ? 1 : a, 0, 1);
     ctx.drawImage(I, bx, by, w, h);
-    const cx = bx + w * 0.5, cy = by + h * (style === 'carton' ? 0.42 : 0.44) - (lignes.length - 1) * 22;
-    ctx.textAlign = 'center'; ctx.fillStyle = ENCRE; lignes.forEach((l, i) => ctx.fillText(l, cx, cy + 12 + i * 44));
+    const cx = bx + w * 0.5, cy = by + h * (style === 'carton' ? 0.42 : 0.44) - (lignes.length - 1) * li / 2;
+    ctx.textAlign = 'center'; ctx.fillStyle = ENCRE;
+    let reste = o.n === undefined ? 1e9 : Math.floor(o.n);
+    lignes.forEach((l, i) => { const vis = l.slice(0, Math.max(0, reste)); reste -= l.length + 1; if (vis) { const lw = ctx.measureText(l).width; ctx.textAlign = 'left'; ctx.fillText(vis, cx - lw / 2, cy + 12 + i * li); } });
+    if (o.invite) { ctx.globalAlpha *= 0.6 + 0.4 * Math.sin(o.invite * 6); ctx.drawImage(UI.IMG['touche E'], bx + w * (style === 'carton' ? 0.13 : 0.84) - 24, by + h * (style === 'carton' ? 0.62 : 0.7) - 24 + Math.sin(o.invite * 5) * 3, 48, 48); }
     ctx.restore();
+    return { x: bx, y: by, w, h };
+  };
+
+  // ------------------------------------------------------------ choix de réponse (cliquables) : onglets de parchemin en bas de l'écran
+  /*  const Q = UI.choix(['« Oui »', '« Non »'], { son });  Q.maj(dt, E) → renvoie l'indice choisi (ou -1) ; Q.dessiner(ctx)  */
+  UI.choix = function (options, o) {
+    o = o || {};
+    const Q = { options, sel: 0, t: 0, zones: [], souris: '' };
+    Q.maj = (dt, E) => {
+      Q.t += dt; if (Q.t < 0.35) return -1;
+      const n = options.length;
+      if (E.appuye('haut') || E.appuye('gauche')) { Q.sel = (Q.sel + n - 1) % n; if (o.son) o.son.jouer('clic'); }
+      if (E.appuye('bas') || E.appuye('droite')) { Q.sel = (Q.sel + 1) % n; if (o.son) o.son.jouer('clic'); }
+      const S = E.souris; let survol = -1;
+      if (S && S.vue) Q.zones.forEach((z, i) => { if (S.x > z.x0 && S.x < z.x1 && S.y > z.y0 && S.y < z.y1) survol = i; });
+      const pos = S ? S.x + ',' + S.y : '';
+      if (survol >= 0 && pos !== Q.souris) { if (survol !== Q.sel && o.son) o.son.jouer('clic'); Q.sel = survol; }
+      Q.souris = pos;
+      if (E.appuye('valider') || (E.appuye('clic') && survol >= 0)) { if (o.son) o.son.jouer('page'); return Q.sel; }
+      return -1;
+    };
+    Q.dessiner = (ctx) => {
+      const a = sortie(Q.t / 0.3), n = options.length, hh = 96, pas = 108, y0 = H - 40 - n * pas;
+      ctx.save();
+      const g = ctx.createLinearGradient(0, y0 - 140, 0, H); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, `rgba(0,0,0,${0.55 * a})`); ctx.fillStyle = g; ctx.fillRect(0, y0 - 140, W, H - y0 + 140);
+      Q.zones = [];
+      options.forEach((t, i) => {
+        const choisi = i === Q.sel; ctx.font = f(choisi ? 46 : 42);
+        const w = Math.max(760, ctx.measureText(t).width + 220) + (choisi ? 30 : 0), y = y0 + i * pas + (1 - a) * 80, x = W / 2 - w / 2 + (choisi ? Math.sin(Q.t * 5) * 3 : 0);
+        ctx.globalAlpha = a * (choisi ? 1 : 0.85);
+        ctx.drawImage(UI.IMG.onglet, x, y, w, hh);
+        ctx.textAlign = 'center'; ctx.fillStyle = ENCRE; ctx.fillText(t, W / 2, y + hh * 0.62);
+        if (choisi) ctx.drawImage(UI.IMG['vie etoile'], x - 70, y + hh / 2 - 30, 60, 60);
+        Q.zones.push({ x0: x, x1: x + w, y0: y, y1: y + hh });
+      });
+      ctx.restore();
+    };
+    return Q;
+  };
+
+  // ------------------------------------------------------------ bandeau (quête acceptée, objet obtenu…) : parchemin qui descend du haut
+  /*  const B = UI.bandeau(); B.montrer('Quête acceptée', 'Trouver des cailloux', { touches: ['A', 'Clic'] }); B.maj(dt); B.dessiner(ctx)  */
+  UI.bandeau = function (o) {
+    o = o || {};
+    const B = { liste: [] };
+    B.montrer = (titre, sous, opt) => { B.liste.push(Object.assign({ titre, sous, t: 0, duree: 4.2 }, opt || {})); if (o.son) o.son.jouer('page'); };
+    B.maj = (dt) => { const b = B.liste[0]; if (!b) return; b.t += dt; if (b.t > b.duree) B.liste.shift(); };
+    B.dessiner = (ctx) => {
+      const b = B.liste[0]; if (!b) return;
+      const ent = sortie(b.t / 0.45), sor = doux((b.t - b.duree + 0.5) / 0.5), w = 1180, hh = 230, x = W / 2 - w / 2, y = 150 - (1 - ent) * 260 - sor * 260;
+      ctx.save(); ctx.globalAlpha = cl(Math.min(ent * 1.5, 1 - sor), 0, 1);
+      ctx.drawImage(UI.IMG.onglet, x, y, w, hh);
+      UI.texte(ctx, b.titre, W / 2, y + 108, { taille: 70 });
+      if (b.sous) UI.texte(ctx, b.sous, W / 2, y + 170, { taille: 40, couleur: ENCRE_DOUCE });
+      ctx.restore();
+    };
+    return B;
   };
 
   window.UI = UI;

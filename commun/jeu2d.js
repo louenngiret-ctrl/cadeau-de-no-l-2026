@@ -259,6 +259,19 @@
       oiseau: () => { const f = 2600 + Math.random() * 1600, n = 2 + Math.floor(Math.random() * 3); for (let i = 0; i < n; i++) ton(f * (1 + Math.random() * 0.2), f * (1.3 + Math.random() * 0.3), 0.07 + Math.random() * 0.05, 0.025, 'sine', i * (0.1 + Math.random() * 0.06)); },
       feuilles: () => bruit(0.07, 1800, 0.8, 0.06, 'bandpass', 900),
       toc: () => { bruit(0.07, 420, 2, 0.45, 'bandpass', 250); ton(190, 120, 0.08, 0.18, 'sine'); },
+      // forêt (niveaux 3.2 et 3.3)
+      buisson: () => { bruit(0.45, 1500, 0.7, 0.22, 'bandpass', 700); bruit(0.3, 2600, 1, 0.1, 'bandpass', 1500); },
+      croque: () => { for (let i = 0; i < 3; i++) { bruit(0.06, 1800 + Math.random() * 900, 2, 0.4, 'bandpass', 600); } ton(120, 70, 0.1, 0.25, 'square'); },
+      ramasse: () => { bruit(0.05, 3200, 3, 0.25, 'bandpass', 2000); ton(880, 1320, 0.09, 0.07, 'triangle', 0.03); },
+      mineral: () => [988, 1319, 1760].forEach((f, i) => ton(f, f * 1.01, 0.35, 0.06, 'sine', i * 0.06)),
+      sanglier: () => { bruit(0.35, 260, 3, 0.6, 'bandpass', 140); ton(95, 70, 0.3, 0.25, 'sawtooth'); bruit(0.2, 500, 2, 0.3, 'bandpass', 200); },
+      grogneLoup: () => { bruit(0.9, 220, 5, 0.55, 'bandpass', 160); ton(85, 75, 0.85, 0.22, 'sawtooth'); },
+      hurle: () => { ton(420, 620, 0.5, 0.12, 'sine'); ton(620, 600, 1.1, 0.12, 'sine', 0.45); ton(600, 380, 0.6, 0.1, 'sine', 1.5); },
+      jappe: () => { ton(900, 1400, 0.08, 0.14, 'sawtooth'); ton(1300, 700, 0.12, 0.12, 'sawtooth', 0.08); },
+      baton: () => { bruit(0.16, 1200, 0.8, 0.3, 'bandpass', 400); },
+      golem: () => { ton(55, 110, 1.4, 0.35, 'sawtooth'); bruit(1.2, 180, 2, 0.4, 'lowpass', 60); [262, 330, 392, 523].forEach((f, i) => ton(f, f, 0.8, 0.06, 'triangle', 0.5 + i * 0.12)); },
+      lourd: () => { bruit(0.18, 140, 1, 0.55, 'lowpass', 50); ton(60, 40, 0.18, 0.3, 'sine'); },
+      eclat: () => { bruit(1.2, 3000, 0.5, 0.2, 'highpass', 800); [523, 659, 784, 1047, 1319].forEach((f, i) => ton(f, f, 1.2, 0.07, 'sine', i * 0.05)); },
     };
     S.jouer = (nom) => { if (!S.ac || S.muet || !BANQUE[nom]) return; try { BANQUE[nom](); } catch (e) { /* silence */ } };
     S.volume = 1;

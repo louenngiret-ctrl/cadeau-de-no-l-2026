@@ -1,0 +1,24 @@
+NIVEAU 3.2 · LES CAILLOUX DU GOLEM · v0.1 (11 décembre 2026)
+Niveau 1 de Roromanus, dans la forêt de Brocèlyendeux.
+
+Pour jouer : ouvrir index.html (double-clic, ou en ligne sur la page GitHub).
+
+Déroulé
+- Rouleau « Niveau 1 », puis Roromanus allongée après sa chute, face au golem assis (en panne).
+- Pensée « Un monstre ! », puis le dialogue en bulles de papier (Roromanus) et de carton (le golem).
+  Les choix se font à la souris ou au clavier (flèches, puis E, Espace ou Entrée).
+- Quête acceptée : bandeau, compteur de cailloux en haut à gauche.
+- Cailloux riches en minerai (reflets violets) et cailloux ordinaires, posés, à moitié cachés,
+  sur la souche, sous le pont, ou dans les buissons à fouiller (E).
+  Le golem ne mange que les bons : il recrache les autres en le disant.
+- On peut lui apporter des cailloux à tout moment : il mange, reprend des forces, dit combien il en manque.
+- Le bâton (au pied du grand chêne) : pensée, bandeau des touches, il remplace le coup de poing.
+- Dans le creux du grand chêne : l'artefact secondaire n°1.
+- À gauche, au fond : le buisson tremble, deux sangliers surgissent et la poursuivent ; si elle s'éloigne, ils s'arrêtent et rentrent.
+- À droite : le loup hurle, puis attaque si on approche ; trois coups et il s'enfuit.
+- Limites : tronc couché à gauche, et à droite tant que la quête n'est pas finie (pensées, elle revient sur ses pas).
+- 15 bons cailloux : le golem mange, se relève, donne l'artefact principal n°1, montre la droite et repart.
+- On passe le panneau en bois : flash blanc, fin du niveau.
+
+Tout se règle dans contenu.js (textes, dialogues, places, cailloux, animaux, réglages).
+Le décor vient de commun/foret decor.js (partagé avec le niveau 3.3).

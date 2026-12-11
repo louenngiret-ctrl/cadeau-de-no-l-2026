@@ -1,0 +1,132 @@
+{
+ "nom": "Loup",
+ "format": "marionnette v2",
+ "vues": {
+  "profil": {
+   "sol": 1818,
+   "centre": 1850,
+   "parties": [
+    {
+     "id": "patte avant loin",
+     "image": "pieces/profil/patte avant loin.webp",
+     "x": 777,
+     "y": 1153,
+     "w": 553,
+     "h": 665,
+     "pivot": [
+      1290,
+      1178
+     ],
+     "parent": "corps",
+     "z": 6
+    },
+    {
+     "id": "patte arriere loin",
+     "image": "pieces/profil/patte arriere loin.webp",
+     "x": 2330,
+     "y": 1247,
+     "w": 317,
+     "h": 571,
+     "pivot": [
+      2490,
+      1273
+     ],
+     "parent": "corps",
+     "z": 7
+    },
+    {
+     "id": "corps",
+     "image": "pieces/profil/corps.webp",
+     "x": 1093,
+     "y": 787,
+     "w": 1516,
+     "h": 667,
+     "pivot": [
+      1850,
+      1160
+     ],
+     "parent": "racine",
+     "z": 20
+    },
+    {
+     "id": "queue",
+     "image": "pieces/profil/queue.webp",
+     "x": 2470,
+     "y": 880,
+     "w": 529,
+     "h": 605,
+     "pivot": [
+      2520,
+      920
+     ],
+     "parent": "corps",
+     "z": 21,
+     "rot0": 34
+    },
+    {
+     "id": "patte avant",
+     "image": "pieces/profil/patte avant.webp",
+     "x": 1440,
+     "y": 1219,
+     "w": 400,
+     "h": 599,
+     "pivot": [
+      1640,
+      1258
+     ],
+     "parent": "corps",
+     "z": 22
+    },
+    {
+     "id": "patte arriere",
+     "image": "pieces/profil/patte arriere.webp",
+     "x": 2230,
+     "y": 1105,
+     "w": 516,
+     "h": 713,
+     "pivot": [
+      2400,
+      1158
+     ],
+     "parent": "corps",
+     "z": 23
+    },
+    {
+     "id": "tete calme",
+     "image": "pieces/profil/tete calme.webp",
+     "x": 774,
+     "y": 758,
+     "w": 526,
+     "h": 492,
+     "pivot": [
+      1290,
+      1010
+     ],
+     "parent": "corps",
+     "z": 30,
+     "rot0": -26
+    },
+    {
+     "id": "tete cri",
+     "image": "pieces/profil/tete cri.webp",
+     "x": 713,
+     "y": 769,
+     "w": 587,
+     "h": 487,
+     "pivot": [
+      1290,
+      1010
+     ],
+     "parent": "corps",
+     "z": 31,
+     "rot0": -26
+    }
+   ],
+   "regard": "gauche"
+  }
+ },
+ "mains": {
+  "echelle": 1,
+  "images": {}
+ }
+}
