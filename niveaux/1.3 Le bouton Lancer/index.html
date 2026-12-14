@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>1.3 Le bouton « Lancer »</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  html, body { margin: 0; height: 100%; background: #000; overflow: hidden; }
+  canvas { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); }
+</style>
+<script src="../../moteur/marionnette.js?v=0.1"></script>
+<script src="../../marionnettes/gnome-de-noel/paquet leger.js?v=0.2"></script>
+</head>
+<body>
+<canvas id="c" width="1920" height="1080"></canvas>
+<script>
+/* 1.3 · Le bouton « Lancer » (v0.1, 14 déc.)
+   Suite directe de la vidéo du théâtre : la scène sans rideaux. Le papier du bouton play et le bouton éclairage
+   apparaissent, le farfadet arrive du bord de l'écran et s'adosse au papier ; tout va très vite.
+   Bouton éclairage (en bas à droite) : 3 clics = de plus en plus de lumière en haut ; 4e clic = la lampe casse,
+   le farfadet réagit (expression seulement, pas de bulle). Clic sur play : message « fin » vers « Cadeau Noël ».
+   Tout ce qui se règle est dans CONTENU. */
+const CONTENU = {
+  papier: { x: 1010, y: 790, largeur: 760 },          // bas du papier posé sur la scène (centre x, y du bas)
+  play: { taille: 300, dy: -250 },                     // bouton play (GIF de Louenn), par-dessus le papier
+  eclairage: { x: 1745, y: 905, largeur: 190 },        // bouton éclairage, en bas à droite (centre)
+  farfadet: { hauteur: 470, depart: 120, adosse: 545, sol: 800 },   // il part du bord gauche et s'adosse au bord du papier
+  lumiere: [0, 0.32, 0.62, 1],                         // force de la lumière en haut selon le nombre de clics
+};
+(() => {
+  const C = CONTENU, cv = document.getElementById('c'), ctx = cv.getContext('2d'), W = 1920, H = 1080;
+  function ajuster() { const k = Math.min(innerWidth / W, innerHeight / H); cv.style.width = W * k + 'px'; cv.style.height = H * k + 'px'; }
+  addEventListener('resize', ajuster); ajuster();
+  const A = '../../assets/Théâtre du farfadet/', IMG = {};
+  const charger = (n) => new Promise(r => { const i = new Image(); i.onload = () => (i.decode ? i.decode().catch(() => 0) : Promise.resolve()).then(() => r(i)); i.onerror = () => r(null); i.src = A + n + '.webp?v=0.1'; IMG[n] = i; });
+  const cl = (v, a, b) => Math.max(a, Math.min(b, v)), ease = (u) => 1 - Math.pow(1 - cl(u, 0, 1), 3);
+  const rebond = (u) => { u = cl(u, 0, 1); return u < 0.7 ? ease(u / 0.7) * 1.08 : 1.08 - 0.08 * Math.sin((u - 0.7) / 0.3 * Math.PI / 2); };
+
+  // ------------------------------------------------------------ sons (synthèse, rien à charger)
+  let AC = null;
+  function audio() { if (!AC) try { AC = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { } if (AC && AC.state === 'suspended') AC.resume(); return AC; }
+  function bip(f, d, type, vol, glisse) { const a = audio(); if (!a) return; const o = a.createOscillator(), g = a.createGain(), t = a.currentTime; o.type = type || 'sine'; o.frequency.setValueAtTime(f, t); if (glisse) o.frequency.exponentialRampToValueAtTime(glisse, t + d); g.gain.setValueAtTime(vol || 0.2, t); g.gain.exponentialRampToValueAtTime(0.001, t + d); o.connect(g).connect(a.destination); o.start(t); o.stop(t + d); }
+  function bruit(d, vol, filtre, freq) { const a = audio(); if (!a) return; const b = a.createBuffer(1, a.sampleRate * d, a.sampleRate), x = b.getChannelData(0); for (let i = 0; i < x.length; i++) x[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / x.length, 2); const s = a.createBufferSource(), g = a.createGain(), f = a.createBiquadFilter(); f.type = filtre || 'highpass'; f.frequency.value = freq || 2000; s.buffer = b; g.gain.value = vol || 0.3; s.connect(f).connect(g).connect(a.destination); s.start(); }
+  const SON = {
+    pop: () => { bip(520, 0.12, 'triangle', 0.18, 900); bruit(0.08, 0.12, 'bandpass', 1800); },
+    pas: () => bip(180 + Math.random() * 40, 0.06, 'triangle', 0.12, 120),
+    clic: () => { bip(1400, 0.04, 'square', 0.06); bip(700, 0.05, 'triangle', 0.1); },
+    lumiere: (k) => { bip(110 + 40 * k, 0.5, 'sawtooth', 0.04 + 0.02 * k, 120 + 40 * k); bip(880 + 220 * k, 0.25, 'sine', 0.08); },
+    casse: () => { bruit(0.7, 0.55, 'highpass', 2500); bruit(0.25, 0.4, 'lowpass', 500); for (let i = 0; i < 9; i++) setTimeout(() => bip(2400 + Math.random() * 2600, 0.09, 'sine', 0.07), 120 + i * 55 + Math.random() * 40); },
+    lance: () => { bip(392, 0.18, 'triangle', 0.16); setTimeout(() => bip(523, 0.18, 'triangle', 0.16), 110); setTimeout(() => bip(784, 0.35, 'triangle', 0.18), 220); },
+  };
+
+  // ------------------------------------------------------------ le farfadet (marionnette « Gnome de Noel », vue de face)
+  const CL = Marionnette.CLIPS;
+  CL['f13 trot'] = (t, m) => {   // petit trot sautillant, de face
+    const Hh = m.m.hauteur, ph = t * 2 * Math.PI * 2.6, s = Math.sin(ph);
+    return { racine: { y: -Math.abs(Math.sin(ph)) * Hh * 0.03, rot: s * 3 }, 'cuisse G': { rot: 14 * s }, 'cuisse D': { rot: 14 * s }, 'tibia G': { rot: -8 * Math.max(0, s) }, 'tibia D': { rot: 8 * Math.max(0, -s) },
+      'bras haut G': { rot: 22 * s + 8 }, 'bras haut D': { rot: 22 * s - 8 }, 'avant bras G': { rot: -20 }, 'avant bras D': { rot: 20 }, tete: { rot: -s * 2 }, chapeau: { rot: -s * 6 } };
+  };
+  CL['f13 adosse'] = (t, m, p) => {   // adossé au papier (à sa droite), jambes croisées, une main sur la hanche
+    const Hh = m.m.hauteur, k = ease((p.k0 || 0) + t / 0.3), r = Math.sin(t * 2 * Math.PI / 3.2), tape = Math.max(0, Math.sin(t * 2 * Math.PI * 1.3)) * (t % 6 < 2.2 ? 1 : 0);
+    return { racine: { rot: 8 * k, x: Hh * 0.015 * k, y: r * Hh * 0.002 }, torse: { rot: -2 * k + r * 0.6 }, tete: { rot: -5 * k + r }, chapeau: { rot: 4 * k - r * 2 },
+      'bras haut G': { rot: 34 * k }, 'avant bras G': { rot: -118 * k }, 'bras haut D': { rot: -16 * k }, 'avant bras D': { rot: 10 * k },
+      'cuisse G': { rot: -16 * k, x: Hh * 0.03 * k }, 'tibia G': { rot: 6 * k }, 'pied G': { rot: -10 * k + tape * 10 }, 'cuisse D': { rot: 3 * k } };
+  };
+  CL['f13 sursaut'] = (t, m) => {   // la lampe casse : il sursaute, bras en l'air
+    const Hh = m.m.hauteur, u = cl(t / 0.32, 0, 1), saut = Math.sin(u * Math.PI);
+    return { racine: { y: -saut * Hh * 0.08, rot: 2 }, 'bras haut G': { rot: 70 * saut + 10 }, 'bras haut D': { rot: -70 * saut - 10 }, 'avant bras G': { rot: 30 }, 'avant bras D': { rot: -30 },
+      'cuisse G': { rot: -10 * saut }, 'cuisse D': { rot: 10 * saut }, tete: { rot: -4 }, chapeau: { rot: 14 * saut } };
+  };
+  CL['f13 sifflote'] = (t, m) => {   // « ce n'était pas moi » : il regarde ailleurs, mains derrière le dos, se balance
+    const Hh = m.m.hauteur, s = Math.sin(t * 2 * Math.PI * 0.9);
+    return { racine: { rot: s * 3, y: -Math.abs(s) * Hh * 0.006 }, tete: { rot: 8 + s * 3 }, chapeau: { rot: -6 - s * 4 },
+      'bras haut G': { rot: -22 }, 'avant bras G': { rot: 30 }, 'bras haut D': { rot: 22 }, 'avant bras D': { rot: -30 }, 'pied G': { rot: Math.max(0, s) * 12 }, 'pied D': { rot: -Math.max(0, -s) * 12 } };
+  };
+  CL['f13 pouce'] = (t, m) => {   // pouce levé vers le joueur
+    const Hh = m.m.hauteur, k = ease(t / 0.2);
+    return { racine: { rot: 5, x: Hh * 0.01 }, 'bras haut D': { rot: -60 * k }, 'avant bras D': { rot: -50 * k }, 'bras haut G': { rot: 34 }, 'avant bras G': { rot: -118 }, tete: { rot: -4 }, 'cuisse G': { rot: -16, x: Hh * 0.03 } };
+  };
+
+  // ------------------------------------------------------------ état
+  const E = { t: 0, phase: 'entree', clics: 0, lum: 0, lumCible: 0, casse: -1, flash: 0, eclats: [], survol: null, fin: -1, pret: false };
+  const f = { x: C.farfadet.depart, m: null, ech: 1 };
+  let plusTard = [];
+  const apres = (d, fn) => plusTard.push({ t: E.t + d, fn });
+
+  // zones cliquables (en pixels 1920 × 1080)
+  function rectPlay() { const s = C.play.taille * echPapier(); return { x: C.papier.x - s / 2, y: C.papier.y + C.play.dy - s / 2, w: s, h: s }; }
+  function rectEcl() { const im = IMG['bouton eclairage'], w = C.eclairage.largeur * echEcl(), h = w * im.height / im.width; return { x: C.eclairage.x - w / 2, y: C.eclairage.y - h / 2, w, h }; }
+  const echPapier = () => rebond((E.t - 0.05) / 0.38), echEcl = () => rebond((E.t - 0.12) / 0.38);
+  const dans = (p, r) => p && p.x > r.x && p.x < r.x + r.w && p.y > r.y && p.y < r.y + r.h;
+  function point(ev) { const b = cv.getBoundingClientRect(); return { x: (ev.clientX - b.left) * W / b.width, y: (ev.clientY - b.top) * H / b.height }; }
+  cv.addEventListener('pointermove', (ev) => { const p = point(ev); E.survol = E.pret && dans(p, rectPlay()) ? 'play' : E.pret && E.casse < 0 && dans(p, rectEcl()) ? 'ecl' : null; cv.style.cursor = E.survol ? 'pointer' : 'default'; });
+  cv.addEventListener('pointerdown', (ev) => { audio(); const p = point(ev); if (!E.pret || E.fin >= 0) return; if (dans(p, rectPlay())) lancer(); else if (dans(p, rectEcl())) eclairage(); });
+  addEventListener('keydown', (ev) => { audio(); if (!E.pret || E.fin >= 0) return; if (ev.code === 'Enter' || ev.code === 'Space' || ev.code === 'KeyE') lancer(); if (ev.code === 'KeyL') eclairage(); });
+
+  function eclairage() {
+    if (E.casse >= 0 || E.phase === 'reaction') return;
+    E.clics++; E.appui = E.t; SON.clic();
+    if (E.clics <= 3) { E.lumCible = C.lumiere[E.clics]; setTimeout(() => SON.lumiere(E.clics), 60); if (f.m && E.clics === 3) f.m.expression('surprise'); else if (f.m) f.m.expression('sourire'); return; }
+    // 4e clic : la lampe casse
+    E.casse = E.t; E.flash = 1; E.lumCible = 0; SON.casse(); E.phase = 'reaction';
+    for (let i = 0; i < 26; i++) E.eclats.push({ x: 700 + Math.random() * 600, y: -20 - Math.random() * 60, vx: (Math.random() - 0.5) * 420, vy: 120 + Math.random() * 300, r: Math.random() * 6, vr: (Math.random() - 0.5) * 14, t: 6 + Math.random() * 9, sol: C.farfadet.sol + Math.random() * 120 });
+    f.m.jouer('f13 sursaut', null, 0.05); f.m.expression('peur');
+    apres(0.45, () => { f.m.jouer('f13 adosse', { k0: 1 }, 0.25); f.m.expression('surprise'); });
+    apres(1.3, () => { f.m.jouer('f13 sifflote', null, 0.3); f.m.expression('malice'); });   // « ce n'est pas moi… »
+    apres(3.4, () => { f.m.expression('clin d oeil'); });
+    apres(4.1, () => { f.m.jouer('f13 adosse', { k0: 1 }, 0.3); f.m.expression('sourire'); E.phase = 'attente'; });
+  }
+  function lancer() {
+    E.fin = E.t; SON.lance(); E.appuiPlay = E.t;
+    f.m.jouer('f13 pouce', null, 0.12); f.m.main('D', 'pouce haut'); f.m.expression('joie');
+    apres(1.1, () => { try { if (parent && parent !== window) parent.postMessage({ cadeau: 'fin' }, '*'); } catch (e) { } });
+  }
+
+  // ------------------------------------------------------------ boucle
+  function maj(dt) {
+    E.t += dt;
+    plusTard = plusTard.filter(p => (E.t >= p.t ? (p.fn(), false) : true));
+    E.lum += (E.lumCible - E.lum) * Math.min(1, dt * 5); E.flash = Math.max(0, E.flash - dt * 2.2);
+    if (E.phase === 'entree') {   // il trotte du bord jusqu'au papier, puis s'adosse
+      const u = cl((E.t - 0.15) / 0.75, 0, 1); const x = C.farfadet.depart + (C.farfadet.adosse - C.farfadet.depart) * ease(u);
+      if (Math.floor(u * 8) !== Math.floor(((f.x - C.farfadet.depart) / (C.farfadet.adosse - C.farfadet.depart)) * 8) && u < 1) SON.pas();
+      f.x = x;
+      if (u >= 1) { E.phase = 'attente'; f.m.jouer('f13 adosse', null, 0.12); f.m.expression('sourire'); E.pret = true; }
+    }
+    if (E.t > 0.05 && !E.pop) { E.pop = true; SON.pop(); }
+    for (const e of E.eclats) { if (e.y < e.sol) { e.vy += 1400 * dt; e.x += e.vx * dt; e.y = Math.min(e.sol, e.y + e.vy * dt); e.r += e.vr * dt; } }
+    f.m.maj(dt);
+  }
+  function dessiner() {
+    ctx.drawImage(IMG['scene sans rideau'], 0, 0, W, H);
+    // lumière en haut (on ne voit que la luminosité)
+    if (E.lum > 0.005) {
+      ctx.save(); ctx.globalCompositeOperation = 'screen';
+      let g = ctx.createRadialGradient(W / 2, -120, 40, W / 2, -120, 1100); g.addColorStop(0, `rgba(255,236,190,${0.9 * E.lum})`); g.addColorStop(0.45, `rgba(255,220,150,${0.45 * E.lum})`); g.addColorStop(1, 'rgba(255,210,140,0)');
+      ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+      g = ctx.createLinearGradient(0, 0, 0, H * 0.75); g.addColorStop(0, `rgba(255,240,200,${0.35 * E.lum})`); g.addColorStop(1, 'rgba(255,240,200,0)'); ctx.fillStyle = g;
+      ctx.beginPath(); ctx.moveTo(W / 2 - 160, 0); ctx.lineTo(W / 2 + 160, 0); ctx.lineTo(W / 2 + 620, H * 0.75); ctx.lineTo(W / 2 - 620, H * 0.75); ctx.fill();
+      ctx.restore();
+    }
+    // après la casse : la scène un peu plus sombre
+    if (E.casse >= 0) { ctx.fillStyle = `rgba(10,6,2,${0.22 * cl((E.t - E.casse) / 0.4, 0, 1)})`; ctx.fillRect(0, 0, W, H); }
+    // papier du play, posé sur la scène, avec son ombre
+    const kp = echPapier();
+    if (kp > 0.01) {
+      const P = IMG['papier bouton play'], w = C.papier.largeur * kp, h = w * P.height / P.width;
+      ctx.save(); ctx.fillStyle = 'rgba(30,15,5,0.35)'; ctx.beginPath(); ctx.ellipse(C.papier.x, C.papier.y + 4, w * 0.48, 16 * kp, 0, 0, 7); ctx.fill(); ctx.restore();
+      ctx.save(); ctx.translate(C.papier.x, C.papier.y); ctx.rotate((1 - Math.min(1, kp)) * 0.08); ctx.drawImage(P, -w / 2, -h, w, h); ctx.restore();
+      // le bouton play (GIF de Louenn : 5 images, 100 ms), il respire quand on le survole
+      const B = IMG['bouton play'], n = 5, fi = Math.floor(E.t / 0.1) % n, r = rectPlay();
+      let s = 1 + (E.survol === 'play' ? 0.06 + 0.02 * Math.sin(E.t * 8) : 0.015 * Math.sin(E.t * 3)); if (E.appuiPlay) s *= 1 - 0.12 * Math.sin(cl((E.t - E.appuiPlay) / 0.25, 0, 1) * Math.PI);
+      const k = ease((E.t - 0.25) / 0.25);
+      if (k > 0) { ctx.save(); ctx.globalAlpha = k; ctx.translate(r.x + r.w / 2, r.y + r.h / 2); ctx.scale(s * k, s * k); ctx.drawImage(B, fi * B.width / n, 0, B.width / n, B.height, -r.w / 2, -r.h / 2 * (B.height / (B.width / n)), r.w, r.w * B.height / (B.width / n)); ctx.restore(); }
+    }
+    // le farfadet
+    ctx.save(); ctx.fillStyle = 'rgba(30,15,5,0.35)'; ctx.beginPath(); ctx.ellipse(f.x, C.farfadet.sol + 4, 95, 14, 0, 0, 7); ctx.fill(); ctx.restore();
+    f.m.dessiner(ctx, f.x, C.farfadet.sol, f.ech);
+    // éclats de la lampe
+    for (const e of E.eclats) { ctx.save(); ctx.translate(e.x, e.y); ctx.rotate(e.r); ctx.fillStyle = 'rgba(235,245,255,0.85)'; ctx.strokeStyle = 'rgba(120,140,160,0.9)'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(-e.t, 0); ctx.lineTo(0, -e.t * 0.6); ctx.lineTo(e.t * 0.8, e.t * 0.4); ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.restore(); }
+    // bouton éclairage
+    const ke = echEcl();
+    if (ke > 0.01) {
+      const r = rectEcl(), im = IMG['bouton eclairage']; let s = E.survol === 'ecl' ? 1.05 : 1; if (E.appui) s *= 1 - 0.1 * Math.sin(cl((E.t - E.appui) / 0.18, 0, 1) * Math.PI);
+      ctx.save(); ctx.translate(r.x + r.w / 2, r.y + r.h / 2); ctx.rotate(0.04 + (E.casse >= 0 ? 0.12 : 0)); ctx.scale(s, s);
+      ctx.fillStyle = 'rgba(0,0,0,0.3)'; ctx.fillRect(-r.w / 2 + 8, -r.h / 2 + 10, r.w, r.h);
+      ctx.drawImage(im, -r.w / 2, -r.h / 2, r.w, r.h);
+      if (E.clics > 0 && E.casse < 0) { ctx.globalCompositeOperation = 'lighter'; const g = ctx.createRadialGradient(0, -r.h * 0.12, 0, 0, -r.h * 0.12, r.w * 0.5); g.addColorStop(0, `rgba(255,220,120,${0.25 * E.clics})`); g.addColorStop(1, 'rgba(255,220,120,0)'); ctx.fillStyle = g; ctx.fillRect(-r.w / 2, -r.h / 2, r.w, r.h); }
+      if (E.casse >= 0) { ctx.strokeStyle = 'rgba(20,20,20,0.85)'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(-10, -r.h * 0.28); ctx.lineTo(8, -r.h * 0.16); ctx.lineTo(-6, -r.h * 0.06); ctx.lineTo(10, r.h * 0.02); ctx.stroke(); }
+      ctx.restore();
+    }
+    // éclair de la lampe qui casse, puis fondu au noir quand on lance
+    if (E.flash > 0) { ctx.fillStyle = `rgba(255,250,235,${E.flash * 0.85})`; ctx.fillRect(0, 0, W, H); }
+    if (E.fin >= 0) { ctx.fillStyle = `rgba(0,0,0,${cl((E.t - E.fin - 0.45) / 0.6, 0, 1)})`; ctx.fillRect(0, 0, W, H); }
+  }
+  let avant = 0, fige = false;
+  function boucle(ts) { const dt = Math.min(0.05, (ts - (avant || ts)) / 1000); avant = ts; if (!fige) maj(dt); dessiner(); requestAnimationFrame(boucle); }
+
+  Promise.all(['scene sans rideau', 'papier bouton play', 'bouton play', 'bouton eclairage'].map(charger))
+    .then(() => Marionnette.charger(MARIONNETTES['Gnome de Noel']))
+    .then((modele) => {
+      f.m = modele.creer({ vue: 'face' }); f.m.jouer('f13 trot', null, 0); f.m.expression('sourire'); f.ech = C.farfadet.hauteur / modele.hauteur;
+      requestAnimationFrame(boucle); window.ecranPret = true;
+    });
+  // pour les tests
+  window.ecran = { get etat() { return { t: E.t, phase: E.phase, clics: E.clics, casse: E.casse >= 0, pret: E.pret, fin: E.fin >= 0, lum: E.lum }; },
+    figer(v) { fige = v; }, pas(n) { for (let i = 0; i < n; i++) maj(1 / 60); dessiner(); }, eclairage, lancer, rectPlay, rectEcl };
+})();
+</script>
+</body>
+</html>
