@@ -1,0 +1,10 @@
+KIT « LA FRESQUE DES HÉROS » · sources
+
+Engrenages, cage, chaîne, boîte, clé, coffres, machine, four, barils, échelle, seau, tuyau, cadran, manivelle, portes,
+  pilier torche, encadré, fresque : planches et images préparées par Louenn (dossier « Niveau 2 » des Sous-sols de Chad City).
+  Boîte ouverte et vues de côté : planche envoyée le 15 décembre 2026.
+Mur rouille : Poly Haven, « rust coarse 01 » (CC0).
+Voix du squelette (commun/voix.js) : « Blip 00: Free Dialogue Voices Sampler », Core Systems Asset Factory. Utilisation
+  libre dans un jeu ; les sons seuls ne sont pas redistribuables.
+
+Découpe, étalonnage et réduction par Claude (outils/fresque kit.py).

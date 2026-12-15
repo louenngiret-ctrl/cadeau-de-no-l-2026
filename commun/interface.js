@@ -159,6 +159,7 @@
       if (e.t > 0.28) e.n = Math.min(total, e.n + dt * e.vitesse * (/[.…,?!]/.test(e.texte[Math.floor(e.n)] || '') ? 0.35 : 1));
       if (Math.floor(e.n) > avant && o.son) { const c = e.texte[Math.floor(e.n) - 1]; if (c && c !== ' ' && (e.blip++ % 2 === 0)) o.son.jouer('blip'); }
       if (e.n >= total) e.fin = true;
+      if (E && E.appuye('passer') && e.t > 0.15) { P.toutPasser(); return; }   // M : toute la série de pensées d'un coup
       const continuer = E && (E.appuye('agir') || E.appuye('saut') || E.appuye('frapper'));
       if (continuer && e.t > 0.3) {
         if (!e.fin) { e.n = total; e.fin = true; if (portrait) portrait.labiale = null; }
@@ -166,6 +167,11 @@
       }
     };
     P.passer = () => { const e = P.actuelle; if (!e) return; if (!e.fin) { e.n = e.texte.length; e.fin = true; } else e.sortie = 0.0001; };
+    P.toutPasser = () => {
+      const suites = [P.actuelle, ...P.file].filter(Boolean).map(e => e.apres).filter(Boolean);
+      P.file.length = 0; P.actuelle = null; P.active = false; if (portrait) portrait.labiale = null; if (o.son) o.son.jouer('page');
+      suites.forEach(f => f());
+    };
     P.dessiner = (ctx) => {
       const e = P.actuelle; if (!e) return;
       const entree = sortie(e.t / 0.28), sor = e.sortie > 0 ? doux(e.sortie / 0.22) : 0;
@@ -193,9 +199,26 @@
       e.lignes.forEach((l, i) => { const vis = l.slice(0, Math.max(0, reste)); reste -= l.length + 1; if (vis) { ctx.fillStyle = ENCRE; ctx.fillText(vis, ZT.x, ZT.y + i * ZT.ligne); } });
       // invite à continuer
       if (e.fin) { ctx.globalAlpha = a * (0.6 + 0.4 * Math.sin(e.t * 6)); ctx.drawImage(UI.IMG['touche E'], CAD.x + CAD.w - 190, H - 118 + Math.sin(e.t * 5) * 4, 62, 62); }
+      if (P.file.length) UI.passer(ctx, CAD.x + CAD.w - 470, H - 62, a * 0.85);
       ctx.restore();
     };
     return P;
+  };
+
+  /** Petit rappel « M : tout passer » (séries de pensées, dialogues) */
+  UI.passer = function (ctx, x, y, a, couleur) {
+    ctx.save(); ctx.globalAlpha = a; UI.touche(ctx, 'M', x, y, 46); ctx.font = f(30); ctx.textAlign = 'left'; ctx.fillStyle = couleur || ENCRE_DOUCE; ctx.fillText('Tout passer', x + 34, y + 10); ctx.restore();
+  };
+
+  /** Compteur de papier (cailloux du golem, engrenages, compte à rebours) : un onglet, une image, un texte.
+      o = { x, y (coin haut gauche), w, k (grossissement), icone (image), texte, couleur, lueur } */
+  UI.compteur = function (ctx, o) {
+    const k = o.k || 1, w = (o.w || 300) * k, hh = w * 74 / 300, I = o.icone, hi = hh * 0.74, wi = I ? hi * (I.width / I.height) : 0;
+    ctx.save(); ctx.drawImage(UI.IMG.onglet, o.x, o.y, w, hh);
+    if (o.lueur) { ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = o.lueur; ctx.fillStyle = o.lueurCouleur || '#ffb050'; ctx.fillRect(o.x + w * 0.03, o.y + hh * 0.1, w * 0.94, hh * 0.8); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over'; }
+    if (I) { ctx.translate(o.x + w * 0.16, o.y + hh * 0.5); if (o.rot) ctx.rotate(o.rot); ctx.drawImage(I, -wi / 2, -hi / 2, wi, hi); ctx.setTransform(1, 0, 0, 1, 0, 0); }
+    UI.texte(ctx, o.texte, o.x + w * (I ? 0.62 : 0.5), o.y + hh * 0.7, { taille: hh * 0.6, couleur: o.couleur });
+    ctx.restore();
   };
 
   // ------------------------------------------------------------ rouleau « Niveau N » à l'entrée d'un niveau
@@ -303,10 +326,10 @@
       const items = PAGES[M.page](); zones = [];
       ctx.globalAlpha = a * a2;
       if (M.page === 'touches') {
-        const L = o.touches || []; const x0 = fx + 150, y0 = fy + 120;
+        const L = (typeof o.touches === 'function' ? o.touches() : o.touches) || []; const x0 = fx + 150, y0 = fy + 120, pasT = Math.min(74, (fh - 342) / Math.max(1, L.length - 1)), tT = Math.min(62, pasT * 0.86);
         L.forEach((l, i) => {
-          const y = y0 + i * 74; let x = x0;
-          for (const k of l.touches) { const w = UI.touche(ctx, k, x + 30, y, 62) || 62; x += Math.max(62, w) + 12; }
+          const y = y0 + i * pasT; let x = x0;
+          for (const k of l.touches) { const w = UI.touche(ctx, k, x + 30, y, tT) || tT; x += Math.max(tT, w) + 12; }
           ctx.font = f(38); ctx.textAlign = 'left'; ctx.fillStyle = ENCRE; ctx.fillText(l.action, x0 + 330, y + 13);
         });
       }
@@ -403,17 +426,19 @@
       cy = by + hc * 0.5 - (lignes.length - 1) * li / 2;
       m.queue = [qx + dp, qy + py];
     } else {
-      bx = x - w * 0.02; by = y - hc * 0.97;
+      const q = style === 'froissee' ? 0.11 : 0.02;   // place de la pointe dans l'image ; o.miroir : la bulle part vers la gauche
+      bx = o.miroir ? x - w * (1 - q) : x - w * q; by = y - hc * 0.97;
       if (by < haut) by = haut;
       bx = cl(bx, 12, W - w - 12);
-      ctx.drawImage(I, bx, by, w, hc);
+      if (o.miroir) { ctx.save(); ctx.translate(bx * 2 + w, 0); ctx.scale(-1, 1); ctx.drawImage(I, bx, by, w, hc); ctx.restore(); }
+      else ctx.drawImage(I, bx, by, w, hc);
       cy = by + hc * 0.44 - (lignes.length - 1) * li / 2;
     }
     const cx = bx + w * 0.5; ctx.fillStyle = ENCRE; ctx.textAlign = 'left';
     let reste = o.n === undefined ? 1e9 : Math.floor(o.n);
     lignes.forEach((l, i) => { const vis = l.slice(0, Math.max(0, reste)); reste -= l.length + 1; if (vis) { const lw = ctx.measureText(l).width; ctx.fillText(vis, cx - lw / 2, cy + taille * 0.34 + i * li); } });
     if (o.invite) {   // touche E qui clignote, sur le coin bas de la bulle, à l'opposé de la queue
-      const ex = carton ? (m.queue[0] > cx ? bx + w * 0.12 : bx + w * 0.88) : bx + w * 0.86, ey = carton ? by + hc - 16 : by + hc * 0.78;
+      const ex = carton ? (m.queue[0] > cx ? bx + w * 0.12 : bx + w * 0.88) : bx + w * (o.miroir ? 0.14 : 0.86), ey = carton ? by + hc - 16 : by + hc * 0.78;
       // (bulle à côté : la touche E au coin bas, à l'opposé de la queue, comme au-dessus)
       ctx.globalAlpha *= 0.6 + 0.4 * Math.sin(o.invite * 6); ctx.drawImage(UI.IMG['touche E'], ex - 24, ey - 24 + Math.sin(o.invite * 5) * 3, 48, 48);
     }
@@ -447,10 +472,11 @@
       options.forEach((t, i) => {
         const choisi = i === Q.sel; ctx.font = f(choisi ? 46 : 42);
         const w = Math.max(760, ctx.measureText(t).width + 220) + (choisi ? 30 : 0), y = y0 + i * pas + (1 - a) * 80, x = W / 2 - w / 2 + (choisi ? Math.sin(Q.t * 5) * 3 : 0);
-        ctx.globalAlpha = a * (choisi ? 1 : 0.85);
+        const lu = o.lus && o.lus[i];   // réponse déjà choisie : plus pâle
+        ctx.globalAlpha = a * (choisi ? 1 : 0.85) * (lu ? 0.72 : 1);
         ctx.drawImage(UI.IMG.onglet, x, y, w, hh);
         ctx.textAlign = 'center'; ctx.fillStyle = ENCRE; ctx.fillText(t, W / 2, y + hh * 0.62);
-        if (choisi) ctx.drawImage(UI.IMG['vie etoile'], x - 70, y + hh / 2 - 30, 60, 60);
+        if (choisi) ctx.drawImage(UI.IMG[o.icone || 'vie etoile'], x - 70, y + hh / 2 - 30, 60, 60);
         Q.zones.push({ x0: x, x1: x + w, y0: y, y1: y + hh });
       });
       ctx.restore();

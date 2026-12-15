@@ -1,0 +1,38 @@
+NIVEAU 2.3 · LA FRESQUE DES HÉROS · v0.1 (niveau 2 de Cacasouille)
+Cadeau de Noël interactif · Whippin World
+
+Ouvrir index.html (ou, dans la copie hors ligne, « Jouer au niveau 2.3.html »).
+Si la page en ligne montre encore une ancienne version : Ctrl + F5.
+
+TOUCHES
+  Q D  ou  ← →        marcher          Maj           courir
+  Espace              sauter (plus haut en gardant appuyé)
+  A, X  ou  clic      frapper
+  clic droit  ou  C   lance-pierre : maintenir, viser à la souris, relâcher
+  F                   ouvrir la boîte magique (quand on l'a) : onde qui balaie les ennemis
+  E                   ouvrir, examiner, parler, continuer
+  M                   passer d'un coup toutes les bulles d'une scène
+  Z S  ou  ↑ ↓        salle de la fresque : s'avancer vers le mur, revenir
+  Échap               pause
+
+LE PARCOURS
+  1. Long couloir : un premier rat.
+  2. Salle de la fresque : la caméra recule, les deux vasques s'allument, six pensées.
+     On peut s'avancer vers la fresque et lire l'encadré (E ou clic) : la légende gravée dans la pierre.
+  3. Couloir intermédiaire : une chauve-souris porte un engrenage.
+  4. Salle des machines : la cage trop lourde, la machine, la quête « Trouver les engrenages », la porte en cuivre.
+  5. Petit couloir : un rat porte un engrenage.
+  6. Salle des coffres : deux coffres (deux engrenages chacun) et le squelette.
+  7. Couloir des tableaux : la porte scellée, vue de côté. Il faut une clé.
+  Retour à la machine : poser les six engrenages (deux grands ne tiennent pas côte à côte),
+  tourner la manivelle (5 tours), attraper la boîte en 9 secondes, sinon la cage retombe et on recommence.
+  La boîte = artefact principal n°1 + la clé + l'onde magique. Un rat et une chauve-souris attendent près de la porte.
+
+FICHIERS
+  contenu.js     tout ce qui se règle sans toucher au code : textes, dialogues, places, ennemis, durées
+  panneaux.js    les trois interfaces : le cadran, la manivelle, la tablette de pierre
+  niveau.js      le code du niveau
+  ../../commun/boite magique.js   l'arme, réutilisable dans les niveaux suivants
+  ../../commun/voix.js            les voix du squelette (giant ; knight et principal en réserve)
+  ../../marionnettes/squelette/   la marionnette du squelette enchaîné
+  ../../assets/La fresque des héros/   le kit du niveau (le reste vient du kit Sous-sols de Chad City)

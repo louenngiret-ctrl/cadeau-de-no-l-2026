@@ -1,0 +1,102 @@
+{
+ "nom": "Squelette",
+ "format": "marionnette v2",
+ "vues": {
+  "profil": {
+   "sol": 1566,
+   "centre": 1100,
+   "regard": "gauche",
+   "parties": [
+    {
+     "id": "poteau",
+     "image": "pieces/profil/poteau.webp",
+     "x": 571,
+     "y": 1085,
+     "w": 77,
+     "h": 437,
+     "pivot": [
+      610,
+      1500
+     ],
+     "parent": "racine",
+     "z": 5
+    },
+    {
+     "id": "chaine",
+     "image": "pieces/profil/chaine.webp",
+     "x": 622,
+     "y": 1172,
+     "w": 227,
+     "h": 123,
+     "pivot": [
+      640,
+      1190
+     ],
+     "parent": "racine",
+     "z": 6
+    },
+    {
+     "id": "cou",
+     "image": "pieces/profil/cou.webp",
+     "x": 851,
+     "y": 600,
+     "w": 167,
+     "h": 73,
+     "pivot": [
+      1004,
+      640
+     ],
+     "parent": "corps",
+     "z": 10
+    },
+    {
+     "id": "corps",
+     "image": "pieces/profil/corps.webp",
+     "x": 703,
+     "y": 615,
+     "w": 726,
+     "h": 965,
+     "pivot": [
+      1200,
+      1400
+     ],
+     "parent": "racine",
+     "z": 20
+    },
+    {
+     "id": "machoire",
+     "image": "pieces/profil/machoire.webp",
+     "x": 701,
+     "y": 601,
+     "w": 159,
+     "h": 112,
+     "pivot": [
+      840,
+      616
+     ],
+     "parent": "tete",
+     "z": 28
+    },
+    {
+     "id": "tete",
+     "image": "pieces/profil/tete.webp",
+     "x": 712,
+     "y": 444,
+     "w": 270,
+     "h": 228,
+     "pivot": [
+      862,
+      634
+     ],
+     "parent": "cou",
+     "z": 30
+    }
+   ]
+  }
+ },
+ "mains": {
+  "echelle": 1,
+  "images": {}
+ },
+ "vue unique": "profil"
+}

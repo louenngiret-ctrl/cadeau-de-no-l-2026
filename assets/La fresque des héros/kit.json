@@ -1,0 +1,458 @@
+{
+ "nom": "La fresque des héros",
+ "version": "v1",
+ "elements": {
+  "engrenage 1": {
+   "fichier": "engrenage 1.webp",
+   "taille": [
+    410,
+    419
+   ],
+   "usage": "Engrenage à trouver",
+   "source": "Asset Engrenage à trouver"
+  },
+  "engrenage 2": {
+   "fichier": "engrenage 2.webp",
+   "taille": [
+    356,
+    357
+   ],
+   "usage": "Engrenage à trouver",
+   "source": "Asset Engrenage à trouver"
+  },
+  "engrenage 3": {
+   "fichier": "engrenage 3.webp",
+   "taille": [
+    370,
+    365
+   ],
+   "usage": "Engrenage à trouver",
+   "source": "Asset Engrenage à trouver"
+  },
+  "engrenage 4": {
+   "fichier": "engrenage 4.webp",
+   "taille": [
+    407,
+    393
+   ],
+   "usage": "Engrenage à trouver",
+   "source": "Asset Engrenage à trouver"
+  },
+  "engrenage 5": {
+   "fichier": "engrenage 5.webp",
+   "taille": [
+    383,
+    390
+   ],
+   "usage": "Engrenage à trouver",
+   "source": "Asset Engrenage à trouver"
+  },
+  "engrenage 6": {
+   "fichier": "engrenage 6.webp",
+   "taille": [
+    370,
+    370
+   ],
+   "usage": "Engrenage à trouver",
+   "source": "Asset Engrenage à trouver"
+  },
+  "cage": {
+   "fichier": "cage.webp",
+   "taille": [
+    502,
+    847
+   ],
+   "usage": "Cage qui enferme la boîte",
+   "source": "Asset cage + chaine + boite + clef"
+  },
+  "chaine": {
+   "fichier": "chaine.webp",
+   "taille": [
+    18,
+    442
+   ],
+   "usage": "Chaîne (répétée en hauteur)",
+   "source": "Asset cage + chaine + boite + clef"
+  },
+  "cle": {
+   "fichier": "cle.webp",
+   "taille": [
+    147,
+    422
+   ],
+   "usage": "Clé de la porte scellée",
+   "source": "Asset cage + chaine + boite + clef"
+  },
+  "boite": {
+   "fichier": "boite.webp",
+   "taille": [
+    538,
+    252
+   ],
+   "usage": "La boîte, fermée",
+   "source": "Asset cage + chaine + boite + clef"
+  },
+  "boite couvercle": {
+   "fichier": "boite couvercle.webp",
+   "taille": [
+    538,
+    103
+   ],
+   "usage": "Couvercle fermé seul (début de l’ouverture)",
+   "source": "Asset cage + chaine + boite + clef"
+  },
+  "boite ouverte": {
+   "fichier": "boite ouverte.webp",
+   "taille": [
+    538,
+    371
+   ],
+   "usage": "La boîte ouverte, vue de face",
+   "source": "boite vues"
+  },
+  "boite leve": {
+   "fichier": "boite leve.webp",
+   "taille": [
+    466,
+    173
+   ],
+   "usage": "Couvercle levé seul, de face",
+   "source": "boite vues"
+  },
+  "boite devant": {
+   "fichier": "boite devant.webp",
+   "taille": [
+    538,
+    197
+   ],
+   "usage": "Caisse ouverte seule, de face",
+   "source": "boite vues"
+  },
+  "boite cote": {
+   "fichier": "boite cote.webp",
+   "taille": [
+    266,
+    287
+   ],
+   "usage": "La boîte fermée, de côté",
+   "source": "boite vues"
+  },
+  "boite cote ouverte": {
+   "fichier": "boite cote ouverte.webp",
+   "taille": [
+    352,
+    394
+   ],
+   "usage": "La boîte ouverte, de côté",
+   "source": "boite vues"
+  },
+  "boite cote couvercle": {
+   "fichier": "boite cote couvercle.webp",
+   "taille": [
+    145,
+    239
+   ],
+   "usage": "Couvercle seul, de côté",
+   "source": "boite vues"
+  },
+  "boite cote base": {
+   "fichier": "boite cote base.webp",
+   "taille": [
+    253,
+    225
+   ],
+   "usage": "Caisse seule, de côté",
+   "source": "boite vues"
+  },
+  "coffre cuir": {
+   "fichier": "coffre cuir.webp",
+   "taille": [
+    384,
+    258
+   ],
+   "usage": "Coffre fermé",
+   "source": "Asset coffre"
+  },
+  "coffre cuir dessus": {
+   "fichier": "coffre cuir dessus.webp",
+   "taille": [
+    382,
+    68
+   ],
+   "usage": "Couvercle fermé seul",
+   "source": "Asset coffre"
+  },
+  "coffre cuir devant": {
+   "fichier": "coffre cuir devant.webp",
+   "taille": [
+    384,
+    190
+   ],
+   "usage": "Caisse fermée seule",
+   "source": "Asset coffre"
+  },
+  "coffre cuir leve": {
+   "fichier": "coffre cuir leve.webp",
+   "taille": [
+    373,
+    121
+   ],
+   "usage": "Couvercle levé seul",
+   "source": "Asset coffre"
+  },
+  "coffre cuir ouvert": {
+   "fichier": "coffre cuir ouvert.webp",
+   "taille": [
+    380,
+    224
+   ],
+   "usage": "Caisse ouverte seule",
+   "source": "Asset coffre"
+  },
+  "coffre cuivre": {
+   "fichier": "coffre cuivre.webp",
+   "taille": [
+    379,
+    254
+   ],
+   "usage": "Coffre fermé",
+   "source": "Asset coffre"
+  },
+  "coffre cuivre dessus": {
+   "fichier": "coffre cuivre dessus.webp",
+   "taille": [
+    377,
+    67
+   ],
+   "usage": "Couvercle fermé seul",
+   "source": "Asset coffre"
+  },
+  "coffre cuivre devant": {
+   "fichier": "coffre cuivre devant.webp",
+   "taille": [
+    379,
+    187
+   ],
+   "usage": "Caisse fermée seule",
+   "source": "Asset coffre"
+  },
+  "coffre cuivre leve": {
+   "fichier": "coffre cuivre leve.webp",
+   "taille": [
+    373,
+    100
+   ],
+   "usage": "Couvercle levé seul",
+   "source": "Asset coffre"
+  },
+  "coffre cuivre ouvert": {
+   "fichier": "coffre cuivre ouvert.webp",
+   "taille": [
+    375,
+    199
+   ],
+   "usage": "Caisse ouverte seule",
+   "source": "Asset coffre"
+  },
+  "machine": {
+   "fichier": "machine.webp",
+   "taille": [
+    407,
+    1024
+   ],
+   "usage": "Machine qui soulève la cage",
+   "source": "Asset machine"
+  },
+  "four": {
+   "fichier": "four.webp",
+   "taille": [
+    494,
+    817
+   ],
+   "usage": "Four en fonctionnement (feu ajouté en code)",
+   "source": "Asset Four salle machine"
+  },
+  "baril jaune": {
+   "fichier": "baril jaune.webp",
+   "taille": [
+    244,
+    357
+   ],
+   "usage": "Baril",
+   "source": "Asset decor salle machine"
+  },
+  "baril couche": {
+   "fichier": "baril couche.webp",
+   "taille": [
+    218,
+    138
+   ],
+   "usage": "Baril rouillé",
+   "source": "Asset decor salle machine"
+  },
+  "ferraille": {
+   "fichier": "ferraille.webp",
+   "taille": [
+    203,
+    208
+   ],
+   "usage": "Tas de pièces",
+   "source": "Asset decor salle machine"
+  },
+  "echelle": {
+   "fichier": "echelle.webp",
+   "taille": [
+    213,
+    658
+   ],
+   "usage": "Échelle",
+   "source": "Asset decor salle machine"
+  },
+  "seau": {
+   "fichier": "seau.webp",
+   "taille": [
+    190,
+    261
+   ],
+   "usage": "Seau",
+   "source": "Asset decor salle machine"
+  },
+  "tuyau": {
+   "fichier": "tuyau.webp",
+   "taille": [
+    467,
+    181
+   ],
+   "usage": "Tuyau coudé",
+   "source": "Asset decor salle machine"
+  },
+  "cadran": {
+   "fichier": "cadran.webp",
+   "taille": [
+    1117,
+    975
+   ],
+   "usage": "Cadran aux six axes",
+   "source": "asset Cadrean pour placer engrange"
+  },
+  "plaque manivelle": {
+   "fichier": "plaque manivelle.webp",
+   "taille": [
+    907,
+    725
+   ],
+   "usage": "Plaque de la manivelle",
+   "source": "Asset interface levier"
+  },
+  "manivelle": {
+   "fichier": "manivelle.webp",
+   "taille": [
+    620,
+    988
+   ],
+   "usage": "Manivelle seule",
+   "source": "Asset interface levier"
+  },
+  "porte cuivre fermee": {
+   "fichier": "porte cuivre fermee.webp",
+   "taille": [
+    344,
+    714
+   ],
+   "usage": "Porte en cuivre, fermée",
+   "source": "Asset porte salle machine à salle coffre"
+  },
+  "porte cuivre ouverte": {
+   "fichier": "porte cuivre ouverte.webp",
+   "taille": [
+    344,
+    714
+   ],
+   "usage": "Porte en cuivre, ouverte",
+   "source": "Asset porte salle machine à salle coffre"
+  },
+  "porte cote fermee": {
+   "fichier": "porte cote fermee.webp",
+   "taille": [
+    102,
+    734
+   ],
+   "usage": "Porte scellée vue de côté, fermée",
+   "source": "asset porte de fin vue côté"
+  },
+  "porte cote ouverte": {
+   "fichier": "porte cote ouverte.webp",
+   "taille": [
+    208,
+    734
+   ],
+   "usage": "Porte vue de côté, ouverte",
+   "source": "asset porte de fin vue côté"
+  },
+  "battant": {
+   "fichier": "battant.webp",
+   "taille": [
+    146,
+    600
+   ],
+   "usage": "Battant seul",
+   "source": "asset porte de fin vue côté"
+  },
+  "pilier torche": {
+   "fichier": "pilier torche.webp",
+   "taille": [
+    543,
+    1050
+   ],
+   "usage": "Pilier à vasque (flammes en code)",
+   "source": "asset Pilier torche salle fresque héros"
+  },
+  "encadre": {
+   "fichier": "encadre.webp",
+   "taille": [
+    850,
+    553
+   ],
+   "usage": "Encadré de la légende, sous la fresque",
+   "source": "Sans titre - 15 décembre 2026"
+  },
+  "fresque": {
+   "fichier": "fresque.webp",
+   "taille": [
+    1686,
+    933
+   ],
+   "usage": "La fresque des héros, bords fondus",
+   "source": "asset Fresque des héros"
+  },
+  "sol fresque": {
+   "fichier": "sol fresque.webp",
+   "taille": [
+    2400,
+    420
+   ],
+   "usage": "Sol de la salle, en perspective",
+   "source": "mur pierre (niveau 1)"
+  },
+  "tablette": {
+   "fichier": "tablette.webp",
+   "taille": [
+    1200,
+    2400
+   ],
+   "usage": "Stèle de lecture de la légende",
+   "source": "asset Tablette pour afficher legende ecrite"
+  }
+ },
+ "textures": {
+  "mur rouille": {
+   "fichier": "mur rouille.webp",
+   "taille": [
+    1024,
+    1024
+   ],
+   "usage": "Mur de la salle de la fresque",
+   "source": "rust_coarse_01 (Poly Haven, CC0)"
+  }
+ }
+}

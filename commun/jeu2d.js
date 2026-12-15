@@ -30,13 +30,14 @@
     frapper: ['KeyQ', 'KeyX', 'KeyJ', 'Souris0'], tirer: ['KeyC', 'KeyK', 'Souris2'],   // KeyQ = la touche A d'un clavier AZERTY
     agir: ['KeyE', 'ArrowUp', 'KeyW', 'Enter'], pause: ['Escape'], aide: ['KeyH'], son: ['KeyM'], rejouer: ['KeyR'],
     haut: ['ArrowUp', 'KeyW'], valider: ['Enter', 'Space', 'KeyE'], clic: ['Souris0'],
+    examiner: ['KeyE', 'Enter'], boite: ['KeyF'], passer: ['LettreM'],   // LettreM = la touche marquée M, quel que soit le clavier
   };
   const tenu = {}, front = {}, lache = {};
   let premierGeste = null;
   function presse(code) { if (!tenu[code]) front[code] = true; tenu[code] = true; if (premierGeste) { premierGeste(); premierGeste = null; } }
   function relache(code) { if (tenu[code]) lache[code] = true; tenu[code] = false; }
-  addEventListener('keydown', e => { if (['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Tab'].includes(e.code)) e.preventDefault(); if (!e.repeat) presse(e.code); });
-  addEventListener('keyup', e => relache(e.code));
+  addEventListener('keydown', e => { if (['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Tab'].includes(e.code)) e.preventDefault(); if (!e.repeat) { presse(e.code); if (/^m$/i.test(e.key)) presse('LettreM'); } });
+  addEventListener('keyup', e => { relache(e.code); if (/^m$/i.test(e.key)) relache('LettreM'); });
   // position de la souris en pixels d'écran du jeu (1920 × 1080), pour viser
   const souris = { x: W / 2, y: H / 2, vue: false };
   function placerSouris(e) { if (!toile) return; const r = toile.getBoundingClientRect(); souris.x = (e.clientX - r.left) * W / r.width; souris.y = (e.clientY - r.top) * H / r.height; souris.vue = true; }
@@ -44,26 +45,28 @@
   addEventListener('mousedown', e => { placerSouris(e); presse('Souris' + e.button); });
   addEventListener('mouseup', e => relache('Souris' + e.button));
   addEventListener('contextmenu', e => e.preventDefault());
+  addEventListener('wheel', e => { entrees.molette += e.deltaY * (e.deltaMode ? 32 : 1); }, { passive: true });   // pour faire défiler un texte
   addEventListener('blur', () => { for (const k in tenu) relache(k); });
   const entrees = {
     tenu: (a) => CARTE[a].some(c => tenu[c]),
     appuye: (a) => CARTE[a].some(c => front[c]),
     lache: (a) => CARTE[a].some(c => lache[c]),
-    fin() { for (const k in front) delete front[k]; for (const k in lache) delete lache[k]; },
-    presse, relache, CARTE, souris,
+    fin() { for (const k in front) delete front[k]; for (const k in lache) delete lache[k]; entrees.molette = 0; },
+    presse, relache, CARTE, souris, molette: 0,
     auPremierGeste(f) { premierGeste = f; },
   };
 
   // ------------------------------------------------------------ images
   // version : ajoutée à chaque adresse (?v=…) pour que le navigateur ne garde pas une ancienne version en cache
-  const VERSION = (document.currentScript && new URL(document.currentScript.src).searchParams.get('v')) || '';
+  const VERSION = (document.currentScript && document.currentScript.src && new URL(document.currentScript.src).searchParams.get('v')) || '';
   function images(liste, base) {
     const out = {};
     return Promise.all(Object.entries(liste).map(([nom, fichier]) => new Promise((ok, ko) => {
       const im = new Image(); im.onload = () => { out[nom] = im; ok(); };
       im.onerror = () => ko(new Error('image introuvable : ' + fichier));
       const [chemin, q] = fichier.split('?');
-      im.src = base + encodeURI(chemin) + (q ? '?' + q : VERSION ? '?v=' + VERSION : '');
+      const colle = window.PAQUET && window.PAQUET[(base + chemin).replace(/^(\.\.\/)+/, '')];   // version « un seul fichier » : images intégrées à la page
+      im.src = colle || base + encodeURI(chemin) + (q ? '?' + q : VERSION ? '?v=' + VERSION : '');
     }))).then(() => out);
   }
   /** Décode toutes les images et les envoie une fois à la carte graphique, pour qu'aucune ne fasse
@@ -112,6 +115,26 @@
       C.ox = s * (Math.sin(C.t * 61) + Math.sin(C.t * 37.3)) * 0.5; C.oy = s * (Math.sin(C.t * 53.1 + 1) + Math.sin(C.t * 29.7)) * 0.5;
     };
     C.sx = (x) => x - C.x + C.ox; C.sy = (y) => y - C.y + C.oy;
+    /** Caméra avec zoom (niveau 2.3) : cx = centre horizontal visé, bas = bord bas de l'image, z = zoom visé (1 = normal, 0.5 = on voit
+        deux fois plus large). Le niveau dessine le monde sous setTransform(z, 0, 0, z, 0, 0) ; sx et sy restent en pixels du monde. */
+    C.z = 1; const V = { cx: 0, bas: 0, z: 0 }; C.cx = null; C.bas = 0;
+    const ressort = (cle, val, cible, duree, dt) => {   // amorti critique : départ et arrivée en douceur
+      const o = 2 / Math.max(0.01, duree), k = o * dt, e = 1 / (1 + k + 0.48 * k * k + 0.235 * k * k * k), d = val - cible, t = (V[cle] + o * d) * dt;
+      V[cle] = (V[cle] - o * t) * e; return cible + (d + t) * e;
+    };
+    C.suivre = (dt, cx, bas, z, b, duree, dureeZ) => {
+      if (C.cx === null) C.cadrer(cx, bas, z, b);
+      C.z = Math.exp(ressort('z', Math.log(C.z), Math.log(z), dureeZ || 0.5, dt));
+      const demi = W / C.z / 2, cible = b.x1 - b.x0 <= demi * 2 ? (b.x0 + b.x1) / 2 : cl(cx, b.x0 + demi, b.x1 - demi);
+      C.cx = ressort('cx', C.cx, cible, duree || 0.35, dt); C.bas = ressort('bas', C.bas, bas, dureeZ || 0.5, dt);
+      C.x = C.cx - demi; C.y = C.bas - H / C.z;
+      C.t += dt; C.trauma = Math.max(0, C.trauma - dt * 1.7); const s = C.trauma * C.trauma * 26 / C.z;
+      C.ox = s * (Math.sin(C.t * 61) + Math.sin(C.t * 37.3)) * 0.5; C.oy = s * (Math.sin(C.t * 53.1 + 1) + Math.sin(C.t * 29.7)) * 0.5;
+    };
+    C.cadrer = (cx, bas, z, b) => {   // place la caméra d'un coup (changement de salle)
+      C.z = z; const demi = W / z / 2; C.cx = b.x1 - b.x0 <= demi * 2 ? (b.x0 + b.x1) / 2 : cl(cx, b.x0 + demi, b.x1 - demi); C.bas = bas; V.cx = V.bas = V.z = 0;
+      C.x = C.cx - demi; C.y = bas - H / z; C.ox = C.oy = 0;
+    };
     return C;
   }
 
@@ -272,6 +295,41 @@
       golem: () => { ton(55, 110, 1.4, 0.35, 'sawtooth'); bruit(1.2, 180, 2, 0.4, 'lowpass', 60); [262, 330, 392, 523].forEach((f, i) => ton(f, f, 0.8, 0.06, 'triangle', 0.5 + i * 0.12)); },
       lourd: () => { bruit(0.18, 140, 1, 0.55, 'lowpass', 50); ton(60, 40, 0.18, 0.3, 'sine'); },
       eclat: () => { bruit(1.2, 3000, 0.5, 0.2, 'highpass', 800); [523, 659, 784, 1047, 1319].forEach((f, i) => ton(f, f, 1.2, 0.07, 'sine', i * 0.05)); },
+    };
+    Object.assign(BANQUE, {   // salle des machines et boîte magique (niveau 2.3)
+      cliquet: () => { bruit(0.035, 3200, 3, 0.3, 'bandpass', 1800); ton(420, 300, 0.03, 0.1, 'square'); },
+      clonk: () => { bruit(0.16, 520, 3, 0.7, 'bandpass', 260); ton(170, 120, 0.16, 0.25, 'triangle'); ton(431, 420, 0.22, 0.06, 'sine'); },
+      enclenche: () => { bruit(0.05, 2400, 2, 0.4, 'bandpass', 900); ton(330, 330, 0.18, 0.12, 'triangle', 0.03); ton(660, 655, 0.25, 0.05, 'sine', 0.04); },
+      vapeur: () => bruit(1.1, 3800, 0.5, 0.22, 'highpass', 2200),
+      rouages: () => { for (let i = 0; i < 9; i++) ton(120 + (i % 2) * 40, 90, 0.07, 0.12, 'square', i * 0.14); bruit(1.3, 240, 1.2, 0.35, 'lowpass', 120); },
+      chaine: () => { for (let i = 0; i < 4; i++) ton(1500 + Math.random() * 900, 1100, 0.05, 0.035, 'triangle', i * 0.035); bruit(0.14, 2600, 1.2, 0.12, 'bandpass', 1500); },
+      cage: () => { bruit(0.5, 900, 0.8, 0.9, 'lowpass', 120); ton(196, 190, 1.1, 0.16, 'triangle'); ton(523, 518, 0.9, 0.07, 'sine'); ton(831, 826, 0.7, 0.04, 'sine'); ton(62, 38, 0.35, 0.5, 'sine'); },
+      seconde: () => ton(1180, 1100, 0.045, 0.1, 'triangle'),
+      alerte: () => { ton(1480, 1400, 0.06, 0.13, 'triangle'); ton(740, 700, 0.08, 0.1, 'square'); },
+      effort: () => { bruit(0.35, 420, 3, 0.2, 'bandpass', 300); ton(210, 250, 0.3, 0.07, 'triangle'); },
+      onde: () => { [392, 587, 784, 1175, 1568].forEach((f, i) => ton(f, f * 1.5, 1.1, 0.075, 'sine', i * 0.035)); bruit(0.9, 700, 0.6, 0.35, 'bandpass', 5200); ton(98, 49, 0.9, 0.35, 'sine'); },
+      cle: () => [1319, 1760, 2093, 2637].forEach((f, i) => ton(f, f, 0.6, 0.06, 'sine', i * 0.07)),
+      serrure: () => { bruit(0.05, 1800, 3, 0.5, 'bandpass', 900); ton(240, 180, 0.08, 0.2, 'square', 0.16); bruit(0.06, 1200, 2, 0.6, 'bandpass', 500); },
+      os: () => { for (let i = 0; i < 5; i++) ton(900 + Math.random() * 900, 600, 0.04, 0.07, 'triangle', i * (0.04 + Math.random() * 0.03)); },
+      pierre: () => { bruit(0.6, 320, 0.9, 0.5, 'lowpass', 120); bruit(0.5, 1500, 1, 0.08, 'bandpass', 700); },
+      crepite: () => { const n = 1 + Math.floor(Math.random() * 3); for (let i = 0; i < n; i++) bruit(0.02 + Math.random() * 0.02, 1800 + Math.random() * 2600, 2.5, 0.12 + Math.random() * 0.12, 'bandpass', 900); },
+      braise: () => bruit(0.9, 500, 0.6, 0.4, 'bandpass', 160),
+    });
+    /** Échantillons (bruitages fournis par Louenn, en data URI) : S.echantillon('nom', uri) puis S.jouerEchantillon('nom', { vitesse, volume }) */
+    const ECH = {};
+    S.echantillon = (nom, uri) => { const b = atob(uri.split(',')[1]), t = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) t[i] = b.charCodeAt(i); ECH[nom] = { octets: t.buffer, son: null }; };
+    S.jouerEchantillon = (nom, o) => {
+      const e = ECH[nom]; if (!S.ac || S.muet || !e) return; o = o || {};
+      if (!e.son) { if (!e.enCours) { e.enCours = true; S.ac.decodeAudioData(e.octets.slice(0)).then(b => { e.son = b; }).catch(() => {}); } return; }
+      const n = S.ac.createBufferSource(), g = S.ac.createGain(); n.buffer = e.son; n.playbackRate.value = o.vitesse || 1; g.gain.value = o.volume === undefined ? 0.8 : o.volume; n.connect(g).connect(S.maitre); n.start();
+    };
+    S.preparerEchantillons = () => { if (S.ac) for (const n in ECH) if (!ECH[n].son && !ECH[n].enCours) { ECH[n].enCours = true; S.ac.decodeAudioData(ECH[n].octets.slice(0)).then(b => { ECH[n].son = b; }).catch(() => {}); } };
+    /** Grondement de feu continu, dont le volume suit la distance (0 = éteint) */
+    let feu = null;
+    S.feu = (v) => {
+      if (!S.ac) return;
+      if (!feu) { if (v <= 0) return; const n = S.ac.createBufferSource(), b = S.ac.createBuffer(1, S.ac.sampleRate * 3, S.ac.sampleRate), d = b.getChannelData(0); let l = 0; for (let i = 0; i < d.length; i++) { l = l * 0.97 + (Math.random() * 2 - 1) * 0.16; d[i] = l * (0.75 + 0.25 * Math.sin(i / 5200)); } n.buffer = b; n.loop = true; const f = S.ac.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = 260; f.Q.value = 0.5; feu = S.ac.createGain(); feu.gain.value = 0; n.connect(f).connect(feu).connect(S.maitre); n.start(); }
+      feu.gain.setTargetAtTime(v, S.ac.currentTime, 0.25);
     };
     S.jouer = (nom) => { if (!S.ac || S.muet || !BANQUE[nom]) return; try { BANQUE[nom](); } catch (e) { /* silence */ } };
     S.volume = 1;
