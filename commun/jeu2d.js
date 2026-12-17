@@ -247,18 +247,19 @@
         setInterval(() => { if (!S.muet && Math.random() < 0.5) S.jouer('goutte'); }, 2300);
       }
     };
+    let bus = null; const sortieS = () => bus || S.maitre;   // bus : volume particulier d'un son (S.jouer('nom', 0.3))
     function bruit(duree, freq, q, vol, type, glisse) {
       const ac = S.ac, t = ac.currentTime, n = ac.createBufferSource(), b = ac.createBuffer(1, Math.ceil(ac.sampleRate * duree), ac.sampleRate), d = b.getChannelData(0);
       for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
       n.buffer = b; const f = ac.createBiquadFilter(); f.type = type || 'bandpass'; f.frequency.setValueAtTime(freq, t); if (glisse) f.frequency.exponentialRampToValueAtTime(glisse, t + duree); f.Q.value = q || 1;
       const g = ac.createGain(); g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.001, t + duree);
-      n.connect(f).connect(g).connect(S.maitre); n.start(t);
+      n.connect(f).connect(g).connect(sortieS()); n.start(t);
     }
     function ton(f0, f1, duree, vol, forme, retard) {
       const ac = S.ac, t = ac.currentTime + (retard || 0), o = ac.createOscillator(), g = ac.createGain();
       o.type = forme || 'sine'; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f1, t + duree);
       g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t + duree);
-      o.connect(g).connect(S.maitre); o.start(t); o.stop(t + duree + 0.05);
+      o.connect(g).connect(sortieS()); o.start(t); o.stop(t + duree + 0.05);
     }
     const BANQUE = {
       souffle: () => bruit(0.12, 1400, 0.8, 0.25, 'bandpass', 600),
@@ -331,7 +332,31 @@
       if (!feu) { if (v <= 0) return; const n = S.ac.createBufferSource(), b = S.ac.createBuffer(1, S.ac.sampleRate * 3, S.ac.sampleRate), d = b.getChannelData(0); let l = 0; for (let i = 0; i < d.length; i++) { l = l * 0.97 + (Math.random() * 2 - 1) * 0.16; d[i] = l * (0.75 + 0.25 * Math.sin(i / 5200)); } n.buffer = b; n.loop = true; const f = S.ac.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = 260; f.Q.value = 0.5; feu = S.ac.createGain(); feu.gain.value = 0; n.connect(f).connect(feu).connect(S.maitre); n.start(); }
       feu.gain.setTargetAtTime(v, S.ac.currentTime, 0.25);
     };
-    S.jouer = (nom) => { if (!S.ac || S.muet || !BANQUE[nom]) return; try { BANQUE[nom](); } catch (e) { /* silence */ } };
+    S.jouer = (nom, k) => {
+      if (!S.ac || S.muet || !BANQUE[nom]) return; if (k !== undefined && k !== 1) { bus = S.ac.createGain(); bus.gain.value = k; bus.connect(S.maitre); }
+      try { BANQUE[nom](); } catch (e) { /* silence */ } bus = null;
+    };
+    /** Musique ou voix enregistrée (fichier à côté du niveau). P = S.piste('sons/x.mp3', { boucle }) ; P.jouer(volume, fondu en s, départ en s), P.volume(v, fondu),
+        P.arreter(fondu), P.temps (secondes) ; S.majPistes(dt) à chaque image ; S.pausePistes(true) pendant la pause. Fichier absent : le jeu continue sans. */
+    const PISTES = [];
+    S.piste = (chemin, o) => {
+      o = o || {}; const a = new Audio(), P = { a, v: 0, cible: 0, vit: 1, dispo: true, joue: false, stop: false, suspendu: false };
+      a.preload = 'auto'; a.loop = !!o.boucle; a.addEventListener('error', () => { P.dispo = false; });
+      a.src = (window.PAQUET && window.PAQUET[o.cle || chemin]) || encodeURI(chemin) + (VERSION ? '?v=' + VERSION : '');
+      const lancer = () => { const p = a.play(); if (p) p.catch(() => { P.refus = true; }); };
+      P.volume = (v, d) => { P.vit = Math.max(0.02, Math.abs(v - P.v)) / Math.max(0.01, d === undefined ? 1 : d); P.cible = v; };
+      P.jouer = (v, d, depuis) => { if (!P.dispo) return; if (depuis !== undefined) { try { a.currentTime = depuis; } catch (e) { /* pas encore chargé */ } } P.stop = false; P.joue = true; P.refus = false; P.volume(v, d); if (!d) P.v = v; a.volume = 0; lancer(); };
+      P.arreter = (d) => { P.stop = true; P.volume(0, d || 0.6); };
+      Object.defineProperty(P, 'temps', { get: () => a.currentTime }); Object.defineProperty(P, 'active', { get: () => P.dispo && P.joue && !P.refus && !a.paused && !a.ended });
+      P.maj = (dt) => {
+        if (!P.joue) return; P.v += Math.sign(P.cible - P.v) * Math.min(Math.abs(P.cible - P.v), P.vit * dt); a.volume = cl(P.v * (S.muet ? 0 : S.volume), 0, 1);
+        if (P.stop && P.v <= 0.0005) { P.joue = false; P.stop = false; a.pause(); }
+      };
+      P.suspendre = (oui) => { if (oui && P.joue && !a.paused) { P.suspendu = true; a.pause(); } else if (!oui && P.suspendu) { P.suspendu = false; lancer(); } };
+      PISTES.push(P); return P;
+    };
+    S.majPistes = (dt) => { for (const p of PISTES) p.maj(dt); };
+    S.pausePistes = (oui) => { for (const p of PISTES) p.suspendre(oui); };
     S.volume = 1;
     const gain = () => (S.muet ? 0 : 0.55 * S.volume);
     S.basculer = () => { S.muet = !S.muet; if (S.maitre) S.maitre.gain.value = gain(); };

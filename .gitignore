@@ -2,3 +2,5 @@
 *.zip
 *.mp4
 secret*
+# musiques du commerce : jamais dans le dépôt public (le jeu fonctionne sans ; elles sont dans la copie du PC)
+niveaux/*/sons/musique*

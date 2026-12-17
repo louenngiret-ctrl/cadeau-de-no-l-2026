@@ -46,6 +46,13 @@
     P['bras haut D'] = { rot: 74 * k }; P['avant bras D'] = { rot: 12 * k }; P['main D'] = { geste: 'poing cote' }; P.torse = { rot: -3 * k };
     return P;
   };
+  /** Tient la poignée d'une porte vue de côté : bras tendu à hauteur de poignée, main fermée dessus ; p.tire 0..1 : elle tire (le buste recule, le coude plie) */
+  C.poignee = (t, m, p, vue) => {
+    const P = C.repos(t, m, p, vue), k = out(t / 0.28), y = p.tire || 0; if (vue !== 'profil') return P;
+    P['bras haut D'] = { rot: lerp(70, 67, y) * k }; P['avant bras D'] = { rot: lerp(24, 40, y) * k }; P['main D'] = { geste: 'poing cote' }; P.torse = { rot: lerp(3, -4, y) * k }; P.tete = { rot: 4 * k };
+    P['cuisse D'] = { rot: 9 * k }; P['cuisse G'] = { rot: -9 * k }; P['pied G'] = { rot: 8 * k };
+    return P;
+  };
   /** Tourne la manivelle : les bras suivent l'angle donné par le jeu (p.angle, en radians) */
   C.manivelle = (t, m, p, vue) => {
     const P = C.repos(t, m, p, vue), a = p.angle || 0; if (vue !== 'profil') return P;

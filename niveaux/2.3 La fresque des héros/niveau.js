@@ -31,6 +31,7 @@
 
   // ------------------------------------------------------------ état
   let IMG = {}, MOD = {}, h = null, ennemis = [], cailloux = [], decor = [], roues = [], volants = [];
+  let obstacles = [], cine = null, musique = null, voixOff = null;   // cine = la caméra longe la fresque (pendant les pensées)
   let region = MO.depart.region, reprise = 0, fondu = { a: 1, cible: 0, vitesse: 1.6, apres: null };
   let fin = null, aide = 0, temps = 0, coupVie = null, invite = { cle: null, t0: 0 }, gel = false, dialogue = null, choix = null, sq = null;
   let vueCam = null, obsc = 0.8;   // vueCam = cadrage imposé (scène) : { cx, zoom, bas, duree, dureeZ }
@@ -51,27 +52,28 @@
 
   // ------------------------------------------------------------ chargement
   async function charger() {
-    const K1 = new Set(['porte fermee', 'socle', 'lance pierre', 'lance pierre bois', 'caillou', 'sol pave', 'sol dalle', 'mur pierre', 'mur brique', 'mur parement', 'sol gravier', 'engrenage']);
-    const K2 = new Set(['mur rouille', 'sol fresque', 'fresque', 'encadre', 'pilier torche', 'tablette', 'machine', 'cadran', 'plaque manivelle', 'manivelle', 'cage', 'chaine', 'four', 'cle',
-      'boite', 'boite couvercle', 'boite devant', 'boite leve', 'boite cote', 'boite cote base', 'boite cote couvercle', 'porte cuivre fermee', 'porte cuivre ouverte', 'porte cote fermee', 'porte cote ouverte', 'tuyau', 'echelle', 'seau', 'baril jaune', 'baril couche', 'ferraille']);
+    const K1 = new Set(['porte fermee', 'pilier sombre', 'socle', 'lance pierre', 'lance pierre bois', 'caillou', 'sol pave', 'sol dalle', 'mur pierre', 'mur brique', 'mur parement', 'sol gravier', 'engrenage']);
+    const K2 = new Set(['fresque mur', 'chaine pierre', 'seuil', 'armure grise', 'armure jaune', 'armure verte', 'armure bleue', 'tuyau four', 'tuyau mur', 'sol fresque', 'encadre', 'pilier torche', 'tablette', 'machine', 'cadran', 'plaque manivelle', 'manivelle', 'cage', 'chaine', 'four', 'cle',
+      'boite', 'boite couvercle', 'boite devant', 'boite leve', 'boite cote', 'boite cote base', 'boite cote couvercle', 'porte cuivre fermee', 'porte cuivre ouverte', 'porte cote fermee', 'porte cote ouverte', 'echelle', 'seau', 'baril jaune', 'baril couche']);
     K1.delete('engrenage'); for (const e of C.engrenages) K2.add(e.img);
     for (const c of C.coffres) for (const s of ['', ' dessus', ' devant', ' leve', ' ouvert']) K2.add(c.img + s);
     for (const d of C.decor) if (!K2.has(d.img)) K1.add(d.img);
     const lot = (noms, kit) => { const l = {}; for (const n of noms) l[n] = n + '.webp'; return J2D.images(l, RACINE + 'assets/' + kit + '/'); };
     const [a, b] = await Promise.all([lot(K1, C.kits[0]), lot(K2, C.kits[1])]); IMG = Object.assign({}, a, b);
-    motifPret('sol gravier', 0.7, 'rgba(8,6,12,0.62)'); motifPret('mur pierre', 0.5, 'rgba(5,4,8,0.72)'); motifPret('sol dalle', 0.8); motifPret('sol pave', 0.9);
-    for (const s of MO.salles) motifPret(s.mur, s.echelle);
+    motifPret('sol gravier', 0.7, 'rgba(6,4,9,0.9)'); motifPret('mur pierre', 0.5, 'rgba(5,4,8,0.72)'); motifPret('sol dalle', 0.8); motifPret('sol pave', 0.9);
+    for (const s of MO.salles) if (s.sol !== 'fresque') motifPret(s.mur, s.echelle);
     for (const n of ['Cacasouille', 'Chauve-souris', 'Rat', 'Squelette']) MOD[n] = await Marionnette.charger(MARIONNETTES[n]);
     await UI.charger(RACINE, J2D.VERSION);
     for (const d of C.decor) { if (d.fond) sombreNet(d.img, d.fond); if (d.sombre) assombri(d.img, d.sombre); }
-    sombreNet('socle', 0.35); sombreNet('engrenage 2', 0.4);
+    sombreNet('socle', 0.35); sombreNet('socle', 0.5); sombreNet('pilier sombre', 0.25); sombreNet('engrenage 2', 0.4);
     const toutes = [...Object.values(IMG), ...Object.values(UI.IMG)]; for (const n in MOD) toutes.push(...Object.values(MOD[n].imgs));
     await J2D.prechauffer(ctx, toutes.filter(im => im instanceof HTMLImageElement));
   }
 
   // ------------------------------------------------------------ construction
   function construire() {
-    decor = C.decor.map(d => Object.assign({ graine: Math.random() * 10, osc: 0, oscT: 0 }, d));
+    decor = C.decor.map(d => Object.assign({ graine: Math.random() * 10, osc: 0, oscT: 0, vu: 0 }, d));
+    obstacles = decor.filter(d => d.solide).map(d => ({ x: d.x, l: d.solide[0] / 2, haut: SOL - d.solide[1], region: regionDe(d.x) }));
     C.ennemis.forEach((e, i) => {
       const m = MOD[{ 'chauve-souris': 'Chauve-souris', rat: 'Rat' }[e.type]].creer({ regard: -1 }); m.vie = 0;
       const o = Object.assign({ id: i, m, ech: C.tailles[e.type] / m.m.hauteur, t: 0, vie: 1, flash: 0, alpha: 1, dir: -1, graine: Math.random() * 6, region: regionDe(e.x) }, e);
@@ -86,7 +88,7 @@
     const m = MOD.Cacasouille.creer({ vue: 'profil', regard: MO.depart.regard });
     h = { m, ech: R.taille / m.m.hauteur, x: MO.depart.x, y: SOL, prof: 0, vx: 0, vy: 0, auSol: true, regard: MO.depart.regard, vie: R.vie, inv: 0, etat: 'libre', t: 0, coyote: 0, tampon: 0, repos: 0, clip: '',
       frappe: null, tir: null, lancePierre: !!C.equipement.lancePierre, cote: 'D', dernierCoup: -9, pas: 0, ondeCd: 0, mains: [60, -190] };
-    clip('repos'); const sa = salleA(h.x); cam.cadrer(h.x - 240, MO.bas, sa.zoom, MO.regions[region]);
+    clip('repos'); const sa = salleA(h.x); cam.cadrer(h.x - 240, sa.bas || MO.bas, sa.zoom, MO.regions[region]);
   }
   function clip(nom, p, f) { if (h.clip !== nom || p) { h.m.jouer(nom, p, f); h.clip = nom; } }
 
@@ -119,6 +121,7 @@
     // --- actions
     if (h.etat === 'ko') { g = 0; if (h.t > 1.4 && !fondu.apres) { const r = MO.reprises[reprise]; allerA(r.x, r.region, () => { h.vie = R.vie; h.etat = 'libre'; h.m.expression('neutre'); clip('repos', {}, 0); }); } }
     if (h.etat === 'touche' && h.t > 0.32) { h.etat = 'libre'; h.m.expression('neutre'); }
+    h.ondeT = !bloque && etat.boite && E.appuye('boite') ? 0.5 : (h.ondeT || 0) - dt;   // F est retenu une demi-seconde : l'onde part dès qu'elle retombe sur ses pieds ou se remet d'un coup
     if (!bloque && h.etat !== 'ko' && h.etat !== 'touche' && h.etat !== 'onde') {
       const surEncadre = fr && E.appuye('clic') && visEncadre();
       if (surEncadre) allerLire();
@@ -126,7 +129,7 @@
         h.cote = (temps - h.dernierCoup < 0.55 && h.cote === 'D') ? 'G' : 'D'; h.dernierCoup = temps;
         h.etat = 'frappe'; h.t = 0; h.frappe = { touches: new Set() }; m.tourner('profil', h.regard); h.repos = 0; clip('frappe', { cote: h.cote }, 0.04); son.jouer('souffle'); if (h.auSol) h.vx = h.regard * 160;
       } else if (E.appuye('tirer') && h.lancePierre && h.etat !== 'tir') { m.tourner('profil', h.regard); h.repos = 0; h.etat = 'tir'; h.t = 0; h.tir = { charge: 0, lache: -1 }; clip('tir', { charge: 0, lache: -1 }, 0.06); son.jouer('elastique'); }
-      else if (E.appuye('boite') && etat.boite && h.ondeCd <= 0 && h.auSol) { m.tourner('profil', h.regard); h.repos = 0; h.etat = 'onde'; h.t = 0; h.lancee = false; clip('onde', {}, 0.05); son.jouer('enclenche'); }
+      else if (h.ondeT > 0 && h.ondeCd <= 0 && h.auSol) { h.ondeT = 0; h.inv = Math.max(h.inv, 0.6); m.tourner('profil', h.regard); h.repos = 0; h.etat = 'onde'; h.t = 0; h.lancee = false; clip('onde', {}, 0.05); son.jouer('enclenche'); }
     }
     if (h.etat === 'onde') {
       g = 0; dp = 0;
@@ -161,9 +164,13 @@
     if (E.lache('saut') && h.vy < -300) h.vy *= 0.45;
     // --- physique
     const etaitSol = h.auSol, Rg = MO.regions[region], gauche = region === 'haut' ? (etat.porteOuverte ? Rg.x0 + 20 : C.porteScellee.x + 105) : Rg.x0 + 50;
-    h.x = cl(h.x + h.vx * dt, gauche, Rg.x1 - 50);
+    h.x = cl(h.x + h.vx * dt, gauche, Rg.x1 - 50); const yAvant = h.y;
+    for (const o of obstacles) if (o.region === region && h.y > o.haut + 10 && Math.abs(h.x - o.x) < o.l + LH * 0.8) {   // le gros baril : il faut sauter
+      h.x = o.x + (Math.sign(h.x - o.x) || 1) * (o.l + LH * 0.8); if (h.auto && h.auSol) { h.vy = -V0 * 0.8; h.auSol = false; } else h.vx = 0;
+    }
     h.vy = Math.min(2400, h.vy + G * (h.vy > 0 ? R.saut.chute : 1) * dt); h.y += h.vy * dt; h.auSol = false;
-    if (h.vy >= 0 && h.y >= SOL) { h.y = SOL; h.vy = 0; h.auSol = true; }
+    h.sur = SOL; for (const o of obstacles) if (o.region === region && Math.abs(h.x - o.x) < o.l + LH * 0.5 && yAvant <= o.haut + 10) h.sur = o.haut;
+    if (h.vy >= 0 && h.y >= h.sur) { h.y = h.sur; h.vy = 0; h.auSol = true; }
     const pl = salleA(h.x).plafond; if (h.y - HH < pl + 10) { h.y = pl + 10 + HH; if (h.vy < 0) h.vy = 0; }
     if (!etaitSol && h.auSol) { son.jouer('atterrit'); part.emettre('poussiere', h.x, yPied() - 4, 8, { vitesse: 160, angle: -Math.PI / 2, dispersion: 3, vie: 0.45, gravite: -30, couleur: '#8f8372' }); }
     // --- animation
@@ -231,7 +238,7 @@
     const hb = boiteH();
     for (const e of ennemis) {
       if (e.etat === 'fini') continue;
-      if (e.etat === 'absent') { if (etat.boite && region === e.region && h.x < salle('tableaux').x1 - 40) { e.etat = e.type === 'rat' ? 'attend' : 'dort'; e.t = 0; if (e.type === 'rat') son.jouer('rat'); } continue; }
+      if (e.etat === 'absent') { if (etat.boite && region === e.region) { e.etat = e.type === 'rat' ? 'attend' : 'dort'; e.t = 0; if (e.type === 'rat' && Math.abs(e.x - h.x) < 3200) son.jouer('rat'); } continue; }
       const enVue = Math.abs(e.x - h.x) < 2600 && region === e.region;
       if (gel || dialogue) { if (enVue) e.m.maj(dt * 0.5); continue; }
       e.t += dt; if (e.flash > 0) e.flash -= dt;
@@ -309,18 +316,36 @@
   // ------------------------------------------------------------ salle de la fresque : arrivée, puis lecture de l'encadré
   // elle entre dans le noir, la caméra recule, les deux vasques s'embrasent l'une après l'autre et la fresque apparaît
   function arriveeFresque() {
-    etat.fresqueVue = true; scene(); vueCam = { cx: FR.x, zoom: S_FR.zoom, bas: MO.bas, duree: 1.5, dureeZ: 1.5 };
+    const large = { cx: FR.x, zoom: S_FR.zoom, bas: S_FR.bas, duree: 1.5, dureeZ: 1.5 };
+    etat.fresqueVue = true; scene(); vueCam = large;
     allumer(1, 1.7); allumer(0, 2.5);
     plusTard(2.6, () => h.m.expression('surprise'));
     marcher(FR.arrivee, () => {
       h.m.tourner('dos'); clip('repos', {}, 0.15);
-      marcher(FR.arrivee, () => { clip('repos', {}, 0.2); plusTard(1.3, () => { vueCam = { cx: FR.x, zoom: S_FR.zoom, bas: MO.bas + 320, duree: 0.6, dureeZ: 0.6 }; plusTard(0.5, () => dire(C.pensees.fresque, () => { libre(); h.m.tourner('dos'); msg.dire(MS.avancer, 5); })); }); }, 0.8);
+      marcher(FR.arrivee, () => { clip('repos', {}, 0.2); plusTard(1.5, () => {
+        if (musique) musique.jouer(C.musique.pensees, 0.3, 0);   // le fondu d'entrée est dans le fichier
+        cine = { k: -1, i: 0, t: 0, a: 0 };
+        dire(C.pensees.fresque, () => { cine = null; vueCam = Object.assign({}, large, { duree: 1.1, dureeZ: 1.1 }); plusTard(1.5, () => { libre(); h.m.tourner('dos'); msg.dire(MS.avancer, 5); }); });
+      }); }, 0.8);
     });
   }
-  function allumer(i, s) { plusTard(s, () => { son.jouer('braise'); cam.secouer(0.18); etat.allume = etat.allume || [0, 0]; etat.allume[i] = 1; const x = FR.piliers[i]; for (let k = 0; k < 46; k++) braise(x + (Math.random() - 0.5) * 200, -300 - Math.random() * 120, 500); }); }
+  /** Pendant les pensées : la caméra longe la fresque, plan après plan (C.camera), et change de liste de plans à chaque pensée */
+  const EF = () => FR_L / 1600, FR_X0 = S_FR.x0 + 210, FR_L = S_FR.x1 - S_FR.x0 - 420, COUPE = 110 * 1600 / 1686;   // du dessin réduit à 1600 px de large vers le monde (le haut vide de l'image est coupé)
+  const surFresque = (p) => [FR_X0 + p[0] * EF(), FR.haut + (p[1] - COUPE) * EF(), p[2] * EF()];
+  function majCine(dt) {
+    const e = pense.actuelle, k = e ? C.pensees.fresque.findIndex(p => p[0] === e.texte) : cine.k; cine.a = Math.min(1, cine.a + dt * 3);
+    if (k >= 0 && k !== cine.k) { cine.k = k; cine.i = 0; cine.t = 0; } if (cine.k < 0) return;
+    const L = C.camera[cine.k]; cine.t += dt; while (cine.i < L.length - 1 && cine.t >= L[cine.i][2]) { cine.t -= L[cine.i][2]; cine.i++; }
+    const [a, b, d] = L[cine.i], der = cine.i === L.length - 1, fin_ = der && cine.k === C.camera.length - 1, v = cine.t / d;
+    const u = fin_ ? doux(v) : der && v > 0.7 ? 0.7 + 0.3 * (1 - Math.exp(-(v - 0.7) / 0.3)) : v, A = surFresque(a), Z = surFresque(b);   // le dernier plan ralentit sans jamais s'arrêter net
+    const l = Math.exp(lerp(Math.log(A[2]), Math.log(Z[2]), u)), z = W / l, x = lerp(A[0], Z[0], u) + Math.sin(temps * 0.7) * l * 0.004, y = lerp(A[1], Z[1], u) + Math.sin(temps * 0.9 + 1) * l * 0.004;
+    cam.cadrer(x, y + 0.60 * H / z, z, MO.regions.bas);   // le sujet un peu au-dessus du milieu : le cadre des pensées occupe le bas
+  }
+  function allumer(i, s) { plusTard(s, () => { son.jouer('braise'); cam.secouer(0.18); etat.allume = etat.allume || [0, 0]; etat.allume[i] = 1; const x = FR.piliers[i]; for (let k = 0; k < 46; k++) braise(x + (Math.random() - 0.5) * 130, YF - 20 - Math.random() * 90, 480); }); }
+  const YF = 880 - FR.hauteurPilier + 34;   // hauteur du feu des vasques
   const visEncadre = () => { const p = monde(), e = FR.encadre; return !!p && etat.fresqueVue && Math.abs(p.x - e.x) < e.largeur / 2 + 20 && Math.abs(p.y - e.y) < e.largeur * 0.33 + 20; };
   const procheEncadre = () => dansFresque() && etat.fresqueVue && Math.abs(h.x - FR.encadre.x) < 420 && h.prof > 0.45;
-  function allerLire() { scene(); const c = h.x >= FR.encadre.x ? 1 : -1; marcher(FR.encadre.x + c * (FR.lecture - FR.encadre.x), () => { h.m.tourner('dos'); clip('repos', {}, 0.15); plusTard(0.25, () => { son.jouer('pierre'); ouvrirPanneau(PAN.stele(), () => { libre(); h.m.tourner('dos'); }); }); }, 1); }
+  function allerLire() { scene(); const c = h.x >= FR.encadre.x ? 1 : -1; marcher(FR.encadre.x + c * (FR.lecture - FR.encadre.x), () => { h.m.tourner('dos'); clip('repos', {}, 0.15); plusTard(0.25, () => { son.jouer('pierre'); ouvrirPanneau(PAN.stele(voixOff), () => { libre(); h.m.tourner('dos'); }); }); }, 1); }
 
   // ------------------------------------------------------------ interfaces plein écran (cadran, manivelle, stèle)
   let apresPanneau = null;
@@ -352,7 +377,7 @@
         son.jouer('enclenche');
         ouvrirPanneau(PAN.cadran(etat), (r) => {
           if (r === 'fini') { etat.posees = true; son.jouer('vapeur'); ouvrirManivelle(); }
-          else { libre(); const n = 6 - compte(); if (n > 0) msg.dire(n === 1 ? MS.manque1 : MS.manque.replace('{n}', n), 3); }
+          else { libre(); const n = 6 - compte(); if (n > 0) { msg.dire(n === 1 ? MS.manque1 : MS.manque.replace('{n}', n), 3); if (C.coffres.every(c => c.ouvert) && roues.length === 0) msg.dire(MS.porteurs, 4); } }
         });
       });
     });
@@ -405,13 +430,23 @@
 
   // ------------------------------------------------------------ la porte scellée, au bout du couloir des tableaux
   const PS = C.porteScellee, prochePorte = () => region === 'haut' && h.x < PS.x + 340 && !etat.porteOuverte;
-  function examinerScellee() { scene(); etat.porteVue = true; marcher(PS.x + 135, () => { h.regard = -1; h.m.tourner('profil', -1); clip('tend main', {}, 0.15); son.jouer('toc'); plusTard(0.5, () => { son.jouer('toc'); clip('repos', {}, 0.25); dire([...C.pensees.scellee, ...C.pensees.rapprochement], libre); }); }); }
+  // sa main se pose sur la poignée : le bras vise le point (PS.poignee), le corps se place à la bonne distance
+  const ALLONGE = 106, poigneeX = PS.x + PS.poignee[0], poigneeY = SOL - PS.poignee[1];
+  const tenirPoignee = (tire) => { h.regard = -1; h.m.tourner('profil', -1); clip('poignee', { tire: tire || 0 }, 0.18); };
+  function examinerScellee() {
+    scene(); etat.porteVue = true; marcher(poigneeX + ALLONGE, () => {
+      h.x = poigneeX + ALLONGE; tenirPoignee(0);
+      for (const t of [0.45, 0.85]) plusTard(t, () => { son.jouer('toc'); etat.porteSecoue = 0.22; h.m.parametres({ tire: 1 }); plusTard(0.16, () => h.m.parametres({ tire: 0 })); });   // elle secoue la poignée : rien
+      plusTard(1.35, () => { clip('repos', {}, 0.25); dire([...C.pensees.scellee, ...C.pensees.rapprochement], libre); });
+    });
+  }
   function ouvrirScellee() {
-    scene(); marcher(PS.x + 140, () => {
-      h.regard = -1; h.m.tourner('profil', -1); clip('tend main', {}, 0.15); etat.porteCle = { t: 0 }; msg.dire(MS.cle, 2.2); vueCam = { cx: PS.x + 500, zoom: 1.1, bas: 1150, duree: 0.7, dureeZ: 0.7 };
+    scene(); marcher(poigneeX + ALLONGE, () => {
+      h.x = poigneeX + ALLONGE; tenirPoignee(0); etat.porteCle = { t: 0 }; msg.dire(MS.cle, 2.2); vueCam = { cx: PS.x + 500, zoom: 1.1, bas: 1150, duree: 0.7, dureeZ: 0.7 };
       plusTard(0.9, () => { son.jouer('serrure'); cam.secouer(0.1); });
-      plusTard(1.5, () => { etat.porteOuverte = 0.001; etat.porteCle = null; son.jouer('grince'); clip('repos', {}, 0.2); h.m.expression('sourire'); });
-      plusTard(2.5, () => { marcher(MO.regions.haut.x0 + 60, () => {}); plusTard(0.75, terminer); });
+      plusTard(1.45, () => { etat.porteCle = null; h.m.parametres({ tire: 1 }); son.jouer('enclenche'); });
+      plusTard(1.75, () => { etat.porteOuverte = 0.001; son.jouer('grince'); clip('repos', {}, 0.25); h.m.expression('sourire'); });
+      plusTard(2.7, () => { marcher(MO.regions.haut.x0 + 60, () => {}); plusTard(0.75, terminer); });
     });
   }
 
@@ -433,7 +468,7 @@
     if (procheSquelette()) parlerSquelette();
   }
   function allerA(x, reg, apres) {
-    fondu = { a: fondu.a, cible: 1, vitesse: 3, apres: () => { region = reg; h.x = x; h.y = SOL; h.prof = 0; h.vx = h.vy = 0; h.auSol = true; cailloux = []; const s = salleA(x); obsc = s.obscurite; cam.cadrer(x + (reg === 'haut' ? -240 : 240), MO.bas, s.zoom, MO.regions[reg]); if (apres) apres(); } };
+    fondu = { a: fondu.a, cible: 1, vitesse: 3, apres: () => { region = reg; h.x = x; h.y = SOL; h.prof = 0; h.vx = h.vy = 0; h.auSol = true; cailloux = []; const s = salleA(x); obsc = s.obscurite; cam.cadrer(x + (reg === 'haut' ? -240 : 240), s.bas || MO.bas, s.zoom, MO.regions[reg]); if (apres) apres(); } };
   }
   function terminer() { fondu = { a: fondu.a, cible: 1, vitesse: 0.8, apres: () => { fin = { t: 0 }; J2D.message({ cadeau: 'fin' }); } }; }
 
@@ -475,9 +510,9 @@
     if (Math.floor(L.n) > avant) {
       const c = L.texte[Math.floor(L.n) - 1];
       if (c && /[\p{L}\d]/u.test(c)) {
-        if (L.qui === 'S') { if (L.blip++ % 3 === 0) son.jouerEchantillon('voix', { vitesse: 0.92 + Math.random() * 0.2, volume: 0.75 }); sq.boucheC = 0.35 + Math.random() * 0.65; }
-        else if (L.blip++ % 2 === 0) son.jouer('blip');
-      } else if (L.qui === 'S') { sq.boucheC = 0; if (c === '?') son.jouerEchantillon('voix question', { volume: 0.75 }); }
+        if (L.qui === 'S') { if (L.blip++ % 2 === 0) son.jouerEchantillon('voix', { vitesse: 0.9 + Math.random() * 0.22, volume: R.sons.squelette }); sq.boucheC = 0.35 + Math.random() * 0.65; }
+        else if (L.blip++ % 2 === 0) son.jouer('blip', R.sons.voix);
+      } else if (L.qui === 'S') { sq.boucheC = 0; if (c === '?') son.jouerEchantillon('voix question', { volume: R.sons.squelette }); }
     }
     if (L.n >= total) { L.fin = true; sq.boucheC = 0; }
     if (L.t > 0.25 && (E.appuye('agir') || E.appuye('saut') || E.appuye('frapper'))) { if (!L.fin) { L.n = total; L.fin = true; h.m.labiale = null; } else { son.jouer('page'); suivante(); } }
@@ -497,18 +532,21 @@
   function majBraises(dt) {
     etat.allume = etat.allume || [0, 0]; for (const i of [0, 1]) etat.feu[i] = lerp(etat.feu[i], etat.allume[i], cl(dt * 2.6, 0, 1));
     const pres = region === 'bas' && h.x > S_FR.x0 - 1200 && h.x < S_FR.x1 + 1200;
-    if (pres && !gel || pres && braises.length < 150) for (const i of [0, 1]) if (etat.feu[i] > 0.3 && Math.random() < dt * 11) braise(FR.piliers[i] + (Math.random() - 0.5) * 320, -270, 260);
-    if (pres && etat.feu[0] + etat.feu[1] > 1 && Math.random() < dt * 9) { const x = S_FR.x0 + 260 + Math.random() * (S_FR.x1 - S_FR.x0 - 520); braises.push({ x, y: 700 - Math.random() * 900, vx: 0, vy: -20, t: 0, vie: 4 + Math.random() * 4, r: 4 + Math.random() * 8, f: Math.random() * 6.28, d: Math.random() < 0.5 ? -1 : 1 }); }
+    if (pres && !gel || pres && braises.length < 150) for (const i of [0, 1]) if (etat.feu[i] > 0.3 && Math.random() < dt * 11) braise(FR.piliers[i] + (Math.random() - 0.5) * 180, YF - 10, 300);
+    if (pres && etat.feu[0] + etat.feu[1] > 1 && Math.random() < dt * 13) { const x = S_FR.x0 + 260 + Math.random() * (S_FR.x1 - S_FR.x0 - 520); braises.push({ x, y: 760 - Math.random() * 1500, vx: 0, vy: -20, t: 0, vie: 4 + Math.random() * 4, r: 4 + Math.random() * 8, f: Math.random() * 6.28, d: Math.random() < 0.5 ? -1 : 1 }); }
     for (const b of braises) { b.t += dt; b.vx += (b.d * 46 * Math.sin(b.t * 0.9 + b.f) + (FR.x - b.x) * 0.012 - b.vx * 0.5) * dt * 2; b.vy += (-46 - b.vy) * dt * 0.9; b.x += b.vx * dt; b.y += b.vy * dt; }
     braises = braises.filter(b => b.t < b.vie && b.y > S_FR.plafond);
-    const proxF = pres ? cl(1 - Math.max(0, Math.abs(h.x - FR.x) - 2000) / 900, 0, 1) * (etat.feu[0] + etat.feu[1]) / 2 : 0, proxO = region === 'bas' ? cl(1 - Math.abs(h.x - C.four.x) / 1500, 0, 1) : 0, v = Math.max(proxF * 0.34, proxO * 0.26);
-    son.feu(v); if (v > 0.08 && Math.random() < dt * 5 * v / 0.3) son.jouer('crepite');
+    const proxF = pres ? cl(1 - Math.max(0, Math.abs(h.x - FR.x) - 2000) / 900, 0, 1) * (etat.feu[0] + etat.feu[1]) / 2 : 0, proxO = region === 'bas' ? cl(1 - Math.abs(h.x - C.four.x) / 1500, 0, 1) : 0, v = Math.max(proxF * R.sons.vasques, proxO * R.sons.four), vk = Math.max(proxF, proxO * 0.7);
+    son.feu(v); if (vk > 0.25 && !pense.active && !(panneau && panneau.type === 'stele') && Math.random() < dt * 3 * vk) son.jouer('crepite', R.sons.crepite);
+    // la musique : présente pendant les pensées, puis très très basse ; presque rien sous la voix de la légende ; elle s'éteint quand on quitte la salle
+    if (musique && musique.joue) { const M = C.musique, c = cine ? M.pensees : panneau && panneau.type === 'stele' ? M.lecture : dansFresque() ? M.ensuite : 0; if (Math.abs(c - (musique.vise === undefined ? -1 : musique.vise)) > 1e-6) { musique.vise = c; musique.volume(c, c ? 2.8 : 4); } }
   }
 
   // ------------------------------------------------------------ mise à jour générale
   function maj(dt) {
     temps += dt;
-    if (E.appuye('pause') && !fin && !panneau && !(intro && !intro.fini)) { menu.ouvrir(); B.enPause = true; return; }
+    son.majPistes(dt);
+    if (E.appuye('pause') && !fin && !panneau && !(intro && !intro.fini)) { menu.ouvrir(); B.enPause = true; son.pausePistes(true); return; }
     gel = pense.active || !!panneau || !!(intro && !intro.fini);
     if (intro && !intro.fini) intro.maj(dt, E); else if (panneau) majPanneau(dt); else pense.maj(dt, E);
     if (intro && intro.fini && !intro.suite) { intro.suite = true; if (REG.aide) aide = 12; }
@@ -524,8 +562,10 @@
     if (!gel) { majCailloux(dt); majRoues(dt); }
     boite.maj(dt, (o, r0, r1) => {
       for (const e of ennemis) if (vulnerable(e) && e.region === region && !o.touches.has(e.id)) { const d = Math.hypot(e.x - o.x, e.y - 40 - o.y); if (d < r1 + 30) { o.touches.add(e.id); frapperEnnemi(e, R.onde.degats, Math.sign(e.x - o.x) || 1, e.x, e.y - 30); } }
-      for (const d of decor) if (d.tableau) { const k = Math.abs(d.x - o.x); if (k >= r0 && k < r1) d.osc = 1; }
+      for (const d of decor) if (d.tableau || d.armure) { const k = Math.abs(d.x - o.x); if (k >= r0 && k < r1) d.osc = 1; }
     });
+    for (const d of decor) if (d.armure) d.vu = cl(d.vu + dt * (!fondu.apres && !dialogue && region === regionDe(d.x) && Math.abs(h.x - d.x) < 250 ? 3.2 : -4), 0, 1);   // l'écriteau se déplie quand elle s'approche
+    if (etat.porteSecoue > 0) etat.porteSecoue -= dt;
     for (const d of decor) if (d.osc > 0) { d.oscT += dt; d.osc = Math.max(0, d.osc - dt * 0.55); }
     if (recompense) { const r = recompense; r.t += dt; r.ouv = lerp(r.ouv, r.ouvC, cl(dt * 6, 0, 1)); if (r.cle >= 0) r.cle += dt; if (r.fin >= 0) { r.fin += dt; if (r.fin > 0.7) recompense = null; } }
     if (etat.souffle > 0) etat.souffle = Math.max(0, etat.souffle - dt * 0.7);
@@ -545,8 +585,9 @@
     if (fondu.cible !== fondu.a) { fondu.a = fondu.cible > fondu.a ? Math.min(1, fondu.a + dt * fondu.vitesse) : Math.max(0, fondu.a - dt * fondu.vitesse); if (fondu.a === 1 && fondu.apres) { const f = fondu.apres; fondu.apres = null; f(); if (!fin) { fondu.cible = 0; fondu.vitesse = 2.5; } } }
     // caméra : chaque salle a son zoom ; une scène peut imposer son cadrage
     const Rg = MO.regions[region], s = salleA(h.x);
-    if (vueCam) cam.suivre(dt, vueCam.cx, vueCam.bas + (choix ? 235 : 0), vueCam.zoom, Rg, vueCam.duree, vueCam.dureeZ);
-    else if (s.id === 'fresque') cam.suivre(dt, FR.x, MO.bas, s.zoom, Rg, 0.8, 0.8);
+    if (cine) majCine(dt);
+    else if (vueCam) cam.suivre(dt, vueCam.cx, vueCam.bas + (choix ? 235 : 0), vueCam.zoom, Rg, vueCam.duree, vueCam.dureeZ);
+    else if (s.id === 'fresque') cam.suivre(dt, FR.x, s.bas, s.zoom, Rg, 0.8, 0.8);
     else { h.vise = lerp(h.vise || 0, h.regard * 260, cl(dt * 2.2, 0, 1)); cam.suivre(dt, h.x + h.vise, MO.bas, s.zoom, Rg, cam.z < 0.8 ? 0.6 : 0.32, 0.7); }
     const feux = (etat.feu[0] + etat.feu[1]) / 2; obsc = lerp(obsc, s.id === 'fresque' ? lerp(0.93, s.obscurite, feux) : s.obscurite, cl(dt * 2, 0, 1));
   }
@@ -582,7 +623,7 @@
       if (s.region !== region || !vis(s.x0, s.x1)) continue;
       if (s.sol === 'fresque') { dessinerFresque(s); continue; }
       const bas = SOL - (s.sol === 'dalle' ? 105 : 92), x0 = cam.sx(s.x0), L = s.x1 - s.x0, P = s.plafond;
-      ctx.fillStyle = motif('sol gravier', 0.7, 0, 0, 'rgba(8,6,12,0.62)'); ctx.fillRect(x0, Math.min(0, cam.sy(P)), L, Math.max(0, cam.sy(P)));   // la roche au-dessus de la salle
+      ctx.fillStyle = motif('sol gravier', 0.7, 0, 0, 'rgba(6,4,9,0.9)'); ctx.fillRect(x0, Math.min(0, cam.sy(P)), L, Math.max(0, cam.sy(P)));   // la roche au-dessus de la salle
       ctx.fillStyle = motif(s.mur, s.echelle, s.x0, P); ctx.fillRect(x0, cam.sy(P), L, bas - P);
       ctx.fillStyle = degV(P, P + 170, 'rgba(0,0,0,0.75)', 'rgba(0,0,0,0)'); ctx.fillRect(x0, cam.sy(P), L, 170);
       ctx.fillStyle = degV(bas - 140, bas, 'rgba(0,0,0,0)', 'rgba(0,0,0,0.55)'); ctx.fillRect(x0, cam.sy(bas - 140), L, 140);
@@ -606,39 +647,72 @@
     for (let r = 14; r < R0; r += 13) { ctx.beginPath(); for (let i = 0; i <= 5; i++) { const a = i / 5 * Math.PI / 2, rr = r * (1 - 0.12 * Math.sin(i * 2.3)), px = Math.cos(a) * rr, py = Math.sin(a) * rr; i ? ctx.quadraticCurveTo(Math.cos(a - 0.15) * rr * 0.9, Math.sin(a - 0.15) * rr * 0.9, px, py) : ctx.moveTo(px, py); } ctx.stroke(); }
     ctx.restore();
   }
-  // ---- la salle de la fresque : une boîte en perspective (mur du fond en retrait, murs de côté, plafond, sol en profondeur)
-  const DP = 230;
+  // ---- la salle de la fresque : la gravure EST le mur du fond, d'une colonne géante à l'autre ; murs de côté, voûte dans l'ombre, dalles qui la reflètent
+  const DP = 210;
   function dessinerFresque(s) {
-    const x0 = s.x0, x1 = s.x1, P = s.plafond, PF = P + 110, mur = FR.mur, M = () => motif('mur rouille', 1.5, FR.x, 0);
-    ctx.fillStyle = '#050307'; ctx.fillRect(cam.sx(x0), cam.sy(P) - 600, x1 - x0, 600);
-    ctx.fillStyle = M(); ctx.fillRect(cam.sx(x0), cam.sy(P), x1 - x0, 940 - P);
-    // plafond et murs de côté, plus sombres : ils s'avancent vers nous
-    poly([[x0, P], [x1, P], [x1 - DP, PF], [x0 + DP, PF]]); ctx.fillStyle = degV(P, PF, 'rgba(0,0,0,0.92)', 'rgba(0,0,0,0.7)'); ctx.fill();
-    for (const [a, b] of [[x0, x0 + DP], [x1, x1 - DP]]) { poly([[a, P], [b, PF], [b, mur], [a, 915]]); ctx.fillStyle = degH(a, b, 'rgba(0,0,0,0.86)', 'rgba(10,4,2,0.5)'); ctx.fill(); ctx.strokeStyle = 'rgba(0,0,0,0.55)'; ctx.lineWidth = 5; ctx.beginPath(); ctx.moveTo(cam.sx(b), cam.sy(PF)); ctx.lineTo(cam.sx(b), cam.sy(mur)); ctx.stroke(); }
-    // la fresque, à sa taille, gravée dans le mur
-    const I = IMG.fresque, w = FR.largeur, hh = w * I.height / I.width; ctx.drawImage(I, cam.sx(FR.x) - w / 2, cam.sy(FR.bas) - hh, w, hh);
-    ctx.fillStyle = degV(PF, PF + 420, 'rgba(0,0,0,0.7)', 'rgba(0,0,0,0)'); ctx.fillRect(cam.sx(x0 + DP), cam.sy(PF), x1 - x0 - 2 * DP, 420);
-    // corniche et soubassement de pierre, sous la fresque
-    const yc = FR.bas; ctx.save(); poly([[x0 + DP, yc], [x1 - DP, yc], [x1 - DP, mur], [x0 + DP, mur]]); ctx.clip();
-    ctx.fillStyle = motif('mur pierre', 0.62, x0, yc + 30); ctx.fillRect(cam.sx(x0), cam.sy(yc), x1 - x0, mur - yc); ctx.fillStyle = 'rgba(64,30,10,0.5)'; ctx.fillRect(cam.sx(x0), cam.sy(yc), x1 - x0, mur - yc);
-    ctx.fillStyle = degV(yc, mur, 'rgba(0,0,0,0.05)', 'rgba(0,0,0,0.72)'); ctx.fillRect(cam.sx(x0), cam.sy(yc), x1 - x0, mur - yc); ctx.restore();
-    ctx.fillStyle = degV(yc - 26, yc + 16, '#7d5130', '#3a2212'); ctx.fillRect(cam.sx(x0 + DP), cam.sy(yc - 26), x1 - x0 - 2 * DP, 30); ctx.fillStyle = 'rgba(255,190,120,0.35)'; ctx.fillRect(cam.sx(x0 + DP), cam.sy(yc - 26), x1 - x0 - 2 * DP, 4);
-    ctx.fillStyle = 'rgba(0,0,0,0.5)'; ctx.fillRect(cam.sx(x0 + DP), cam.sy(yc + 4), x1 - x0 - 2 * DP, 14);
+    const x0 = s.x0, x1 = s.x1, b0 = x0 + DP, b1 = x1 - DP, P = FR.haut, mur = FR.mur, yc = FR.bas, I = IMG['fresque mur'], w = b1 - b0, hh = w * I.height / I.width;
+    ctx.fillStyle = '#040205'; ctx.fillRect(cam.sx(x0), cam.sy(P) - 900, x1 - x0, 940 - P + 900);
+    ctx.drawImage(I, cam.sx(b0), cam.sy(yc) - hh, w, hh);
+    ctx.fillStyle = degV(P, P + 620, 'rgba(4,2,4,0.86)', 'rgba(4,2,4,0)'); ctx.fillRect(cam.sx(b0), cam.sy(P), w, 620);   // la voûte se perd dans le noir
+    ctx.fillStyle = degV(yc - 420, yc, 'rgba(0,0,0,0)', 'rgba(8,3,1,0.42)'); ctx.fillRect(cam.sx(b0), cam.sy(yc - 420), w, 420);
+    // soubassement mouluré, d'un bord à l'autre
+    ctx.fillStyle = motif('mur pierre', 0.62, x0, yc + 12); ctx.fillRect(cam.sx(b0), cam.sy(yc), w, mur - yc); ctx.fillStyle = 'rgba(70,34,12,0.42)'; ctx.fillRect(cam.sx(b0), cam.sy(yc), w, mur - yc);
+    ctx.fillStyle = degV(yc, mur, 'rgba(0,0,0,0.1)', 'rgba(0,0,0,0.7)'); ctx.fillRect(cam.sx(b0), cam.sy(yc), w, mur - yc);
+    for (const [y, h1, c0, c1] of [[yc - 34, 14, '#8a5c38', '#55351e'], [yc - 20, 22, '#6d4527', '#301b0e'], [mur - 16, 18, '#4a2f1b', '#1c100a']]) { ctx.fillStyle = degV(y, y + h1, c0, c1); ctx.fillRect(cam.sx(b0), cam.sy(y), w, h1); ctx.fillStyle = 'rgba(255,190,120,0.28)'; ctx.fillRect(cam.sx(b0), cam.sy(y), w, 2.5); }
+    ctx.fillStyle = degV(yc + 2, yc + 26, 'rgba(0,0,0,0.6)', 'rgba(0,0,0,0)'); ctx.fillRect(cam.sx(b0), cam.sy(yc + 2), w, 24);
+    // murs de côté, en fuite
+    for (const [a, b] of [[x0, b0], [x1, b1]]) { poly([[a, P - 200], [b, P], [b, mur], [a, 915]]); ctx.fillStyle = '#0d0705'; ctx.fill(); ctx.fillStyle = degH(a, b, 'rgba(0,0,0,0.5)', 'rgba(90,42,16,0.35)'); ctx.fill(); }
+    // colonnes géantes aux deux angles : elles encadrent la fresque et portent la voûte
+    const C0 = sombreNet('pilier sombre', 0.25), hc = 2180, ec = hc / C0.height, lc = C0.width * ec;
+    for (const [x, d] of [[b0 + 26, 1], [b1 - 26, -1]]) {
+      ctx.fillStyle = degH(x + d * lc * 0.2, x + d * (lc * 0.5 + 330), 'rgba(0,0,0,0.72)', 'rgba(0,0,0,0)'); ctx.fillRect(cam.sx(Math.min(x + d * lc * 0.2, x + d * (lc * 0.5 + 330))), cam.sy(P), lc * 0.3 + 330, yc - P);   // leur ombre sur la pierre gravée
+      image(C0, x, 752, ec, { miroir: d < 0 });
+    }
     // l'encadré de la légende
-    const e = FR.encadre, EI = IMG.encadre, k = e.largeur / EI.width, pr = etat.fresqueVue && !panneau ? (visEncadre() || procheEncadre() ? 1 : 0.35) : 0;
+    const e = FR.encadre, EI = IMG.encadre, k = e.largeur / EI.width, pr = etat.fresqueVue && !panneau && !cine ? (visEncadre() || procheEncadre() ? 1 : 0.35) : 0;
     ctx.fillStyle = 'rgba(0,0,0,0.5)'; ctx.fillRect(cam.sx(e.x) - e.largeur / 2 + 6, cam.sy(e.y) - EI.height * k / 2 + 12, e.largeur, EI.height * k); image('encadre', e.x, e.y, k, { centre: true });
     ctx.save(); ctx.fillStyle = 'rgba(46,24,12,0.75)'; for (let i = 0; i < 7; i++) { const l = e.largeur * [0.62, 0.66, 0.6, 0.66, 0.64, 0.55, 0.4][i]; ctx.fillRect(cam.sx(e.x) - l / 2, cam.sy(e.y) - 50 + i * 15, l, 5); } ctx.restore();   // lignes gravées, illisibles de loin
     if (pr) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = pr * (0.5 + 0.3 * Math.sin(temps * 3)); halo(cam.sx(e.x), cam.sy(e.y), 260, 'rgba(255,170,80,0.55)'); ctx.restore(); }
-    poutres(x0 + DP, x1 - DP, PF);
   }
   function solFresque(s) {
-    const x0 = s.x0, x1 = s.x1, mur = FR.mur; ctx.save(); poly([[x0 + DP, mur], [x1 - DP, mur], [x1, 915], [x1, SOL + 79], [x0, SOL + 79], [x0, 915]]); ctx.clip();
+    const x0 = s.x0, x1 = s.x1, mur = FR.mur, b0 = x0 + DP, b1 = x1 - DP; ctx.save(); poly([[b0, mur], [b1, mur], [x1, 915], [x1, SOL + 79], [x0, SOL + 79], [x0, 915]]); ctx.clip();
     ctx.drawImage(IMG['sol fresque'], cam.sx(x0), cam.sy(mur), x1 - x0, SOL + 79 - mur);
-    ctx.fillStyle = degV(mur, mur + 90, 'rgba(0,0,0,0.75)', 'rgba(0,0,0,0)'); ctx.fillRect(cam.sx(x0), cam.sy(mur), x1 - x0, 90);
+    // les dalles polies renvoient la fresque, à l'envers et brouillée
+    { const I = IMG['fresque mur'], f = (etat.feu[0] + etat.feu[1]) / 2; ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.2 * f; ctx.translate(0, cam.sy(mur)); ctx.scale(1, -1); ctx.drawImage(I, 0, I.height * 0.42, I.width, I.height * 0.58, cam.sx(b0), -330, b1 - b0, 330); ctx.restore(); }
+    ctx.fillStyle = degV(mur, mur + 80, 'rgba(0,0,0,0.72)', 'rgba(0,0,0,0)'); ctx.fillRect(cam.sx(x0), cam.sy(mur), x1 - x0, 80);
     // reflets du feu sur les dalles
-    ctx.globalCompositeOperation = 'lighter'; FR.piliers.forEach((x, i) => { const f = etat.feu[i] * (0.9 + 0.1 * Math.sin(temps * 11 + i * 2)); if (f > 0.02) { ctx.save(); ctx.translate(cam.sx(x), cam.sy(850)); ctx.scale(1, 0.24); halo(0, 0, 1100, `rgba(255,120,40,${0.34 * f})`); ctx.restore(); } }); ctx.restore();
+    ctx.globalCompositeOperation = 'lighter'; FR.piliers.forEach((x, i) => { const f = etat.feu[i] * (0.9 + 0.1 * Math.sin(temps * 11 + i * 2)); if (f > 0.02) { ctx.save(); ctx.translate(cam.sx(x), cam.sy(880)); ctx.scale(1, 0.24); halo(0, 0, 1250, `rgba(255,120,40,${0.36 * f})`); ctx.restore(); } }); ctx.restore();
     const im = IMG['sol pave'], ph = im.height * 0.26, y = SOL + 34; ctx.save(); ctx.beginPath(); ctx.rect(cam.sx(x0), cam.sy(y), x1 - x0, 46); ctx.clip();   // tranche du sol, comme dans les couloirs
     for (let x = x0; x < x1; x += im.width * 0.9 - 2) if (vis(x, x + im.width)) ctx.drawImage(im, 0, im.height - ph, im.width, ph, cam.sx(x), cam.sy(y), im.width * 0.9, 46); ctx.fillStyle = 'rgba(40,18,4,0.35)'; ctx.fillRect(cam.sx(x0), cam.sy(y), x1 - x0, 46); ctx.restore();
+  }
+  // ---- les passages : une chaîne de pierre sort du mur entre deux salles, un linteau la coiffe, un seuil de dalles usées sépare les deux sols
+  const proprePassage = (p) => p.region === region && vis(p.x - 420, p.x + 420);
+  function lueurPassage(p) {   // force de la lumière qui déborde de la salle voisine
+    if (!p.lueur) return 0; return p.lueur[2] === 'vasques' ? (etat.feu[0] + etat.feu[1]) / 2 * (0.93 + 0.07 * Math.sin(temps * 9)) : 0.9 + 0.1 * Math.sin(temps * 12);
+  }
+  function dessinerPassages() {
+    for (const p of MO.passages) {
+      if (!proprePassage(p)) continue; const x = p.x, base = SOL - 98, mt = p.monte === undefined ? p.haut : p.monte, I = IMG['chaine pierre'], Se = IMG.seuil, so = sombreNet('socle', 0.5), f = lueurPassage(p);
+      // ombres portées sur les deux murs et sur les deux sols
+      for (const d of [-1, 1]) { const a = x + d * 130, b = x + d * 360; ctx.fillStyle = degH(a, b, 'rgba(0,0,0,0.7)', 'rgba(0,0,0,0)'); ctx.fillRect(cam.sx(Math.min(a, b)), cam.sy(p.haut - 6), 230, base - p.haut + 12); ctx.fillStyle = degH(a, b, 'rgba(0,0,0,0.62)', 'rgba(0,0,0,0)'); ctx.fillRect(cam.sx(Math.min(a, b)), cam.sy(base - 12), 230, SOL + 80 - base + 12); }
+      // la lumière de la salle voisine glisse sur le sol et le mur du couloir
+      if (f > 0.02) { const d = p.lueur[0], a = x + d * 120, b = x + d * 1250; ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.fillStyle = degH(a, b, `rgba(${p.lueur[1]},${0.26 * f})`, `rgba(${p.lueur[1]},0)`); ctx.fillRect(cam.sx(Math.min(a, b)), cam.sy(base), 1130, SOL + 79 - base); ctx.beginPath(); ctx.rect(cam.sx(Math.min(x, b)), cam.sy(p.haut), 1250, base - p.haut); ctx.clip(); ctx.translate(cam.sx(x + d * 60), cam.sy(base - 60)); ctx.scale(1, 0.72); halo(0, 0, 720, `rgba(${p.lueur[1]},${0.24 * f})`); ctx.restore(); }
+      // la chaîne de pierre
+      ctx.save(); ctx.beginPath(); ctx.rect(cam.sx(x - 170), cam.sy(mt - 8), 340, base - mt + 10); ctx.clip(); for (let y = base - I.height; y > mt - 8 - I.height; y -= I.height) ctx.drawImage(I, cam.sx(x) - I.width / 2, cam.sy(y), I.width, I.height);
+      const g = ctx.createLinearGradient(cam.sx(x - 160), 0, cam.sx(x + 160), 0); g.addColorStop(0, 'rgba(0,0,0,0.5)'); g.addColorStop(0.3, 'rgba(0,0,0,0.12)'); g.addColorStop(0.7, 'rgba(0,0,0,0.12)'); g.addColorStop(1, 'rgba(0,0,0,0.5)'); ctx.globalCompositeOperation = 'source-atop'; ctx.fillStyle = g; ctx.fillRect(cam.sx(x - 170), cam.sy(mt - 8), 340, base - mt + 10); if (mt < p.haut) { ctx.fillStyle = degV(mt, p.haut, 'rgba(0,0,0,0.75)', 'rgba(0,0,0,0.25)'); ctx.fillRect(cam.sx(x - 170), cam.sy(mt - 8), 340, p.haut - mt + 8); } ctx.restore();
+      if (f > 0.02) { const d = -p.lueur[0]; ctx.save(); ctx.globalCompositeOperation = 'lighter'; const gl = ctx.createLinearGradient(cam.sx(x + d * 158), 0, cam.sx(x - d * 30), 0); gl.addColorStop(0, `rgba(${p.lueur[1]},0.02)`); gl.addColorStop(0.25, `rgba(${p.lueur[1]},${0.24 * f})`); gl.addColorStop(1, `rgba(${p.lueur[1]},0)`); ctx.fillStyle = gl; ctx.fillRect(cam.sx(Math.min(x + d * 158, x - d * 30)), cam.sy(p.haut), 188, base - p.haut); ctx.restore(); }   // la face éclairée
+      // linteau mouluré en haut, plinthe en bas
+      const ks = 392 / so.width, hs = so.height * ks; ctx.save(); ctx.translate(cam.sx(x), cam.sy(p.haut - 10)); ctx.drawImage(so, 0, 0, so.width, so.height * 0.42, -196, 0, 392, hs * 0.42); ctx.restore(); ctx.fillStyle = degV(p.haut + 46, p.haut + 130, 'rgba(0,0,0,0.6)', 'rgba(0,0,0,0)'); ctx.fillRect(cam.sx(x - 158), cam.sy(p.haut + 46), 316, 84);
+      if (p.pilier) { ctx.fillStyle = degH(x - 125, x, 'rgba(0,0,0,0)', 'rgba(0,0,0,0.6)'); ctx.fillRect(cam.sx(x - 125), cam.sy(p.haut + 40), 125, base - p.haut - 40); ctx.fillStyle = degH(x, x + 125, 'rgba(0,0,0,0.6)', 'rgba(0,0,0,0)'); ctx.fillRect(cam.sx(x), cam.sy(p.haut + 40), 125, base - p.haut - 40); }
+      // le seuil
+      ctx.drawImage(Se, cam.sx(x) - Se.width / 2, cam.sy(SOL - 114), Se.width, Se.height);
+      if (f > 0.02) { const d = -p.lueur[0]; ctx.save(); ctx.beginPath(); poly([[x - 148, SOL - 114], [x + 148, SOL - 114], [x + 176, SOL + 34], [x - 176, SOL + 34]]); ctx.clip(); ctx.globalCompositeOperation = 'lighter'; ctx.fillStyle = degH(x + d * 180, x - d * 180, `rgba(${p.lueur[1]},${0.34 * f})`, `rgba(${p.lueur[1]},0.02)`); ctx.fillRect(cam.sx(x - 180), cam.sy(SOL - 114), 360, 150); ctx.restore(); }
+      if (p.pilier) image('pilier sombre', x, SOL - 58, (SOL - 58 - p.haut - 30) / IMG['pilier sombre'].height); else { const hp = 78; ctx.drawImage(so, 0, so.height * 0.5, so.width, so.height * 0.5, cam.sx(x) - 178, cam.sy(base - hp + 8), 356, hp); }
+      ctx.fillStyle = 'rgba(0,0,0,0.35)'; ctx.beginPath(); ctx.ellipse(cam.sx(x), cam.sy(p.pilier ? SOL - 58 : base + 8), 170, 13, 0, 0, 7); ctx.globalCompositeOperation = 'destination-over'; ctx.fill(); ctx.globalCompositeOperation = 'source-over';
+    }
+  }
+  function ombrePassages() {   // sous l'arche, il fait plus sombre : elle passe dans l'ombre avant d'entrer dans la salle suivante
+    for (const p of MO.passages) { if (!proprePassage(p)) continue; for (const d of [-1, 1]) { const b = p.x + d * 300; ctx.fillStyle = degH(p.x, b, 'rgba(0,0,0,0.42)', 'rgba(0,0,0,0)'); ctx.fillRect(cam.sx(Math.min(p.x, b)), cam.sy(p.haut), 300, SOL + 80 - p.haut); } }
   }
   // feu stylisé : des langues de lumière qui montent, rétrécissent et passent du jaune au rouge (sans état, donc sans coût de calcul)
   function grandFeu(x, y, l, hh, f, n, graine) {
@@ -651,12 +725,12 @@
     ctx.restore();
   }
   function dessinerPiliers() {
-    if (region !== 'bas' || !vis(S_FR.x0, S_FR.x1)) return; const I = IMG['pilier torche'], hh = 1080, k = hh / I.height;
+    if (region !== 'bas' || !vis(S_FR.x0, S_FR.x1)) return; const I = IMG['pilier torche'], hh = FR.hauteurPilier, k = hh / I.height, q = hh / 1080, y = 880;
     FR.piliers.forEach((x, i) => {
-      ctx.save(); ctx.fillStyle = 'rgba(0,0,0,0.45)'; ctx.beginPath(); ctx.ellipse(cam.sx(x), cam.sy(838), 330, 34, 0, 0, 7); ctx.fill(); ctx.restore();
-      const f = etat.feu[i] * (1 + 0.5 * (etat.souffle || 0)); if (f > 0.02) grandFeu(cam.sx(x), cam.sy(850 - hh + 60), 175, 560, Math.min(1.35, f), 46, i * 0.31);
-      image('pilier torche', x, 850, k, i ? { miroir: true } : null);
-      if (f > 0.02) grandFeu(cam.sx(x), cam.sy(850 - hh + 40), 130, 360, Math.min(1.35, f), 14, 0.5 + i * 0.23);
+      ctx.save(); ctx.fillStyle = 'rgba(0,0,0,0.5)'; ctx.beginPath(); ctx.ellipse(cam.sx(x), cam.sy(y - 10), 215, 26, 0, 0, 7); ctx.fill(); ctx.restore();
+      const f = etat.feu[i] * (1 + 0.5 * (etat.souffle || 0)); if (f > 0.02) grandFeu(cam.sx(x), cam.sy(y - hh + 60 * q), 185 * q, 640 * q, Math.min(1.35, f), 46, i * 0.31);
+      image('pilier torche', x, y, k, i ? { miroir: true } : null);
+      if (f > 0.02) grandFeu(cam.sx(x), cam.sy(y - hh + 40 * q), 135 * q, 400 * q, Math.min(1.35, f), 14, 0.5 + i * 0.23);
     });
   }
   function dessinerBraises() {
@@ -669,7 +743,7 @@
     for (const d of decor) {
       if (d.plan !== 'mur' || regionDe(d.x === undefined ? d.x0 : d.x) !== region) continue;
       if (d.rangee) { if (!vis(d.x0, d.x1)) continue; const im = IMG[d.img], w = im.width * d.e, hh = im.height * d.e; ctx.save(); ctx.beginPath(); ctx.rect(cam.sx(d.x0), cam.sy(0) - 2000, d.x1 - d.x0, 6000); ctx.clip(); for (let x = d.x0; x < d.x1; x += w - 2) if (vis(x, x + w)) ctx.drawImage(im, cam.sx(x), cam.sy(d.bas) - hh, w, hh); ctx.restore(); continue; }
-      if (!vis(d.x - 300, d.x + 300)) continue;
+      if (!vis(d.x - 300, d.x + 300)) continue; if (d.armure) { dessinerArmure(d); continue; }
       const rot = (d.rot || 0) + (d.osc > 0 ? Math.sin(d.oscT * 7) * 0.11 * d.osc : 0);
       if (d.bas) image(d.img, d.x, d.bas, d.e, { rot, miroir: d.miroir }); else {
         if (d.tableau) { const im = IMG[d.img]; ctx.fillStyle = 'rgba(0,0,0,0.45)'; ctx.fillRect(cam.sx(d.x) - im.width * d.e / 2 + 8, cam.sy(d.y) - im.height * d.e / 2 + 14, im.width * d.e, im.height * d.e); }
@@ -681,6 +755,14 @@
       if (p.region !== region || !vis(p.x - 300, p.x + 300)) continue;
       if (p.style === 'bois') image('porte fermee', p.x, SOL - 74, 0.85); else image(etat.portes[p.id] ? 'porte cuivre ouverte' : 'porte cuivre fermee', p.x, SOL - 74, 0.86);
     }
+  }
+  // une armure sur son socle, avec sa petite plaque de laiton ; l'onde magique la fait trembler
+  function dessinerArmure(d) {
+    const I = IMG[d.img], so = IMG.socle, ys = SOL - 62, hs = 92, ls = 246, e = 452 / 747, tr = d.osc > 0 ? Math.sin(d.oscT * 46) * 0.012 * d.osc : 0, X = cam.sx(d.x);
+    ctx.fillStyle = 'rgba(0,0,0,0.45)'; ctx.beginPath(); ctx.ellipse(X, cam.sy(ys) - 2, 160, 15, 0, 0, 7); ctx.fill();
+    { const g = ctx.createRadialGradient(X + 12, cam.sy(ys - 330), 60, X + 12, cam.sy(ys - 330), 270); g.addColorStop(0, 'rgba(0,0,0,0.62)'); g.addColorStop(1, 'rgba(0,0,0,0)'); ctx.fillStyle = g; ctx.fillRect(X - 260, cam.sy(ys - 620), 540, 620); }
+    const ds = sombreNet('socle', 0.35); ctx.drawImage(ds, X - ls / 2, cam.sy(ys) - hs, ls, hs); ctx.fillStyle = '#2a1c0c'; ctx.fillRect(X - 49, cam.sy(ys) - 60, 98, 32); const g = ctx.createLinearGradient(X - 46, 0, X + 46, 0); g.addColorStop(0, '#8d6a2e'); g.addColorStop(0.45, '#e2bd6a'); g.addColorStop(1, '#8a642a'); ctx.fillStyle = g; ctx.fillRect(X - 46, cam.sy(ys) - 57, 92, 26); ctx.fillStyle = 'rgba(60,36,10,0.8)'; ctx.fillRect(X - 34, cam.sy(ys) - 50, 68, 3); ctx.fillRect(X - 26, cam.sy(ys) - 42, 52, 3);
+    image(d.img, d.x, ys - hs + 15, e, tr ? { rot: tr, pivot: 1 } : null);
   }
   function dessinerSols() {
     const X0 = MO.regions[region].x0, X1 = MO.regions[region].x1;
@@ -695,7 +777,8 @@
   function dessinerObjets() {
     for (const d of decor) {
       if (d.plan !== 'sol' || regionDe(d.x) !== region || !vis(d.x - 300, d.x + 300)) continue;
-      if (d.fond) image(sombreNet(d.img, d.fond), d.x, SOL - 52, d.e); else image(d.img, d.x, SOL - 38, d.e, d.rot ? { rot: d.rot } : null);
+      const o = d.rot || d.miroir ? { rot: d.rot, miroir: d.miroir } : null; if (d.bas) ombreSol(d.x, d.bas - 4, IMG[d.img].width * d.e * 0.5);
+      if (d.fond) image(sombreNet(d.img, d.fond), d.x, d.bas || SOL - 52, d.e, o); else image(d.img, d.x, d.bas || SOL - 38, d.e, o);
     }
     flammes(true, 'sol');
     if (region === 'bas' && vis(0, 3200)) dessinerMachines();
@@ -758,7 +841,7 @@
       if (e.engrenage !== undefined && !e.lache) roue(e.engrenage, sx + e.dir * 30, sy - 62 + Math.sin(temps * 14) * 3, 27, temps * 1.5, 0.35);   // l'engrenage coincé sur son dos
     }
     for (const r of roues) if (r.region === region && vis(r.x - 60, r.x + 60)) { const b = r.pose ? Math.sin(temps * 3 + r.k) * 4 - 6 : 0; ombre(r.x, SOL - 2, 30); roue(r.k, cam.sx(r.x), cam.sy(r.y) + b, 36, r.rot + (r.pose ? temps * 0.6 : 0), 0.4 + 0.15 * Math.sin(temps * 4)); }
-    if (!dansFresque() || h.prof <= 0) ombre(h.x, SOL, 62 * Math.max(0.4, 1 - (SOL - h.y) / 600)); else ombre(h.x, SOL - h.prof * R.profondeur.recul, 58 * petit());
+    if (!dansFresque() || h.prof <= 0) ombre(h.x, h.sur || SOL, 62 * Math.max(0.4, 1 - ((h.sur || SOL) - h.y) / 600)); else ombre(h.x, SOL - h.prof * R.profondeur.recul, 58 * petit());
     if (h.etat === 'onde' && h.t > 0.05 && h.t < 0.92) dessinerBoiteEnMain();
     h.m.dessiner(ctx, cam.sx(h.x), cam.sy(yPied()), h.ech * petit(), { base: [cam.z, 0, 0, cam.z, 0, 0] }); zoomer();
     { const a = h.m.pointEcran('main D'), b = h.m.pointEcran('main G'); if (a && b) { const k = (p) => [p[0] / cam.z - cam.sx(h.x), p[1] / cam.z - cam.sy(h.y)], A = k(a), Bm = k(b); h.mains = [(A[0] + Bm[0]) / 2, (A[1] + Bm[1]) / 2]; } h.tete = h.m.pointEcran('tete'); }
@@ -788,7 +871,7 @@
   }
   // ---- la porte scellée vue de côté : le montant passe devant Cacasouille, le battant derrière
   function dessinerPorteScellee(devant) {
-    if (region !== 'haut' || !vis(PS.x - 400, PS.x + 400)) return; const F = IMG['porte cote fermee'], O = IMG['porte cote ouverte'], k = PS.hauteur / F.height, y = cam.sy(SOL + 26), X = cam.sx(PS.x) - F.width * k * 0.5, o = etat.porteOuverte;
+    if (region !== 'haut' || !vis(PS.x - 400, PS.x + 400)) return; const F = IMG['porte cote fermee'], O = IMG['porte cote ouverte'], k = PS.hauteur / F.height, y = cam.sy(SOL + 26), X = cam.sx(PS.x) - F.width * k * 0.5 + (etat.porteSecoue > 0 ? Math.sin(temps * 75) * 2.5 : 0), o = etat.porteOuverte;
     if (!devant) {
       const g = ctx.createLinearGradient(cam.sx(PS.x - 60), 0, cam.sx(PS.x + 30), 0); g.addColorStop(0, 'rgba(3,2,5,0.97)'); g.addColorStop(1, 'rgba(3,2,5,0)'); ctx.fillStyle = g; ctx.fillRect(cam.sx(MO.regions.haut.x0) - 600, cam.sy(280), PS.x + 40 - MO.regions.haut.x0 + 600, 800);
       if (o > 0) { const s = O.width * 0.43, wl = (O.width - s) * k * sortie(o); ctx.drawImage(O, s, 0, O.width - s, O.height, X + s * k, y - O.height * k, wl, O.height * k); }
@@ -835,8 +918,10 @@
     for (const e of ennemis) if (e.region === region && e.engrenage !== undefined && !e.lache && e.etat !== 'absent') L(cam.sx(e.x), cam.sy(e.y - (e.type === 'rat' ? 60 : -50)), 200, 0.6, 'rgba(255,190,90,0.16)');
     for (const r of roues) if (r.region === region) L(cam.sx(r.x), cam.sy(r.y), 260, 0.8, 'rgba(255,190,90,0.2)');
     if (region === 'bas') {
-      FR.piliers.forEach((x, i) => { const f = etat.feu[i] * (0.94 + 0.06 * Math.sin(temps * 9 + i * 3) * Math.sin(temps * 5.1 + i)); if (f > 0.02) { L(cam.sx(x), cam.sy(-330), 3300 * f, 0.97, `rgba(255,116,36,${0.25 * f})`); L(cam.sx(x), cam.sy(560), 2000 * f, 0.7, `rgba(255,110,40,${0.10 * f})`); } });
-      if (etat.feu[0] > 0.1) L(cam.sx(FR.x), cam.sy(-160), 2900 * etat.feu[0], 0.8, 'rgba(255,130,50,0.06)');
+      FR.piliers.forEach((x, i) => { const f = etat.feu[i] * (0.94 + 0.06 * Math.sin(temps * 9 + i * 3) * Math.sin(temps * 5.1 + i)); if (f > 0.02) { L(cam.sx(x), cam.sy(-330), 3500 * f, 0.97, `rgba(255,116,36,${0.25 * f})`); L(cam.sx(x), cam.sy(560), 2100 * f, 0.75, `rgba(255,110,40,${0.12 * f})`); } });
+      for (const p of MO.passages) if (proprePassage(p) && p.lueur) { const f = lueurPassage(p); if (f > 0.02) L(cam.sx(p.x + p.lueur[0] * 120), cam.sy(SOL - 120), 1250 * f, 0.62 * f, `rgba(${p.lueur[1]},${0.10 * f})`); }
+      if (cine) L(W / cam.z / 2, H / cam.z * 0.4, 1500 / cam.z, 0.55, null);
+      if (etat.feu[0] > 0.1) L(cam.sx(FR.x), cam.sy(-380), 3900 * etat.feu[0], 0.88, 'rgba(255,130,50,0.06)');
       const f = 0.92 + 0.08 * Math.sin(temps * 12); L(cam.sx(C.four.x - 20), cam.sy(SOL - 40 - C.four.hauteur * 0.28), 980 * f, 0.97, 'rgba(255,104,30,0.30)');
       if (!etat.boitePrise) L(cam.sx(CA.x), cam.sy(SOL - 140), cage.etat === 'haute' ? 560 : 400, 0.85, 'rgba(120,160,255,0.08)');
       if (etat.quete !== 'avant') L(cam.sx(MA.x), cam.sy(SOL - 40 - MA.hauteur * 0.55), 620, 0.75, 'rgba(255,170,90,0.10)');
@@ -845,6 +930,7 @@
       for (const c of C.coffres) L(cam.sx(c.x), cam.sy(SOL - 170), c.ouvert && c.t < 4 ? 560 : 330, c.ouvert ? 0.8 : 0.6, c.ouvert && c.t < 4 ? 'rgba(255,200,110,0.22)' : null);
       if (etat.cle || h.x < PS.x + 900) L(cam.sx(PS.x + 20), cam.sy(SOL - 250), 460, 0.75, 'rgba(255,200,120,0.08)');
     }
+    for (const d of decor) if (d.armure && regionDe(d.x) === region && vis(d.x - 300, d.x + 300)) L(cam.sx(d.x), cam.sy(SOL - 360), 620, 0.55 + 0.25 * d.vu, d.vu > 0 ? `rgba(255,205,130,${0.10 * d.vu})` : null);
     if (recompense) { const r = recompense; L(cam.sx(r.x1), cam.sy(r.y1), 900 + 500 * r.ouv, 0.97, `rgba(130,165,255,${0.22 + 0.16 * r.ouv})`); }
     if (h.etat === 'onde' && h.t > 0.2) L(cam.sx(h.x + h.regard * 110), cam.sy(yPied() - 200), 420, 0.9, 'rgba(150,180,255,0.3)');
     boite.eclairer(lum, cam); lum.appliquer(ctx, obsc * (etat.souffle ? 1 - 0.45 * etat.souffle : 1), null, dansFresque() ? 0.4 : 0.55);
@@ -858,14 +944,16 @@
   function interface_() {
     ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); const z = cam.z, libreUI = !fondu.apres && !fin && !gel && !dialogue && h.etat === 'libre', cache = panneau && panneau.type !== 'manivelle';
     const sort = etat.porteOuverte ? 1 - cl((etat.sortieT = (etat.sortieT || 0) + 1 / 60) / 0.5, 0, 1) : 1;   // l'interface s'efface pendant la sortie : la dernière image raccorde avec la vidéo 2.4
-    if (sort > 0 && !fin && !cache && !(panneau && panneau.type === 'manivelle')) { ctx.globalAlpha = sort; UI.vies(ctx, Math.max(0, h.vie), R.vie, 'lune', temps, coupVie); ctx.globalAlpha = 1; }
+    if (sort > 0 && !fin && !cache && !cine && !(panneau && panneau.type === 'manivelle')) { ctx.globalAlpha = sort; UI.vies(ctx, Math.max(0, h.vie), R.vie, 'lune', temps, coupVie); ctx.globalAlpha = 1; }
     // compteur d'engrenages : le même onglet de papier que les cailloux du golem
     if (etat.quete === 'en cours' && !etat.posees && !fin && !panneau) { const n = compte(), k = 1 + 0.18 * Math.max(0, etat.cptT) / 0.5; UI.compteur(ctx, { x: 30, y: 102, k, icone: IMG['engrenage 3'], rot: temps * 0.4, texte: n + ' / 6', couleur: n >= 6 ? '#8a4a10' : undefined, lueur: n >= 6 ? 0.2 + 0.1 * Math.sin(temps * 4) : 0 }); }
     for (const v of volants) { const u = doux(v.t / v.duree), x = lerp(cam.sx(v.x) * z, 80, u), y = lerp(cam.sy(v.y) * z, 138, u) - Math.sin(u * Math.PI) * 120; ctx.globalAlpha = 1 - u * 0.4; roue(v.k, x, y, lerp(36 * z, 26, u), v.t * 9, 0.4); ctx.globalAlpha = 1; }
     // compte à rebours de la cage, sur papier
     if (cage.etat === 'haute' && !etat.boitePrise) { const s = Math.ceil(cage.compte), p = cage.compte - Math.floor(cage.compte), presse = cage.compte < 3, k = 1.5 * (1 + (presse ? 0.16 : 0.07) * Math.pow(p, 5)); UI.compteur(ctx, { x: W / 2 - 150 * k, y: 120, k, icone: IMG['engrenage 6'], rot: -cage.compte * 2, texte: String(Math.max(0, s)), couleur: presse ? '#a3241a' : undefined, lueur: presse ? 0.22 * p : 0, lueurCouleur: '#ff5030' }); }
-    // équipement : la boîte magique et son temps de recharge
-    if (etat.boite && sort === 1 && !fin && !panneau && !pense.active) { const x = 30, y = H - 112, w = 236, hh = 82, r = cl(h.ondeCd / R.onde.recharge, 0, 1); ctx.globalAlpha = r > 0 ? 0.75 : 1; ctx.drawImage(UI.IMG.onglet, x, y, w, hh); ctx.drawImage(IMG.boite, x + 26, y + 18, 100, 47); UI.touche(ctx, 'F', x + 180, y + 41, 54); if (r > 0) { ctx.fillStyle = 'rgba(58,38,21,0.35)'; ctx.fillRect(x + 10, y + 8, (w - 20) * r, hh - 16); } ctx.globalAlpha = 1; }
+    // équipement : le lance-pierre, puis la boîte magique et son temps de recharge (le même menu qu'aux niveaux 2.2 et 3.2)
+    if (!fin && !panneau && !pense.active && !dialogue && sort > 0) { const L = []; if (h.lancePierre) L.push({ icone: IMG['lance pierre'], touche: 'Clic droit', l: 60, tenu: h.etat === 'tir' }); if (etat.boite) L.push({ icone: IMG.boite, touche: 'F', l: 100, recharge: h.ondeCd / R.onde.recharge, tenu: h.etat === 'onde' }); UI.equipement(ctx, L, sort); }
+    for (const d of decor) if (d.armure && d.vu > 0.01) UI.ecriteau(ctx, d.armure, cam.sx(d.x) * z, Math.max(150, cam.sy(SOL - 630) * z), d.vu);
+    if (cine && cine.a > 0) { ctx.fillStyle = '#000'; ctx.fillRect(0, 0, W, 64 * doux(cine.a)); ctx.fillRect(0, H - 64 * doux(cine.a), W, 64); }
     let cible = null, cle = null;
     if (libreUI) {
       const c = coffreProche(), p = porteProche();
@@ -887,7 +975,7 @@
   }
   function dessiner() {
     ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over'; ctx.save(); zoomer();
-    dessinerFond(); dessinerSols(); dessinerMur(); dessinerPiliers(); dessinerObjets(); dessinerPorteScellee(false); dessinerActeurs(); dessinerPorteScellee(true); part.dessiner(ctx, cam); dessinerAvant();
+    dessinerFond(); dessinerSols(); dessinerMur(); dessinerPassages(); dessinerPiliers(); dessinerObjets(); dessinerPorteScellee(false); dessinerActeurs(); dessinerPorteScellee(true); part.dessiner(ctx, cam); ombrePassages(); dessinerAvant();
     ctx.restore(); eclairer(); ctx.save(); zoomer(); dessinerBraises(); boite.dessiner(ctx, cam); dessinerRecompense(); ctx.restore(); interface_();
   }
 
@@ -895,19 +983,20 @@
   const B = J2D.boucle(maj, dessiner); B.pause = (dt) => { msg.maj(0); menu.maj(dt, E); };
   charger().then(() => {
     construire(); PAN = PANNEAUX_23({ C, IMG, son, E }); PAN.graver();
-    pense = UI.pensees({ modele: MOD.Cacasouille, son }); bandeau = UI.bandeau({ son });
-    menu = UI.menuPause({ son, touches: () => TOUCHES.filter(l => !l.si || l.si()), reglages: REG, appliquer: appliquerReglages, recommencer: () => location.reload(), ferme: () => { B.enPause = false; } });
+    pense = UI.pensees({ modele: MOD.Cacasouille, son, voix: R.sons.voix }); musique = son.piste(C.musique.fichier, { boucle: true, cle: '2.3/musique' }); voixOff = son.piste(C.voixOff.fichier, { cle: '2.3/legende' }); bandeau = UI.bandeau({ son });
+    menu = UI.menuPause({ son, touches: () => TOUCHES.filter(l => !l.si || l.si()), reglages: REG, appliquer: appliquerReglages, recommencer: () => location.reload(), ferme: () => { B.enPause = false; son.pausePistes(false); } });
     appliquerReglages(); if (h.lancePierre) toile.style.cursor = 'crosshair'; document.getElementById('charge').remove();
     fondu = { a: 1, cible: 0, vitesse: 1.2, apres: null }; intro = UI.rouleau('Niveau ' + C.titre.numero, C.titre.nom, { son }); B.lancer(); window.jeuPret = true;
   }).catch(err => { document.getElementById('charge').textContent = 'Erreur de chargement : ' + err.message; console.error(err); });
 
   // ------------------------------------------------------------ accès pour les tests automatiques
   window.jeu = {
+    get heros() { return h; }, son,
     get etat() { return { region, x: Math.round(h.x), y: Math.round(h.y), prof: +h.prof.toFixed(2), vie: h.vie, etatH: h.etat, clip: h.clip, quete: etat.quete, sac: etat.sac.slice(), pose: etat.pose.slice(), posees: etat.posees, cage: cage.etat, cageH: +cage.h.toFixed(2), compte: +cage.compte.toFixed(1), boite: etat.boite, boitePrise: etat.boitePrise, cle: etat.cle, porteVue: etat.porteVue, porteOuverte: etat.porteOuverte, fresqueVue: etat.fresqueVue,
-      salle: region === regionDe(h.x) ? salleA(h.x).id : '?', zoom: +cam.z.toFixed(3), ennemis: ennemis.map(e => ({ type: e.type, etat: e.etat, x: Math.round(e.x), y: Math.round(e.y) })), roues: roues.map(r => ({ k: r.k, x: Math.round(r.x) })), vaincus: etat.vaincus, artefacts: etat.artefacts,
+      salle: region === regionDe(h.x) ? salleA(h.x).id : '?', zoom: +cam.z.toFixed(3), ennemis: ennemis.map(e => ({ type: e.type, etat: e.etat, x: Math.round(e.x), y: Math.round(e.y) })), roues: roues.map(r => ({ k: r.k, x: Math.round(r.x) })), vaincus: etat.vaincus, artefacts: etat.artefacts, cine: cine && [cine.k, cine.i], musique: musique && [+musique.v.toFixed(3), musique.active, +musique.temps.toFixed(1)], voixOff: voixOff && [+voixOff.v.toFixed(3), voixOff.active, +voixOff.temps.toFixed(1)],
       dialogue: !!dialogue, ligne: dialogue && dialogue.ligne && [dialogue.ligne.qui, dialogue.ligne.texte], choix: choix && choix.liste.map(c => c[0]), pensee: pense && pense.actuelle && pense.actuelle.texte, panneau: panneau && panneau.type, intro: !!(intro && !intro.fini), gel, fin: !!fin, menu: !!(menu && menu.ouvert), bandeau: bandeau && bandeau.liste[0] && bandeau.liste[0].titre, braises: braises.length }; },
-    placer(x, reg) { region = reg || regionDe(x); h.x = x; h.y = SOL; h.vy = 0; h.auto = null; const s = salleA(x); obsc = s.obscurite; cam.cadrer(x, MO.bas, s.zoom, MO.regions[region]); }, pas(n) { for (let i = 0; i < (n || 1); i++) B.pas(); }, dessiner, presse: E.presse, relache: E.relache, invincible(v) { h.dieu = !!v; }, figer(v) { B.arret = !!v; if (!v) B.lancer(); },
+    placer(x, reg) { region = reg || regionDe(x); h.x = x; h.y = SOL; h.vy = 0; h.auto = null; const s = salleA(x); obsc = s.obscurite; cam.cadrer(x, s.bas || MO.bas, s.zoom, MO.regions[region]); }, pas(n) { for (let i = 0; i < (n || 1); i++) B.pas(); }, dessiner, presse: E.presse, relache: E.relache, invincible(v) { h.dieu = !!v; }, figer(v) { B.arret = !!v; if (!v) B.lancer(); },
     viser(x, y) { E.souris.x = x; E.souris.y = y; E.souris.vue = true; }, ecran(x, y) { return [cam.sx(x) * cam.z, cam.sy(y) * cam.z]; }, get panneau() { return panneau; }, E: etat, feux() { etat.fresqueVue = true; etat.allume = [1, 1]; etat.feu = [1, 1]; },
-    profil() { const f = () => ctx.getImageData(0, 0, 1, 1), r = {}; f(); const pt = { fond: dessinerFond, sols: dessinerSols, mur: dessinerMur, piliers: dessinerPiliers, objets: dessinerObjets, acteurs: dessinerActeurs, avant: dessinerAvant, braises: dessinerBraises }; ctx.save(); zoomer(); for (const [n, fn] of Object.entries(pt)) { const t0 = performance.now(); fn(); f(); r[n] = Math.round((performance.now() - t0) * 10) / 10; } ctx.restore(); for (const [n, fn] of [['lumieres', eclairer], ['interface', interface_]]) { const t0 = performance.now(); fn(); f(); r[n] = Math.round((performance.now() - t0) * 10) / 10; } return r; },
+    profil() { const f = () => ctx.getImageData(0, 0, 1, 1), r = {}; f(); const pt = { fond: dessinerFond, sols: dessinerSols, mur: dessinerMur, passages: dessinerPassages, piliers: dessinerPiliers, objets: dessinerObjets, acteurs: dessinerActeurs, avant: dessinerAvant, braises: dessinerBraises }; ctx.save(); zoomer(); for (const [n, fn] of Object.entries(pt)) { const t0 = performance.now(); fn(); f(); r[n] = Math.round((performance.now() - t0) * 10) / 10; } ctx.restore(); for (const [n, fn] of [['lumieres', eclairer], ['interface', interface_]]) { const t0 = performance.now(); fn(); f(); r[n] = Math.round((performance.now() - t0) * 10) / 10; } return r; },
   };
 })();

@@ -6,7 +6,7 @@
    Le niveau se parcourt de droite à gauche (départ à droite).
    ===================================================================== */
 const CONTENU = {
-  id: '2.2', nom: 'Le couloir', version: 'v0.4 test (jouabilité + interface)',
+  id: '2.2', nom: 'Le couloir', version: 'v0.5',
   titre: { numero: 1, nom: 'Le couloir' },   // rouleau « Niveau 1 » à l'entrée (niveau 1 de Cacasouille)
   kit: 'Sous-sols de Chad City',
 

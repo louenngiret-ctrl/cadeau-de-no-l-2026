@@ -1,6 +1,6 @@
 {
  "nom": "La fresque des héros",
- "version": "v1",
+ "version": "v2",
  "elements": {
   "engrenage 1": {
    "fichier": "engrenage 1.webp",
@@ -284,10 +284,10 @@
   "baril couche": {
    "fichier": "baril couche.webp",
    "taille": [
-    218,
-    138
+    296,
+    186
    ],
-   "usage": "Baril rouillé",
+   "usage": "Baril rouillé couché : obstacle à sauter",
    "source": "Asset decor salle machine"
   },
   "ferraille": {
@@ -442,6 +442,87 @@
    ],
    "usage": "Stèle de lecture de la légende",
    "source": "asset Tablette pour afficher legende ecrite"
+  },
+  "fresque mur": {
+   "fichier": "fresque mur.webp",
+   "taille": [
+    3372,
+    1646
+   ],
+   "usage": "La fresque, sur tout le mur du fond",
+   "source": "asset Fresque des héros"
+  },
+  "armure grise": {
+   "fichier": "armure grise.webp",
+   "taille": [
+    260,
+    747
+   ],
+   "usage": "Armure décorative du couloir des tableaux",
+   "source": "Armures du couloir"
+  },
+  "armure jaune": {
+   "fichier": "armure jaune.webp",
+   "taille": [
+    262,
+    727
+   ],
+   "usage": "Armure décorative du couloir des tableaux",
+   "source": "Armures du couloir"
+  },
+  "armure verte": {
+   "fichier": "armure verte.webp",
+   "taille": [
+    272,
+    727
+   ],
+   "usage": "Armure décorative du couloir des tableaux",
+   "source": "Armures du couloir"
+  },
+  "armure bleue": {
+   "fichier": "armure bleue.webp",
+   "taille": [
+    238,
+    679
+   ],
+   "usage": "Armure décorative du couloir des tableaux",
+   "source": "Armures du couloir"
+  },
+  "chaine pierre": {
+   "fichier": "chaine pierre.webp",
+   "taille": [
+    320,
+    768
+   ],
+   "usage": "Chaîne de pierre entre deux salles (répétable en hauteur)",
+   "source": "mur pierre (niveau 1)"
+  },
+  "seuil": {
+   "fichier": "seuil.webp",
+   "taille": [
+    380,
+    194
+   ],
+   "usage": "Seuil de pierre entre deux salles",
+   "source": "mur pierre (niveau 1)"
+  },
+  "tuyau four": {
+   "fichier": "tuyau four.webp",
+   "taille": [
+    301,
+    181
+   ],
+   "usage": "Conduit du four, qui entre dans la chaîne de pierre",
+   "source": "Asset decor salle machine"
+  },
+  "tuyau mur": {
+   "fichier": "tuyau mur.webp",
+   "taille": [
+    229,
+    741
+   ],
+   "usage": "Conduite qui sort du mur et descend jusqu’au sol",
+   "source": "Asset decor salle machine"
   }
  },
  "textures": {

@@ -130,6 +130,25 @@
       P.dire('Un cercueil ?', { expression: 'surprise', apres: () => … });
       P.active   → vrai tant qu'une pensée est affichée (le niveau gèle alors l'action)
       P.maj(dt, entrees) ; P.dessiner(ctx)                                        */
+  /** Équipement, en bas à gauche : un onglet par objet, avec sa touche. objets = [{ icone, touche, recharge (0 à 1), tenu, l (largeur de l'icône) }] ; a = opacité */
+  UI.equipement = function (ctx, objets, a) {
+    let x = 30; const y = H - 112, hh = 82; ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0);
+    for (const o of objets) {
+      const I = o.icone, lt = o.touche.length > 2 ? 122 : 54, hi = Math.min(56, (o.l || 100) * I.height / I.width), li = hi * I.width / I.height, w = 26 + li + 20 + lt + 24, r = cl(o.recharge || 0, 0, 1), dy = o.tenu ? -6 : 0;
+      ctx.globalAlpha = (a === undefined ? 1 : a) * (r > 0 ? 0.75 : 1); ctx.drawImage(UI.IMG.onglet, x, y + dy, w, hh);
+      if (o.tenu) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha *= 0.16; ctx.fillStyle = '#ffb050'; ctx.fillRect(x + 8, y + dy + 8, w - 16, hh - 16); ctx.restore(); }
+      ctx.drawImage(I, x + 26, y + dy + (hh - hi) / 2, li, hi); UI.touche(ctx, o.touche, x + 26 + li + 20 + lt / 2, y + dy + hh / 2, 54);
+      if (r > 0) { ctx.fillStyle = 'rgba(58,38,21,0.35)'; ctx.fillRect(x + 10, y + dy + 8, (w - 20) * r, hh - 16); }
+      x += w + 12;
+    }
+    ctx.restore();
+  };
+  /** Écriteau de parchemin qui se déplie au-dessus d'un objet quand on s'en approche. x, y = milieu du bas ; a = 0 (replié) à 1 */
+  UI.ecriteau = function (ctx, texte, x, y, a, taille) {
+    if (a <= 0) return; const t = taille || 42; ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.font = f(t); const w = ctx.measureText(texte).width + t * 2.6, hh = t * 2.1, u = sortie(a); x = cl(x, w / 2 + 20, W - w / 2 - 20);
+    ctx.globalAlpha = Math.min(1, a * 2); ctx.shadowColor = 'rgba(0,0,0,0.6)'; ctx.shadowBlur = 24; ctx.drawImage(UI.IMG.onglet, x - w * u / 2, y - hh, w * u, hh); ctx.shadowBlur = 0;
+    ctx.globalAlpha = cl((a - 0.45) / 0.45, 0, 1); UI.texte(ctx, texte, x, y - hh * 0.33, { taille: t }); ctx.restore();
+  };
   UI.pensees = function (o) {
     const P = { file: [], actuelle: null, active: false, deja: new Set() };
     const portrait = o.modele ? o.modele.creer({ vue: 'face' }) : null;
@@ -157,7 +176,7 @@
       if (e.sortie > 0) { e.sortie += dt; if (e.sortie > 0.22) { const ap = e.apres; suivante(); if (ap) ap(); } return; }
       const total = e.texte.length, avant = Math.floor(e.n);
       if (e.t > 0.28) e.n = Math.min(total, e.n + dt * e.vitesse * (/[.…,?!]/.test(e.texte[Math.floor(e.n)] || '') ? 0.35 : 1));
-      if (Math.floor(e.n) > avant && o.son) { const c = e.texte[Math.floor(e.n) - 1]; if (c && c !== ' ' && (e.blip++ % 2 === 0)) o.son.jouer('blip'); }
+      if (Math.floor(e.n) > avant && o.son) { const c = e.texte[Math.floor(e.n) - 1]; if (c && c !== ' ' && (e.blip++ % 2 === 0)) o.son.jouer('blip', o.voix); }
       if (e.n >= total) e.fin = true;
       if (E && E.appuye('passer') && e.t > 0.15) { P.toutPasser(); return; }   // M : toute la série de pensées d'un coup
       const continuer = E && (E.appuye('agir') || E.appuye('saut') || E.appuye('frapper'));

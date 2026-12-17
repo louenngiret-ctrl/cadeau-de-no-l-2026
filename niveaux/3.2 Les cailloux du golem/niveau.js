@@ -813,6 +813,11 @@
       derniereBulle.qui = 'G'; derniereBulle.tete = t;
     }
   }
+  let icB = null;
+  function iconeBaton() {   // le bâton, posé en travers de l'onglet
+    if (icB) return icB; const b = F.IMG.baton, L = 236, w = L * b.width / b.height; icB = document.createElement('canvas'); icB.width = 224; icB.height = 112; const g = icB.getContext('2d');
+    g.translate(112, 56); g.rotate(1.18); g.drawImage(b, -w / 2, -L / 2, w, L); return icB;
+  }
   function interface_() {
     ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0);
     const libreUI = !fondu.apres && !fin && !gel && !dialogue && h.etat === 'libre';
@@ -825,6 +830,8 @@
       UI.texte(ctx, `${n} / ${C.quete.requis}`, x + 190 * k, y + 52 * k, { taille: 44 * k, couleur: plein ? '#5a2a8a' : undefined });
       if (plein) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.25 + 0.15 * Math.sin(temps * 4); ctx.fillStyle = '#b070ff'; ctx.fillRect(x + 10, y + 8, 280, 58); ctx.restore(); }
     }
+    // équipement (en bas à gauche) : le bâton, dès qu'elle l'a ramassé
+    if (etat.baton && !fin && !gel && !dialogue && h.etat !== 'cine' && !(menu && menu.ouvert)) UI.equipement(ctx, [{ icone: iconeBaton(), touche: 'A', l: 112, tenu: h.etat === 'frappe' }]);
     // icône E au-dessus de ce qu'on peut faire
     let cible = null, cle = null;
     if (libreUI) {

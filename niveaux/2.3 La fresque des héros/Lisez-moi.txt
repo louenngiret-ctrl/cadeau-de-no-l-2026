@@ -1,4 +1,4 @@
-NIVEAU 2.3 · LA FRESQUE DES HÉROS · v0.1 (niveau 2 de Cacasouille)
+NIVEAU 2.3 · LA FRESQUE DES HÉROS · v0.2 (niveau 2 de Cacasouille)
 Cadeau de Noël interactif · Whippin World
 
 Ouvrir index.html (ou, dans la copie hors ligne, « Jouer au niveau 2.3.html »).
@@ -17,22 +17,26 @@ TOUCHES
 
 LE PARCOURS
   1. Long couloir : un premier rat.
-  2. Salle de la fresque : la caméra recule, les deux vasques s'allument, six pensées.
-     On peut s'avancer vers la fresque et lire l'encadré (E ou clic) : la légende gravée dans la pierre.
-  3. Couloir intermédiaire : une chauve-souris porte un engrenage.
-  4. Salle des machines : la cage trop lourde, la machine, la quête « Trouver les engrenages », la porte en cuivre.
-  5. Petit couloir : un rat porte un engrenage.
+  2. Salle de la fresque : la caméra recule, les deux vasques s'allument, la musique commence. Pendant les six pensées,
+     la caméra longe la fresque, héros par héros, puis recule sur la fresque entière.
+     On peut s'avancer vers le mur et lire l'encadré (E ou clic) : la voix raconte la légende, chaque mot rougeoie quand elle le dit,
+     la pierre défile toute seule (molette ou flèches pour se promener dans le texte).
+  3. Couloir intermédiaire, allongé : une chauve-souris et un rat portent chacun un engrenage.
+  4. Salle des machines : la cage trop lourde, la machine, la quête « Trouver les engrenages », le gros baril à sauter, la porte en cuivre.
+  5. Petit couloir : un rat.
   6. Salle des coffres : deux coffres (deux engrenages chacun) et le squelette.
-  7. Couloir des tableaux : la porte scellée, vue de côté. Il faut une clé.
+  7. Couloir des tableaux, allongé : quatre tableaux, quatre armures (leur nom s'affiche quand on s'approche), la porte scellée.
   Retour à la machine : poser les six engrenages (deux grands ne tiennent pas côte à côte),
   tourner la manivelle (5 tours), attraper la boîte en 9 secondes, sinon la cage retombe et on recommence.
-  La boîte = artefact principal n°1 + la clé + l'onde magique. Un rat et une chauve-souris attendent près de la porte.
+  La boîte = artefact principal n°1 + la clé + l'onde magique. Trois rats et une chauve-souris attendent entre la salle des coffres et la dernière porte.
 
 FICHIERS
   contenu.js     tout ce qui se règle sans toucher au code : textes, dialogues, places, ennemis, durées
+  legende.js     le texte de la légende et l'heure de chaque mot (fait par outils/caler.py depuis sons/legende.txt)
+  sons/          la voix off et la musique (la musique n'est pas dans le dépôt public : le jeu marche sans)
   panneaux.js    les trois interfaces : le cadran, la manivelle, la tablette de pierre
   niveau.js      le code du niveau
   ../../commun/boite magique.js   l'arme, réutilisable dans les niveaux suivants
-  ../../commun/voix.js            les voix du squelette (giant ; knight et principal en réserve)
+  ../../commun/voix.js            les voix des dialogues (« squelette » : le giant rendu audible ; knight et principal en réserve)
   ../../marionnettes/squelette/   la marionnette du squelette enchaîné
   ../../assets/La fresque des héros/   le kit du niveau (le reste vient du kit Sous-sols de Chad City)

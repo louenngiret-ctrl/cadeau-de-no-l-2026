@@ -154,47 +154,62 @@ window.PANNEAUX_23 = function ({ C, IMG, son, E }) {
     return P;
   }
 
-  // ------------------------------------------------------------ la stèle : la légende gravée dans la pierre
+  // ------------------------------------------------------------ la stèle : la légende gravée dans la pierre, lue par la voix off
+  // C.legende = [{ texte, heures }] (legende.js) : l'heure de chaque mot dans l'enregistrement. Le mot dit rougeoie, la pierre défile toute seule.
   let gravure = null;
   function graver() {   // la pierre et le texte, dessinés une seule fois
-    const L = 1100, marge = 130, taille = 41, ligne = 57, f = `${taille}px Parchemin, Georgia, serif`, m = document.createElement('canvas').getContext('2d'); m.font = f;
-    const lignes = []; let y = 190;
-    C.legende.forEach((p, i) => { for (const t of UI.couper(m, p, L - 2 * marge)) { lignes.push({ t, y, p: i }); y += ligne; } y += 46; });
-    const Hs = y + 120, c = document.createElement('canvas'); c.width = L; c.height = Hs; const g = c.getContext('2d'), I = IMG.tablette, kx = L / I.width, b = 340;
-    g.drawImage(I, 0, 0, I.width, b, 0, 0, L, b * kx); g.drawImage(I, 0, b, I.width, I.height - 2 * b, 0, b * kx - 1, L, Hs - 2 * b * kx + 2); g.drawImage(I, 0, I.height - b, I.width, b, 0, Hs - b * kx, L, b * kx);
-    g.font = f; g.textAlign = 'center';
+    const L = 1180, marge = 130, taille = 46, ligne = 66, f = `${taille}px Parchemin, Georgia, serif`, m = document.createElement('canvas').getContext('2d'); m.font = f;
+    const lignes = [], mots = []; let y = 200;
+    C.legende.forEach((p, i) => {
+      let n = 0; for (const t of UI.couper(m, p.texte, L - 2 * marge)) {
+        const x0 = L / 2 - m.measureText(t).width / 2; let av = ''; lignes.push({ t, y, p: i, m0: mots.length });
+        for (const w of t.split(' ')) { mots.push({ t: w, x: x0 + m.measureText(av).width, y, h: p.heures[n++] || 0, l: lignes.length - 1 }); av += w + ' '; } y += ligne;
+      } y += 52;
+    });
+    const Hs = y + 130, c = document.createElement('canvas'); c.width = L; c.height = Hs; const g = c.getContext('2d'), I = IMG.tablette, kx = L / I.width, b = 340;
+    const corps = Hs - 2 * b * kx, pas = (I.height - 2 * b) * kx; g.drawImage(I, 0, 0, I.width, b, 0, 0, L, b * kx); for (let k = 0, yy = b * kx - 1; yy < b * kx + corps; k++, yy += pas - 2) { const r = Math.min(1, (b * kx + corps + 2 - yy) / pas); g.drawImage(I, 0, b, I.width, (I.height - 2 * b) * r, 0, yy, L, pas * r); } g.drawImage(I, 0, I.height - b, I.width, b, 0, Hs - b * kx, L, b * kx);
+    g.font = f; g.textAlign = 'left';
     const trait = (fn) => { g.save(); g.translate(1.5, 2.2); g.fillStyle = g.strokeStyle = 'rgba(255,214,176,0.42)'; fn(); g.restore(); g.fillStyle = g.strokeStyle = 'rgba(30,10,3,0.97)'; fn(); fn(); };
-    for (const l of lignes) trait(() => g.fillText(l.t, L / 2, l.y));
+    for (const w of mots) trait(() => g.fillText(w.t, w.x, w.y));
     // ornements gravés : losange et filets entre les paragraphes, soleil et lune en tête
     const orne = (yy, n) => trait(() => { g.lineWidth = 2.5; g.beginPath(); g.moveTo(L / 2 - n, yy); g.lineTo(L / 2 - 26, yy); g.moveTo(L / 2 + 26, yy); g.lineTo(L / 2 + n, yy); g.stroke(); g.beginPath(); g.moveTo(L / 2, yy - 10); g.lineTo(L / 2 + 14, yy); g.lineTo(L / 2, yy + 10); g.lineTo(L / 2 - 14, yy); g.fill(); });
-    orne(108, 260); for (let i = 1; i < lignes.length; i++) if (lignes[i].p !== lignes[i - 1].p) orne((lignes[i].y + lignes[i - 1].y) / 2 - 12, 90); orne(Hs - 118, 260);
-    return (gravure = { c, lignes, L, Hs, f });
+    orne(112, 260); for (let i = 1; i < lignes.length; i++) if (lignes[i].p !== lignes[i - 1].p) orne((lignes[i].y + lignes[i - 1].y) / 2 - 14, 90); orne(Hs - 124, 260);
+    return (gravure = { c, lignes, mots, L, Hs, f });
   }
-  function stele() {
-    const G = gravure || graver(), X0 = (W - G.L) / 2, haut = 46, bas = H - G.Hs - 46;
-    const P = { type: 'stele', t: 0, y: haut, cible: haut, glisse: null, chaleur: new Float32Array(G.lignes.length).fill(-1), lu: 0, bas };
+  function stele(voix) {
+    const G = gravure || graver(), X0 = (W - G.L) / 2, haut = 46, bas = H - G.Hs - 46, fini = G.mots[G.mots.length - 1].h + 1.5;
+    const P = { type: 'stele', t: 0, y: haut, cible: haut, glisse: null, heure: 0, k: -1, libre: 0, lu: 0, bas };
+    if (voix) voix.jouer(C.voixOff.volume, 0.25, 0);
     P.maj = (dt) => {
       P.t += dt;
-      P.cible -= E.molette * 0.9; if (E.tenu('bas')) P.cible -= 760 * dt; if (E.tenu('haut')) P.cible += 760 * dt;
+      // l'heure vient de la voix elle-même ; si le son est indisponible, une horloge au même rythme la remplace
+      P.heure = voix && voix.active && voix.temps > 0 ? voix.temps : P.heure + (P.t > 0.5 ? dt : 0);
+      while (P.k + 1 < G.mots.length && G.mots[P.k + 1].h <= P.heure) P.k++;
+      // défilement à la main (molette, flèches, glisser) ; trois secondes après, la pierre revient à la voix
+      const av = P.cible; P.cible -= E.molette * 0.9; if (E.tenu('bas')) P.cible -= 760 * dt; if (E.tenu('haut')) P.cible += 760 * dt;
       if (E.appuye('clic') && !surBouton()) P.glisse = { y: S.y, c: P.cible }; if (!E.tenu('clic')) P.glisse = null; if (P.glisse) P.cible = P.glisse.c + (S.y - P.glisse.y);
-      P.cible = cl(P.cible, bas, haut); P.y = lerp(P.y, P.cible, cl(dt * 12, 0, 1)); P.lu = cl((haut - P.y) / (haut - bas), 0, 1);
-      // les lettres rougeoient quand elles entrent dans la lumière, puis refroidissent
-      let n = 0; G.lignes.forEach((l, i) => { const ys = P.y + l.y; if (P.chaleur[i] < 0) { if (ys < H - 90 && P.t > 0.35 + (n++) * 0.07) P.chaleur[i] = 1; } else P.chaleur[i] = Math.max(0, P.chaleur[i] - dt / 2.6); });
+      if (P.cible !== av || P.glisse) P.libre = 3; else if (P.libre > 0) P.libre -= dt;
+      const w = G.mots[Math.max(0, P.k)], l = G.lignes[w.l], sui = G.lignes[Math.min(G.lignes.length - 1, w.l + 1)], n0 = l.m0, n1 = sui.m0 > n0 ? sui.m0 : G.mots.length, av2 = (Math.max(0, P.k) - n0) / Math.max(1, n1 - n0);
+      const suivi = cl(H * 0.46 - lerp(l.y, sui.y, av2), bas, haut); if (P.libre <= 0 && P.heure < fini + 2) P.cible = suivi;
+      P.cible = cl(P.cible, bas, haut); P.y = lerp(P.y, P.cible, cl(dt * (P.libre > 0 ? 12 : 2.6), 0, 1)); P.lu = cl((haut - P.y) / (haut - bas), 0, 1);
       main(P.glisse ? 'grabbing' : surBouton() ? 'pointer' : 'grab');
-      if (ferme(P) || (P.t > 0.3 && E.appuye('passer'))) { main('default'); son.jouer('pierre'); return 'ferme'; }
+      if (ferme(P) || (P.t > 0.3 && E.appuye('passer'))) { main('default'); son.jouer('pierre'); if (voix) voix.arreter(0.5); return 'ferme'; }
       return null;
     };
     P.dessiner = (ctx) => {
       const a = sortie(P.t / 0.45), y = P.y + (1 - a) * 420, v = 0.9 + 0.1 * Math.sin(P.t * 9) * Math.sin(P.t * 5.3); ctx.save();
       ctx.fillStyle = `rgba(8,4,3,${0.78 * a})`; ctx.fillRect(0, 0, W, H); ctx.globalAlpha = a;
-      ctx.save(); ctx.shadowColor = 'rgba(0,0,0,0.85)'; ctx.shadowBlur = 60; ctx.shadowOffsetY = 18; ctx.drawImage(G.c, X0, y); ctx.restore();
-      ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.font = G.f; ctx.textAlign = 'center';
-      G.lignes.forEach((l, i) => { const ch = P.chaleur[i], ys = y + l.y; if (ch > 0.01 && ys > -30 && ys < H + 40) { ctx.fillStyle = `rgba(255,${Math.round(90 + 110 * ch)},40,${(ch * ch * 0.95).toFixed(3)})`; ctx.fillText(l.t, W / 2, ys); } });
+      ctx.save(); ctx.shadowColor = 'rgba(0,0,0,0.85)'; ctx.shadowBlur = 60; ctx.shadowOffsetY = 18; ctx.fillStyle = '#1a0d07'; ctx.fillRect(X0 + 40, Math.max(0, y + 40), G.L - 80, Math.min(H, G.Hs - 80)); ctx.restore(); ctx.drawImage(G.c, X0, y);
+      // les mots dits : braise vive pendant qu'ils sont prononcés, puis ils gardent une chaleur sourde
+      ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.font = G.f; ctx.textAlign = 'left';
+      for (let i = 0; i <= P.k; i++) {
+        const w = G.mots[i], ys = y + w.y; if (ys < -30 || ys > H + 40) continue; const age = P.heure - w.h, ch = Math.max(0, 1 - age / 1.1), reste = 0.30 * Math.max(0, 1 - (age - 1) / 14);
+        const f = Math.max(ch * ch, reste); if (f < 0.01) continue; if (ch > 0.35) { ctx.shadowColor = 'rgba(255,140,40,0.9)'; ctx.shadowBlur = 22 * ch; } ctx.fillStyle = `rgba(255,${Math.round(96 + 120 * ch)},${Math.round(30 + 50 * ch)},${f.toFixed(3)})`; ctx.fillText(w.t, X0 + w.x, ys); if (ch > 0.6) ctx.fillText(w.t, X0 + w.x, ys); ctx.shadowBlur = 0;
+      }
       ctx.restore();
       // la lumière des deux vasques sur la pierre
       ctx.save(); ctx.globalCompositeOperation = 'lighter'; for (const s of [-1, 1]) { const gx = W / 2 + s * 620, gr = ctx.createRadialGradient(gx, 420, 0, gx, 420, 900); gr.addColorStop(0, `rgba(255,130,50,${0.17 * v})`); gr.addColorStop(1, 'rgba(0,0,0,0)'); ctx.fillStyle = gr; ctx.fillRect(0, 0, W, H); } ctx.restore();
       for (const [y0, y1] of [[0, 120], [H, H - 170]]) { const g = ctx.createLinearGradient(0, y0, 0, y1); g.addColorStop(0, 'rgba(8,4,3,0.9)'); g.addColorStop(1, 'rgba(8,4,3,0)'); ctx.fillStyle = g; ctx.fillRect(0, Math.min(y0, y1), W, Math.abs(y1 - y0)); }
-      if (P.lu < 0.97) { const b = Math.sin(P.t * 4) * 6; ctx.globalAlpha = a * 0.9; ctx.fillStyle = BEIGE; ctx.beginPath(); ctx.moveTo(W / 2 - 26, H - 52 + b); ctx.lineTo(W / 2 + 26, H - 52 + b); ctx.lineTo(W / 2, H - 24 + b); ctx.fill(); ctx.globalAlpha = a; }
       dessinerBouton(ctx, a); ctx.restore();
     };
     return P;

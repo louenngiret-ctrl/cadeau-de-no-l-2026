@@ -806,6 +806,8 @@
     const libre = !fondu.apres && !fin && !gel && h.etat !== 'cine';
     // vies : les lunes de Cacasouille
     if (!fin) UI.vies(ctx, Math.max(0, h.vie), R.vie, 'lune', temps, coupVie);
+    // équipement (en bas à gauche) : le lance-pierre, dès qu'elle l'a trouvé
+    if (h.lancePierre && !fin && !gel && h.etat !== 'cine' && !(menu && menu.ouvert)) UI.equipement(ctx, [{ icone: IMG['lance pierre'], touche: 'Clic droit', l: 60, tenu: h.etat === 'tir' }]);
     // icône E au-dessus de ce qu'on peut ouvrir ou examiner
     let cible = null, cle = null;
     if (libre) {
