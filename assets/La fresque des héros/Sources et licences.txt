@@ -13,5 +13,6 @@ v0.2 (17 décembre 2026)
 Armures du couloir : planche de Louenn « Armures du couloir ». Fresque mur : la fresque de Louenn, agrandie deux fois (Real-ESRGAN) puis creusée.
 Chaîne de pierre et seuil : blocs du « mur pierre » (Poly Haven, CC0). Tuyaux et baril : planche « Asset decor salle machine ».
 Voix off de la légende : enregistrement de Louenn, séparé de sa musique (modèle UVR MDX-Net Voc FT).
-Musique de la salle de la fresque : extrait d'une musique de Nausicaä fourni par Louenn, usage privé. Elle n'est pas dans le dépôt public.
+Musique de la salle de la fresque (v0.3) : « Longing », Music by Joakim Karud, youtube.com/joakimkarud, soundcloud.com/joakimkarud. Fichier fourni par Louenn.
+  Utilisation gratuite avec crédit obligatoire ; cadeau non commercial. Modifiée : niveau régularisé et fondu de fin pour la boucle (outils/musique.py).
 Découpe et fabrication : outils/fresque kit 2.py, voix.py, musique.py, caler.py.

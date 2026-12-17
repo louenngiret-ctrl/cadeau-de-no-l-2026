@@ -10,7 +10,7 @@
    Les lignes marquées « Claude » sont des textes ajoutés, à valider.
    ===================================================================== */
 const CONTENU = {
-  id: '2.3', nom: 'La fresque des héros', version: 'v0.2',
+  id: '2.3', nom: 'La fresque des héros', version: 'v0.3',
   titre: { numero: 2, nom: 'La fresque des héros' },   // rouleau « Niveau 2 » à l'entrée
   kits: ['Sous-sols de Chad City', 'La fresque des héros'],   // le kit du niveau 1, puis les nouveaux éléments
 
@@ -63,7 +63,8 @@ const CONTENU = {
     [[[800, 700, 480], [820, 500, 460], 3.2], [[300, 640, 520], [420, 520, 520], 3.0], [[1010, 250, 420], [940, 330, 440], 5]],                                  // des détails, comme dans un livre d'images
     [[[1180, 520, 520], [1080, 500, 560], 2.4], [[760, 360, 760], [800, 425, 1540], 4.6]],                                                                // dernier doute, puis le dézoom sur la fresque entière
   ],
-  musique: { fichier: 'sons/musique fresque.mp3', pensees: 0.5, ensuite: 0.07, lecture: 0.03 },   // volumes : pendant les pensées ; après, très très bas ; pendant la voix de la légende
+  // « Longing », Joakim Karud (youtube.com/joakimkarud) : part de 0:00 quand la première torche s'allume
+  musique: { fichier: 'sons/Longing Joakim Karud.mp3', pensees: 0.5, ensuite: 0.07, lecture: 0.03 },   // volumes : des torches à la fin des pensées ; après, très très bas ; pendant la voix de la légende
   voixOff: { fichier: 'sons/legende.mp3', volume: 0.95 },
 
   // ------------------------------------------------------------ décor (plan : mur = accroché, sol = posé, avant = premier plan)

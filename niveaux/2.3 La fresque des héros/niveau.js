@@ -31,7 +31,7 @@
 
   // ------------------------------------------------------------ état
   let IMG = {}, MOD = {}, h = null, ennemis = [], cailloux = [], decor = [], roues = [], volants = [];
-  let obstacles = [], cine = null, musique = null, voixOff = null;   // cine = la caméra longe la fresque (pendant les pensées)
+  let obstacles = [], cine = null, ouverture = false, musique = null, voixOff = null;   // cine = la caméra longe la fresque (pendant les pensées) ; ouverture = de la première torche allumée à la fin des pensées (musique présente)
   let region = MO.depart.region, reprise = 0, fondu = { a: 1, cible: 0, vitesse: 1.6, apres: null };
   let fin = null, aide = 0, temps = 0, coupVie = null, invite = { cle: null, t0: 0 }, gel = false, dialogue = null, choix = null, sq = null;
   let vueCam = null, obsc = 0.8;   // vueCam = cadrage imposé (scène) : { cx, zoom, bas, duree, dureeZ }
@@ -319,13 +319,13 @@
     const large = { cx: FR.x, zoom: S_FR.zoom, bas: S_FR.bas, duree: 1.5, dureeZ: 1.5 };
     etat.fresqueVue = true; scene(); vueCam = large;
     allumer(1, 1.7); allumer(0, 2.5);
+    plusTard(1.7, () => { ouverture = true; if (musique) musique.jouer(C.musique.pensees, 0, 0); });   // la musique part de 0:00 avec la première flamme
     plusTard(2.6, () => h.m.expression('surprise'));
     marcher(FR.arrivee, () => {
       h.m.tourner('dos'); clip('repos', {}, 0.15);
       marcher(FR.arrivee, () => { clip('repos', {}, 0.2); plusTard(1.5, () => {
-        if (musique) musique.jouer(C.musique.pensees, 0.3, 0);   // le fondu d'entrée est dans le fichier
         cine = { k: -1, i: 0, t: 0, a: 0 };
-        dire(C.pensees.fresque, () => { cine = null; vueCam = Object.assign({}, large, { duree: 1.1, dureeZ: 1.1 }); plusTard(1.5, () => { libre(); h.m.tourner('dos'); msg.dire(MS.avancer, 5); }); });
+        dire(C.pensees.fresque, () => { cine = null; ouverture = false; vueCam = Object.assign({}, large, { duree: 1.1, dureeZ: 1.1 }); plusTard(1.5, () => { libre(); h.m.tourner('dos'); msg.dire(MS.avancer, 5); }); });
       }); }, 0.8);
     });
   }
@@ -538,8 +538,8 @@
     braises = braises.filter(b => b.t < b.vie && b.y > S_FR.plafond);
     const proxF = pres ? cl(1 - Math.max(0, Math.abs(h.x - FR.x) - 2000) / 900, 0, 1) * (etat.feu[0] + etat.feu[1]) / 2 : 0, proxO = region === 'bas' ? cl(1 - Math.abs(h.x - C.four.x) / 1500, 0, 1) : 0, v = Math.max(proxF * R.sons.vasques, proxO * R.sons.four), vk = Math.max(proxF, proxO * 0.7);
     son.feu(v); if (vk > 0.25 && !pense.active && !(panneau && panneau.type === 'stele') && Math.random() < dt * 3 * vk) son.jouer('crepite', R.sons.crepite);
-    // la musique : présente pendant les pensées, puis très très basse ; presque rien sous la voix de la légende ; elle s'éteint quand on quitte la salle
-    if (musique && musique.joue) { const M = C.musique, c = cine ? M.pensees : panneau && panneau.type === 'stele' ? M.lecture : dansFresque() ? M.ensuite : 0; if (Math.abs(c - (musique.vise === undefined ? -1 : musique.vise)) > 1e-6) { musique.vise = c; musique.volume(c, c ? 2.8 : 4); } }
+    // la musique : présente de la première torche à la fin des pensées, puis très très basse ; presque rien sous la voix de la légende ; elle s'éteint quand on quitte la salle
+    if (musique && musique.joue) { const M = C.musique, c = ouverture ? M.pensees : panneau && panneau.type === 'stele' ? M.lecture : dansFresque() ? M.ensuite : 0; if (Math.abs(c - (musique.vise === undefined ? -1 : musique.vise)) > 1e-6) { musique.vise = c; musique.volume(c, c ? 2.8 : 4); } }
   }
 
   // ------------------------------------------------------------ mise à jour générale

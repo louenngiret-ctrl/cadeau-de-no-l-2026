@@ -1,4 +1,4 @@
-NIVEAU 2.3 · LA FRESQUE DES HÉROS · v0.2 (niveau 2 de Cacasouille)
+NIVEAU 2.3 · LA FRESQUE DES HÉROS · v0.3 (niveau 2 de Cacasouille)
 Cadeau de Noël interactif · Whippin World
 
 Ouvrir index.html (ou, dans la copie hors ligne, « Jouer au niveau 2.3.html »).
@@ -17,7 +17,7 @@ TOUCHES
 
 LE PARCOURS
   1. Long couloir : un premier rat.
-  2. Salle de la fresque : la caméra recule, les deux vasques s'allument, la musique commence. Pendant les six pensées,
+  2. Salle de la fresque : la caméra recule, la musique commence avec la première vasque qui s'allume. Pendant les six pensées,
      la caméra longe la fresque, héros par héros, puis recule sur la fresque entière.
      On peut s'avancer vers le mur et lire l'encadré (E ou clic) : la voix raconte la légende, chaque mot rougeoie quand elle le dit,
      la pierre défile toute seule (molette ou flèches pour se promener dans le texte).
@@ -33,7 +33,7 @@ LE PARCOURS
 FICHIERS
   contenu.js     tout ce qui se règle sans toucher au code : textes, dialogues, places, ennemis, durées
   legende.js     le texte de la légende et l'heure de chaque mot (fait par outils/caler.py depuis sons/legende.txt)
-  sons/          la voix off et la musique (la musique n'est pas dans le dépôt public : le jeu marche sans)
+  sons/          la voix off et la musique (« Longing », musique de Joakim Karud, youtube.com/joakimkarud : à créditer)
   panneaux.js    les trois interfaces : le cadran, la manivelle, la tablette de pierre
   niveau.js      le code du niveau
   ../../commun/boite magique.js   l'arme, réutilisable dans les niveaux suivants
