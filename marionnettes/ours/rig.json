@@ -1,0 +1,115 @@
+{
+ "nom": "Ours",
+ "format": "marionnette v2",
+ "vues": {
+  "profil": {
+   "sol": 722,
+   "centre": 537,
+   "parties": [
+    {
+     "id": "patte avant",
+     "image": "pieces/profil/patte avant.webp",
+     "x": 796,
+     "y": 438,
+     "w": 280,
+     "h": 250,
+     "pivot": [
+      936,
+      473
+     ],
+     "parent": "corps",
+     "z": 22
+    },
+    {
+     "id": "patte avant loin",
+     "image": "pieces/profil/patte avant loin.webp",
+     "x": 576,
+     "y": 476,
+     "w": 214,
+     "h": 252,
+     "pivot": [
+      683,
+      511
+     ],
+     "parent": "corps",
+     "z": 6
+    },
+    {
+     "id": "patte arriere",
+     "image": "pieces/profil/patte arriere.webp",
+     "x": 0,
+     "y": 446,
+     "w": 237,
+     "h": 274,
+     "pivot": [
+      118,
+      484
+     ],
+     "parent": "corps",
+     "z": 23
+    },
+    {
+     "id": "patte arriere loin",
+     "image": "pieces/profil/patte arriere loin.webp",
+     "x": 280,
+     "y": 464,
+     "w": 226,
+     "h": 228,
+     "pivot": [
+      393,
+      495
+     ],
+     "parent": "corps",
+     "z": 7
+    },
+    {
+     "id": "corps",
+     "image": "pieces/profil/corps.webp",
+     "x": 64,
+     "y": 1,
+     "w": 947,
+     "h": 541,
+     "pivot": [
+      537,
+      271
+     ],
+     "parent": "racine",
+     "z": 20
+    },
+    {
+     "id": "tete calme",
+     "image": "pieces/profil/tete calme.webp",
+     "x": 909,
+     "y": 35,
+     "w": 333,
+     "h": 286,
+     "pivot": [
+      968,
+      235
+     ],
+     "parent": "corps",
+     "z": 30
+    },
+    {
+     "id": "tete cri",
+     "image": "pieces/profil/tete cri.webp",
+     "x": 871,
+     "y": -10,
+     "w": 371,
+     "h": 376,
+     "pivot": [
+      968,
+      235
+     ],
+     "parent": "corps",
+     "z": 31
+    }
+   ],
+   "regard": "gauche"
+  }
+ },
+ "mains": {
+  "echelle": 1,
+  "images": {}
+ }
+}

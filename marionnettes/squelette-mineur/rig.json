@@ -1,0 +1,199 @@
+{
+ "nom": "Squelette mineur",
+ "format": "marionnette v2",
+ "vues": {
+  "profil": {
+   "sol": 1959,
+   "centre": 163,
+   "parties": [
+    {
+     "id": "cuisse loin",
+     "image": "pieces/profil/cuisse loin.webp",
+     "x": 64,
+     "y": 1037,
+     "w": 251,
+     "h": 926,
+     "pivot": [
+      197,
+      1055
+     ],
+     "parent": "bassin",
+     "z": 4
+    },
+    {
+     "id": "tibia loin",
+     "image": "pieces/profil/tibia loin.webp",
+     "x": 64,
+     "y": 1473,
+     "w": 251,
+     "h": 490,
+     "pivot": [
+      208,
+      1500
+     ],
+     "parent": "cuisse loin",
+     "z": 5
+    },
+    {
+     "id": "bras loin",
+     "image": "pieces/profil/bras loin.webp",
+     "x": 175,
+     "y": 357,
+     "w": 143,
+     "h": 665,
+     "pivot": [
+      253,
+      371
+     ],
+     "parent": "torse",
+     "z": 6
+    },
+    {
+     "id": "avant bras loin",
+     "image": "pieces/profil/avant bras loin.webp",
+     "x": 175,
+     "y": 650,
+     "w": 143,
+     "h": 372,
+     "pivot": [
+      283,
+      669
+     ],
+     "parent": "bras loin",
+     "z": 7
+    },
+    {
+     "id": "main loin",
+     "image": "pieces/profil/main loin.webp",
+     "x": 112,
+     "y": 370,
+     "w": 212,
+     "h": 382,
+     "pivot": [
+      218,
+      378
+     ],
+     "parent": "avant bras loin",
+     "z": 8
+    },
+    {
+     "id": "bassin",
+     "image": "pieces/profil/bassin.webp",
+     "x": 163,
+     "y": 1055,
+     "w": 2,
+     "h": 2,
+     "pivot": [
+      163,
+      1055
+     ],
+     "parent": "racine",
+     "z": 1
+    },
+    {
+     "id": "torse",
+     "image": "pieces/profil/torse.webp",
+     "x": 42,
+     "y": 211,
+     "w": 262,
+     "h": 880,
+     "pivot": [
+      163,
+      1055
+     ],
+     "parent": "bassin",
+     "z": 20
+    },
+    {
+     "id": "cuisse",
+     "image": "pieces/profil/cuisse.webp",
+     "x": 30,
+     "y": 1037,
+     "w": 251,
+     "h": 926,
+     "pivot": [
+      163,
+      1055
+     ],
+     "parent": "bassin",
+     "z": 22
+    },
+    {
+     "id": "tibia",
+     "image": "pieces/profil/tibia.webp",
+     "x": 30,
+     "y": 1473,
+     "w": 251,
+     "h": 490,
+     "pivot": [
+      174,
+      1500
+     ],
+     "parent": "cuisse",
+     "z": 23
+    },
+    {
+     "id": "tete",
+     "image": "pieces/profil/tete.webp",
+     "x": -12,
+     "y": -8,
+     "w": 314,
+     "h": 375,
+     "pivot": [
+      182,
+      337
+     ],
+     "parent": "torse",
+     "z": 30
+    },
+    {
+     "id": "bras",
+     "image": "pieces/profil/bras.webp",
+     "x": 141,
+     "y": 357,
+     "w": 143,
+     "h": 665,
+     "pivot": [
+      219,
+      371
+     ],
+     "parent": "torse",
+     "z": 40
+    },
+    {
+     "id": "avant bras",
+     "image": "pieces/profil/avant bras.webp",
+     "x": 141,
+     "y": 650,
+     "w": 143,
+     "h": 372,
+     "pivot": [
+      249,
+      669
+     ],
+     "parent": "bras",
+     "z": 41
+    },
+    {
+     "id": "main",
+     "image": "pieces/profil/main.webp",
+     "x": 78,
+     "y": 370,
+     "w": 212,
+     "h": 382,
+     "pivot": [
+      184,
+      378
+     ],
+     "parent": "avant bras",
+     "z": 42
+    }
+   ],
+   "regard": "gauche"
+  }
+ },
+ "mains": {
+  "echelle": 1,
+  "images": {}
+ }
+}

@@ -1,0 +1,421 @@
+{
+ "nom": "Nomene",
+ "format": "marionnette v2",
+ "vues": {
+  "profil": {
+   "sol": 1963,
+   "centre": 415,
+   "parties": [
+    {
+     "id": "aile loin",
+     "image": "pieces/profil/aile loin.webp",
+     "x": 351,
+     "y": 9,
+     "w": 1165,
+     "h": 1614,
+     "pivot": [
+      381,
+      686
+     ],
+     "parent": "robe",
+     "z": 2
+    },
+    {
+     "id": "aile",
+     "image": "pieces/profil/aile.webp",
+     "x": 401,
+     "y": 29,
+     "w": 1165,
+     "h": 1614,
+     "pivot": [
+      431,
+      706
+     ],
+     "parent": "robe",
+     "z": 3
+    },
+    {
+     "id": "jambe loin",
+     "image": "pieces/profil/jambe loin.webp",
+     "x": 372,
+     "y": 1568,
+     "w": 197,
+     "h": 387,
+     "pivot": [
+      470,
+      1578
+     ],
+     "parent": "robe",
+     "z": 8
+    },
+    {
+     "id": "jambe",
+     "image": "pieces/profil/jambe.webp",
+     "x": 326,
+     "y": 1576,
+     "w": 197,
+     "h": 387,
+     "pivot": [
+      424,
+      1586
+     ],
+     "parent": "robe",
+     "z": 9
+    },
+    {
+     "id": "robe",
+     "image": "pieces/profil/robe.webp",
+     "x": 3,
+     "y": 576,
+     "w": 825,
+     "h": 1013,
+     "pivot": [
+      415,
+      697
+     ],
+     "parent": "racine",
+     "z": 20
+    },
+    {
+     "id": "tete",
+     "image": "pieces/profil/tete.webp",
+     "x": 116,
+     "y": 1,
+     "w": 790,
+     "h": 908,
+     "pivot": [
+      368,
+      836
+     ],
+     "parent": "robe",
+     "z": 30
+    },
+    {
+     "id": "bras",
+     "image": "pieces/profil/bras.webp",
+     "x": 300,
+     "y": 606,
+     "w": 128,
+     "h": 378,
+     "pivot": [
+      364,
+      618
+     ],
+     "parent": "robe",
+     "z": 32
+    },
+    {
+     "id": "main",
+     "image": "pieces/profil/main.webp",
+     "x": 327,
+     "y": 970,
+     "w": 73,
+     "h": 114,
+     "pivot": [
+      364,
+      976
+     ],
+     "parent": "bras",
+     "z": 33
+    }
+   ],
+   "regard": "gauche"
+  },
+  "face": {
+   "sol": 2283,
+   "centre": 873,
+   "parties": [
+    {
+     "id": "aile G",
+     "image": "pieces/face/aile G.webp",
+     "x": -20,
+     "y": 261,
+     "w": 833,
+     "h": 1137,
+     "pivot": [
+      771,
+      772
+     ],
+     "parent": "robe",
+     "z": 2
+    },
+    {
+     "id": "aile D",
+     "image": "pieces/face/aile D.webp",
+     "x": 993,
+     "y": 260,
+     "w": 834,
+     "h": 1135,
+     "pivot": [
+      1034,
+      770
+     ],
+     "parent": "robe",
+     "z": 3
+    },
+    {
+     "id": "jambe G",
+     "image": "pieces/face/jambe G.webp",
+     "x": 686,
+     "y": 1563,
+     "w": 156,
+     "h": 720,
+     "pivot": [
+      764,
+      1584
+     ],
+     "parent": "robe",
+     "z": 8
+    },
+    {
+     "id": "jambe D",
+     "image": "pieces/face/jambe D.webp",
+     "x": 885,
+     "y": 1558,
+     "w": 156,
+     "h": 725,
+     "pivot": [
+      963,
+      1579
+     ],
+     "parent": "robe",
+     "z": 9
+    },
+    {
+     "id": "robe",
+     "image": "pieces/face/robe.webp",
+     "x": 437,
+     "y": 616,
+     "w": 872,
+     "h": 1026,
+     "pivot": [
+      873,
+      769
+     ],
+     "parent": "racine",
+     "z": 20
+    },
+    {
+     "id": "bras G",
+     "image": "pieces/face/bras G.webp",
+     "x": 720,
+     "y": 1468,
+     "w": 151,
+     "h": 405,
+     "pivot": [
+      810,
+      1492
+     ],
+     "parent": "robe",
+     "z": 22
+    },
+    {
+     "id": "main G",
+     "image": "pieces/face/main G.webp",
+     "x": 541,
+     "y": 1018,
+     "w": 87,
+     "h": 138,
+     "pivot": [
+      584,
+      1029
+     ],
+     "parent": "bras G",
+     "z": 23
+    },
+    {
+     "id": "bras D",
+     "image": "pieces/face/bras D.webp",
+     "x": 854,
+     "y": 1482,
+     "w": 147,
+     "h": 403,
+     "pivot": [
+      912,
+      1506
+     ],
+     "parent": "robe",
+     "z": 22
+    },
+    {
+     "id": "main D",
+     "image": "pieces/face/main D.webp",
+     "x": 1107,
+     "y": 1022,
+     "w": 83,
+     "h": 131,
+     "pivot": [
+      1148,
+      1032
+     ],
+     "parent": "bras D",
+     "z": 23
+    },
+    {
+     "id": "tete",
+     "image": "pieces/face/tete.webp",
+     "x": 500,
+     "y": 0,
+     "w": 1027,
+     "h": 939,
+     "pivot": [
+      962,
+      873
+     ],
+     "parent": "robe",
+     "z": 30
+    }
+   ]
+  },
+  "dos": {
+   "sol": 2283,
+   "centre": 873,
+   "parties": [
+    {
+     "id": "jambe G",
+     "image": "pieces/dos/jambe G.webp",
+     "x": 686,
+     "y": 1563,
+     "w": 156,
+     "h": 720,
+     "pivot": [
+      764,
+      1584
+     ],
+     "parent": "robe",
+     "z": 8
+    },
+    {
+     "id": "jambe D",
+     "image": "pieces/dos/jambe D.webp",
+     "x": 885,
+     "y": 1558,
+     "w": 156,
+     "h": 725,
+     "pivot": [
+      963,
+      1579
+     ],
+     "parent": "robe",
+     "z": 9
+    },
+    {
+     "id": "robe",
+     "image": "pieces/dos/robe.webp",
+     "x": 437,
+     "y": 616,
+     "w": 872,
+     "h": 1026,
+     "pivot": [
+      873,
+      769
+     ],
+     "parent": "racine",
+     "z": 20
+    },
+    {
+     "id": "bras G",
+     "image": "pieces/dos/bras G.webp",
+     "x": 720,
+     "y": 1468,
+     "w": 151,
+     "h": 405,
+     "pivot": [
+      810,
+      1492
+     ],
+     "parent": "robe",
+     "z": 22
+    },
+    {
+     "id": "main G",
+     "image": "pieces/dos/main G.webp",
+     "x": 541,
+     "y": 1018,
+     "w": 87,
+     "h": 138,
+     "pivot": [
+      584,
+      1029
+     ],
+     "parent": "bras G",
+     "z": 23
+    },
+    {
+     "id": "bras D",
+     "image": "pieces/dos/bras D.webp",
+     "x": 854,
+     "y": 1482,
+     "w": 147,
+     "h": 403,
+     "pivot": [
+      912,
+      1506
+     ],
+     "parent": "robe",
+     "z": 22
+    },
+    {
+     "id": "main D",
+     "image": "pieces/dos/main D.webp",
+     "x": 1107,
+     "y": 1022,
+     "w": 83,
+     "h": 131,
+     "pivot": [
+      1148,
+      1032
+     ],
+     "parent": "bras D",
+     "z": 23
+    },
+    {
+     "id": "tete",
+     "image": "pieces/dos/tete.webp",
+     "x": 500,
+     "y": 0,
+     "w": 1027,
+     "h": 939,
+     "pivot": [
+      1064,
+      873
+     ],
+     "parent": "robe",
+     "z": 30
+    },
+    {
+     "id": "aile G",
+     "image": "pieces/dos/aile G.webp",
+     "x": -20,
+     "y": 261,
+     "w": 833,
+     "h": 1137,
+     "pivot": [
+      771,
+      772
+     ],
+     "parent": "robe",
+     "z": 40
+    },
+    {
+     "id": "aile D",
+     "image": "pieces/dos/aile D.webp",
+     "x": 993,
+     "y": 260,
+     "w": 834,
+     "h": 1135,
+     "pivot": [
+      1034,
+      770
+     ],
+     "parent": "robe",
+     "z": 41
+    }
+   ]
+  }
+ },
+ "mains": {
+  "echelle": 1,
+  "images": {}
+ }
+}

@@ -1,0 +1,129 @@
+{
+ "nom": "Renard",
+ "format": "marionnette v2",
+ "vues": {
+  "profil": {
+   "sol": 1055,
+   "centre": 845,
+   "parties": [
+    {
+     "id": "patte avant",
+     "image": "pieces/profil/patte avant.webp",
+     "x": 449,
+     "y": 664,
+     "w": 239,
+     "h": 397,
+     "pivot": [
+      568,
+      719
+     ],
+     "parent": "corps",
+     "z": 22
+    },
+    {
+     "id": "patte avant loin",
+     "image": "pieces/profil/patte avant loin.webp",
+     "x": 640,
+     "y": 648,
+     "w": 222,
+     "h": 365,
+     "pivot": [
+      751,
+      699
+     ],
+     "parent": "corps",
+     "z": 6
+    },
+    {
+     "id": "patte arriere",
+     "image": "pieces/profil/patte arriere.webp",
+     "x": 1029,
+     "y": 664,
+     "w": 268,
+     "h": 388,
+     "pivot": [
+      1163,
+      718
+     ],
+     "parent": "corps",
+     "z": 23
+    },
+    {
+     "id": "patte arriere loin",
+     "image": "pieces/profil/patte arriere loin.webp",
+     "x": 1208,
+     "y": 616,
+     "w": 261,
+     "h": 383,
+     "pivot": [
+      1338,
+      669
+     ],
+     "parent": "corps",
+     "z": 7
+    },
+    {
+     "id": "corps",
+     "image": "pieces/profil/corps.webp",
+     "x": 256,
+     "y": 190,
+     "w": 1178,
+     "h": 551,
+     "pivot": [
+      845,
+      465
+     ],
+     "parent": "racine",
+     "z": 20
+    },
+    {
+     "id": "queue",
+     "image": "pieces/profil/queue.webp",
+     "x": 1351,
+     "y": 201,
+     "w": 720,
+     "h": 565,
+     "pivot": [
+      1394,
+      257
+     ],
+     "parent": "corps",
+     "z": 21
+    },
+    {
+     "id": "tete calme",
+     "image": "pieces/profil/tete calme.webp",
+     "x": -2,
+     "y": -2,
+     "w": 562,
+     "h": 500,
+     "pivot": [
+      458,
+      358
+     ],
+     "parent": "corps",
+     "z": 30
+    },
+    {
+     "id": "tete cri",
+     "image": "pieces/profil/tete cri.webp",
+     "x": -9,
+     "y": 0,
+     "w": 569,
+     "h": 496,
+     "pivot": [
+      458,
+      358
+     ],
+     "parent": "corps",
+     "z": 31
+    }
+   ],
+   "regard": "gauche"
+  }
+ },
+ "mains": {
+  "echelle": 1,
+  "images": {}
+ }
+}

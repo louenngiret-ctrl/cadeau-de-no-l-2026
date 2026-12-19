@@ -142,6 +142,42 @@
     445
    ],
    "usage": "Grande lune (écrans de pause et de fin)"
+  },
+  "bulle grise": {
+   "fichier": "bulle grise.webp",
+   "taille": [
+    700,
+    307
+   ],
+   "usage": "Dialogues du passeur",
+   "source": "Planche de Louenn « Nouvelles bulle de dialogues » (19 déc.) ; grise et moutarde repeintes (filigrane)"
+  },
+  "bulle moutarde": {
+   "fichier": "bulle moutarde.webp",
+   "taille": [
+    700,
+    419
+   ],
+   "usage": "Bulle de réserve",
+   "source": "Planche de Louenn « Nouvelles bulle de dialogues » (19 déc.) ; grise et moutarde repeintes (filigrane)"
+  },
+  "bulle beige": {
+   "fichier": "bulle beige.webp",
+   "taille": [
+    700,
+    649
+   ],
+   "usage": "Dialogues de Nomène",
+   "source": "Planche de Louenn « Nouvelles bulle de dialogues » (19 déc.) ; grise et moutarde repeintes (filigrane)"
+  },
+  "bulle blanche": {
+   "fichier": "bulle blanche.webp",
+   "taille": [
+    700,
+    523
+   ],
+   "usage": "Bulle de réserve",
+   "source": "Planche de Louenn « Nouvelles bulle de dialogues » (19 déc.) ; grise et moutarde repeintes (filigrane)"
   }
  }
 }

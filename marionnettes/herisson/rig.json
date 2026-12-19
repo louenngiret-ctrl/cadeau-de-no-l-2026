@@ -1,0 +1,101 @@
+{
+ "nom": "Herisson",
+ "format": "marionnette v2",
+ "vues": {
+  "profil": {
+   "sol": 489,
+   "centre": 636,
+   "parties": [
+    {
+     "id": "patte avant",
+     "image": "pieces/profil/patte avant.webp",
+     "x": 396,
+     "y": 382,
+     "w": 206,
+     "h": 113,
+     "pivot": [
+      499,
+      397
+     ],
+     "parent": "corps",
+     "z": 22
+    },
+    {
+     "id": "patte avant loin",
+     "image": "pieces/profil/patte avant loin.webp",
+     "x": 112,
+     "y": 224,
+     "w": 190,
+     "h": 104,
+     "pivot": [
+      207,
+      238
+     ],
+     "parent": "corps",
+     "z": 6
+    },
+    {
+     "id": "patte arriere",
+     "image": "pieces/profil/patte arriere.webp",
+     "x": 744,
+     "y": 416,
+     "w": 200,
+     "h": 70,
+     "pivot": [
+      844,
+      425
+     ],
+     "parent": "corps",
+     "z": 23
+    },
+    {
+     "id": "patte arriere loin",
+     "image": "pieces/profil/patte arriere loin.webp",
+     "x": 212,
+     "y": 144,
+     "w": 192,
+     "h": 67,
+     "pivot": [
+      308,
+      153
+     ],
+     "parent": "corps",
+     "z": 7
+    },
+    {
+     "id": "corps",
+     "image": "pieces/profil/corps.webp",
+     "x": 297,
+     "y": 0,
+     "w": 679,
+     "h": 444,
+     "pivot": [
+      636,
+      222
+     ],
+     "parent": "racine",
+     "z": 20
+    },
+    {
+     "id": "tete calme",
+     "image": "pieces/profil/tete calme.webp",
+     "x": 37,
+     "y": 44,
+     "w": 367,
+     "h": 297,
+     "pivot": [
+      348,
+      251
+     ],
+     "parent": "corps",
+     "z": 30
+    }
+   ],
+   "regard": "gauche"
+  }
+ },
+ "mains": {
+  "echelle": 1,
+  "images": {}
+ }
+}

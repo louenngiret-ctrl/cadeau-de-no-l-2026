@@ -1,0 +1,59 @@
+{
+ "nom": "Passeur",
+ "format": "marionnette v2",
+ "vues": {
+  "profil": {
+   "sol": 1844,
+   "centre": 675,
+   "parties": [
+    {
+     "id": "corps",
+     "image": "pieces/profil/corps.webp",
+     "x": 1,
+     "y": 356,
+     "w": 1348,
+     "h": 1498,
+     "pivot": [
+      742,
+      1804
+     ],
+     "parent": "racine",
+     "z": 20
+    },
+    {
+     "id": "capuche",
+     "image": "pieces/profil/capuche.webp",
+     "x": 534,
+     "y": -7,
+     "w": 584,
+     "h": 639,
+     "pivot": [
+      855,
+      568
+     ],
+     "parent": "corps",
+     "z": 30
+    },
+    {
+     "id": "bras",
+     "image": "pieces/profil/bras.webp",
+     "x": 321,
+     "y": 619,
+     "w": 776,
+     "h": 1083,
+     "pivot": [
+      926,
+      727
+     ],
+     "parent": "corps",
+     "z": 40
+    }
+   ],
+   "regard": "gauche"
+  }
+ },
+ "mains": {
+  "echelle": 1,
+  "images": {}
+ }
+}

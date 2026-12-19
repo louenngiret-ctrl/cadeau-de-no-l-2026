@@ -1,0 +1,398 @@
+/* =====================================================================
+   NIVEAU 3.3 · ZONE 5 · LA FORÊT DU ROI DES CERFS
+   Une forêt plus dense et plus mystérieuse ; la clairière des cerfs
+   (Roromanus et Nomène vues de dos au premier plan, la harde au loin, le
+   roi des cerfs) ; les animaux qui fuient, puis la grande fuite des cerfs
+   dans l'autre sens ; la voix lointaine ; les adieux de Nomène à la
+   bifurcation ; l'ours affolé, qu'on apaise sans lui faire de mal ; la
+   statue de la déesse Romanus, d'où vient la voix. Le niveau finit là.
+   ===================================================================== */
+'use strict';
+window.ZONES_33 = window.ZONES_33 || {};
+window.ZONES_33.cerfs = function (N) {
+  const { cam, ctx, cl, SOL, part, son } = N, D = N.C.zones.cerfs, W = N.W, OU = N.C.ours, RQ = OU.repliques;
+  const F = Foret.creer({ contenu: N.decorForet('cerfs'), ctx, cam, racine: '../../', images: { 'sol foret profonde': N.IMG['sol foret profonde'] }, depuis: N.F1 });
+  const Z = window.ZONES_33.foretBase(N, 'cerfs', F, { brume: '#93aaa2', cielEau: '#c8dad2', teinte: 'rgba(10,30,28,0.3)', poussiere: '#5d6a52' });
+  const ob = (t) => D.objets.filter(o => o.t === t)[0];
+  const sm = N.doux, rv = (x, p) => W / 2 + (x - W / 2 - cam.x) * p;
+  const SC = ob('cerfs'), FU = ob('fuyards'), DB = ob('debandade'), BF = ob('bifurcation'), OB = ob('ours'), ST = ob('statue');
+  const LIBRES = []; for (const p of Z.plates) if (p.style || p.bloc) LIBRES.push([p.x0 - 160, p.x1 + 160]);
+  LIBRES.push([BF.x - 500, BF.x + 700], [OB.arene[0], OB.arene[1]], [ST.x - 2600, ST.x + 2000]);
+  F.libre = (cx, d) => !LIBRES.some(([a, b]) => cx + d * 0.4 > a && cx - d * 0.4 < b) && !((D.calmes || []).some(([a, b]) => cx > a && cx < b) && Math.floor(cx / 211) % 2 === 0);
+  F.reliefs = D.reliefs || [];
+  Z.charger = async () => { await F.charger(); F.cuire(); };
+  Z.entrer = (x) => {
+    N.musique('magique', 0.3); N.ambiance('foret', 0.4);
+    if (N.etat.nomene) { const f = N.fee || N.creerFee(x - 160, SOL - 330); f.etat = 'suit'; f.cible = null; f.x = x - 160; f.y = SOL - 330; f.alpha = 1; f.prof = 0; f.m.tourner('profil', 1); }
+    const h = N.h; h.dos = false; h.prof = 0; N.tourner(1);
+  };
+  Z.essai = () => { if (!N.fee) { const f = N.creerFee(N.h.x - 160, SOL - 330); f.etat = 'suit'; } };
+  // ------------------------------------------------------------ la voix : de plus en plus proche
+  let voixT = 999, voixPhase = 0;
+  function majVoix(dt) {
+    const x = N.h.x; voixT += dt;
+    const reglage = x > ST.x - 4500 ? [16, 0.62 + 0.23 * cl((x - (ST.x - 4500)) / 3500, 0, 1)] : ours.etat === 'combat' || ours.etat === 'apaiser' ? null : x > BF.x + 800 ? [22, 0.3 + 0.15 * cl((x - BF.x) / 7000, 0, 1)] : x > DB.x + 600 ? [30, N.C.sons.voixVolume.loin] : null;
+    if (reglage && voixT > reglage[0] && !N.dialogue && !N.pense.active) { voixT = 0; N.voix(reglage[1]); voixPhase++; }
+  }
+
+  // ============================================================ LA CLAIRIÈRE DES CERFS
+  const harde = []; let roi = null;
+  const sc = { etat: 'avant', t: 0 };
+  function cerf(x, plan, taille) {
+    const m = N.MOD.Cerf.creer({ vue: 'profil', regard: -1 }); m.tourner('profil', Math.random() < 0.6 ? -1 : 1); m.jouer('cerf aguets', { alerte: 0 }, Math.random());
+    return { m, x, plan, ech: taille / m.m.hauteur, alpha: 1, t: Math.random() * 5, dir: -1, vx: 0, broute: Math.random() < 0.7 };
+  }
+  function creerHarde() {
+    const pos = [[-500, 0.52, 430], [-260, 0.58, 470], [60, 0.48, 400], [330, 0.55, 450], [620, 0.5, 410], [900, 0.6, 480], [1150, 0.46, 380], [1420, 0.54, 430], [1700, 0.5, 400]];
+    for (const [dx, p, t] of pos) harde.push(cerf(SC.x + 500 + dx, p, t));
+  }
+  function majScene(dt) {
+    const h = N.h; sc.t += dt;
+    if (sc.etat === 'avant') {
+      if (h.x > SC.x - 2600 && !harde.length) creerHarde();
+      if (h.x >= SC.x && h.etat === 'libre' && h.auSol) {
+        sc.etat = 'arrivee'; sc.t = 0; N.cine(); N.marcherVers(SC.x + 120, () => {
+          h.dos = true; h.m.tourner('dos'); N.clip('repos', {}, 0.3); sc.etat = 'dos'; sc.t = 0; h.m.expression('surprise');
+          const f = N.fee; if (f) { f.etat = 'cine'; f.cible = { x: h.x + 170, y: h.y - 300, vitesse: 2 }; f.m.tourner('dos'); f.vue = 'dos'; }
+        });
+      }
+    } else if (sc.etat === 'dos') {
+      h.prof = Math.max(-0.32, h.prof - dt * 0.4); if (N.fee) N.fee.prof = h.prof;
+      if (sc.t > 1.4 && !sc.p1) { sc.p1 = true; N.pense.dire(N.PE.cerfs, { expression: 'joie', apres: () => {
+        for (const c of harde) { c.alerte = true; c.m.tourner('profil', 1); }   // toutes les têtes se tournent vers la même direction
+        N.plusTard(1.4, () => N.pense.dire(N.PE.direction, { expression: 'surprise', apres: () => { sc.etat = 'roi'; sc.t = 0; creerRoi(); N.pense.dire(N.PE.labas, { expression: 'surprise' }); } }));
+      } }); }
+    } else if (sc.etat === 'roi') {
+      if (roi.etat === 'arrive' && sc.t > 4.6 && !sc.p2) { sc.p2 = true; roi.etat = 'la'; N.pense.dire(N.PE.immense, { expression: 'surprise', apres: () => { for (const c of harde) c.agite = true; roi.agite = true; son.jouer('hurle', 0.2); N.plusTard(2, () => N.pense.dire(N.PE.agites, { expression: 'inquietude', apres: () => { sc.etat = 'voix'; sc.t = 0; N.voix(0.2); } })); } }); }
+    } else if (sc.etat === 'voix') {
+      if (sc.t > 1.2 && !sc.fuite) { sc.fuite = true; roi.etat = 'fuit'; for (const c of harde) { c.fuit = true; c.m.tourner('profil', -1); c.m.jouer('qd marche', { cadence: 12, amplitude: 1 }, 0.2); c.vx = -(520 + Math.random() * 260); } son.jouer('pierre', 0.3); }
+      if (sc.t > 4.2) {
+        sc.etat = 'fini'; h.dos = false; h.prof = 0; N.tourner(1); h.m.expression('inquietude'); N.libre();
+        const f = N.fee; if (f) { f.etat = 'suit'; f.prof = 0; f.m.tourner('profil', 1); f.vue = 'profil'; }
+        N.musique('aventure', 0.32);
+      }
+    }
+    for (const c of harde) {
+      c.t += dt;
+      if (c.fuit) { c.x += c.vx * dt; c.alpha = Math.max(0, c.alpha - dt * 0.35); }
+      else c.m.parametres({ alerte: c.alerte ? 1 : 0, agite: c.agite ? 1 : 0, tete: c.alerte ? 0 : 18 });
+      c.m.maj(dt);
+    }
+    if (roi) majRoi(dt);
+  }
+  function creerRoi() { const r = cerf(SC.x + 2600, 0.52, 820); r.m.tourner('profil', -1); r.m.jouer('qd marche', { cadence: 4, amplitude: 0.6 }, 0.2); roi = Object.assign(r, { etat: 'arrive', cible: SC.x + 980, alpha: 0 }); son.jouer('hurle', 0.15); }
+  function majRoi(dt) {
+    const r = roi;
+    if (r.etat === 'arrive') { r.alpha = Math.min(1, r.alpha + dt * 0.5); const dx = r.cible - r.x; if (Math.abs(dx) > 10) r.x += Math.sign(dx) * 150 * dt; else if (r.m.clip.nom !== 'cerf aguets') r.m.jouer('cerf aguets', { alerte: 1 }, 0.4); }
+    else if (r.etat === 'la') { if (r.m.clip.nom !== 'cerf aguets') r.m.jouer('cerf aguets', { alerte: 1 }, 0.4); r.m.parametres({ alerte: 1, agite: r.agite ? 0.5 : 0 }); }
+    else if (r.etat === 'fuit') { if (r.m.clip.nom !== 'qd marche') { r.m.tourner('profil', -1); r.m.jouer('qd marche', { cadence: 9, amplitude: 1 }, 0.2); } r.x -= 480 * dt; r.alpha = Math.max(0, r.alpha - dt * 0.3); }
+    r.m.maj(dt);
+  }
+  function dessinerCerfFond(c, roiOuNon) {
+    if (c.alpha <= 0) return; const x = rv(c.x, c.plan), y = SOL - (1 - c.plan) * 380, k = c.ech * c.plan;
+    if (x < -600 || x > W / cam.z + 600) return;
+    N.ombre(x, cam.sy(y), c.m.m.hauteur * k * 1.2, 0.4 * c.alpha);
+    if (roiOuNon) {   // le roi des cerfs : un halo pâle autour de lui, ses bois qui luisent
+      ctx.save(); ctx.globalCompositeOperation = 'lighter'; const gy = cam.sy(y) - c.m.m.hauteur * k * 0.75, g = ctx.createRadialGradient(x, gy, 0, x, gy, 520); g.addColorStop(0, `rgba(220,255,240,${(0.22 * c.alpha).toFixed(3)})`); g.addColorStop(1, 'rgba(220,255,240,0)'); ctx.fillStyle = g; ctx.fillRect(x - 520, gy - 520, 1040, 1040); ctx.restore();
+    }
+    c.m.dessiner(ctx, x, cam.sy(y), k, { base: N.base(), opacite: c.alpha * (roiOuNon ? 1 : 0.92) });
+  }
+
+  // ============================================================ LES ANIMAUX QUI FUIENT, PUIS LA GRANDE FUITE DES CERFS
+  const fuyards = []; let prochain = 0;
+  function lancerFuyard(espece, plan, o) {
+    o = o || {}; const M = N.MOD[espece]; if (!M) return;
+    const m = M.creer({ vue: 'profil', regard: -1 }); m.tourner('profil', -1);
+    const taille = { Lapin: 120, Renard: 210, Sanglier: 230, Cerf: 520, Blaireau: 150 }[espece] * (o.taille || 1);
+    m.jouer(espece === 'Lapin' ? 'lapin bond' : 'qd marche', espece === 'Lapin' ? { cadence: 3.2 } : { cadence: o.cadence || 15, amplitude: 1 }, 0);
+    const xEcran = W / cam.z + 300 + Math.random() * 300;
+    fuyards.push({ m, espece, plan, ech: taille / m.m.hauteur, xs: xEcran, v: o.v || 640 + Math.random() * 300, alpha: 1, saut: o.saut, t: 0, k: o.k || 1 });
+  }
+  function majFuyards(dt) {
+    const h = N.h;
+    if (h.x > FU.x0 && h.x < FU.x1 && !N.dialogue) {
+      prochain -= dt; const u = cl((h.x - FU.x0) / (FU.x1 - FU.x0), 0, 1);
+      if (prochain <= 0) {
+        prochain = 2.4 - 1.8 * u + Math.random() * 0.5;
+        const e = N.choisir(['Lapin', 'Lapin', 'Renard', 'Sanglier', 'Renard', 'Lapin']); lancerFuyard(e, Math.random() < 0.5 ? 1 : 0.7 + Math.random() * 0.2);
+        if (u > 0.5 && Math.random() < 0.4) lancerFuyard('Cerf', 0.6, { taille: 0.85, cadence: 12, v: 820 });
+        if (Math.random() < 0.3) Z.betes.push(Z.B.creer({ t: 'nuee', x: h.x + 900, n: 6, espece: N.choisir(['pie', 'pigeon', 'hirondelle']) }));
+      }
+    }
+    for (const f of fuyards) {
+      f.t += dt; f.xs -= f.v * dt * (f.plan === 1 ? 1 : f.plan);
+      f.m.maj(dt);
+    }
+    for (let i = fuyards.length - 1; i >= 0; i--) if (fuyards[i].xs < -500) fuyards.splice(i, 1);
+  }
+  function dessinerFuyards(devant) {
+    const h = N.h;
+    for (const f of fuyards) {
+      if ((f.plan > 1) !== devant) continue;
+      const k = f.ech * f.plan, y = SOL - (f.plan < 1 ? (1 - f.plan) * 300 : (f.plan - 1) * -260);
+      let saut = 0; const xw = f.xs + cam.x;
+      if (f.saut && Math.abs(xw - h.x) < 360) saut = Math.cos((xw - h.x) / 360 * Math.PI / 2) * 380;   // ils sautent par-dessus elle
+      const xs = f.xs, ys = cam.sy(y) - saut;
+      if (f.plan >= 1) N.ombre(xs, cam.sy(y), f.m.m.hauteur * k * 1.2, 0.6);
+      if (f.plan > 1) { ctx.save(); ctx.filter = 'brightness(0.35) blur(2px)'; }
+      f.m.dessiner(ctx, xs, ys, k, { base: N.base() });
+      if (f.plan > 1) ctx.restore();
+    }
+  }
+  const db = { etat: 'avant', t: 0, n: 0 };
+  function majDebandade(dt) {
+    const h = N.h;
+    if (db.etat === 'avant' && h.x >= DB.x && h.etat === 'libre' && h.auSol) {
+      db.etat = 'grondement'; db.t = 0; N.cine(); N.tourner(1); N.clip('garde', {}, 0.2); h.m.expression('peur'); N.musique('combat', 0.42, 1.5); N.voix(0.2);
+      if (N.fee) { N.fee.etat = 'cine'; N.fee.cible = { x: h.x - 120, y: h.y - 300, vitesse: 4 }; }
+    }
+    if (db.etat === 'grondement') {
+      db.t += dt; cam.secouer(0.04 + db.t * 0.03); if (Math.random() < dt * 6) son.jouer('lourd', 0.4);
+      if (db.t > 1.6 && !db.p) { db.p = true; N.pense.dire(N.PE.notreDirection, { expression: 'peur', apres: () => { db.etat = 'fuite'; db.t = 0; } }); }
+    } else if (db.etat === 'fuite') {
+      db.t += dt; cam.secouer(0.12); if (Math.random() < dt * 10) son.jouer('lourd', 0.6);
+      if (db.n < 34 && db.t > db.n * 0.16) {
+        db.n++; const r = Math.random();
+        if (r < 0.42) lancerFuyard('Cerf', 0.55 + Math.random() * 0.2, { taille: 0.8 + Math.random() * 0.3, cadence: 14, v: 1100 + Math.random() * 300 });
+        else if (r < 0.75) lancerFuyard('Cerf', 1, { taille: 0.95, cadence: 15, v: 1250 + Math.random() * 250, saut: true });
+        else lancerFuyard('Cerf', 1.28, { taille: 1.1, cadence: 15, v: 1500 + Math.random() * 300 });
+        part.emettre('poussiere', h.x + 900, SOL - 20, 10, { vitesse: 300, vie: 1.4, taille: 18, couleur: '#7d7563', gravite: -20 });
+      }
+      if (db.t > 7.5) {
+        db.etat = 'fini'; N.libre(); h.m.expression('inquietude'); N.musique('magique', 0.3, 4);
+        if (N.fee) { N.fee.etat = 'suit'; N.fee.cible = null; }
+        N.plusTard(0.8, () => N.pense.dire(N.PE.quelqueChose, { expression: 'inquietude' }));
+      }
+    }
+  }
+
+  // ============================================================ LA BIFURCATION : NOMÈNE S'EN VA PAR UN AUTRE SENTIER
+  const bif = { etat: 'avant', t: 0 };
+  Z.actions = {
+    bifurcation(fini) { const h = N.h; N.marcherVers(BF.x, () => { N.tourner(1); const f = N.fee; if (f) { f.etat = 'cine'; f.cible = { x: BF.x + 260, y: SOL - 380, vitesse: 2.5 }; f.m.tourner('profil', -1); } N.plusTard(0.8, fini); }); void h; },
+    envol(fini) { const f = N.fee; bif.etat = 'envol'; bif.t = 0; if (f) { f.m.jouer('fee salue', {}, 0.2); N.bruit('voix fae', 0.4, 1.2); } N.plusTard(1.2, () => { if (f) { f.m.tourner('profil', 1); f.m.jouer('fee vole', {}, 0.2); } }); N.plusTard(1.2, fini); },
+  };
+  function majBif(dt) {
+    const h = N.h;
+    if (bif.etat === 'avant' && h.x >= BF.x - 60 && h.etat === 'libre' && h.auSol && N.fee && N.etat.nomene) { bif.etat = 'dialogue'; N.dialoguer('adieux', () => { N.libre(); N.plusTard(2.5, () => N.pense.dire(N.PE.seule, { expression: 'tristesse' })); }); }
+    if (bif.etat === 'envol') {   // elle s'envole le long du sentier, vers le fond, et disparaît dans la brume
+      bif.t += dt; const f = N.fee; if (!f) return; const u = sm((bif.t - 1.2) / 3.4);
+      if (bif.t > 1.2) { f.etat = 'cine'; f.cible = null; f.x = BF.x + 260 + u * 900; f.y = SOL - 380 - u * 260 + Math.sin(bif.t * 3) * 14; f.prof = u * 0.8; f.alpha = 1 - sm((bif.t - 3) / 1.6); }
+      if (bif.t > 4.8) { f.etat = 'parti'; N.etat.nomene = false; bif.etat = 'fini'; }
+    }
+  }
+  function dessinerSentier() {
+    if (!N.vis(BF.x - 900, BF.x + 2200)) return;
+    // un sentier plus clair qui quitte le chemin et s'enfonce vers le fond, une lanterne à son entrée
+    const x0 = cam.sx(BF.x + 160), y0 = cam.sy(SOL - 120), x1 = cam.sx(BF.x + 900), y1 = cam.sy(SOL - 430);
+    ctx.save(); ctx.beginPath(); ctx.moveTo(x0 - 220, y0 + 36); ctx.bezierCurveTo(x0 + 120, y0 - 20, x1 - 220, y1 + 140, x1 - 20, y1); ctx.lineTo(x1 + 24, y1 + 2); ctx.bezierCurveTo(x1 - 120, y1 + 150, x0 + 360, y0, x0 + 260, y0 + 40); ctx.closePath();
+    ctx.globalAlpha = 0.85; ctx.fillStyle = Z.motif('tex feuilles', 0.3, 0.3); ctx.fill(); const g = ctx.createLinearGradient(0, y0 + 40, 0, y1); g.addColorStop(0, 'rgba(147,170,162,0)'); g.addColorStop(1, 'rgba(147,170,162,0.95)'); ctx.fillStyle = g; ctx.fill(); ctx.restore();
+    for (const [dx, dy, n] of [[-90, 40, 'fougere touffe 01'], [420, -120, 'buisson 05'], [720, -260, 'fougere 02']]) N.poser(n, BF.x + 160 + dx, SOL - 110 + dy, 130 - dy * 0.15, { sombre: 0.2, teinte: '#93aaa2' });
+    N.poser('lanterne arbre 02', BF.x + 60, SOL - 60, 560, {});
+  }
+
+  // ============================================================ L'OURS
+  const om = N.MOD.Ours.creer({ vue: 'profil', regard: -1 }); om.tourner('profil', -1); om.jouer('qd repos', {}, 0);
+  const ours = { type: 'ours', m: om, ech: OU.taille / om.m.hauteur, x: OB.x + 700, y: SOL, dir: -1, etat: 'cache', t: 0, alpha: 0, flash: 0, recul: 0, fatigue: 0, calme: 0, phase: 1, act: 'observe', at: 0, hostile: true, touche: false, dit: {}, frappeT: -9 };
+  const murs = [{ x0: OB.arene[0] - 80, x1: OB.arene[0], y: SOL - 2000, solide: true, inactif: true, cache: true }, { x0: OB.arene[1], x1: OB.arene[1] + 80, y: SOL - 2000, solide: true, inactif: true, cache: true }];
+  Z.plates.push(...murs);
+  ours.actif = () => ['combat', 'apaiser'].includes(ours.etat);
+  ours.boite = () => { const k = ours.ech * om.m.hauteur; return { x0: ours.x - k * 0.7, x1: ours.x + k * 0.7, y0: ours.y - k * 0.9, y1: ours.y }; };
+  const dire = (cle, d) => { if (ours.dit[cle]) return false; ours.dit[cle] = true; N.replique('R', RQ[cle], d); return true; };
+  ours.frapper = (d) => { ours.flash = 0.1; ours.recul = d * 50; son.jouer('impact'); son.jouer('grogne', 0.5); if (N.temps - ours.frappeT > 8) { ours.frappeT = N.temps; N.replique('R', RQ.frappe, 2.6); } };
+  ours.onde = () => { ours.flash = 0.15; ours.act = 'peur'; ours.at = 0; om.jouer('ours peur', {}, 0.1); };
+  ours.maj = () => {}; ours.dessiner = () => {};
+  Z.ennemis.push(ours);
+  function action(a) { ours.act = a; ours.at = 0; ours.touche = false; }
+  function majOurs(dt) {
+    const h = N.h, o = ours; o.t += dt; o.at += dt; if (o.flash > 0) o.flash -= dt;
+    if (o.recul) { const k = o.recul * Math.min(1, dt * 8); o.x += k; o.recul -= k; if (Math.abs(o.recul) < 1) o.recul = 0; }
+    const dx = h.x - o.x, loin = Math.abs(dx);
+    if (o.etat === 'cache') {
+      if (h.x > OB.arene[0] + 500 && h.x < OB.arene[1] - 200 && h.etat === 'libre' && h.auSol) {
+        o.etat = 'surgit'; o.t = 0; o.alpha = 1; o.x = OB.x + 900; N.cine(); N.tourner(1); h.m.expression('peur'); N.musique('combat', 0.4, 1);
+        if (N.fee) N.fee.etat = 'parti';
+        om.tourner('profil', -1); om.jouer('qd marche', { cadence: 14, amplitude: 1, cri: 1 }, 0.05); son.jouer('grogneLoup'); son.jouer('buisson'); murs.forEach(m => { m.inactif = false; });
+        part.emettre('poussiere', o.x + 100, SOL - 150, 18, { vitesse: 300, vie: 1, taille: 8, couleur: '#4f6a35', gravite: 300 });
+      }
+    } else if (o.etat === 'surgit') {
+      if (o.t < 0.9) o.x -= 520 * dt;
+      else if (!o.dresse) { o.dresse = true; om.jouer('ours dresse', {}, 0.1); son.jouer('grogneLoup'); son.jouer('grogne'); cam.secouer(0.5); }
+      if (o.t > 2.1 && !o.p1) { o.p1 = true; N.pense.dire(N.PE.ours, { expression: 'peur', apres: () => { o.etat = 'intro'; o.t = 0; dire('surgit', 2.8); } }); }
+    } else if (o.etat === 'intro') {
+      if (o.t > 2.9 && !o.i1) { o.i1 = true; om.jouer('ours frappe', {}, 0.1); son.jouer('grogne'); }
+      if (o.t > 3.52 && !o.i2) { o.i2 = true; impact(false); }
+      if (o.t > 4.4 && !o.i3) { o.i3 = true; dire('sol', 2.6); }
+      if (o.t > 7.2 && !o.i4) { o.i4 = true; N.voix(0.4); N.pense.dire(N.PE.aucunMal, { expression: 'peur', apres: () => { o.etat = 'combat'; o.t = 0; action('prepare'); N.libre(); dire('debut', 2.6); N.msg.dire('Évite ses charges : saute par-dessus ses coups au sol', 4); } }); }
+    } else if (o.etat === 'combat' || o.etat === 'apaiser') {
+      majCombat(dt, dx, loin);
+    } else if (o.etat === 'part') {
+      // il regarde vers la voix, se retourne lentement, puis s'éloigne au fond de la forêt sans se retourner
+      if (o.t < 2.2) { if (o.t > 0.8) om.tourner('profil', 1); }
+      else { if (om.clip.nom !== 'qd marche') { om.tourner('profil', -1); om.jouer('qd marche', { cadence: 5, amplitude: 0.7 }, 0.3); } o.x -= 120 * dt; o.prof = Math.min(1, (o.prof || 0) + dt * 0.18); o.alpha = Math.max(0, 1 - Math.max(0, o.t - 5) / 2.5); }
+      if (o.t > 2.4 && !o.f1) { o.f1 = true; dire('partir', 2.8); }
+      if (o.t > 8 && !o.f2) { o.f2 = true; o.etat = 'parti'; murs.forEach(m => { m.inactif = true; }); dire('pauvre', 3.6); N.libre(); N.musique('sanctuaire', 0.36, 4); N.plusTard(3.2, () => N.voix(0.55)); Z.pasDeCombat = false; }
+    }
+    o.y = solA(o.x) - (o.prof || 0) * 180; om.maj(dt);
+  }
+  const solA = (x) => F.solA(x);
+  function impact(blesse) {   // il retombe de tout son poids : le sol tremble, une onde de poussière court sur le sol
+    const o = ours, xi = o.x + o.dir * 130; cam.secouer(0.55); son.jouer('lourd'); son.jouer('pierre', 0.6); N.bruit('impact sort', 0.4);
+    part.emettre('poussiere', xi, SOL - 10, 26, { vitesse: 520, angle: -Math.PI / 2, dispersion: 2.6, vie: 0.9, taille: 12, couleur: '#6f6a52', gravite: 300 });
+    if (blesse) { const h = N.h; if (Math.abs(h.x - xi) < 430 && h.auSol && h.y > SOL - 60) { N.blesser(xi); ours.touche = true; } else esquive(); }
+  }
+  function esquive() {
+    const o = ours; o.fatigue++;
+    if (o.phase === 1) { if (o.fatigue === 2) dire('fuir', 2.8); }
+  }
+  function majCombat(dt, dx, loin) {
+    const o = ours, h = N.h, lent = o.phase === 2 ? 0.78 : 1;
+    if (h.x > OB.arene[1] - 60) h.x = OB.arene[1] - 60; if (h.x < OB.arene[0] + 60) h.x = OB.arene[0] + 60;
+    // la voix revient : il se tourne vers elle et rugit
+    o.voixT = (o.voixT || 0) + dt;
+    if (o.voixT > OU.voix && !['epuise', 'apaise', 'recule', 'dernier', 'voix', 'charge', 'frappe'].includes(o.act) && o.calme < 3 && !N.pense.active) { o.voixT = 0; N.voix(o.phase === 1 ? 0.45 : 0.55); action('voix'); om.tourner('profil', 1); om.jouer('ours dresse', { hauteur: 0.7 }, 0.15); son.jouer('grogneLoup'); }
+    switch (o.act) {
+      case 'voix': if (o.at > 1.6) { if (o.phase === 1 && dire('voix', 3)) N.plusTard(3.1, () => N.pense.dire(N.PE.fou, { expression: 'inquietude' })); action('prepare'); } break;
+      case 'observe': {
+        o.dir = Math.sign(dx) || o.dir; om.tourner('profil', o.dir); if (om.clip.nom !== 'qd marche') om.jouer('qd marche', { cadence: 5, amplitude: 0.6 }, 0.2);
+        if (loin > 380) o.x += o.dir * 140 * lent * dt;
+        if (o.at > 1.4 / lent) action(loin > 520 ? 'prepare' : 'frappe');
+        break;
+      }
+      case 'prepare': {   // il gratte le sol, gronde, baisse la tête
+        o.dir = Math.sign(dx) || o.dir; om.tourner('profil', o.dir); if (om.clip.nom !== 'ours halete') om.jouer('ours halete', {}, 0.2);
+        if (o.at < dt * 1.5) { son.jouer('grogne', 0.7); part.emettre('poussiere', o.x - o.dir * 80, SOL - 10, 6, { vitesse: 200, vie: 0.6, taille: 8, couleur: '#6f6a52', gravite: 400 }); }
+        if (o.at > 0.8 / lent) { action('charge'); om.jouer('qd marche', { cadence: 18, amplitude: 1, cri: 1 }, 0.05); son.jouer('grogneLoup'); if (o.phase === 1 && o.dit.voix) dire('ennemie', 2.6); }
+        break;
+      }
+      case 'charge': {
+        o.x += o.dir * OU.vitesse * lent * dt;
+        if (!o.touche && N.recouvre(N.boiteH(), o.boite()) && h.inv <= 0) { if (N.blesser(o.x)) o.touche = true; }
+        const passe = Math.sign(h.x - o.x) !== o.dir && loin > 420, bord = o.x < OB.arene[0] + 150 || o.x > OB.arene[1] - 150;
+        if (passe || bord || o.at > 2.4) { if (!o.touche) esquive(); action('freine'); part.emettre('poussiere', o.x, SOL - 10, 16, { vitesse: 260, vie: 0.8, taille: 12, couleur: '#6f6a52', gravite: 200 }); }
+        break;
+      }
+      case 'freine': o.x += o.dir * OU.vitesse * lent * Math.max(0, 1 - o.at * 2.5) * dt; if (o.at > 0.6) suite(); break;
+      case 'frappe': {
+        o.dir = Math.sign(dx) || o.dir; om.tourner('profil', o.dir); if (o.at < dt * 1.5) { om.jouer('ours frappe', {}, 0.1); son.jouer('grogne'); }
+        if (o.at > 0.62 && !o.tape) { o.tape = true; impact(true); if (o.phase === 1 && !o.dit.etat) dire('etat', 2.8); }
+        if (o.at > 1.2) { o.tape = false; suite(); }
+        break;
+      }
+      case 'peur': if (o.at < dt * 1.5) om.jouer('ours peur', {}, 0.1); o.x -= (Math.sign(dx) || 1) * 160 * dt; if (o.at > 1.4) action('observe'); break;
+      case 'epuise': {   // il s'épuise : il halète, tête basse ; c'est le moment de l'apaiser (E)
+        if (om.clip.nom !== 'ours halete') om.jouer('ours halete', {}, 0.3);
+        if (o.at > OU.epuise) { o.fatigue = 0; action('observe'); }
+        break;
+      }
+      case 'apaise': {
+        if (o.at > 2.2) {
+          o.calme++; N.libre(); o.fatigue = 0;
+          if (o.calme === 1) { dire('apaise1', 2.6); action('recule'); }
+          else if (o.calme === 2) { dire('apaise2', 4); action('recule'); }
+          else { N.voix(0.7); action('dernier'); }
+        }
+        break;
+      }
+      case 'recule': if (o.at < dt * 1.5) om.jouer('ours peur', {}, 0.2); o.x -= (Math.sign(dx) || 1) * 120 * dt; if (o.at > 1.6) action('observe'); break;
+      case 'dernier': {   // la voix, une dernière fois : il baisse la tête, tremble, recule
+        if (o.at < dt * 1.5) om.jouer('ours peur', {}, 0.2); o.x -= (Math.sign(dx) || 1) * 60 * dt;
+        if (o.at > 1.4 && !o.d1) { o.d1 = true; dire('labas', 3); }
+        if (o.at > 4.6) { o.etat = 'part'; o.t = 0; om.jouer('qd repos', {}, 0.4); }
+        break;
+      }
+    }
+    if (o.act !== 'apaise' && o.act !== 'epuise' && o.fatigue >= OU.fatigue && ['observe', 'freine', 'frappe', 'prepare'].includes(o.act) && !o.tape) {
+      if (o.phase === 1) {   // première fois : la voix, plus claire ; il se dresse, recule… elle comprend
+        o.phase = 2; o.etat = 'apaiser'; o.fatigue = 0; N.voix(0.6); action('recule'); om.jouer('ours dresse', {}, 0.1); son.jouer('grogneLoup');
+        N.plusTard(1.2, () => { dire('aider', 2.8); N.plusTard(3, () => N.pense.dire(N.PE.calmer, { expression: 'fierte', apres: () => { Z.pasDeCombat = true; N.msg.dire(N.MS.apaiser, 5); } })); });
+      } else { action('epuise'); }
+    }
+    o.x = cl(o.x, OB.arene[0] + 100, OB.arene[1] - 100);
+  }
+  function suite() { action('observe'); }
+  // E : l'apaiser quand il est épuisé
+  const procheOurs = () => ours.etat === 'apaiser' && ours.act === 'epuise' && ours.calme < 3 && Math.abs(N.h.x - ours.x) < 520;
+  Z.invite = () => (procheOurs() ? { x: ours.x, y: SOL - 460, cle: 'ours' } : null);
+  Z.agir = () => {
+    if (procheOurs()) {
+      const h = N.h; action('apaise'); N.cine(); N.tourner(Math.sign(ours.x - h.x) || 1); N.clip('apaise', {}, 0.3); h.m.expression('sourire');
+      om.jouer('ours halete', {}, 0.3); son.jouer('mineral', 0.3);
+    }
+  };
+  function dessinerOurs() {
+    const o = ours; if (o.etat === 'cache' || o.etat === 'parti' || o.alpha <= 0 || !N.vis(o.x - 600, o.x + 600)) return;
+    const k = 1 - (o.prof || 0) * 0.35, sx = cam.sx(o.x), sy = cam.sy(o.y);
+    N.ombre(sx, sy, 420 * k, 0.85 * o.alpha);
+    F.acteur((g, base) => om.dessiner(g, sx, sy, o.ech * k, { base, opacite: o.alpha }), sx, sy, { soleil: F.lumiere(sx, sy - 160), blanc: o.flash > 0 ? 'rgba(255,246,232,0.7)' : null });
+  }
+
+  // ============================================================ LA STATUE DE LA DÉESSE
+  const st = { etat: 'avant', t: 0, lueur: 0 };
+  Z.cameras.push({ x0: ST.x - 2200, x1: ST.x + 2000, zoom: 0.52, bas: 1010 });
+  function majStatue(dt) {
+    const h = N.h; st.t += dt; st.lueur = Math.max(0, st.lueur - dt * 0.3); if (N.duckT > 10) st.lueur = 1;
+    if (st.etat === 'avant' && h.x > ST.x - 1900 && h.etat === 'libre') { st.etat = 'vue'; N.pense.dire(N.PE.gigantesque, { expression: 'surprise' }); N.musique('sanctuaire', 0.4); }
+    if (st.etat === 'vue' && h.x > ST.x - 900 && h.etat === 'libre' && h.auSol) {
+      st.etat = 'fin'; st.t = 0; N.cine(); N.marcherVers(ST.x - 760, () => { N.tourner(1); N.clip('contemple', { tete: -12 }, 0.6); h.m.expression('surprise'); N.voix(0.85); st.lueur = 1;
+        N.plusTard(3.2, () => N.pense.dire(N.PE.entends, { expression: 'inquietude', apres: () => { N.plusTard(2.4, () => { Z.finale = true; N.terminer({ blanc: false, vitesse: 0.35 }); }); } })); });
+    }
+  }
+  function dessinerStatue() {
+    if (!N.vis(ST.x - 2000, ST.x + 2000)) return;
+    const im = N.IMG['statue face'], hh = 1700, w = hh * im.width / im.height, x = cam.sx(ST.x), y = cam.sy(SOL + 30);
+    const a = cl((N.h.x - (ST.x - 4200)) / 2600, 0, 1);
+    // un rayon de lumière tombe sur elle
+    ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.5 * a; const g = ctx.createLinearGradient(0, y - hh * 1.4, 0, y); g.addColorStop(0, 'rgba(255,246,214,0.55)'); g.addColorStop(1, 'rgba(255,246,214,0.05)'); ctx.fillStyle = g;
+    ctx.beginPath(); ctx.moveTo(x - 260 + 300, y - hh * 1.5); ctx.lineTo(x + 260 + 300, y - hh * 1.5); ctx.lineTo(x + w * 0.9, y); ctx.lineTo(x - w * 0.9, y); ctx.closePath(); ctx.fill(); ctx.restore();
+    N.ombre(x, y - 20, w * 1.4, 0.9 * a);
+    ctx.save(); ctx.globalAlpha = a; ctx.drawImage(im, x - w / 2, y - hh, w, hh); ctx.restore();
+    if (st.lueur > 0) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; const gy = y - hh * 0.83, p = st.lueur * (0.7 + 0.3 * Math.sin(N.temps * 5)), gg = ctx.createRadialGradient(x, gy, 0, x, gy, 360); gg.addColorStop(0, `rgba(255,236,190,${(0.4 * p).toFixed(3)})`); gg.addColorStop(1, 'rgba(255,236,190,0)'); ctx.fillStyle = gg; ctx.fillRect(x - 360, gy - 360, 720, 720); ctx.restore(); }
+    // la brume se lève à mesure qu'elle approche
+    for (let i = 0; i < 4; i++) Z.brumeTache(x - 600 + i * 400, y - hh * (0.2 + 0.18 * i), 1400, 520, 0.55 * (1 - a * 0.8));
+  }
+
+  // ============================================================ mise à jour, dessin
+  Z.maj = (dt, gel) => {
+    if (gel) return;
+    Z.majBase(dt);
+    majScene(dt); majFuyards(dt); majDebandade(dt); majBif(dt); majOurs(dt); majStatue(dt); majVoix(dt);
+  };
+  Z.camera = () => {
+    const v = Z.zoomVise(), h = N.h;
+    if (sc.etat === 'dos' || sc.etat === 'roi' || sc.etat === 'voix') return { z: 0.9, bas: 1110, cx: SC.x + 520 };
+    if (db.etat === 'grondement' || db.etat === 'fuite') return { z: 0.86, bas: 1120, cx: h.x + 200 };
+    if (['surgit', 'intro', 'combat', 'apaiser', 'part'].includes(ours.etat)) return { z: 0.85, bas: 1130, cx: (h.x + ours.x) / 2 };
+    return { z: v.z, bas: v.bas };
+  };
+  Z.dessiner = function () {
+    const z = cam.z; F.vue = W / z;
+    F.fondT = z < 0.99 ? (() => { const k = 1 - (1 - z) * 0.45, ys = z * (SOL - cam.y); return [k, ys - 880 * k]; })() : null;
+    F.fond();
+    N.foretT(); Z.dessinerFond();
+    N.monde(); Z.dessinerSousSol();
+    // la harde et le roi au loin, les fuyards du fond
+    for (const c of harde) dessinerCerfFond(c, false); if (roi) dessinerCerfFond(roi, true);
+    N.foretT(); F.sol(); N.monde(); dessinerSentier();
+    N.foretT(); F.decorArriere(); N.monde();
+    dessinerStatue();
+    for (const b of Z.betes) if (b.dessinerFond) b.dessinerFond();
+    Z.dessinerArriere(); Z.dessinerLanternes();
+    N.foretT(); F.levre(); F.taches(); N.monde();
+    Z.dessinerSolHumide();
+    for (const p of Z.plates) { if (p.bloc) Z.dessinerBloc(p); else if (p.style) Z.dessinerPlate(p); }
+    dessinerFuyards(false);
+    for (const b of Z.betes) b.dessiner();
+    dessinerOurs();
+    N.acteurs();
+    dessinerFuyards(true);
+    Z.dessinerDevant();
+    N.foretT(); if (cam.z > 0.95) F.decorAvant(); F.rayonsDevant(); F.poussieres();
+    N.ecran(); F.avantPlan(); F.voile();
+  };
+  Z.etatTest = () => ({ scene: sc.etat, debandade: db.etat, bif: bif.etat, ours: ours.etat + ':' + ours.act + ' f' + ours.fatigue + ' c' + ours.calme, statue: st.etat, reprise: N.etat.reprise.x });
+  Z.ours = ours;
+  /** pour les essais : les scènes d'avant x sont déjà jouées */
+  Z.passerAvant = (x) => { if (x > SC.x) sc.etat = 'fini'; if (x > DB.x) db.etat = 'fini'; if (x > BF.x) { bif.etat = 'fini'; N.etat.nomene = false; if (N.fee) N.fee.etat = 'parti'; } for (const d of Z.decl) if (d.x < x) d.fait = true; if (x > OB.arene[1]) ours.etat = 'parti'; };
+  return Z;
+};

@@ -1,0 +1,101 @@
+{
+ "nom": "Cerf",
+ "format": "marionnette v2",
+ "vues": {
+  "profil": {
+   "sol": 2111,
+   "centre": 1782,
+   "parties": [
+    {
+     "id": "corps",
+     "image": "pieces/profil/corps.webp",
+     "x": 974,
+     "y": 218,
+     "w": 2002,
+     "h": 1272,
+     "pivot": [
+      1975,
+      981
+     ],
+     "parent": "racine",
+     "z": 20
+    },
+    {
+     "id": "tete calme",
+     "image": "pieces/profil/tete calme.webp",
+     "x": 553,
+     "y": 244,
+     "w": 597,
+     "h": 906,
+     "pivot": [
+      1110,
+      1120
+     ],
+     "parent": "corps",
+     "z": 30
+    },
+    {
+     "id": "patte avant loin",
+     "image": "pieces/profil/patte avant loin.webp",
+     "x": 1151,
+     "y": 1390,
+     "w": 179,
+     "h": 705,
+     "pivot": [
+      1240,
+      1440
+     ],
+     "parent": "corps",
+     "z": 6
+    },
+    {
+     "id": "patte avant",
+     "image": "pieces/profil/patte avant.webp",
+     "x": 1360,
+     "y": 1390,
+     "w": 300,
+     "h": 729,
+     "pivot": [
+      1510,
+      1440
+     ],
+     "parent": "corps",
+     "z": 22
+    },
+    {
+     "id": "patte arriere",
+     "image": "pieces/profil/patte arriere.webp",
+     "x": 2308,
+     "y": 1390,
+     "w": 352,
+     "h": 690,
+     "pivot": [
+      2484,
+      1440
+     ],
+     "parent": "corps",
+     "z": 23
+    },
+    {
+     "id": "patte arriere loin",
+     "image": "pieces/profil/patte arriere loin.webp",
+     "x": 2660,
+     "y": 1390,
+     "w": 352,
+     "h": 723,
+     "pivot": [
+      2836,
+      1440
+     ],
+     "parent": "corps",
+     "z": 7
+    }
+   ],
+   "regard": "gauche"
+  }
+ },
+ "mains": {
+  "echelle": 1,
+  "images": {}
+ }
+}

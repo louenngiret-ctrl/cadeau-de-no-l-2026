@@ -1,0 +1,6 @@
+Kit « La traversée de la forêt » (niveau 3.3) · sources et licences
+
+- Planches d'éléments détourés (champignons géants, lianes, pont suspendu, ruines, maison dans l'arbre, lanternes, coffre ancien, roches, caverne, cristaux, mine, lierres, fontaine, barque, rame, ponton, statue, torche, entrée et sortie de caverne) : fournies par Louenn (dossier « Forêt de Brocèlyendeux / niveau 2 » et « Objets »). Découpées, nommées, étalonnées et réduites en WebP par Claude (outils/decoupe 3.3.py, outils/kit 3.3.py).
+- Textures et bandes de sol : Poly Haven (polyhaven.com), licence CC0 : gray rocks, rock path, rocks ground 03, 05 et 06, concrete rock path, dirt aerial 02, withered grass, leaf scattered gravel, forrest ground 03, coast sand 01, ganges river pebbles, river small rocks. Éclaircies et contrastées le 19 déc.
+- Eau : « water textures 2k » fournie par Louenn, rendue répétable ; « eau relief » en est tirée.
+- Écartés : un buisson portant le filigrane d'une banque d'images (« 3dsky »).

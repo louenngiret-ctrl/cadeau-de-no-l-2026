@@ -1,0 +1,1112 @@
+{
+ "nom": "La traversée de la forêt",
+ "version": "v1",
+ "elements": {
+  "champignon geant 01": {
+   "fichier": "champignon geant 01.webp",
+   "taille": [
+    955,
+    1300
+   ],
+   "usage": "Champignon géant : plateforme (on rebondit sur son chapeau)",
+   "source": "Asset forêt champignon géant"
+  },
+  "champignon geant 02": {
+   "fichier": "champignon geant 02.webp",
+   "taille": [
+    1316,
+    1300
+   ],
+   "usage": "Champignon géant : plateforme (on rebondit sur son chapeau)",
+   "source": "Asset forêt champignon géant"
+  },
+  "champignon geant 03": {
+   "fichier": "champignon geant 03.webp",
+   "taille": [
+    822,
+    999
+   ],
+   "usage": "Champignon géant : plateforme (on rebondit sur son chapeau)",
+   "source": "Asset forêt champignon géant"
+  },
+  "champignon geant 04": {
+   "fichier": "champignon geant 04.webp",
+   "taille": [
+    1153,
+    941
+   ],
+   "usage": "Champignon géant : plateforme (on rebondit sur son chapeau)",
+   "source": "Asset forêt champignon géant"
+  },
+  "coffre ancien": {
+   "fichier": "coffre ancien.webp",
+   "taille": [
+    718,
+    520
+   ],
+   "usage": "Coffre ancien (torche, artefact)",
+   "source": "Asset forêt coffre ancien hebre"
+  },
+  "coffre ancien cote": {
+   "fichier": "coffre ancien cote.webp",
+   "taille": [
+    425,
+    520
+   ],
+   "usage": "Coffre ancien (torche, artefact)",
+   "source": "Asset forêt coffre ancien hebre"
+  },
+  "coffre ancien ouvert": {
+   "fichier": "coffre ancien ouvert.webp",
+   "taille": [
+    584,
+    520
+   ],
+   "usage": "Coffre ancien (torche, artefact)",
+   "source": "Asset forêt coffre ancien hebre"
+  },
+  "coffre ancien cote ouvert": {
+   "fichier": "coffre ancien cote ouvert.webp",
+   "taille": [
+    396,
+    520
+   ],
+   "usage": "Coffre ancien (torche, artefact)",
+   "source": "Asset forêt coffre ancien hebre"
+  },
+  "caverne entree": {
+   "fichier": "caverne entree.webp",
+   "taille": [
+    1424,
+    1436
+   ],
+   "usage": "Entrée de la caverne",
+   "source": "Asset forêt entré sortie, caverne"
+  },
+  "caverne sortie": {
+   "fichier": "caverne sortie.webp",
+   "taille": [
+    1464,
+    1227
+   ],
+   "usage": "Sortie de la caverne (vers les marécages)",
+   "source": "Asset forêt entré sortie, caverne"
+  },
+  "pont suspendu": {
+   "fichier": "pont suspendu.webp",
+   "taille": [
+    4200,
+    636
+   ],
+   "usage": "Pont suspendu (découpé en lattes qui pendent en chaînette)",
+   "source": "Asset forêt pont suspendu"
+  },
+  "roche mousse 01": {
+   "fichier": "roche mousse 01.webp",
+   "taille": [
+    963,
+    520
+   ],
+   "usage": "Rocher moussu",
+   "source": "Asset forêt roche"
+  },
+  "roche mousse 02": {
+   "fichier": "roche mousse 02.webp",
+   "taille": [
+    1053,
+    520
+   ],
+   "usage": "Rocher moussu",
+   "source": "Asset forêt roche"
+  },
+  "roche mousse 03": {
+   "fichier": "roche mousse 03.webp",
+   "taille": [
+    951,
+    520
+   ],
+   "usage": "Rocher moussu",
+   "source": "Asset forêt roche"
+  },
+  "roche mousse 04": {
+   "fichier": "roche mousse 04.webp",
+   "taille": [
+    712,
+    520
+   ],
+   "usage": "Rocher moussu",
+   "source": "Asset forêt roche"
+  },
+  "roche fleurs": {
+   "fichier": "roche fleurs.webp",
+   "taille": [
+    1005,
+    520
+   ],
+   "usage": "Rocher moussu",
+   "source": "Asset forêt roche"
+  },
+  "roche plantes": {
+   "fichier": "roche plantes.webp",
+   "taille": [
+    587,
+    520
+   ],
+   "usage": "Rocher moussu",
+   "source": "Asset forêt roche"
+  },
+  "ruine mur 01": {
+   "fichier": "ruine mur 01.webp",
+   "taille": [
+    1520,
+    1300
+   ],
+   "usage": "Ruine à escalader ou à traverser",
+   "source": "Asset forêt ruine"
+  },
+  "ruine mur 02": {
+   "fichier": "ruine mur 02.webp",
+   "taille": [
+    1307,
+    1194
+   ],
+   "usage": "Ruine à escalader ou à traverser",
+   "source": "Asset forêt ruine"
+  },
+  "ruine arche 01": {
+   "fichier": "ruine arche 01.webp",
+   "taille": [
+    1375,
+    867
+   ],
+   "usage": "Ruine à escalader ou à traverser",
+   "source": "Asset forêt ruine"
+  },
+  "ruine muret": {
+   "fichier": "ruine muret.webp",
+   "taille": [
+    1177,
+    600
+   ],
+   "usage": "Ruines et bâtiments de fond",
+   "source": "Asset ruine 2"
+  },
+  "ruine colonnade": {
+   "fichier": "ruine colonnade.webp",
+   "taille": [
+    646,
+    856
+   ],
+   "usage": "Ruines et bâtiments de fond",
+   "source": "Asset ruine 2"
+  },
+  "ruine arche 02": {
+   "fichier": "ruine arche 02.webp",
+   "taille": [
+    509,
+    643
+   ],
+   "usage": "Ruines et bâtiments de fond",
+   "source": "Asset ruine 2"
+  },
+  "ruine fenetre": {
+   "fichier": "ruine fenetre.webp",
+   "taille": [
+    685,
+    913
+   ],
+   "usage": "Ruines et bâtiments de fond",
+   "source": "Asset ruine 2"
+  },
+  "maison arbre": {
+   "fichier": "maison arbre.webp",
+   "taille": [
+    907,
+    1011
+   ],
+   "usage": "Ruines et bâtiments de fond",
+   "source": "Asset ruine 2"
+  },
+  "lanterne arbre 01": {
+   "fichier": "lanterne arbre 01.webp",
+   "taille": [
+    293,
+    699
+   ],
+   "usage": "Ruines et bâtiments de fond",
+   "source": "Asset ruine 2"
+  },
+  "lanterne arbre 02": {
+   "fichier": "lanterne arbre 02.webp",
+   "taille": [
+    238,
+    665
+   ],
+   "usage": "Ruines et bâtiments de fond",
+   "source": "Asset ruine 2"
+  },
+  "statue face": {
+   "fichier": "statue face.webp",
+   "taille": [
+    869,
+    2300
+   ],
+   "usage": "Statue de la déesse Romanus (de face)",
+   "source": "Asset forêt status"
+  },
+  "statue profil": {
+   "fichier": "statue profil.webp",
+   "taille": [
+    710,
+    2300
+   ],
+   "usage": "Statue de la déesse Romanus (de profil)",
+   "source": "Asset forêt status"
+  },
+  "barque": {
+   "fichier": "barque.webp",
+   "taille": [
+    2000,
+    560
+   ],
+   "usage": "Barque du passeur",
+   "source": "Asset forêt, lac barque + rame"
+  },
+  "rame": {
+   "fichier": "rame.webp",
+   "taille": [
+    49,
+    760
+   ],
+   "usage": "Rame",
+   "source": "Asset forêt, lac barque + rame"
+  },
+  "liane tarzan 01": {
+   "fichier": "liane tarzan 01.webp",
+   "taille": [
+    910,
+    1300
+   ],
+   "usage": "Liane (on s’y balance)",
+   "source": "Asset fôret liane a la tarzan"
+  },
+  "liane tarzan 02": {
+   "fichier": "liane tarzan 02.webp",
+   "taille": [
+    376,
+    1300
+   ],
+   "usage": "Liane (on s’y balance)",
+   "source": "Asset fôret liane a la tarzan"
+  },
+  "liane tarzan 03": {
+   "fichier": "liane tarzan 03.webp",
+   "taille": [
+    123,
+    1300
+   ],
+   "usage": "Liane (on s’y balance)",
+   "source": "Asset fôret liane a la tarzan"
+  },
+  "torche": {
+   "fichier": "torche.webp",
+   "taille": [
+    57,
+    420
+   ],
+   "usage": "Torche (dans le premier coffre)",
+   "source": "Asset objet torche"
+  },
+  "ponton": {
+   "fichier": "ponton.webp",
+   "taille": [
+    1872,
+    560
+   ],
+   "usage": "Ponton du passeur",
+   "source": "Asset ponton"
+  },
+  "fontaine": {
+   "fichier": "fontaine.webp",
+   "taille": [
+    1310,
+    1150
+   ],
+   "usage": "Fontaine de Jouvence",
+   "source": "Asset interieur cave fontaine de jouvance"
+  },
+  "stalactites 01": {
+   "fichier": "stalactites 01.webp",
+   "taille": [
+    1351,
+    620
+   ],
+   "usage": "Stalactites (plafond de la caverne)",
+   "source": "Asset interieur cave (1)"
+  },
+  "stalactites 02": {
+   "fichier": "stalactites 02.webp",
+   "taille": [
+    643,
+    477
+   ],
+   "usage": "Stalactites (plafond de la caverne)",
+   "source": "Asset interieur cave (1)"
+  },
+  "stalactites 03": {
+   "fichier": "stalactites 03.webp",
+   "taille": [
+    992,
+    752
+   ],
+   "usage": "Stalactites (plafond de la caverne)",
+   "source": "Asset interieur cave (1)"
+  },
+  "colonne": {
+   "fichier": "colonne.webp",
+   "taille": [
+    653,
+    1146
+   ],
+   "usage": "Décor de la caverne",
+   "source": "Asset interieur cave (1)"
+  },
+  "pic rocheux": {
+   "fichier": "pic rocheux.webp",
+   "taille": [
+    750,
+    1153
+   ],
+   "usage": "Décor de la caverne",
+   "source": "Asset interieur cave (1)"
+  },
+  "rocher cave 01": {
+   "fichier": "rocher cave 01.webp",
+   "taille": [
+    589,
+    560
+   ],
+   "usage": "Décor de la caverne",
+   "source": "Asset interieur cave (1)"
+  },
+  "dalle cave": {
+   "fichier": "dalle cave.webp",
+   "taille": [
+    801,
+    437
+   ],
+   "usage": "Décor de la caverne",
+   "source": "Asset interieur cave (1)"
+  },
+  "racines mortes": {
+   "fichier": "racines mortes.webp",
+   "taille": [
+    728,
+    700
+   ],
+   "usage": "Décor de la caverne",
+   "source": "Asset interieur cave (1)"
+  },
+  "roche cave 01": {
+   "fichier": "roche cave 01.webp",
+   "taille": [
+    1073,
+    679
+   ],
+   "usage": "Rocher de la caverne",
+   "source": "Asset interieur cave (2)"
+  },
+  "roche cave 02": {
+   "fichier": "roche cave 02.webp",
+   "taille": [
+    467,
+    855
+   ],
+   "usage": "Rocher de la caverne",
+   "source": "Asset interieur cave (2)"
+  },
+  "roche cave 03": {
+   "fichier": "roche cave 03.webp",
+   "taille": [
+    512,
+    689
+   ],
+   "usage": "Rocher de la caverne",
+   "source": "Asset interieur cave (2)"
+  },
+  "roche cave 04": {
+   "fichier": "roche cave 04.webp",
+   "taille": [
+    325,
+    657
+   ],
+   "usage": "Rocher de la caverne",
+   "source": "Asset interieur cave (2)"
+  },
+  "roche cave 05": {
+   "fichier": "roche cave 05.webp",
+   "taille": [
+    367,
+    727
+   ],
+   "usage": "Rocher de la caverne",
+   "source": "Asset interieur cave (2)"
+  },
+  "roche cave 06": {
+   "fichier": "roche cave 06.webp",
+   "taille": [
+    1189,
+    370
+   ],
+   "usage": "Rocher de la caverne",
+   "source": "Asset interieur cave (2)"
+  },
+  "roche cave 07": {
+   "fichier": "roche cave 07.webp",
+   "taille": [
+    335,
+    405
+   ],
+   "usage": "Rocher de la caverne",
+   "source": "Asset interieur cave (2)"
+  },
+  "roche cave 08": {
+   "fichier": "roche cave 08.webp",
+   "taille": [
+    525,
+    667
+   ],
+   "usage": "Rocher de la caverne",
+   "source": "Asset interieur cave (2)"
+  },
+  "roche cave 09": {
+   "fichier": "roche cave 09.webp",
+   "taille": [
+    891,
+    355
+   ],
+   "usage": "Rocher de la caverne",
+   "source": "Asset interieur cave (2)"
+  },
+  "roche cave 10": {
+   "fichier": "roche cave 10.webp",
+   "taille": [
+    1311,
+    517
+   ],
+   "usage": "Rocher de la caverne",
+   "source": "Asset interieur cave (2)"
+  },
+  "roche cave 11": {
+   "fichier": "roche cave 11.webp",
+   "taille": [
+    402,
+    463
+   ],
+   "usage": "Rocher de la caverne",
+   "source": "Asset interieur cave (2)"
+  },
+  "roche cave 12": {
+   "fichier": "roche cave 12.webp",
+   "taille": [
+    714,
+    500
+   ],
+   "usage": "Rocher de la caverne",
+   "source": "Asset interieur cave (2)"
+  },
+  "cristal 01": {
+   "fichier": "cristal 01.webp",
+   "taille": [
+    465,
+    480
+   ],
+   "usage": "Cristal lumineux (bleu)",
+   "source": "Asset interieur cave crystaux",
+   "lumiere": "#4aa8ff"
+  },
+  "cristal 02": {
+   "fichier": "cristal 02.webp",
+   "taille": [
+    454,
+    406
+   ],
+   "usage": "Cristal lumineux (magenta)",
+   "source": "Asset interieur cave crystaux",
+   "lumiere": "#d24bd8"
+  },
+  "cristal 03": {
+   "fichier": "cristal 03.webp",
+   "taille": [
+    510,
+    372
+   ],
+   "usage": "Cristal lumineux (rose)",
+   "source": "Asset interieur cave crystaux",
+   "lumiere": "#ff6fb0"
+  },
+  "cristal 04": {
+   "fichier": "cristal 04.webp",
+   "taille": [
+    480,
+    422
+   ],
+   "usage": "Cristal lumineux (jaune)",
+   "source": "Asset interieur cave crystaux",
+   "lumiere": "#ffe46a"
+  },
+  "cristal 05": {
+   "fichier": "cristal 05.webp",
+   "taille": [
+    600,
+    520
+   ],
+   "usage": "Cristal lumineux (rouge)",
+   "source": "Asset interieur cave crystaux",
+   "lumiere": "#ff5a3c"
+  },
+  "cristal 06": {
+   "fichier": "cristal 06.webp",
+   "taille": [
+    323,
+    520
+   ],
+   "usage": "Cristal lumineux (violet)",
+   "source": "Asset interieur cave crystaux",
+   "lumiere": "#a46bff"
+  },
+  "cristal 07": {
+   "fichier": "cristal 07.webp",
+   "taille": [
+    453,
+    499
+   ],
+   "usage": "Cristal lumineux (blanc)",
+   "source": "Asset interieur cave crystaux",
+   "lumiere": "#e8f4ff"
+  },
+  "cristal 08": {
+   "fichier": "cristal 08.webp",
+   "taille": [
+    297,
+    520
+   ],
+   "usage": "Cristal lumineux (bleu glace)",
+   "source": "Asset interieur cave crystaux",
+   "lumiere": "#8fd0ff"
+  },
+  "cristal 09": {
+   "fichier": "cristal 09.webp",
+   "taille": [
+    391,
+    520
+   ],
+   "usage": "Cristal lumineux (bleu profond)",
+   "source": "Asset interieur cave crystaux",
+   "lumiere": "#3c7dff"
+  },
+  "cristal 10": {
+   "fichier": "cristal 10.webp",
+   "taille": [
+    434,
+    400
+   ],
+   "usage": "Cristal lumineux (indigo)",
+   "source": "Asset interieur cave crystaux",
+   "lumiere": "#6b6bff"
+  },
+  "cristal 11": {
+   "fichier": "cristal 11.webp",
+   "taille": [
+    717,
+    519
+   ],
+   "usage": "Cristal lumineux (vert anis)",
+   "source": "Asset interieur cave crystaux",
+   "lumiere": "#c8e83c"
+  },
+  "cristal 12": {
+   "fichier": "cristal 12.webp",
+   "taille": [
+    534,
+    493
+   ],
+   "usage": "Cristal lumineux (vert)",
+   "source": "Asset interieur cave crystaux",
+   "lumiere": "#58e86a"
+  },
+  "cristal 13": {
+   "fichier": "cristal 13.webp",
+   "taille": [
+    380,
+    520
+   ],
+   "usage": "Cristal lumineux (ambre)",
+   "source": "Asset interieur cave crystaux",
+   "lumiere": "#ffb43c"
+  },
+  "cristal 14": {
+   "fichier": "cristal 14.webp",
+   "taille": [
+    523,
+    520
+   ],
+   "usage": "Cristal lumineux (emeraude)",
+   "source": "Asset interieur cave crystaux",
+   "lumiere": "#2fe0a8"
+  },
+  "cristal 15": {
+   "fichier": "cristal 15.webp",
+   "taille": [
+    293,
+    520
+   ],
+   "usage": "Cristal lumineux (vert sombre)",
+   "source": "Asset interieur cave crystaux",
+   "lumiere": "#2fb860"
+  },
+  "charbon 01": {
+   "fichier": "charbon 01.webp",
+   "taille": [
+    659,
+    420
+   ],
+   "usage": "Mine abandonnée",
+   "source": "Asset interieur cave mine abandonné"
+  },
+  "charbon 02": {
+   "fichier": "charbon 02.webp",
+   "taille": [
+    578,
+    420
+   ],
+   "usage": "Mine abandonnée",
+   "source": "Asset interieur cave mine abandonné"
+  },
+  "planche 01": {
+   "fichier": "planche 01.webp",
+   "taille": [
+    1140,
+    149
+   ],
+   "usage": "Mine abandonnée",
+   "source": "Asset interieur cave mine abandonné"
+  },
+  "planche 02": {
+   "fichier": "planche 02.webp",
+   "taille": [
+    925,
+    200
+   ],
+   "usage": "Mine abandonnée",
+   "source": "Asset interieur cave mine abandonné"
+  },
+  "planche 03": {
+   "fichier": "planche 03.webp",
+   "taille": [
+    909,
+    200
+   ],
+   "usage": "Mine abandonnée",
+   "source": "Asset interieur cave mine abandonné"
+  },
+  "outils mine": {
+   "fichier": "outils mine.webp",
+   "taille": [
+    326,
+    520
+   ],
+   "usage": "Mine abandonnée",
+   "source": "Asset interieur cave mine abandonné"
+  },
+  "ferraille mine": {
+   "fichier": "ferraille mine.webp",
+   "taille": [
+    979,
+    420
+   ],
+   "usage": "Mine abandonnée",
+   "source": "Asset interieur cave mine abandonné"
+  },
+  "wagonnet": {
+   "fichier": "wagonnet.webp",
+   "taille": [
+    540,
+    460
+   ],
+   "usage": "Mine abandonnée",
+   "source": "Asset interieur cave mine abandonné"
+  },
+  "poutre 01": {
+   "fichier": "poutre 01.webp",
+   "taille": [
+    133,
+    1100
+   ],
+   "usage": "Mine abandonnée",
+   "source": "Asset interieur cave mine abandonné 2"
+  },
+  "poutre 02": {
+   "fichier": "poutre 02.webp",
+   "taille": [
+    214,
+    1100
+   ],
+   "usage": "Mine abandonnée",
+   "source": "Asset interieur cave mine abandonné 2"
+  },
+  "poutre 03": {
+   "fichier": "poutre 03.webp",
+   "taille": [
+    119,
+    1100
+   ],
+   "usage": "Mine abandonnée",
+   "source": "Asset interieur cave mine abandonné 2"
+  },
+  "panneau mine": {
+   "fichier": "panneau mine.webp",
+   "taille": [
+    432,
+    420
+   ],
+   "usage": "Mine abandonnée",
+   "source": "Asset interieur cave mine abandonné 2"
+  },
+  "lanterne": {
+   "fichier": "lanterne.webp",
+   "taille": [
+    138,
+    300
+   ],
+   "usage": "Mine abandonnée",
+   "source": "Asset interieur cave mine abandonné 2"
+  },
+  "pelle 01": {
+   "fichier": "pelle 01.webp",
+   "taille": [
+    117,
+    520
+   ],
+   "usage": "Mine abandonnée",
+   "source": "Asset interieur cave mine abandonné 2"
+  },
+  "pelle 02": {
+   "fichier": "pelle 02.webp",
+   "taille": [
+    84,
+    520
+   ],
+   "usage": "Mine abandonnée",
+   "source": "Asset interieur cave mine abandonné 2"
+  },
+  "casque": {
+   "fichier": "casque.webp",
+   "taille": [
+    305,
+    260
+   ],
+   "usage": "Mine abandonnée",
+   "source": "Asset interieur cave mine abandonné 2"
+  },
+  "lierre 01": {
+   "fichier": "lierre 01.webp",
+   "taille": [
+    1335,
+    760
+   ],
+   "usage": "Végétation qui pend (caverne humide)",
+   "source": "Asset interieur cave, vegetation mural"
+  },
+  "lierre 02": {
+   "fichier": "lierre 02.webp",
+   "taille": [
+    1052,
+    556
+   ],
+   "usage": "Végétation qui pend (caverne humide)",
+   "source": "Asset interieur cave, vegetation mural"
+  },
+  "lierre 03": {
+   "fichier": "lierre 03.webp",
+   "taille": [
+    1315,
+    760
+   ],
+   "usage": "Végétation qui pend (caverne humide)",
+   "source": "Asset interieur cave, vegetation mural"
+  },
+  "lierre 04": {
+   "fichier": "lierre 04.webp",
+   "taille": [
+    664,
+    670
+   ],
+   "usage": "Végétation qui pend (caverne humide)",
+   "source": "Asset interieur cave, vegetation mural"
+  },
+  "lierre 05": {
+   "fichier": "lierre 05.webp",
+   "taille": [
+    631,
+    660
+   ],
+   "usage": "Végétation qui pend (caverne humide)",
+   "source": "Asset interieur cave, vegetation mural"
+  },
+  "lierre 06": {
+   "fichier": "lierre 06.webp",
+   "taille": [
+    648,
+    342
+   ],
+   "usage": "Végétation qui pend (caverne humide)",
+   "source": "Asset interieur cave, vegetation mural"
+  },
+  "lierre 07": {
+   "fichier": "lierre 07.webp",
+   "taille": [
+    647,
+    276
+   ],
+   "usage": "Végétation qui pend (caverne humide)",
+   "source": "Asset interieur cave, vegetation mural"
+  },
+  "lierre 08": {
+   "fichier": "lierre 08.webp",
+   "taille": [
+    1035,
+    298
+   ],
+   "usage": "Végétation qui pend (caverne humide)",
+   "source": "Asset interieur cave, vegetation mural"
+  },
+  "sol caverne": {
+   "fichier": "sol caverne.webp",
+   "taille": [
+    2048,
+    380
+   ],
+   "usage": "Sol de la caverne",
+   "source": "Poly Haven (CC0) : rocks ground 06, gray rocks, rock path",
+   "type": "sol",
+   "ligne des pieds": 150
+  },
+  "sol mine": {
+   "fichier": "sol mine.webp",
+   "taille": [
+    2048,
+    380
+   ],
+   "usage": "Sol de la mine",
+   "source": "Poly Haven (CC0) : concrete rock path, rock path, rocks ground 05",
+   "type": "sol",
+   "ligne des pieds": 150
+  },
+  "sol humide": {
+   "fichier": "sol humide.webp",
+   "taille": [
+    2048,
+    380
+   ],
+   "usage": "Sol humide de la caverne (fontaine)",
+   "source": "Poly Haven (CC0) : river small rocks, ganges river pebbles, rocks ground 03",
+   "type": "sol",
+   "ligne des pieds": 150
+  },
+  "sol marais": {
+   "fichier": "sol marais.webp",
+   "taille": [
+    2048,
+    380
+   ],
+   "usage": "Sol boueux des marécages",
+   "source": "Poly Haven (CC0) : dirt aerial 02, coast sand 01, withered grass",
+   "type": "sol",
+   "ligne des pieds": 150
+  },
+  "sol foret profonde": {
+   "fichier": "sol foret profonde.webp",
+   "taille": [
+    2048,
+    380
+   ],
+   "usage": "Sol de la forêt du roi des cerfs",
+   "source": "Poly Haven (CC0) : leaf scattered gravel, forrest ground 03, rocks ground 03",
+   "type": "sol",
+   "ligne des pieds": 150
+  },
+  "sol ruines": {
+   "fichier": "sol ruines.webp",
+   "taille": [
+    2048,
+    380
+   ],
+   "usage": "Sol pierreux des ruines (zone 1)",
+   "source": "Poly Haven (CC0) : rocks ground 03, forrest ground 03, leaf scattered gravel",
+   "type": "sol",
+   "ligne des pieds": 150
+  },
+  "sol rive": {
+   "fichier": "sol rive.webp",
+   "taille": [
+    2048,
+    380
+   ],
+   "usage": "Rives et gué",
+   "source": "Poly Haven (CC0) : ganges river pebbles, river small rocks, withered grass",
+   "type": "sol",
+   "ligne des pieds": 150
+  },
+  "tex roche grise": {
+   "fichier": "tex roche grise.webp",
+   "taille": [
+    1024,
+    1024
+   ],
+   "usage": "Texture répétable",
+   "source": "Poly Haven (CC0) : gray rocks",
+   "type": "texture"
+  },
+  "tex roche sombre": {
+   "fichier": "tex roche sombre.webp",
+   "taille": [
+    1024,
+    1024
+   ],
+   "usage": "Texture répétable",
+   "source": "Poly Haven (CC0) : rock path",
+   "type": "texture"
+  },
+  "tex roche claire": {
+   "fichier": "tex roche claire.webp",
+   "taille": [
+    1024,
+    1024
+   ],
+   "usage": "Texture répétable",
+   "source": "Poly Haven (CC0) : rocks ground 06",
+   "type": "texture"
+  },
+  "tex mine": {
+   "fichier": "tex mine.webp",
+   "taille": [
+    1024,
+    1024
+   ],
+   "usage": "Texture répétable",
+   "source": "Poly Haven (CC0) : concrete rock path",
+   "type": "texture"
+  },
+  "tex boue": {
+   "fichier": "tex boue.webp",
+   "taille": [
+    1024,
+    1024
+   ],
+   "usage": "Texture répétable",
+   "source": "Poly Haven (CC0) : dirt aerial 02",
+   "type": "texture"
+  },
+  "tex herbe seche": {
+   "fichier": "tex herbe seche.webp",
+   "taille": [
+    1024,
+    1024
+   ],
+   "usage": "Texture répétable",
+   "source": "Poly Haven (CC0) : withered grass",
+   "type": "texture"
+  },
+  "tex feuilles": {
+   "fichier": "tex feuilles.webp",
+   "taille": [
+    1024,
+    1024
+   ],
+   "usage": "Texture répétable",
+   "source": "Poly Haven (CC0) : leaf scattered gravel",
+   "type": "texture"
+  },
+  "tex litiere": {
+   "fichier": "tex litiere.webp",
+   "taille": [
+    1024,
+    1024
+   ],
+   "usage": "Texture répétable",
+   "source": "Poly Haven (CC0) : forrest ground 03",
+   "type": "texture"
+  },
+  "tex sable": {
+   "fichier": "tex sable.webp",
+   "taille": [
+    1024,
+    1024
+   ],
+   "usage": "Texture répétable",
+   "source": "Poly Haven (CC0) : coast sand 01",
+   "type": "texture"
+  },
+  "tex galets": {
+   "fichier": "tex galets.webp",
+   "taille": [
+    1024,
+    1024
+   ],
+   "usage": "Texture répétable",
+   "source": "Poly Haven (CC0) : ganges river pebbles",
+   "type": "texture"
+  },
+  "tex gravier": {
+   "fichier": "tex gravier.webp",
+   "taille": [
+    1024,
+    1024
+   ],
+   "usage": "Texture répétable",
+   "source": "Poly Haven (CC0) : river small rocks",
+   "type": "texture"
+  },
+  "tex cailloux": {
+   "fichier": "tex cailloux.webp",
+   "taille": [
+    1024,
+    1024
+   ],
+   "usage": "Texture répétable",
+   "source": "Poly Haven (CC0) : rocks ground 03",
+   "type": "texture"
+  },
+  "tex calcaire": {
+   "fichier": "tex calcaire.webp",
+   "taille": [
+    1024,
+    1024
+   ],
+   "usage": "Texture répétable",
+   "source": "Poly Haven (CC0) : rocks ground 05",
+   "type": "texture"
+  },
+  "eau": {
+   "fichier": "eau.webp",
+   "taille": [
+    1024,
+    1024
+   ],
+   "usage": "Surface de l’eau (répétable)",
+   "source": "Texture « water textures 2k » fournie par Louenn",
+   "type": "texture"
+  },
+  "eau relief": {
+   "fichier": "eau relief.webp",
+   "taille": [
+    1024,
+    1024
+   ],
+   "usage": "Relief des vaguelettes (reflets)",
+   "source": "Texture « water textures 2k » fournie par Louenn",
+   "type": "texture"
+  }
+ }
+}

@@ -1,0 +1,265 @@
+/* =====================================================================
+   NIVEAU 3.3 · ZONE 1 · LA GRANDE FORÊT
+   Ruines à escalader, plateformes naturelles et chemins en hauteur, le
+   coffre de la torche, renards, blaireaux, loups, lapins, hérissons,
+   oiseaux ; le pont suspendu au-dessus du gouffre (la caméra recule) ;
+   les champignons géants et les lianes au-dessus du marais ; l'éboulement
+   qui ferme le chemin, et l'entrée de la caverne.
+   ===================================================================== */
+'use strict';
+window.ZONES_33 = window.ZONES_33 || {};
+window.ZONES_33.foret = function (N) {
+  const { cam, ctx, cl, SOL, part, son } = N, D = N.C.zones.foret, F = N.F1;
+  const RUINES = [[4400, 9400], [25800, 32100]];
+  const Z = window.ZONES_33.foretBase(N, 'foret', F, { brume: '#bfc9a3', matiere: (x) => (RUINES.some(([a, b]) => x > a && x < b) ? 'pierre' : 'terre'), cielEau: '#d6dcb0' });
+  const ob = (t) => D.objets.filter(o => o.t === t);
+
+  // ------------------------------------------------------------ le pont suspendu
+  const P0 = ob('pont')[0];
+  const pont = { x0: P0.x0, x1: P0.x1, creux: P0.creux, dip: 0, v: 0, hx: (P0.x0 + P0.x1) / 2, grince: 0 };
+  pont.y = (x) => {
+    const u = cl((x - pont.x0) / (pont.x1 - pont.x0), 0, 1), s = Math.sin(Math.PI * u);
+    return SOL - 6 + pont.creux * s + pont.dip * Math.exp(-(((x - pont.hx) / 380) ** 2)) * s + Math.sin(N.temps * 1.3 + u * 3) * 6 * s;
+  };
+  pont.plate = { x0: pont.x0 - 10, x1: pont.x1 + 10, yA: pont.y, tolerance: 48, matiere: 'bois', pont: true };
+  Z.plates.push(pont.plate);
+  // ------------------------------------------------------------ les champignons géants (le chapeau est une plateforme qui fait rebondir)
+  const CHAP = { 'champignon geant 01': { cx: 0.603, top: 0.03, capW: 0.316 }, 'champignon geant 02': { cx: 0.616, top: 0.02, capW: 0.4 }, 'champignon geant 03': { cx: 0.358, top: 0.015, capW: 0.58 }, 'champignon geant 04': { cx: 0.677, top: 0.02, capW: 0.294 } };
+  const champis = ob('champignon').map((c, i) => {
+    const im = N.IMG[c.nom], k = CHAP[c.nom], asp = im.width / im.height, Hmin = c.haut + 380;
+    let Wm = c.w / k.capW; if (Wm / asp < Hmin) Wm = Hmin * asp; const Hm = Wm / asp, w = k.capW * Wm;
+    const p = { x0: c.x - w / 2, x1: c.x + w / 2, y: SOL - c.haut, champignon: true, matiere: 'bois', cx: c.x, reprise: !!c.reprise, spores: i % 2 ? '#f0d8c0' : '#e8e0b0', ecrase: 0 };
+    Z.plates.push(p);
+    return Object.assign({ p, Wm, Hm, k, im, ph: Math.random() * 6 }, c);
+  });
+  // ------------------------------------------------------------ les lianes (pendule) et la grosse branche qui les porte
+  for (const l of ob('liane')) Z.lianes.push({ x: l.x, y0: SOL - l.haut, L: l.longueur, ang: 0, om: 0, r: l.longueur, prise: false, ph: Math.random() * 6 });
+  const BR = { x0: 40250, x1: 48450, y: SOL - 1130 };
+  // ------------------------------------------------------------ le coffre de la torche, l'éboulement, la caverne
+  for (const c of ob('coffre')) Z.ajouterCoffre(c);
+  const EB = ob('eboulement')[0], SC = ob('scene')[0], CAV = 55700;
+  const ebou = { etat: 'avant', t: 0, roches: [], torche: null };
+  const pile = { x0: EB.x0, x1: EB.x1, y: SOL - 560, solide: true, inactif: true, cache: true, bas: SOL };
+  Z.plates.push(pile);
+  // ------------------------------------------------------------ où le décor automatique ne pose rien
+  const LIBRES = [];
+  for (const t of Z.trous) LIBRES.push([t.x0 - 300, t.x1 + 300]);
+  for (const p of Z.plates) if (p.bloc || (p.style && !p.champignon)) LIBRES.push([p.x0 - 160, p.x1 + 160]);
+  for (const c of Z.coffres) LIBRES.push([c.x - 300, c.x + 300]);
+  LIBRES.push([55000, 57500]);
+  F.libre = (cx, d) => !LIBRES.some(([a, b]) => cx + d * 0.4 > a && cx - d * 0.4 < b) && !(Math.floor(cx / 211) % 3 === 0 && RUINES.some(([a, b]) => cx > a && cx < b));
+  F.reliefs = D.reliefs || [];
+
+  // ------------------------------------------------------------ entrée dans la zone
+  Z.entrer = () => { N.musique('journey', 0.3); N.ambiance('foret', 0.5); };
+  Z.essai = () => {};
+
+  // ------------------------------------------------------------ mise à jour
+  Z.maj = (dt, gel) => {
+    if (gel) return;
+    Z.majBase(dt);
+    const h = N.h;
+    // pont : il s'enfonce sous ses pas et grince
+    const surPont = h.sur === pont.plate;
+    const cible = surPont ? 46 : 0; pont.v += ((cible - pont.dip) * 60 - pont.v * 9) * dt; pont.dip += pont.v * dt;
+    if (surPont) { pont.hx += (h.x - pont.hx) * Math.min(1, dt * 10); pont.grince -= dt; if (pont.grince <= 0 && Math.abs(h.vx) > 50) { pont.grince = 1.2 + Math.random() * 2; son.jouer('grince', 0.25); } }
+    // le grondement de la rivière au fond du gouffre
+    const dg = Math.min(Math.abs(h.x - pont.x0), Math.abs(h.x - pont.x1)), dans = h.x > pont.x0 && h.x < pont.x1;
+    N.boucle('riviere', dans ? 0.3 : Math.max(0, 0.3 - dg / 4000));
+    // lianes libres : elles se balancent doucement (et finissent leur élan quand elle les lâche)
+    for (const l of Z.lianes) if (!l.prise) { l.om += (-(2400 / l.L) * Math.sin(l.ang) + Math.sin(N.temps * 0.8 + l.ph) * 0.05) * dt; l.om *= Math.max(0, 1 - dt * 0.45); l.ang = cl(l.ang + l.om * dt, -1.2, 1.2); }
+    // le coffre : un rappel si elle passe sans l'ouvrir
+    for (const c of Z.coffres) if (!c.ouvert && !c.rappel && h.x > c.x + 1100 && h.auSol && h.etat === 'libre') { c.rappel = true; N.pense.dire(N.PE.coffre, { expression: 'doute' }); }
+    // l'éboulement
+    majEboulement(dt);
+  };
+  function majEboulement(dt) {
+    const h = N.h;
+    if (ebou.etat === 'avant' && h.x > SC.x && h.etat === 'libre' && h.auSol) {
+      ebou.etat = 'chute'; ebou.t = 0; N.cine(); N.clip('repos', {}, 0.1); h.m.expression('surprise');
+      N.bruit('eboulement', 0.9); son.jouer('pierre'); N.musique(null, 0, 2);
+      // les rochers tombent du haut de la falaise et forment un tas
+      const noms = ['roche mousse 01', 'roche mousse 02', 'roche mousse 03', 'roche mousse 04', 'roche plantes', 'rocher 02', 'rocher 05', 'rocher 06', 'rocher 09', 'rocher 11'];
+      const places = []; for (let i = 0; i < 16; i++) { const u = (i % 8 + 0.5) / 8, rang = Math.floor(i / 8); places.push({ x: EB.x0 + u * (EB.x1 - EB.x0) + (Math.random() - 0.5) * 60, y: SOL + 10 - rang * 210 - Math.sin(u * Math.PI) * (rang ? 140 : 40), hh: 230 + Math.random() * 120 - rang * 40 }); }
+      places.sort((a, b) => b.y - a.y);
+      ebou.roches = places.map((p, i) => ({ nom: noms[i % noms.length], x: p.x, y: SOL - 1500 - Math.random() * 300, cy: p.y, hh: p.hh, vy: 0, t: -i * 0.12, pose: false, rot: (Math.random() - 0.5) * 0.4, miroir: Math.random() < 0.5 }));
+    }
+    if (ebou.etat === 'chute') {
+      ebou.t += dt; cam.secouer(0.05);
+      for (const r of ebou.roches) {
+        r.t += dt; if (r.t < 0 || r.pose) continue;
+        r.vy += 4200 * dt; r.y += r.vy * dt;
+        if (r.y >= r.cy) { r.y = r.cy; r.pose = true; cam.secouer(0.22); N.bruit('roches', 0.6); part.emettre('poussiere', r.x, r.y - 30, 14, { vitesse: 300, vie: 1.2, taille: 16, couleur: '#8a836f', gravite: -30 }); }
+      }
+      if (ebou.t > 3.2) {
+        ebou.etat = 'fini'; pile.inactif = false;
+        N.pense.dire(N.PE.eboulement, { expression: 'surprise', apres: () => {
+          N.tourner(-1); h.m.expression('doute');
+          N.pense.dire(N.PE.grotte, { expression: 'doute', apres: () => { N.libre(); N.musique('recherche', 0.22); } });
+        } });
+      }
+    }
+  }
+
+  // ------------------------------------------------------------ actions (E)
+  const procheCaverne = () => ebou.etat === 'fini' && Math.abs(N.h.x - CAV) < 300;
+  const procheTorche = () => ebou.torche && !ebou.torche.prise && Math.abs(N.h.x - ebou.torche.x) < 160;
+  Z.invite = () => {
+    const c = Z.coffreProche(); if (c) return { x: c.x, y: SOL - 300, cle: 'coffre' };
+    if (procheTorche()) return { x: ebou.torche.x, y: SOL - 220, cle: 'torche' };
+    if (procheCaverne()) return { x: CAV, y: SOL - 640, cle: 'caverne' };
+    return null;
+  };
+  Z.agir = () => {
+    const c = Z.coffreProche();
+    if (c) { Z.ouvrirCoffre(c, () => { if (c.contenu === 'torche') donnerTorche(c.x, SOL - 160); }); return; }
+    if (procheTorche()) { ebou.torche.prise = true; N.cine(); N.clip('ramasse', {}, 0.1); N.plusTard(0.6, () => donnerTorche(ebou.torche.x, SOL - 60)); return; }
+    if (procheCaverne()) {
+      if (!N.etat.torche) {   // il fait trop noir : une vieille torche, coincée entre les rochers
+        N.cine(); N.pense.dire(N.PE.pasDeTorche, { expression: 'inquietude', apres: () => { ebou.torche = { x: EB.x0 - 90, prise: false }; N.libre(); } });
+        return;
+      }
+      entrerCaverne();
+    }
+  };
+  function donnerTorche(x, y) {
+    const h = N.h; Z.volant = { x, y, t: 0 };
+    N.plusTard(0.9, () => {
+      Z.volant = null; N.etat.torche = true; son.jouer('tresor'); N.bruit('torche allume', 0.5);
+      try { const o = JSON.parse(localStorage.getItem('cadeau-noel-objets') || '{}'); o.torche = true; localStorage.setItem('cadeau-noel-objets', JSON.stringify(o)); } catch (e) { /* rien */ }
+      N.bandeau.montrer(N.MS.torche[0], N.MS.torche[1]);
+      N.pense.dire(N.PE.torche, { expression: 'joie', une: 'torche', apres: () => { N.libre(); h.m.expression('neutre'); } });
+    });
+  }
+  function entrerCaverne() {
+    const h = N.h; N.cine();
+    N.marcherVers(CAV, () => {
+      h.m.tourner('dos'); h.dos = true; N.clip('marche', {}, 0.2); Z.entree = { t: 0 }; N.bruit('torche allume', 0.6);
+    });
+  }
+  // elle s'enfonce dans le noir de la caverne (de dos, elle rapetisse), puis le noir
+  const majEntree = (dt) => {
+    if (!Z.entree) return; const h = N.h; Z.entree.t += dt; h.prof = Math.min(0.85, Z.entree.t / 1.6); h.m.parametres({ vitesse: 120 / h.ech }); h.m.maj(0);
+    if (Z.entree.t > 1.1 && !Z.entree.parti) { Z.entree.parti = true; h.dos = false; N.allerZone('caverne', N.C.zones.caverne.depart, { vitesse: 1.2 }); }
+  };
+  const majBase = Z.maj; Z.maj = (dt, gel) => { majBase(dt, gel); if (!gel) majEntree(dt); };
+
+  // ------------------------------------------------------------ caméra
+  Z.camera = () => {
+    const v = Z.zoomVise();
+    if (ebou.etat === 'chute') return { z: 0.8, bas: N.H + 120, cx: (N.h.x + EB.x1) / 2 };
+    return { z: v.z, bas: v.bas };
+  };
+
+  // ------------------------------------------------------------ dessin
+  // plaques de sol pierreux (ruines), fondues dans le sol de la forêt
+  const PL = Z.toile(1, 1);
+  function plaquesRuines() {
+    const S = N.IMG['sol ruines'], L = S.width, x0v = cam.x, x1v = cam.x + N.W / cam.z;
+    for (const [a, b] of RUINES) {
+      const v0 = Math.max(a, x0v - 10), v1 = Math.min(b, x1v + 10); if (v1 <= v0) continue;
+      const w = Math.ceil(v1 - v0); if (PL.width < w) PL.width = w; if (PL.height !== S.height) PL.height = S.height;
+      const g = PL.getContext('2d'); g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = 'source-over'; g.clearRect(0, 0, PL.width, PL.height);
+      for (let x = -(((v0 % L) + L) % L); x < w; x += L) g.drawImage(S, x, 0);
+      g.globalCompositeOperation = 'destination-in'; const gr = g.createLinearGradient(a - v0, 0, b - v0, 0), f = 360 / (b - a);
+      gr.addColorStop(0, 'rgba(0,0,0,0)'); gr.addColorStop(f, 'rgba(0,0,0,1)'); gr.addColorStop(1 - f, 'rgba(0,0,0,1)'); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.fillRect(0, 0, w, PL.height);
+      // le haut de la bande garde la lèvre d'herbe de la forêt
+      const gh = g.createLinearGradient(0, 0, 0, 150); gh.addColorStop(0, 'rgba(0,0,0,0)'); gh.addColorStop(1, 'rgba(0,0,0,1)'); g.globalCompositeOperation = 'destination-in'; g.fillStyle = gh; g.fillRect(0, 0, w, 150);
+      ctx.drawImage(PL, 0, 0, w, PL.height, cam.sx(v0), cam.sy(SOL - 150), w, PL.height);
+    }
+  }
+  function dessinerPont() {
+    if (!N.vis(pont.x0 - 400, pont.x1 + 400)) return;
+    const im = N.IMG['pont suspendu'], span = pont.x1 - pont.x0 + 160, a0 = pont.x0 - 80, k = span / im.width, hh = im.height * k, deck = 200 * k, n = 150;
+    // poteaux et cordes d'amarrage aux deux bords
+    for (const [x, c] of [[pont.x0 - 40, 1], [pont.x1 + 40, -1]]) {
+      N.poser('poutre 02', x, SOL + 60, 360, { sombre: 0.2 }); N.poser('poutre 03', x + c * 70, SOL + 50, 300, { sombre: 0.3 });
+      ctx.strokeStyle = 'rgba(70,52,30,0.95)'; ctx.lineWidth = 6; ctx.beginPath(); ctx.moveTo(cam.sx(x), cam.sy(SOL - 290)); ctx.quadraticCurveTo(cam.sx(x + c * 260), cam.sy(pont.y(x + c * 300) - 160), cam.sx(x + c * 520), cam.sy(pont.y(x + c * 520) - 105)); ctx.stroke();
+    }
+    for (let i = 0; i < n; i++) {
+      const xa = a0 + i * span / n, xb = xa + span / n + 1, ya = pont.y(xa), yb = pont.y(xb), sa = cam.sx(xa), sb = cam.sx(xb);
+      if (sb < -50 || sa > N.W / cam.z + 50) continue;
+      const pente = (yb - ya) / (xb - xa);
+      ctx.save(); ctx.transform(1, pente, 0, 1, 0, -pente * sa);
+      ctx.drawImage(im, i * im.width / n, 0, im.width / n + 1, im.height, sa, cam.sy(ya) - deck, sb - sa + 0.6, hh);
+      ctx.restore();
+    }
+  }
+  function dessinerChampignons() {
+    for (const c of champis) {
+      if (!N.vis(c.x - c.Wm, c.x + c.Wm)) continue;
+      const e = c.p.ecrase, sy = 1 - 0.05 * e * Math.sin(Math.min(1, (1 - e) * 3) * Math.PI + 0.5), x = cam.sx(c.x - c.k.cx * c.Wm), top = cam.sy(SOL - c.haut) - c.k.top * c.Hm, bas = top + c.Hm;
+      ctx.save(); ctx.translate(0, bas); ctx.scale(1, sy); ctx.translate(0, -bas);
+      ctx.drawImage(c.im, x, top, c.Wm, c.Hm);
+      ctx.restore();
+      // petites lueurs de spores autour du chapeau
+      ctx.save(); ctx.globalCompositeOperation = 'lighter';
+      for (let i = 0; i < 4; i++) { const a = N.temps * 0.5 + c.ph + i * 1.6, px = cam.sx(c.x + Math.cos(a) * c.Wm * 0.18), py = cam.sy(SOL - c.haut - 60 - 50 * Math.sin(a * 1.3)); ctx.globalAlpha = 0.25 + 0.25 * Math.sin(a * 3); ctx.fillStyle = '#fff3c8'; ctx.beginPath(); ctx.arc(px, py, 3, 0, 7); ctx.fill(); }
+      ctx.restore();
+    }
+  }
+  function dessinerBranche() {
+    if (!N.vis(BR.x0, BR.x1)) return;
+    // la grosse branche moussue, de l'arbre de gauche à celui de droite (les lianes y sont accrochées)
+    N.poser('arbre mort 02', BR.x0 - 120, SOL + 40, 1700, { sombre: 0.35 }); N.poser('arbre mort 03', BR.x1 + 140, SOL + 40, 1750, { sombre: 0.35, miroir: true });
+    const im = F.IMG['tronc couche 07'] || F.IMG['tronc couche 05'], seg = 900;
+    for (let x = BR.x0; x < BR.x1; x += seg - 40) {
+      if (!N.vis(x - seg, x + seg)) continue; const ya = cam.sy(BR.y + Math.sin(x * 0.001) * 30);
+      ctx.drawImage(im, cam.sx(x), ya - 60, seg, 140);
+    }
+    for (let x = BR.x0 + 300; x < BR.x1; x += 760) N.poser('liane 02', x + 120 * Math.sin(x), BR.y + 420, 460, { sombre: 0.3, ay: 1 });
+  }
+  function dessinerLianes() {
+    const im = N.IMG['liane tarzan 03'];
+    for (const l of Z.lianes) {
+      if (!N.vis(l.x - 900, l.x + 900)) continue;
+      const len = l.L + 70, w = im.width * len / im.height * 0.62;
+      ctx.save(); ctx.translate(cam.sx(l.x), cam.sy(l.y0)); ctx.rotate(-l.ang); ctx.drawImage(im, -w / 2, -30, w, len); ctx.restore();
+      N.poser('buisson 04', l.x, l.y0 + 50, 150, { sombre: 0.25 });
+    }
+  }
+  function dessinerEboulement() {
+    for (const r of ebou.roches) if (r.t >= 0) N.poser(r.nom, r.x, r.y, r.hh, { rot: r.rot, miroir: r.miroir, sombre: 0.1 });
+    if (ebou.etat === 'chute') { for (let i = 0; i < 3; i++) Z.brumeTache(cam.sx(EB.x0 + (i + 0.5) * (EB.x1 - EB.x0) / 3), cam.sy(SOL - 300), 900, 600, 0.25 * Math.min(1, ebou.t)); }
+    if (ebou.torche && !ebou.torche.prise) {   // la vieille torche coincée entre les rochers, qui accroche la lumière
+      N.poser('torche', ebou.torche.x, SOL + 4, 150, { rot: -0.9 });
+      const p = 0.5 + 0.5 * Math.sin(N.temps * 3); ctx.save(); ctx.globalCompositeOperation = 'lighter'; const X = cam.sx(ebou.torche.x - 40), Y = cam.sy(SOL - 90), g = ctx.createRadialGradient(X, Y, 0, X, Y, 90); g.addColorStop(0, `rgba(255,220,150,${0.3 + 0.3 * p})`); g.addColorStop(1, 'rgba(255,220,150,0)'); ctx.fillStyle = g; ctx.fillRect(X - 90, Y - 90, 180, 180); ctx.restore();
+    }
+  }
+  function dessinerVolant() {
+    const v = Z.volant; if (!v) return; v.t += 1 / 60;
+    const h = N.h, u = N.doux(v.t / 0.9), x = v.x + ((h.x + 40) - v.x) * u, y = v.y + ((h.y - 240) - v.y) * u - Math.sin(u * Math.PI) * 160;
+    ctx.save(); ctx.globalCompositeOperation = 'lighter'; const X = cam.sx(x), Y = cam.sy(y), g = ctx.createRadialGradient(X, Y, 0, X, Y, 140); g.addColorStop(0, 'rgba(255,214,120,0.6)'); g.addColorStop(1, 'rgba(255,170,60,0)'); ctx.fillStyle = g; ctx.fillRect(X - 140, Y - 140, 280, 280); ctx.restore();
+    N.poser('torche', x, y + 80, 170, { rot: v.t * 6 });
+  }
+  /** reflet dans l'eau du marais : les champignons et la branche */
+  function refletMarais(g, kr) {
+    for (const c of champis) { if (!N.vis(c.x - c.Wm, c.x + c.Wm)) continue; const top = (SOL - c.haut - cam.y) - c.k.top * c.Hm; g.drawImage(c.im, c.x - c.k.cx * c.Wm - cam.x, top, c.Wm, c.Hm); }
+    void kr;
+  }
+  Z.dessiner = function () {
+    const z = cam.z; F.vue = N.W / z;
+    F.fondT = z < 0.99 ? (() => { const k = 1 - (1 - z) * 0.45, ys = z * (SOL - cam.y); return [k, ys - 880 * k]; })() : null;
+    F.fond();
+    N.foretT(); Z.dessinerFond();
+    N.monde(); Z.dessinerSousSol(); Z.dessinerTrous();
+    dessinerChampignons(); Z.dessinerEauTrous(refletMarais);
+    N.foretT(); F.sol(); N.monde(); plaquesRuines();
+    N.foretT(); F.decorArriere(); N.monde();
+    for (const b of Z.betes) if (b.dessinerFond) b.dessinerFond();
+    Z.dessinerArriere(); dessinerBranche(); Z.dessinerLanternes();
+    N.foretT(); F.levre(); F.taches(); N.monde();
+    Z.dessinerSolHumide();
+    for (const p of Z.plates) { if (p.bloc) Z.dessinerBloc(p); else if (p.style) Z.dessinerPlate(p); }
+    Z.dessinerCoffres(); dessinerPont(); dessinerEboulement(); dessinerLianes();
+    for (const b of Z.betes) b.dessiner();
+    N.acteurs();
+    dessinerVolant();
+    Z.dessinerDevant();
+    N.foretT(); if (cam.z > 0.95) F.decorAvant(); F.rayonsDevant(); F.poussieres();
+    N.ecran(); F.avantPlan(); F.voile();
+  };
+  Z.etatTest = () => ({ eboulement: ebou.etat, pontDip: Math.round(pont.dip), lianes: Z.lianes.map(l => +l.ang.toFixed(2)), reprise: N.etat.reprise.x });
+  Z.pont = pont; Z.champis = champis; Z.ebou = ebou;
+  return Z;
+};

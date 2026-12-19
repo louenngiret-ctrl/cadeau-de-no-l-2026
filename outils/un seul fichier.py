@@ -10,11 +10,22 @@ for k in kits:
     d = os.path.join('assets', k)
     for f in sorted(os.listdir(d)):
         t = {'.webp': 'image/webp', '.png': 'image/png'}.get(os.path.splitext(f)[1])
-        if t and (k == 'Interface parchemin' or k.startswith('Forêt') or utile(os.path.splitext(f)[0])): P['assets/' + k + '/' + f] = 'data:%s;base64,%s' % (t, base64.b64encode(open(os.path.join(d, f), 'rb').read()).decode())
+        if t and (k == 'Interface parchemin' or k.startswith('Forêt') or k == 'La traversée de la forêt' or utile(os.path.splitext(f)[0])): P['assets/' + k + '/' + f] = 'data:%s;base64,%s' % (t, base64.b64encode(open(os.path.join(d, f), 'rb').read()).decode())
+# images de marionnettes chargées à part (oiseaux, papillons, poses du hérisson) : intégrées si le niveau les cite
+for dm in ('marionnettes/oiseaux', 'marionnettes/herisson/poses'):
+    if ('marionnettes/' + dm.split('/')[1]) in cite and os.path.isdir(dm):
+        for f in sorted(os.listdir(dm)):
+            if f.endswith('.webp'): P[dm + '/' + f] = 'data:image/webp;base64,' + base64.b64encode(open(os.path.join(dm, f), 'rb').read()).decode()
 cles = dict(re.findall(r"fichier: '([^']+)'", open(os.path.join(niveau, 'contenu.js'), encoding='utf8').read()) and [(m.group(1), m.group(2)) for m in re.finditer(r"C\.(\w+)\.fichier, \{[^}]*cle: '([^']+)'", open(os.path.join(niveau, 'niveau.js'), encoding='utf8').read())])
 for nom, cle in cles.items():   # musique et voix off
     f = re.search(nom + r": \{ fichier: '([^']+)'", open(os.path.join(niveau, 'contenu.js'), encoding='utf8').read()).group(1); f = os.path.join(niveau, f)
     if os.path.exists(f): P[cle] = 'data:audio/mpeg;base64,' + base64.b64encode(open(f, 'rb').read()).decode()
+# sons du dossier « sons » du niveau : intégrés sous leur chemin (S.piste les retrouve par ce chemin)
+dsons = os.path.join(niveau, 'sons')
+if os.path.isdir(dsons):
+    for f in sorted(os.listdir(dsons)):
+        if f.endswith('.mp3') and ('sons/' + f) not in P and not any(v for k, v in P.items() if k.endswith('/' + f)):
+            if not any(cle for nom, cle in cles.items()) or True: P['sons/' + f] = 'data:audio/mpeg;base64,' + base64.b64encode(open(os.path.join(dsons, f), 'rb').read()).decode()
 def colle(m):
     c = os.path.normpath(os.path.join(niveau, m.group(1).split('?')[0]))
     return '<script>/* ' + c + ' */\n' + open(c, encoding='utf8').read().replace('</script', '<\\/script') + '\n</script>'

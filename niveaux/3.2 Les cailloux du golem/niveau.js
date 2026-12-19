@@ -14,8 +14,14 @@
   const doux = (u) => { u = cl(u, 0, 1); return u * u * (3 - 2 * u); };
   const RACINE = '../../';
   const ctx = J2D.ecran(document.getElementById('jeu'));
-  const E = J2D.entrees, cam = J2D.camera(), part = J2D.particules(), son = J2D.sons('foret');
-  E.auPremierGeste(() => son.init());
+  const E = J2D.entrees, cam = J2D.camera(), part = J2D.particules(), son = J2D.sons('foret'), boite = J2D.boiteMagique('soleil');
+  const SO = C.sons || {}; let pistes = {};
+  function demarrerSons() {   // v0.4 : ambiance de forêt et musique d'exploration (enregistrées), dès le premier geste
+    son.init(); if (!pistes.ambiance) return;
+    if (!pistes.ambiance.joue || pistes.ambiance.refus) pistes.ambiance.jouer(SO.ambiance.volume, 2.5);
+    if (!pistes.exploration.joue || pistes.exploration.refus) pistes.exploration.jouer(SO.exploration.volume, 4);
+  }
+  E.auPremierGeste(demarrerSons);
   const F = Foret.creer({ contenu: C, ctx, cam, racine: RACINE });
   const SOL = C.sol.ligne;
   const msg = UI.messages();
@@ -27,6 +33,7 @@
     { touches: ['Q', 'D'], action: 'Marcher' }, { touches: ['Maj'], action: 'Courir' }, { touches: ['Espace'], action: 'Sauter' },
     { touches: ['A', 'Clic'], action: 'Frapper' }, { touches: ['E'], action: 'Parler, fouiller, ramasser' }, { touches: ['Échap'], action: 'Pause et réglages' },
   ];
+  const TOUCHE_BOITE = { touches: ['F'], action: 'Ouvrir la boîte du Soleil' };
 
   // ------------------------------------------------------------ état
   let MOD = {}, h = null, golem = null, loup = null, sangliers = [], cailloux = [], buissons = [], volants = [];
@@ -34,7 +41,7 @@
   let fondu = { a: 1, cible: 0, vitesse: 1.2, apres: null, blanc: false };
   const etat = {
     quete: 'avant', sac: [], donnes: 0, baton: false, principal: false, secondaire: false, artefacts: 0,
-    sangliers: 'caches', sangliersFrappes: false, notes: {}, loupVu: false, golemParti: false, quinze: false, cpt: 0, cptT: 0, ramasses: 0,
+    sangliers: 'caches', sangliersFrappes: false, notes: {}, loupVu: false, golemParti: false, quinze: false, cpt: 0, cptT: 0, ramasses: 0, boite: false,
   };
   const minuteries = [];
   function plusTard(s, f) { minuteries.push({ t: s, f }); }
@@ -153,8 +160,16 @@
     }
     if (h.etat === 'ko') { g = 0; if (h.t > 1.4 && !fondu.apres) reprendre(); }
     if (h.etat === 'touche' && h.t > 0.32) { h.etat = 'libre'; h.m.expression('neutre'); }
+    // --- la boîte du Soleil (v0.4) : F ouvre la boîte, l'onde de soleil fait fuir les bêtes sans leur faire de mal
+    h.ondeT = !bloque && etat.boite && E.appuye('boite') ? 0.5 : (h.ondeT || 0) - dt; if (h.ondeCd > 0) h.ondeCd -= dt;
+    if (!bloque && h.etat === 'libre' && h.ondeT > 0 && !(h.ondeCd > 0) && h.auSol) { h.ondeT = 0; h.inv = Math.max(h.inv, 0.6); m.tourner('profil', h.regard); h.repos = 0; h.etat = 'onde'; h.t = 0; h.lancee = false; clip('onde', {}, 0.05); son.jouer('enclenche'); }
+    if (h.etat === 'onde') {
+      g = 0; h.vx *= 0.8;
+      if (h.t > 0.28 && !h.lancee) { h.lancee = true; h.ondeCd = R.onde.recharge; boite.lancer(h.x + h.regard * 120, h.y - 190, { rayon: R.onde.rayon }); son.jouer('onde'); cam.secouer(0.3); B.gel = 0.04; h.m.expression('fierte'); }
+      if (h.t > 0.95) { h.etat = 'libre'; h.m.expression('neutre'); clip('repos', {}, 0.15); }
+    }
     // --- attaque : poing, ou bâton quand elle l'a
-    if (!bloque && h.etat !== 'ko' && h.etat !== 'touche' && E.appuye('frapper')) {
+    if (!bloque && h.etat !== 'ko' && h.etat !== 'touche' && h.etat !== 'onde' && E.appuye('frapper')) {
       const P = etat.baton ? R.baton : R.poing;
       if (h.etat !== 'frappe' || h.t > P.recharge) {
         h.cote = (temps - h.dernierCoup < 0.55 && h.cote === 'D' && !etat.baton) ? 'G' : 'D'; h.dernierCoup = temps;
@@ -408,12 +423,14 @@
     },
     donne(fini) {
       golem.etat = 'donne'; golem.m.jouer('g donne', {}, 0.2); clip('tend', {}, 0.2);
-      plusTard(0.6, () => { volants.push({ artefact: 'principal', x: golem.x - 250, y: golem.y - 420, t: 0, x1: h.x + 50, y1: h.y - 230 }); son.jouer('artefact'); });
-      plusTard(1.7, () => {
-        etat.principal = true; etat.artefacts++; msg.dire(MS.artefact, 3); son.jouer('tresor'); h.m.expression('joie'); clip('joie', {}, 0.1);
+      plusTard(0.6, () => { volants.push({ artefact: 'boite', x: golem.x - 250, y: golem.y - 420, t: 0, x1: h.x + 50, y1: h.y - 230 }); son.jouer('artefact'); });
+      plusTard(1.7, () => {   // v0.4 : l'artefact principal n°1 est la boîte du Soleil ; elle rejoint son équipement (touche F)
+        etat.principal = true; etat.boite = true; etat.artefacts++; msg.dire(MS.artefact, 3); son.jouer('tresor'); h.m.expression('joie'); clip('joie', {}, 0.1);
         J2D.message({ cadeau: 'artefact', nom: C.artefacts.principal.nom });
+        try { const o = JSON.parse(localStorage.getItem('cadeau-noel-objets') || '{}'); o.boiteSoleil = true; localStorage.setItem('cadeau-noel-objets', JSON.stringify(o)); } catch (e) { /* rien */ }
+        if (!TOUCHES.includes(TOUCHE_BOITE)) TOUCHES.splice(4, 0, TOUCHE_BOITE);
         golem.etat = 'debout'; golem.m.jouer('g debout', {}, 0.3);
-        plusTard(0.9, () => { clip('repos', {}, 0.2); fini(); });
+        plusTard(0.9, () => { clip('repos', {}, 0.2); bandeau.montrer(MS.boite[0], MS.boite[1], { touches: ['F'] }); plusTard(4.4, fini); });
       });
     },
     pointe(fini) { golem.m.tourner('profil', 1); golem.etat = 'pointe'; golem.m.jouer('g pointe', {}, 0.15); plusTard(0.7, fini); },
@@ -557,7 +574,9 @@
   // ------------------------------------------------------------ mise à jour
   function maj(dt) {
     temps += dt; F.temps = temps;
-    if (E.appuye('pause') && !fin && !(intro && !intro.fini)) { menu.ouvrir(); B.enPause = true; return; }
+    if (E.appuye('pause') && !fin && !(intro && !intro.fini)) { menu.ouvrir(); B.enPause = true; son.pausePistes(true); return; }
+    if (!B.enPause && son.ac) son.pausePistes(false);
+    if (son.ac && pistes.ambiance && (!pistes.ambiance.joue || pistes.ambiance.refus) && !fin) demarrerSons();
     gel = pense.active || !!(intro && !intro.fini);
     if (intro && !intro.fini) intro.maj(dt, E); else pense.maj(dt, E);
     if (intro && intro.fini && !intro.suite) { intro.suite = true; plusTard(0.5, () => pense.dire(PE.monstre, { expression: 'peur', apres: () => dialoguer('rencontre', {}, libre) })); }
@@ -570,6 +589,18 @@
     if (E.appuye('son')) son.basculer();
     if (fin) { fin.t += dt; if (E.appuye('rejouer')) location.reload(); }
     majHeroine(dt); majGolem(dt); majSangliers(dt); majLoup(dt);
+    boite.maj(dt, (o, r0, r1) => {   // l'onde de soleil : les bêtes qu'elle touche s'enfuient (on ne fait de mal à personne)
+      if (loup && !['parti', 'fuit'].includes(loup.etat) && !o.touches.has('loup') && Math.hypot(loup.x - o.x, loup.y - 80 - o.y) < r1 + 40) { o.touches.add('loup'); loup.vie = 0; loup.etat = 'fuit'; loup.t = 0; loup.flash = 0.15; son.jouer('jappe'); }
+      for (const sg of sangliers) if (!['parti', 'retour'].includes(sg.etat) && !o.touches.has(sg) && Math.hypot(sg.x - o.x, sg.y - 60 - o.y) < r1 + 40) { o.touches.add(sg); sg.flash = 0.15; for (const q of sangliers) if (q.etat !== 'parti') { q.etat = 'retour'; q.t = 0; } }
+    });
+    // sons enregistrés : la musique du golem pendant ses dialogues, l'exploration s'efface un peu
+    if (pistes.golem) {
+      const parleGolem = !!dialogue || (golem.etat !== 'parti' && h.etat === 'cine' && etat.quete === 'avant');
+      if (parleGolem && !pistes.golem.joue && son.ac) pistes.golem.jouer(SO.golem.volume, 2.5); else if (parleGolem && pistes.golem.stop) pistes.golem.volume(SO.golem.volume, 2.5);
+      if (!parleGolem && pistes.golem.joue && !pistes.golem.stop) pistes.golem.arreter(3);
+      if (pistes.exploration.joue) pistes.exploration.volume(parleGolem ? SO.exploration.volume * 0.25 : SO.exploration.volume, 2.5);
+    }
+    son.majPistes(dt);
     if (!gel) majVolants(dt);
     for (const b of buissons) if (b.secoue > 0) b.secoue -= dt;
     part.maj(dt); msg.maj(dt); bandeau.maj(dt);
@@ -585,7 +616,7 @@
   function majVolants(dt) {
     for (const v of volants) {
       v.t += dt;
-      if (v.artefact || v.lance) { if (v.t > (v.lance ? 0.45 : 1.0)) v.fini = true; continue; }
+      if (v.artefact || v.lance) { if (v.t > (v.lance ? 0.45 : v.artefact === 'boite' ? 1.1 : 1.0)) v.fini = true; continue; }
       if (v.t > 0.5) v.fini = true;
     }
     volants = volants.filter(v => !v.fini);
@@ -761,9 +792,10 @@
     F.ombre(sx, cam.sy(sup), (h.clip === 'allongee' ? 320 : 150) * k, 0.9 * k);
     const o = F.acteur((g, base) => {
       h.m.dessiner(g, sx, sy, h.ech, { base });
-      if (etat.baton) dessinerBaton(g);
+      if (etat.baton && h.etat !== 'onde') dessinerBaton(g);
     }, sx, sy, { soleil: F.lumiere(sx, sy - 160) });
     const t = h.m.pointEcran('tete'); h.tete = t ? [t[0] + o.ox, t[1] + o.oy] : [sx, sy - 300];
+    const mn = h.m.pointEcran('main D'); h.mainEcran = mn ? [mn[0] + o.ox, mn[1] + o.oy] : null;
     h.cadreTete = cadre(h.m, o, ['tete']);
   }
   function dessinerBaton(g) {   // le bâton tenu dans la main proche, dans l'axe de l'avant-bras
@@ -776,7 +808,8 @@
     for (const v of volants) {
       if (v.artefact) {   // l'artefact vole jusqu'à Roromanus
         const u = doux(v.t / 1.0), x = lerp(v.x, v.x1, u), y = lerp(v.y, v.y1, u) - Math.sin(u * Math.PI) * 140;
-        dessinerArtefact(cam.sx(x), cam.sy(y), v.artefact === 'principal' ? 1 : 0.7, 1 - Math.max(0, (v.t - 0.85) / 0.15));
+        if (v.artefact === 'boite') dessinerBoiteVolante(cam.sx(x), cam.sy(y), v.t, 1 - Math.max(0, (v.t - 0.95) / 0.15));
+        else dessinerArtefact(cam.sx(x), cam.sy(y), v.artefact === 'principal' ? 1 : 0.7, 1 - Math.max(0, (v.t - 0.85) / 0.15));
       } else if (v.lance) {   // cailloux qu'elle tend au golem
         const u = cl(v.t / 0.45, 0, 1), x = lerp(v.x, v.x1, u), y = lerp(v.y, v.y1, u) - Math.sin(u * Math.PI) * 120;
         const im = IMGP.cailloux[v.v][v.bon ? 'bon' : 'mauvais']; ctx.drawImage(im, cam.sx(x) - 20, cam.sy(y) - 16, 40, 32);
@@ -785,6 +818,17 @@
         const im = IMGP.cailloux[v.v][v.bon ? 'bon' : 'mauvais']; ctx.globalAlpha = 1 - u * 0.5; ctx.drawImage(im, x - 22, y - 18, 44, 36); ctx.globalAlpha = 1;
       }
     }
+  }
+  function dessinerBoiteVolante(x, y, t, a) {   // la boîte du Soleil passe des mains du golem à celles de Roromanus, dans un halo d'or
+    const I = F.IMG['boite soleil']; if (!I) return dessinerArtefact(x, y, 1, a); const w = 190, hh = w * I.height / I.width;
+    ctx.save(); ctx.globalAlpha = cl(a, 0, 1); ctx.globalCompositeOperation = 'lighter';
+    const g = ctx.createRadialGradient(x, y, 0, x, y, 170); g.addColorStop(0, 'rgba(255,214,120,0.75)'); g.addColorStop(1, 'rgba(255,170,60,0)'); ctx.fillStyle = g; ctx.fillRect(x - 170, y - 170, 340, 340);
+    ctx.globalCompositeOperation = 'source-over'; ctx.translate(x, y); ctx.rotate(Math.sin(t * 5) * 0.08); ctx.drawImage(I, -w / 2, -hh / 2, w, hh); ctx.restore();
+  }
+  function dessinerBoiteEnMain() {   // la boîte vue de côté, dans ses mains : le couvercle s'ouvre, l'onde part devant
+    if (h.etat !== 'onde' || h.t < 0.05 || h.t > 0.92 || !h.mainEcran) return;
+    const t = h.t, d = h.regard, ouv = cl((t - 0.2) / 0.1, 0, 1) * (1 - cl((t - 0.72) / 0.1, 0, 1)) * (1 + 0.12 * Math.sin(t * 40) * Math.exp(-Math.max(0, t - 0.28) * 7)), a = cl((t - 0.05) / 0.06, 0, 1) * cl((0.92 - t) / 0.08, 0, 1);
+    ctx.save(); ctx.globalAlpha = a; boite.dessinerBoite(ctx, F.IMG, h.mainEcran[0] + d * 30, h.mainEcran[1] + 34, 96, ouv, d); ctx.restore();
   }
   function dessinerArtefact(x, y, k, a) {   // double de l'artefact : disque doré qui rayonne (le vrai cadeau reste secret)
     ctx.save(); ctx.globalAlpha = cl(a, 0, 1); ctx.globalCompositeOperation = 'lighter';
@@ -831,7 +875,11 @@
       if (plein) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.25 + 0.15 * Math.sin(temps * 4); ctx.fillStyle = '#b070ff'; ctx.fillRect(x + 10, y + 8, 280, 58); ctx.restore(); }
     }
     // équipement (en bas à gauche) : le bâton, dès qu'elle l'a ramassé
-    if (etat.baton && !fin && !gel && !dialogue && h.etat !== 'cine' && !(menu && menu.ouvert)) UI.equipement(ctx, [{ icone: iconeBaton(), touche: 'A', l: 112, tenu: h.etat === 'frappe' }]);
+    if (etat.baton && !fin && !gel && !dialogue && h.etat !== 'cine' && !(menu && menu.ouvert)) {
+      const L = [{ icone: iconeBaton(), touche: 'A', l: 112, tenu: h.etat === 'frappe' }];
+      if (etat.boite) L.push({ icone: F.IMG['boite soleil'], touche: 'F', l: 100, recharge: Math.max(0, h.ondeCd || 0) / R.onde.recharge, tenu: h.etat === 'onde' });
+      UI.equipement(ctx, L);
+    }
     // icône E au-dessus de ce qu'on peut faire
     let cible = null, cle = null;
     if (libreUI) {
@@ -882,7 +930,9 @@
     for (const s of sangliers) dessinerAnimal(s);
     dessinerAnimal(loup);
     dessinerHeroine();
+    dessinerBoiteEnMain();
     part.dessiner(ctx, cam);
+    ctx.save(); boite.dessiner(ctx, cam); ctx.restore();
     dessinerVolants();
     F.decorAvant(); F.rayonsDevant(); F.poussieres();
     dessinerCouronne();
@@ -892,10 +942,11 @@
 
   // ------------------------------------------------------------ lancement
   const B = J2D.boucle(maj, dessiner);
-  B.pause = (dt) => { msg.maj(0); menu.maj(dt, E); };
+  B.pause = (dt) => { msg.maj(0); menu.maj(dt, E); son.pausePistes(B.enPause); son.majPistes(0); };
   charger().then(() => {
     F.cuire(); construire();
     pense = UI.pensees({ modele: MOD.Roromanus, son });
+    if (SO.ambiance) { pistes = { ambiance: son.piste(SO.ambiance.fichier, { boucle: true }), exploration: son.piste(SO.exploration.fichier, { boucle: true }), golem: son.piste(SO.golem.fichier, { boucle: true }) }; }
     bandeau = UI.bandeau({ son });
     menu = UI.menuPause({ son, touches: TOUCHES, reglages: REG, appliquer: appliquerReglages, recommencer: () => location.reload(), ferme: () => { B.enPause = false; } });
     appliquerReglages();
@@ -911,7 +962,7 @@
   window.jeu = {
     get etat() {
       return { x: Math.round(h.x), y: Math.round(h.y), vie: h.vie, etatH: h.etat, clip: h.clip, auSol: h.auSol, quete: etat.quete, sac: etat.sac.length, bons: etat.sac.filter(b => b).length, donnes: etat.donnes,
-        baton: etat.baton, principal: etat.principal, secondaire: etat.secondaire, sangliers: etat.sangliers, loup: loup.etat, loupVie: loup.vie, golem: golem.etat, golemE: +golem.e.toFixed(2),
+        baton: etat.baton, boite: etat.boite, ondes: boite.ondes.length, principal: etat.principal, secondaire: etat.secondaire, sangliers: etat.sangliers, loup: loup.etat, loupVie: loup.vie, golem: golem.etat, golemE: +golem.e.toFixed(2),
         dialogue: !!dialogue, ligne: dialogue && dialogue.ligne && dialogue.ligne.texte, choix: choix && choix.liste.map(c => c[0]), pensee: pense && pense.actuelle && pense.actuelle.texte,
         gel, intro: !!(intro && !intro.fini), fin: !!fin, menu: !!(menu && menu.ouvert), cam: Math.round(cam.x), restants: cailloux.filter(c => !c.pris).length };
     },

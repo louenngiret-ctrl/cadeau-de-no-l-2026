@@ -1,0 +1,7 @@
+Niveau 3.3 · musiques, ambiances et bruitages
+
+- « Fantasy RPG Music & SFX » de TomMusic (tommusic.itch.io) : journey, exploration, foret magique, aventure, combat, refuge, sanctuaire, recherche, terminus, sauvage, amb nuit, riviere, ruisseau, cascade, torche, et les bruitages de bruitages.js (pas, coffre, pioche, éboulement, eau, sorts). Libre de droits pour un jeu, revente des fichiers interdite, crédit apprécié : « Music & SFX by TomMusic ».
+- « Fantasy Ambience Loops Lite » de Willosuna : amb foret, amb caverne. Gratuit, sans attribution obligatoire, pas de redistribution du pack.
+- « Blip 00: Free Dialogue Voices » (Core Systems) : voix des dialogues (fae, peddler, innkeeper). Gratuit dans un jeu.
+- voix.mp3 : « Voix mystérieuse forêt », fournie par Louenn.
+- cristaux.mp3 : « Musique Caverne crystal s'allumant », fournie par Louenn ; origine et droits à confirmer : NE PAS la mettre dans le dépôt public tant que ce n'est pas confirmé.

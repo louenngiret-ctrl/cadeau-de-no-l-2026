@@ -12,6 +12,10 @@
      pied enfoncé, ombre de contact, bas assombri, et une lèvre de sol
      redessinée devant leur pied ;
    - avant-plan flou (fougères en bas, mousse pendante en haut).
+   Depuis le 19 décembre (niveau 3.3) : plusieurs forêts dans un même niveau
+   (marécages, forêt du roi des cerfs), chacune avec sa bande de sol
+   (C.sol.image, prise dans o.images), des trous dans le sol (F.trous), et le
+   zoom de la caméra (F.vue = largeur vue, en pixels du monde).
    Utilisation : const F = Foret.creer({ contenu, ctx, cam, racine });
    await F.charger(); F.cuire(); puis, à chaque image, F.fond(), F.sol(),
    F.decorArriere(), F.levre(), … (voir l'ordre dans les niveaux).
@@ -31,18 +35,21 @@
     const C = o.contenu, A = C.ambiance, ctx = o.ctx, cam = o.cam;
     const KIT = (o.racine || '../../') + 'assets/' + C.kit + '/';
     const SOL = C.sol.ligne, BANDE = C.largeurBande, MARGE = 240;
-    const F = { IMG: {}, FAM: {}, INFO: {}, temps: 0, reliefs: [], libre: null, hasard, rgba, toile, SOL };
+    const F = { IMG: {}, FAM: {}, INFO: {}, temps: 0, reliefs: [], libre: null, hasard, rgba, toile, SOL, trous: [], vue: W };
+    const SOLNOM = (C.sol && C.sol.image) || 'sol bande';
     let COUCHES = [], CIEL, VOILE, HALO, BRUME, RAYON, POUSSIERE, TACHE, OMBRE, AVANT = {}, PRET = {};
     let SOLR, LEVRE, LEVRER;
 
     // ---------------------------------------------------------- chargement
     F.charger = async function () {
+      if (o.depuis) { Object.assign(F.IMG, o.depuis.IMG, o.images || {}); for (const [nom, el] of Object.entries(o.depuis.INFO)) { F.INFO[nom] = el; if ((C.exclus || []).includes(nom)) continue; const f = nom.replace(/ \d+$/, ''); (F.FAM[f] = F.FAM[f] || []).push(nom); } return; }   // images déjà chargées par une autre forêt du niveau
       let kit = null;
       if (location.protocol === 'file:' && window.KIT_FORET) kit = window.KIT_FORET;
       else try { kit = await (await fetch(KIT + 'kit.json?v=' + J2D.VERSION)).json(); } catch (e) { kit = window.KIT_FORET || null; }   // en double-clic (file://) : kit.js, sinon liste de secours
       const els = kit ? kit.elements : SECOURS;
       const liste = {}; for (const [nom, el] of Object.entries(els)) liste[nom] = el.fichier;
       F.IMG = await J2D.images(liste, KIT);
+      if (o.images) Object.assign(F.IMG, o.images);   // images d'un autre kit (bande de sol des marécages…)
       for (const [nom, el] of Object.entries(els)) {
         F.INFO[nom] = el;
         if ((C.exclus || []).includes(nom)) continue;
@@ -147,7 +154,7 @@
     }
     // sol : la bande, sa version pour le relief (bas fondu) et la « lèvre » (le sol redessiné devant le pied des décors)
     function cuireSol() {
-      const S = F.IMG['sol bande'], w = S.width, h = S.height;
+      const S = F.IMG[SOLNOM], w = S.width, h = S.height;
       SOLR = toile(w, h); let g = SOLR.getContext('2d'); g.drawImage(S, 0, 0);
       g.globalCompositeOperation = 'destination-out'; let gr = g.createLinearGradient(0, h - 90, 0, h); gr.addColorStop(0, 'rgba(0,0,0,0)'); gr.addColorStop(1, 'rgba(0,0,0,1)'); g.fillStyle = gr; g.fillRect(0, h - 90, w, 90);
       const L = C.sol.levre || { haut: 118, fondu: 16, bosses: 9 };
@@ -195,10 +202,10 @@
       return def.motifs[i];
     }
     F.decors = function (def, sel, p) {
-      const out = [], x0 = cam.x * p - 500, x1 = cam.x * p + W + 500;
+      const out = [], x0 = cam.x * p - 500, x1 = cam.x * p + F.vue + 500;
       for (let k = Math.floor(x0 / def.tous); k <= Math.floor(x1 / def.tous); k++) {
         const r = tranche(k, sel), cx = k * def.tous + def.tous * (0.25 + r() * 0.5);
-        if (F.libre && !F.libre(cx, def.tous * 0.5)) continue;
+        if (F.libre && !F.libre(cx - cam.x * (p - 1), def.tous * 0.5)) continue;   // (en x du monde, pour les plans qui défilent plus vite)
         const M = choixMotif(def, k, sel);
         for (const e of M.elements) {
           if (e.chance !== undefined && r() > e.chance) { r(); r(); r(); continue; }
@@ -223,7 +230,7 @@
 
     // ---------------------------------------------------------- lumière
     function rayonsVisibles(def, sel) {
-      const out = [], p = def.parallaxe, x0 = cam.x * p - 600, x1 = cam.x * p + W + 900;
+      const out = [], p = def.parallaxe, x0 = cam.x * p - 600, x1 = cam.x * p + (def === C.rayons.fond ? W : F.vue) + 900;
       for (let k = Math.floor(x0 / def.tous); k <= Math.floor(x1 / def.tous); k++) {
         const r = tranche(k, sel); if (r() > def.chance) continue;
         out.push({ x: k * def.tous + r() * def.tous - cam.x * p, w: entre(r, def.largeur), a: entre(r, def.force), ph: r() * 6.28 });
@@ -231,12 +238,12 @@
       return out;
     }
     function dessinerRayons(def, sel, mult) {
-      const ang = C.rayons.angle, L = 1700, t = F.temps;
+      const ang = C.rayons.angle, L = 1700, t = F.temps, base = ctx.getTransform();
       ctx.save(); ctx.globalCompositeOperation = 'lighter';
       for (const ry of rayonsVisibles(def, sel)) {
         const vie = 0.75 + 0.25 * Math.sin(t * 0.35 + ry.ph) * Math.sin(t * 0.21 + ry.ph * 2);
         ctx.globalAlpha = ry.a * vie * mult;
-        ctx.setTransform(Math.cos(ang), Math.sin(ang), -Math.sin(ang), Math.cos(ang), ry.x + 300, -160);
+        ctx.setTransform(base); ctx.transform(Math.cos(ang), Math.sin(ang), -Math.sin(ang), Math.cos(ang), ry.x + 300, -160);
         ctx.drawImage(RAYON, -ry.w / 2, 0, ry.w, L);
       }
       ctx.restore();
@@ -263,7 +270,7 @@
       const ang = C.rayons.angle, tous = rayonsVisibles(C.rayons.devant, 2).concat(rayonsVisibles(C.rayons.fond, 1)), t = F.temps;
       ctx.save(); ctx.globalCompositeOperation = 'lighter';
       for (const q of POUSS) {
-        const x = mod(q.x - cam.x * q.p + Math.sin(t * 0.3 + q.ph) * 30, W * 1.5) - W * 0.25, yy = mod(q.y + Math.sin(t * 0.5 + q.ph * 2) * 20 - (t * q.v) % (SOL + 40), SOL + 40);
+        const x = mod(q.x - cam.x * q.p + Math.sin(t * 0.3 + q.ph) * 30, F.vue * 1.5) - F.vue * 0.25, yy = mod(q.y + Math.sin(t * 0.5 + q.ph * 2) * 20 - (t * q.v) % (SOL + 40), SOL + 40);
         let lum = 0.08;
         for (const ry of tous) { const cx = ry.x + 300 - Math.sin(ang) * ((yy + 160) / Math.cos(ang)); const d = Math.abs(x - cx); if (d < ry.w * 0.5) lum = Math.max(lum, 0.85 * (1 - d / (ry.w * 0.5))); }
         ctx.globalAlpha = lum * (0.6 + 0.4 * Math.sin(t * 2 + q.ph)); const s = 7 * q.t;
@@ -273,42 +280,58 @@
     };
 
     // ---------------------------------------------------------- dessin
+    const VF = () => F.fondT ? W / F.fondT[0] : W;
     function bande(c, p, q, y) {
-      const L = BANDE, off = mod(cam.x * p, L); let x = -off;
-      while (x < W) {
-        const vis0 = Math.max(0, -x), vis1 = Math.min(L, W - x);
+      const L = BANDE, off = mod(cam.x * p, L), WV = VF(); let x = -off;
+      while (x < WV) {
+        const vis0 = Math.max(0, -x), vis1 = Math.min(L, WV - x);
         if (vis1 > vis0) ctx.drawImage(c, vis0 * q, 0, (vis1 - vis0) * q, c.height, x + vis0, y, vis1 - vis0, c.height / q);
         x += L;
       }
     }
     function dessinerBrume(B) {
       const L = BANDE, off = mod(cam.x * B.parallaxe + F.temps * B.vitesse, L);
-      ctx.globalAlpha = B.opacite; for (let x = -off; x < W; x += L) ctx.drawImage(BRUME, x, B.y - B.hauteur / 2, L, B.hauteur); ctx.globalAlpha = 1;
+      ctx.globalAlpha = B.opacite; for (let x = -off; x < VF(); x += L) ctx.drawImage(BRUME, x, B.y - B.hauteur / 2, L, B.hauteur); ctx.globalAlpha = 1;
     }
     /** Tout ce qui est derrière le sol : ciel, couches, brumes, rayons du fond */
     F.fond = function () {
       ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
       ctx.drawImage(CIEL, 0, 0, W, H);
+      if (F.fondT) ctx.setTransform(F.fondT[0], 0, 0, F.fondT[0], 0, F.fondT[1]);   // caméra qui recule : le fond recule moins que le premier plan
       COUCHES.forEach((K, i) => {
         bande(K.toile, K.def.parallaxe, K.def.resolution, -MARGE);
         if (i === 0) dessinerBrume(C.brumes[0]);
         if (i === 2) dessinerBrume(C.brumes[1]);
         if (i === 3) { dessinerBrume(C.brumes[2]); dessinerRayons(C.rayons.fond, 1, 1); }
       });
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      if (F.fondT) {   // caméra reculée : le haut des couches descend ; la canopée sombre ferme le ciel au-dessus
+        const haut = F.fondT[1] - MARGE * F.fondT[0];
+        if (haut > -40) { const g = ctx.createLinearGradient(0, 0, 0, haut + 220); g.addColorStop(0, rgba(A.ombre, 1)); g.addColorStop(Math.max(0.01, Math.min(0.9, (haut + 30) / (haut + 220))), rgba(A.ombre, 0.92)); g.addColorStop(1, rgba(A.ombre, 0)); ctx.fillStyle = g; ctx.fillRect(0, 0, W, haut + 220); }
+      }
     };
+    F.couches = () => COUCHES.length;
+    F.liberer = () => { COUCHES = []; PRET = {}; };   // la forêt n'est plus vue : on rend la mémoire
     // bande de sol avec relief : à plat partout, puis tranches relevées là où il y a des buttes
+    function morceaux() {   // parties visibles du sol, sans les trous (x écran)
+      const a0 = -8, a1 = F.vue + 8; let seg = [[a0, a1]];
+      for (const [t0, t1] of F.trous) { const u0 = t0 - cam.x, u1 = t1 - cam.x; seg = seg.flatMap(([a, b]) => (u1 <= a || u0 >= b) ? [[a, b]] : [[a, Math.max(a, u0)], [Math.min(b, u1), b]].filter(([c, d]) => d - c > 1)); }
+      return seg;
+    }
     function bandeSol(img, imgR, y) {
-      const L = img.width, off = mod(cam.x, L);
-      for (let x = -off; x < W; x += L) ctx.drawImage(img, x, y);
+      const L = img.width, off = mod(cam.x, L), seg = F.trous.length ? morceaux() : null;
+      if (seg) { ctx.save(); ctx.beginPath(); for (const [a, b] of seg) ctx.rect(a, -4000, b - a, 9000); ctx.clip(); }
+      for (let x = -off; x < F.vue; x += L) ctx.drawImage(img, x, y);
       for (const b of F.reliefs) {
-        const a = Math.max(b.x - b.demi, cam.x - 8), z = Math.min(b.x + b.demi, cam.x + W + 8); if (z <= a) continue;
+        const a = Math.max(b.x - b.demi, cam.x - 8), z = Math.min(b.x + b.demi, cam.x + F.vue + 8); if (z <= a) continue;
         for (let wx = Math.floor(a / 8) * 8; wx < z; wx += 8) {
           const hh = F.hauteur(wx + 4); if (hh < 0.5) continue;
           ctx.drawImage(imgR, mod(wx, L), 0, 8, imgR.height, wx - cam.x, y - hh, 8.6, imgR.height);
         }
       }
+      if (seg) ctx.restore();
     }
-    F.sol = () => bandeSol(F.IMG['sol bande'], SOLR, SOL - 150);
+    F.sol = () => bandeSol(F.IMG[SOLNOM], SOLR, SOL - 150);
     F.levre = () => bandeSol(LEVRE, LEVRER, SOL - 150);
     F.decorArriere = function () {
       for (const it of F.decors(C.decorSol.arriere, 3, 1)) F.poser(it, SOL - C.decorSol.arriere.recul + it.dy);
@@ -318,7 +341,7 @@
       for (const it of F.decors(D, 4, D.parallaxe || 1.12)) F.poser(it, H + D.enfonce + it.dy, { ombre: 0 });
     };
     F.avantPlan = function () {
-      const AP = C.avantPlan, p = AP.parallaxe, x0 = cam.x * p - 800, x1 = cam.x * p + W + 800, t = F.temps;
+      const AP = C.avantPlan, p = AP.parallaxe, x0 = cam.x * p - 800, x1 = cam.x * p + F.vue + 800, t = F.temps;
       for (let k = Math.floor(x0 / AP.tous); k <= Math.floor(x1 / AP.tous); k++) {
         const r = tranche(k, 5); if (r() > AP.chance) continue;
         const haut = r() < AP.lianes, bas = haut ? null : (r() < (AP.partBuissons || 0) ? 'buisson' : 'fougere');

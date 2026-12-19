@@ -28,7 +28,8 @@
 
   const UI = { IMG: {}, pret: false };
   const FICHIERS = ['cadre pensee', 'rouleau', 'onglet', 'fond feuilles', 'fond parchemin', 'touche E', 'touche A', 'touche vierge 1', 'touche vierge 2',
-    'vie lune', 'vie lune vide', 'vie etoile', 'vie etoile vide', 'lune grande', 'bulle carton', 'bulle papier', 'bulle froissee'];
+    'vie lune', 'vie lune vide', 'vie etoile', 'vie etoile vide', 'lune grande', 'bulle carton', 'bulle papier', 'bulle froissee',
+    'bulle beige', 'bulle grise', 'bulle blanche', 'bulle moutarde'];   // 3.3 : Nomène (beige), le passeur (grise), deux de réserve
 
   // ------------------------------------------------------------ chargement (images décodées d'avance, police prête)
   UI.charger = async function (racine, version) {
@@ -387,8 +388,13 @@
   // et la bulle s'élargit (elle ne descend jamais sur le visage de celui qui parle).
   // o.centre (carton) : x du centre voulu de la bulle (par exemple le milieu du personnage) ; la queue reste sur la pointe.
   // o.repli = { x, y, cote } : si la bulle ne tient pas au-dessus de la pointe à sa taille normale, elle se met à côté de ce point
+  // 3.3 : bulles dont la queue part du bas (pointe = place de la pointe dans l'image, corps = bas du corps, aspect = hauteur / largeur
+  // la plus petite, zone = part du corps occupée par le texte) ; la bulle se pose au-dessus de la pointe, la queue sur (x, y)
+  const BAS = { beige: { pointe: [0.462, 0.995], corps: 0.843, aspect: 0.66, zone: 0.62 }, grise: { pointe: [0.79, 0.974], corps: 0.886, aspect: 0.4, zone: 0.6 },
+    blanche: { pointe: [0.488, 0.994], corps: 0.834, aspect: 0.6, zone: 0.62 }, moutarde: { pointe: [0.591, 0.976], corps: 0.699, aspect: 0.5, zone: 0.6 } };
   UI.bulle = function (ctx, texte, x, y, style, a, o) {
     o = o || {};
+    if (BAS[style] && UI.IMG['bulle ' + style]) return bulleBas(ctx, texte, x, y, style, a, o);
     const carton = style === 'carton', I = UI.IMG['bulle ' + (style || 'papier')];
     const T0 = o.taille || 36, L0 = o.largeur || 420, haut = o.haut === undefined ? -1e9 : o.haut;
     // carton : le corps (au-dessus de la queue) s'étire, la queue garde sa forme
@@ -464,6 +470,33 @@
     ctx.restore();
     return { x: bx, y: by, w, h: hc + (carton ? m.hq : 0), taille, lignes: lignes.length, queue: m.queue };
   };
+
+  function bulleBas(ctx, texte, x, y, style, a, o) {
+    const S = BAS[style], I = UI.IMG['bulle ' + style], T0 = o.taille || 34, L0 = o.largeur || 420, haut = o.haut === undefined ? -1e9 : o.haut;
+    let m = null;
+    for (const k of [[1, 1], [0.93, 1.05], [0.86, 1.1], [0.8, 1.14]]) {
+      const taille = Math.round(T0 * k[0]); ctx.save(); ctx.font = f(taille);
+      const lignes = UI.couper(ctx, texte, L0 * k[1]), tw = Math.max(...lignes.map(l => ctx.measureText(l).width)); ctx.restore();
+      const li = taille * 1.22, bloc = lignes.length * li, w = Math.max(300, tw / 0.72 + 40), hc = Math.max(S.aspect * w, (bloc + 34) / (S.zone * S.corps));
+      m = { taille, lignes, li, w, hc }; if (y - hc >= haut) break;
+    }
+    const { taille, lignes, li, w, hc } = m;
+    // la queue sur la pointe ; si la bulle sort de l'écran, elle glisse et on la retourne (la queue reste sur la pointe)
+    let miroir = !!o.miroir, bx = x - w * (miroir ? 1 - S.pointe[0] : S.pointe[0]);
+    if (bx < 12 && !miroir && x - w * (1 - S.pointe[0]) >= 12 && S.pointe[0] > 0.6) { miroir = true; bx = x - w * (1 - S.pointe[0]); }
+    if (bx + w > W - 12 && !miroir && S.pointe[0] < 0.4) { miroir = true; bx = x - w * (1 - S.pointe[0]); }
+    bx = cl(bx, 12, W - w - 12); const by = Math.max(haut, y - hc * S.pointe[1]);
+    ctx.save(); ctx.globalAlpha = cl(a === undefined ? 1 : a, 0, 1);
+    if (miroir) { ctx.save(); ctx.translate(bx * 2 + w, 0); ctx.scale(-1, 1); ctx.drawImage(I, bx, by, w, hc); ctx.restore(); }
+    else ctx.drawImage(I, bx, by, w, hc);
+    ctx.font = f(taille); ctx.fillStyle = ENCRE; ctx.textAlign = 'left';
+    const cx = bx + w * 0.5, cy = by + hc * S.corps * 0.5 - (lignes.length - 1) * li / 2;
+    let reste = o.n === undefined ? 1e9 : Math.floor(o.n);
+    lignes.forEach((l, i) => { const vis = l.slice(0, Math.max(0, reste)); reste -= l.length + 1; if (vis) { const lw = ctx.measureText(l).width; ctx.fillText(vis, cx - lw / 2, cy + taille * 0.34 + i * li); } });
+    if (o.invite) { const ex = bx + w * (miroir ? 0.14 : 0.86), ey = by + hc * S.corps * 0.86; ctx.globalAlpha *= 0.6 + 0.4 * Math.sin(o.invite * 6); ctx.drawImage(UI.IMG['touche E'], ex - 24, ey - 24 + Math.sin(o.invite * 5) * 3, 48, 48); }
+    ctx.restore();
+    return { x: bx, y: by, w, h: hc, taille, lignes: lignes.length, queue: [x, y] };
+  }
 
   // ------------------------------------------------------------ choix de réponse (cliquables) : onglets de parchemin en bas de l'écran
   /*  const Q = UI.choix(['« Oui »', '« Non »'], { son });  Q.maj(dt, E) → renvoie l'indice choisi (ou -1) ; Q.dessiner(ctx)  */

@@ -1,0 +1,160 @@
+/* =====================================================================
+   NIVEAU 3.3 · ZONE 4 · LA TRAVERSÉE EN BARQUE (environ cinq minutes)
+   Roromanus assise face au passeur, Nomène qui volette entre eux ; la
+   barque flotte et tangue, la rame plonge, le sillage s'ouvre derrière ;
+   l'autre rive défile : forêt, villages en ruine, puis la forêt brûlée
+   (cendres, braises, fumée) pendant le récit de Drakulah ; la brume, la
+   rive d'arrivée, le ponton. Le passeur repart sans un mot.
+   Pas de déplacement ici : on lit, on choisit ; Maj accélère la traversée
+   quand personne ne parle.
+   ===================================================================== */
+'use strict';
+window.ZONES_33 = window.ZONES_33 || {};
+window.ZONES_33.reglagesForet.barque = Object.assign({}, window.ZONES_33.reglagesForet.marecages, {
+  graine: 3341,
+  ambiance: { brume: '#b3bba4', ombre: '#121c16', soleil: '#eef0cc', ciel: ['#d3d6bf', '#98a48f', '#58665a'], canopee: 0.32, vignette: 0.55, teinteHeroine: 'rgba(20,32,26,0.24)' },
+  rayons: { angle: 0.36, fond: { parallaxe: 0.55, tous: 1100, chance: 0.6, largeur: [160, 320], force: [0.16, 0.26] }, devant: { parallaxe: 1.0, tous: 1600, chance: 0.4, largeur: [140, 240], force: [0.06, 0.1] }, poussieres: 40 },
+});
+window.ZONES_33.barque = function (N) {
+  const { cam, ctx, cl, part, son } = N, D = N.C.zones.barque, W = N.W, H = N.H;
+  const F = Foret.creer({ contenu: N.decorForet('barque'), ctx, cam, racine: '../../', depuis: N.F1, images: { 'sol marais': N.IMG['sol marais'] } });
+  const YE = 806, LONG = D.longueur;
+  const Z = { nom: 'barque', x0: -3000, x1: LONG + 5000, plates: [], ennemis: [], trous: [], bloque: true, pasDeCombat: true, sansEquipement: true, actions: {} };
+  const bq = { x: 0, v: D.vitesse, k: 1050 / N.IMG.barque.width, ph: 0, rame: 0, coup: 0, sillage: 0, arret: false, repart: false };
+  const pm = N.MOD.Passeur.creer({ vue: 'profil', regard: -1 }); pm.tourner('profil', -1); pm.jouer('passeur rame', { cadence: 1.6 }, 0);
+  const passeur = { m: pm, ech: 250 / pm.m.hauteur, cadreTete: null, main: null, parle: false };
+  N.orateurs.P = () => { const c = passeur.cadreTete; return c ? [(c.x0 + c.x1) / 2 + 20, c.y0 - 6] : null; };
+  const parties = D.parties.map(p => Object.assign({ fait: false }, p));
+  let enCours = null, fini = false, arrivee = null;
+  const hh = N.IMG.barque.height * bq.k, wB = N.IMG.barque.width * bq.k, rebord = () => YE - hh * 0.72 + 30;
+  Z.solA = () => rebord() + 64;
+  Z.charger = async () => { await F.charger(); F.cuire(); };
+  Z.entrer = () => {
+    N.musique('refuge', 0.3); N.ambiance('riviere', 0.45);
+    const h = N.h; h.etat = 'cine'; N.tourner(1); N.clip('assise', { houle: 0.6 }, 0); h.m.expression('neutre');
+    const f = N.fee || N.creerFee(0, 300); f.etat = 'cine'; f.cible = null; f.alpha = 1; f.prof = 0;
+    N.plusTard(4, () => { if (!N.etat.astuceBarque) { N.etat.astuceBarque = true; N.msg.dire('Maj : accélérer la traversée', 3.5); } });
+  };
+  Z.essai = () => {};
+  Z.camera = () => ({ cx: bq.x + 40, z: 1, bas: H });
+
+  // ------------------------------------------------------------ la traversée
+  Z.maj = (dt, gel) => {
+    if (gel) return;
+    const h = N.h, parle = !!N.dialogue;
+    // la barque avance (plus vite avec Maj quand personne ne parle), ralentit pour accoster
+    let v = D.vitesse * (!parle && N.E.tenu('courir') && !arrivee ? 3.2 : 1);
+    if (arrivee) v = Math.max(0, D.vitesse * (1 - arrivee.t / 3)) * (bq.repart ? 0 : 1);
+    if (bq.repart) v = -D.vitesse * 1.3;
+    bq.x += v * dt; bq.ph += dt;
+    // les rames : un coup toutes les 1,6 s environ, la pale plonge et fait des ronds
+    const ramer = !arrivee || bq.repart; pm.parametres({ cadence: ramer ? 1.6 * Math.max(0.6, Math.abs(v) / D.vitesse) : 0, force: ramer ? 1 : 0.2 });
+    if (passeur.parle) { if (pm.clip.nom !== 'passeur parle') pm.jouer('passeur parle', {}, 0.3); } else if (pm.clip.nom !== 'passeur rame') pm.jouer('passeur rame', { cadence: 1.6 }, 0.4);
+    pm.maj(dt);
+    bq.rame += dt; if (ramer && bq.rame > 1.6 / Math.max(0.6, Math.abs(v) / D.vitesse)) { bq.rame = 0; N.EAU.rond(bq.x + 330 * (bq.repart ? -1 : 1), YE + 4, 0.9); N.bruit('vague', 0.18, 1.2); }
+    bq.sillage += dt; if (bq.sillage > 0.45 && Math.abs(v) > 20) { bq.sillage = 0; N.EAU.rond(bq.x - Math.sign(v) * wB * 0.48, YE + 6, 1.2); }
+    // Roromanus, assise face au passeur ; Nomène volette au-dessus
+    const b = Math.sin(bq.ph * 1.4) * 5;
+    if (!bq.debarque) { h.x = bq.x - 210; h.y = Z.solA() + b; h.vx = 0; h.vy = 0; h.auSol = true; h.etat = 'cine'; if (h.clip !== 'assise') N.clip('assise', { houle: 0.6 }, 0.2); }
+    const f = N.fee; if (f && f.etat !== 'parti' && !bq.debarque) { f.x = bq.x - 40 + Math.sin(bq.ph * 0.7) * 50; f.y = rebord() - 230 + Math.sin(bq.ph * 1.9) * 16; if (f.m.regard !== (N.dialogue && N.dialogue.ligne && N.dialogue.ligne.qui === 'P' ? 1 : -1)) f.m.tourner('profil', N.dialogue && N.dialogue.ligne && N.dialogue.ligne.qui === 'P' ? 1 : -1); }
+    // les étapes : dialogues, pensées, musiques, à leur place sur la rivière
+    if (!parle && !enCours && !N.pense.active) for (const p of parties) {
+      if (p.fait || bq.x < p.x) continue; p.fait = true;
+      if (p.musique) N.musique(p.musique, 0.3);
+      if (p.pensee) N.pense.dire(N.PE[p.pensee], { expression: 'tristesse' });
+      if (p.dialogue) { enCours = p.dialogue; N.dialoguer(p.dialogue, () => { enCours = null; passeur.parle = false; N.h.etat = 'cine'; }); }
+      break;
+    }
+    passeur.parle = !!(N.dialogue && N.dialogue.ligne && N.dialogue.ligne.qui === 'P');
+    if (arrivee) arrivee.t += dt;
+    N.boucle('riviere', 0.4);
+    // la forêt brûlée : braises et cendres qui montent de l'autre rive
+    const br = D.brulee; if (bq.x > br[0] - 800 && bq.x < br[1] + 600 && Math.random() < dt * 9) part.emettre('etincelle', bq.x + (Math.random() - 0.2) * 2200, 760, 1, { vitesse: 60, angle: -Math.PI / 2, dispersion: 0.8, vie: 2.4, couleur: Math.random() < 0.5 ? '#ff8a3c' : '#ffcf7a', gravite: -30 });
+    majDebarque(dt);
+  };
+  Z.actions = {
+    accoste(fini2) { arrivee = { t: 0 }; N.musique('refuge', 0.24); N.plusTard(3.2, fini2); },
+    debarque(fini2) {   // elles posent le pied sur le ponton ; lui repart dans l'autre sens, sans un mot
+      const h = N.h; bq.debarque = { t: 0, x0: h.x, y0: h.y, x1: bq.x + wB * 0.62, y1: YE - 54 }; N.clip('saut', { etat: 'elan' }, 0.05); N.bruit('atterrit bois', 0.5);
+      if (N.fee) N.fee.cible = { x: bq.x + wB * 0.5, y: YE - 380, vitesse: 2.5 };
+      N.plusTard(1.6, () => { bq.repart = true; pm.tourner('profil', 1); });
+      N.plusTard(4.4, () => { fini = true; N.allerZone('cerfs', N.C.zones.cerfs.depart, { vitesse: 0.7 }); fini2(); });
+    },
+  };
+  function majDebarque(dt) {
+    const s = bq.debarque, h = N.h; if (!s) return; s.t += dt; const u = Math.min(1, s.t / 0.7);
+    h.x = s.x0 + (s.x1 - s.x0) * u; h.y = s.y0 + (s.y1 - s.y0) * u - Math.sin(u * Math.PI) * 170; h.auSol = true;
+    if (u >= 1 && h.clip === 'saut') { N.clip('repos', {}, 0.15); N.tourner(-1); N.bruit('atterrit bois', 0.4); }
+    const f = N.fee; if (f && f.cible) { const k = 1 - Math.exp(-dt * 2.5); f.x += (f.cible.x - f.x) * k; f.y += (f.cible.y - f.y) * k; }
+  }
+  Z.solA = () => (bq.debarque ? YE - 54 : YE - 38);
+
+  // ------------------------------------------------------------ dessin
+  const rvx = (x, p) => W / 2 + (x - W / 2 - cam.x) * p;   // x écran d'un objet de l'autre rive (x = distance où il passe au milieu)
+  const SOMB = new Map();
+  function teinte(nom, s, c) { const cle = nom + s + c; if (SOMB.has(cle)) return SOMB.get(cle); const im = N.IMG[nom] || F.IMG[nom]; const t = document.createElement('canvas'); t.width = im.width / 2; t.height = im.height / 2; const g = t.getContext('2d'); g.drawImage(im, 0, 0, t.width, t.height); g.globalCompositeOperation = 'source-atop'; g.globalAlpha = s; g.fillStyle = c; g.fillRect(0, 0, t.width, t.height); SOMB.set(cle, t); return t; }
+  function autreRive(g, k) {
+    // la bande de la berge d'en face, et ce qui y passe
+    const S = N.IMG['sol rive'], L = S.width * 0.5, off = ((cam.x * 0.62) % L + L) % L;
+    for (let x = -off; x < W; x += L) g.drawImage(S, x, 700, L, S.height * 0.42);
+    const br = D.brulee;
+    for (const r of D.rive) {
+      const x = rvx(r.x, 0.62); if (x < -500 || x > W + 500) continue;
+      const brule = r.brule || (r.x > br[0] && r.x < br[1]), im = teinte(r.nom, brule ? 0.72 : (r.sombre || 0.18), brule ? '#24160e' : '#b3bba4'), hh2 = r.h * 0.52, w = hh2 * im.width / im.height;
+      g.save(); g.translate(x, 752); if (r.miroir) g.scale(-1, 1); g.drawImage(im, -w / 2, -hh2, w, hh2); g.restore();
+    }
+    void k;
+  }
+  function brulee() {   // la forêt de l'autre rive est grise de cendres, enfumée
+    const br = D.brulee, a = cl(Math.min(bq.x - (br[0] - 1500), (br[1] + 1500) - bq.x) / 1500, 0, 1); if (a <= 0) return;
+    ctx.save(); ctx.globalAlpha = a; const g = ctx.createLinearGradient(0, 200, 0, 800); g.addColorStop(0, 'rgba(70,64,60,0.15)'); g.addColorStop(0.6, 'rgba(50,40,34,0.55)'); g.addColorStop(1, 'rgba(30,22,18,0.75)'); ctx.fillStyle = g; ctx.fillRect(0, 200, W, 610);
+    for (let i = 0; i < 5; i++) { const x = ((i * 520 - cam.x * 0.3 + N.temps * 10) % (W + 900)) - 400; ctx.globalAlpha = a * 0.35; ctx.fillStyle = 'rgba(80,76,74,1)'; ctx.beginPath(); ctx.ellipse(x, 560 - 60 * Math.sin(i * 2.3 + N.temps * 0.1), 420, 120, 0, 0, 7); ctx.fill(); }
+    ctx.restore();
+  }
+  function dessinerBarque(g, k) {
+    const im = N.IMG.barque, b = Math.sin(bq.ph * 1.4) * 5, x = cam.sx(bq.x), y = YE + b, rot = Math.sin(bq.ph * 1.1) * 0.014 + (Math.abs(bq.x) > 1 ? 0 : 0);
+    // le passeur, assis à l'arrière, face à elle ; sa rame qui plonge dans l'eau
+    const px = x + 230 * (bq.repart ? -1 : 1), py = rebord() + 70 + b;
+    if (g === ctx) { const o = F.acteur((gg, base) => pm.dessiner(gg, px, py, passeur.ech, { base }), px, py, { soleil: 0.3 }); passeur.cadreTete = N.cadre(pm, o, ['capuche']); const cb = N.cadre(pm, o, ['bras']); passeur.main = cb ? [cb.x0 + (cb.x1 - cb.x0) * (bq.repart ? 0.85 : 0.15), cb.y1 - 12] : null; }
+    else pm.dessiner(g, px, py, passeur.ech, { base: [k, 0, 0, k, 0, 0] });
+    if (passeur.main && g === ctx) {
+      const r = N.IMG.rame, L = 470, w = r.width * L / r.height, ph = Math.sin(bq.ph * 1.6 * Math.PI * 2 / Math.PI * 0.5), d = bq.repart ? -1 : 1;
+      const ang = d * (0.55 + 0.22 * ph);
+      g.save(); g.translate(passeur.main[0], passeur.main[1]); g.rotate(-ang); g.drawImage(r, -w / 2, -L * 0.12, w, L); g.restore();
+    }
+    g.save(); if (g === ctx) { g.beginPath(); g.rect(x - wB, y - hh * 2.5, wB * 2, hh * 2.5 + 6); g.clip(); }
+    g.translate(x, y); g.rotate(rot); if (bq.repart) g.scale(-1, 1); g.drawImage(im, -wB / 2, -hh * 0.72, wB, hh); g.restore();
+  }
+  function reflet(g, k) {   // ce que l'eau reflète : la barque et ses passagers, la berge d'en face
+    g.save(); autreRive(g, k); g.restore();
+    const im = N.IMG.barque, x = bq.x - cam.x, y = YE; g.save(); g.translate(x, y); if (bq.repart) g.scale(-1, 1); g.drawImage(im, -wB / 2, -hh * 0.72, wB, hh); g.restore();
+    N.h.m.dessiner(g, N.h.x - cam.x, N.h.y, N.h.ech, { base: [k, 0, 0, k, 0, 0] });
+  }
+  function pontons() {
+    // le ponton de départ (derrière, à gauche) et celui d'arrivée, avec la rive
+    const im = N.IMG.ponton, w = 1150, hp = w * im.height / im.width;
+    for (const [x, miroir] of [[-900, false], [LONG + 700, true]]) {
+      const sx = cam.sx(x); if (sx < -1400 || sx > W + 1400) continue;
+      if (miroir) { const S = N.IMG['sol rive']; ctx.drawImage(S, sx + 300, YE - 150, 2600, S.height); }
+      ctx.save(); ctx.translate(sx, YE - 40 - hp * 0.58); if (miroir) { ctx.translate(w, 0); ctx.scale(-1, 1); } ctx.drawImage(im, 0, 0, w, hp); ctx.restore();
+    }
+  }
+  Z.dessiner = function () {
+    F.vue = W; F.fondT = null; F.temps = N.temps;
+    F.fond();
+    N.monde(); autreRive(ctx, 1); brulee();
+    // brume au ras de l'eau
+    for (let i = 0; i < 5; i++) { const x = ((i * 700 - cam.x * 0.5 + N.temps * 12) % (W + 1400)) - 500; ctx.save(); ctx.globalAlpha = 0.32; const g = ctx.createRadialGradient(x, 790, 0, x, 790, 600); g.addColorStop(0, 'rgba(220,226,210,0.9)'); g.addColorStop(1, 'rgba(220,226,210,0)'); ctx.fillStyle = g; ctx.fillRect(x - 600, 690, 1200, 200); ctx.restore(); }
+    pontons();
+    N.EAU.surface(-20, W / cam.z + 20, YE, H - YE + 40, N.temps, { couleur: ['#5e7468', '#16231f'], ciel: '#d0d6c2', courant: -40 - (bq.repart ? -50 : 60), vagues: 3.5, transparence: 0.1, eclats: 1, reflet, refletAlpha: 0.5, ecrase: 0.85, fond: 0.45, lisere: 'rgba(235,240,225,0.5)' });
+    N.dessinerHeroine();
+    dessinerBarque(ctx, 1);
+    N.dessinerFee();
+    part.dessiner(ctx, cam); N.EAU.ronds(cam);
+    N.foretT(); F.rayonsDevant(); F.poussieres();
+    N.ecran(); F.voile();
+  };
+  Z.etatTest = () => ({ x: Math.round(bq.x), enCours, arrivee: !!arrivee, fini });
+  Z.bq = bq;
+  return Z;
+};

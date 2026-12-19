@@ -8,7 +8,7 @@
    commun/foret decor.js, partagé avec le niveau 3.3.
    ===================================================================== */
 const CONTENU = Object.assign({}, FORET_DECOR, {
-  id: '3.2', nom: 'Les cailloux du golem', version: 'v0.3',
+  id: '3.2', nom: 'Les cailloux du golem', version: 'v0.4',
   heroine: 'Roromanus',
   titre: { numero: 1, nom: 'Les cailloux du golem' },   // rouleau « Niveau 1 » à l'entrée
 
@@ -77,6 +77,15 @@ const CONTENU = Object.assign({}, FORET_DECOR, {
     poing: { recharge: 0.2, portee: 135, degats: 1 },
     baton: { recharge: 0.3, portee: 230, degats: 1 },
     golem: { taille: 640 },
+    onde: { rayon: 820, recharge: 2.2 },   // la boîte du Soleil (v0.4) : portée de l'onde, temps entre deux ondes
+  },
+
+  // ------------------------------------------------------------ sons enregistrés (v0.4) : musiques libres de TomMusic et ambiance de Willosuna (voir Sources et licences)
+  // volume de 0 à 1 ; l'ambiance de forêt tourne tout le temps, la musique d'exploration est douce, « refuge » accompagne les dialogues avec le golem
+  sons: {
+    ambiance: { fichier: 'sons/amb foret.mp3', volume: 0.55 },
+    exploration: { fichier: 'sons/exploration.mp3', volume: 0.22 },
+    golem: { fichier: 'sons/refuge.mp3', volume: 0.3 },
   },
 
   // ------------------------------------------------------------ pensées de Roromanus (cadre en bas de l'écran, son visage qui parle)
@@ -100,6 +109,7 @@ const CONTENU = Object.assign({}, FORET_DECOR, {
     queteFinie: ['Quête terminée', 'Le golem a retrouvé son énergie'],
     baton: ['Nouveau : le bâton', 'A ou clic : frapper avec le bâton'],
     artefact: 'Artefact trouvé',
+    boite: ['Nouveau : la boîte du Soleil', 'F : l’ouvrir et libérer son onde de soleil'],
   },
   artefacts: { principal: { nom: 'Principal n°1' }, secondaire: { nom: 'Secondaire n°1' } },
 
@@ -244,14 +254,19 @@ const CONTENU = Object.assign({}, FORET_DECOR, {
       ['G', 'Je me sens comme neuf ! Je vais enfin pouvoir rejoindre mon équipe.'],
       ['R', 'Et mon artefact, alors ?', { expression: 'malice' }],
       ['G', 'Ha ha ! Je n’ai pas oublié notre marché.'],
-      { action: 'donne' },
-      ['G', 'Tiens, prends-le. J’espère qu’il te sera utile dans tes recherches.'],
-      ['R', 'Merci ! Un artefact de plus pour le Médaillon des Merveilles !', { expression: 'joie' }],
+      { action: 'donne' },   // v0.4 : l'artefact est la boîte du Soleil, jumelle de la boîte de la Lune de Cacasouille
+      ['G', 'Tiens, prends-la : c’est la boîte du Soleil. J’espère qu’elle te sera utile dans tes recherches.'],
+      ['R', 'La boîte du Soleil… Merci ! Un artefact de plus pour le Médaillon des Merveilles !', { expression: 'joie' }],
       ['G', 'Et maintenant, où comptes-tu aller ?'],
       ['R', 'Je dois continuer mes recherches. Il me manque encore plusieurs artefacts.'],
       { action: 'pointe' },
       ['G', 'Dans ce cas, tu devrais continuer vers la droite. La forêt s’étend encore un peu plus loin.'],
-      ['R', 'Je vais suivre ce chemin alors !', { expression: 'sourire' }],
+      // v0.4 (demande de Louenn, répliques écrites par Claude, à valider) : la piste de la femme et de la statue, sans en dire plus
+      ['G', 'Malheureusement, je ne suis pas allé assez loin moi-même pour t’en dire beaucoup plus.'],
+      ['G', 'Mais d’autres chercheurs d’artefacts m’ont parlé d’une piste : une ancienne voie, associée à une femme.'],
+      ['R', 'Une femme ?', { expression: 'surprise' }],
+      ['G', 'Et d’une statue, très ancienne et bien mystérieuse. Je n’en sais pas davantage.'],
+      ['R', 'Une ancienne voie… et une statue. Je vais suivre ce chemin, alors !', { expression: 'sourire' }],
       ['G', 'Bonne chance dans tes aventures, petite aventurière !'],   // v0.2 : il ne connaît pas son prénom
       ['R', 'Bonne chance à toi aussi ! Et retrouve bien ton équipe !', { expression: 'joie' }],
       { action: 'depart' },

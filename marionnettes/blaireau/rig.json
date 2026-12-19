@@ -1,0 +1,115 @@
+{
+ "nom": "Blaireau",
+ "format": "marionnette v2",
+ "vues": {
+  "profil": {
+   "sol": 697,
+   "centre": 721,
+   "parties": [
+    {
+     "id": "patte avant",
+     "image": "pieces/profil/patte avant.webp",
+     "x": 151,
+     "y": 411,
+     "w": 304,
+     "h": 267,
+     "pivot": [
+      303,
+      448
+     ],
+     "parent": "corps",
+     "z": 22
+    },
+    {
+     "id": "patte avant loin",
+     "image": "pieces/profil/patte avant loin.webp",
+     "x": 1060,
+     "y": 400,
+     "w": 287,
+     "h": 254,
+     "pivot": [
+      1203,
+      435
+     ],
+     "parent": "corps",
+     "z": 6
+    },
+    {
+     "id": "patte arriere",
+     "image": "pieces/profil/patte arriere.webp",
+     "x": 174,
+     "y": 402,
+     "w": 234,
+     "h": 301,
+     "pivot": [
+      291,
+      444
+     ],
+     "parent": "corps",
+     "z": 23
+    },
+    {
+     "id": "patte arriere loin",
+     "image": "pieces/profil/patte arriere loin.webp",
+     "x": 1012,
+     "y": 396,
+     "w": 272,
+     "h": 224,
+     "pivot": [
+      1148,
+      427
+     ],
+     "parent": "corps",
+     "z": 7
+    },
+    {
+     "id": "corps",
+     "image": "pieces/profil/corps.webp",
+     "x": -17,
+     "y": 49,
+     "w": 1476,
+     "h": 661,
+     "pivot": [
+      721,
+      379
+     ],
+     "parent": "racine",
+     "z": 20
+    },
+    {
+     "id": "tete calme",
+     "image": "pieces/profil/tete calme.webp",
+     "x": 1242,
+     "y": 0,
+     "w": 542,
+     "h": 381,
+     "pivot": [
+      1307,
+      236
+     ],
+     "parent": "corps",
+     "z": 30
+    },
+    {
+     "id": "tete cri",
+     "image": "pieces/profil/tete cri.webp",
+     "x": 1273,
+     "y": 9,
+     "w": 511,
+     "h": 362,
+     "pivot": [
+      1307,
+      236
+     ],
+     "parent": "corps",
+     "z": 31
+    }
+   ],
+   "regard": "gauche"
+  }
+ },
+ "mains": {
+  "echelle": 1,
+  "images": {}
+ }
+}

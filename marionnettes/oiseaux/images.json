@@ -1,0 +1,47 @@
+{
+ "oiseaux": {
+  "pie": [
+   "pie 1.webp",
+   "pie 2.webp",
+   "pie 3.webp",
+   "pie 4.webp",
+   "pie 5.webp"
+  ],
+  "hirondelle": [
+   "hirondelle 1.webp",
+   "hirondelle 2.webp",
+   "hirondelle 3.webp",
+   "hirondelle 4.webp"
+  ],
+  "pigeon": [
+   "pigeon 1.webp",
+   "pigeon 2.webp",
+   "pigeon 3.webp",
+   "pigeon 4.webp",
+   "pigeon 5.webp"
+  ]
+ },
+ "papillons": {
+  "clair": [
+   "papillon clair 1.webp",
+   "papillon clair 2.webp",
+   "papillon clair 3.webp",
+   "papillon clair 4.webp",
+   "papillon clair 5.webp"
+  ],
+  "jaune": [
+   "papillon jaune 1.webp",
+   "papillon jaune 2.webp",
+   "papillon jaune 3.webp",
+   "papillon jaune 4.webp",
+   "papillon jaune 5.webp"
+  ],
+  "orange": [
+   "papillon orange 1.webp",
+   "papillon orange 2.webp",
+   "papillon orange 3.webp",
+   "papillon orange 4.webp",
+   "papillon orange 5.webp"
+  ]
+ }
+}

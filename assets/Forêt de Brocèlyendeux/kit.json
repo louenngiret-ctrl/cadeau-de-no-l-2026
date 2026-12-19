@@ -1150,6 +1150,87 @@
     2250
    ],
    "source": "construit à partir de la souche 05 (outils/foret chene.py)"
+  },
+  "boite soleil": {
+   "fichier": "boite soleil.webp",
+   "taille": [
+    420,
+    196
+   ],
+   "usage": "La boîte du Soleil, fermée, de face",
+   "source": "Planche de Louenn « coffre de roromanus » (17 déc.)"
+  },
+  "boite soleil couvercle": {
+   "fichier": "boite soleil couvercle.webp",
+   "taille": [
+    420,
+    96
+   ],
+   "usage": "Couvercle fermé seul, de face",
+   "source": "Planche de Louenn « coffre de roromanus » (17 déc.)"
+  },
+  "boite soleil ouverte": {
+   "fichier": "boite soleil ouverte.webp",
+   "taille": [
+    372,
+    300
+   ],
+   "usage": "La boîte ouverte, de face",
+   "source": "Planche de Louenn « coffre de roromanus » (17 déc.)"
+  },
+  "boite soleil leve": {
+   "fichier": "boite soleil leve.webp",
+   "taille": [
+    420,
+    170
+   ],
+   "usage": "Couvercle levé seul, de face",
+   "source": "Planche de Louenn « coffre de roromanus » (17 déc.)"
+  },
+  "boite soleil devant": {
+   "fichier": "boite soleil devant.webp",
+   "taille": [
+    420,
+    183
+   ],
+   "usage": "Caisse ouverte seule, de face",
+   "source": "Planche de Louenn « coffre de roromanus » (17 déc.)"
+  },
+  "boite soleil cote": {
+   "fichier": "boite soleil cote.webp",
+   "taille": [
+    260,
+    300
+   ],
+   "usage": "La boîte fermée, de côté",
+   "source": "Planche de Louenn « coffre de roromanus » (17 déc.)"
+  },
+  "boite soleil cote ouverte": {
+   "fichier": "boite soleil cote ouverte.webp",
+   "taille": [
+    224,
+    300
+   ],
+   "usage": "La boîte ouverte, de côté",
+   "source": "Planche de Louenn « coffre de roromanus » (17 déc.)"
+  },
+  "boite soleil cote base": {
+   "fichier": "boite soleil cote base.webp",
+   "taille": [
+    306,
+    300
+   ],
+   "usage": "Caisse ouverte seule, de côté",
+   "source": "Planche de Louenn « coffre de roromanus » (17 déc.)"
+  },
+  "boite soleil cote couvercle": {
+   "fichier": "boite soleil cote couvercle.webp",
+   "taille": [
+    197,
+    300
+   ],
+   "usage": "Couvercle seul, de côté, levé",
+   "source": "Planche de Louenn « coffre de roromanus » (17 déc.)"
   }
  }
 }

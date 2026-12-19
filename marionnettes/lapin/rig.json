@@ -1,0 +1,115 @@
+{
+ "nom": "Lapin",
+ "format": "marionnette v2",
+ "vues": {
+  "profil": {
+   "sol": 1070,
+   "centre": 851,
+   "parties": [
+    {
+     "id": "patte avant",
+     "image": "pieces/profil/patte avant.webp",
+     "x": 397,
+     "y": 882,
+     "w": 225,
+     "h": 179,
+     "pivot": [
+      509,
+      907
+     ],
+     "parent": "corps",
+     "z": 22
+    },
+    {
+     "id": "patte avant loin",
+     "image": "pieces/profil/patte avant loin.webp",
+     "x": 232,
+     "y": 848,
+     "w": 217,
+     "h": 167,
+     "pivot": [
+      340,
+      871
+     ],
+     "parent": "corps",
+     "z": 6
+    },
+    {
+     "id": "patte arriere",
+     "image": "pieces/profil/patte arriere.webp",
+     "x": 709,
+     "y": 867,
+     "w": 607,
+     "h": 209,
+     "pivot": [
+      1012,
+      896
+     ],
+     "parent": "corps",
+     "z": 23
+    },
+    {
+     "id": "patte arriere loin",
+     "image": "pieces/profil/patte arriere loin.webp",
+     "x": 736,
+     "y": 616,
+     "w": 607,
+     "h": 209,
+     "pivot": [
+      1039,
+      645
+     ],
+     "parent": "corps",
+     "z": 7
+    },
+    {
+     "id": "corps",
+     "image": "pieces/profil/corps.webp",
+     "x": 236,
+     "y": 378,
+     "w": 1230,
+     "h": 562,
+     "pivot": [
+      851,
+      659
+     ],
+     "parent": "racine",
+     "z": 20
+    },
+    {
+     "id": "tete calme",
+     "image": "pieces/profil/tete calme.webp",
+     "x": 123,
+     "y": 76,
+     "w": 339,
+     "h": 538,
+     "pivot": [
+      367,
+      506
+     ],
+     "parent": "corps",
+     "z": 30
+    },
+    {
+     "id": "tete cri",
+     "image": "pieces/profil/tete cri.webp",
+     "x": 119,
+     "y": 65,
+     "w": 343,
+     "h": 559,
+     "pivot": [
+      367,
+      506
+     ],
+     "parent": "corps",
+     "z": 31
+    }
+   ],
+   "regard": "gauche"
+  }
+ },
+ "mains": {
+  "echelle": 1,
+  "images": {}
+ }
+}
