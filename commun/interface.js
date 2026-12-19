@@ -340,7 +340,16 @@
       const F = UI.IMG['fond feuilles'], fw = 1060, fh = F.height * fw / F.width, fx = (W - fw) / 2, fy = (H - fh) / 2 + 60 + (1 - a) * 260;
       ctx.globalAlpha = a; ctx.drawImage(F, fx, fy, fw, fh);
       // grande lune posée dans le coin des feuilles
-      ctx.save(); ctx.translate(fx + fw - 70, fy + 40); ctx.rotate(0.25 + Math.sin(M.t * 1.3) * 0.04); ctx.drawImage(UI.IMG['lune grande'], -80, -85, 160, 170); ctx.restore();
+      if (o.astre === 'soleil') {   // 20 déc. : Roromanus : un soleil doré, ses rayons qui tournent lentement et une douce lueur
+        ctx.save(); ctx.translate(fx + fw - 70, fy + 40); const tt = (M.t || 0);
+        ctx.save(); ctx.globalCompositeOperation = 'lighter'; const gl = ctx.createRadialGradient(0, 0, 10, 0, 0, 170); gl.addColorStop(0, 'rgba(255,214,120,0.55)'); gl.addColorStop(1, 'rgba(255,190,90,0)'); ctx.fillStyle = gl; ctx.fillRect(-170, -170, 340, 340); ctx.restore();
+        ctx.rotate(tt * 0.15);
+        for (let i = 0; i < 16; i++) { ctx.save(); ctx.rotate(i * Math.PI / 8); const L = i % 2 ? 92 : 118; ctx.beginPath(); ctx.moveTo(-11, -52); ctx.quadraticCurveTo(-4, -L * 0.75, 0, -L); ctx.quadraticCurveTo(4, -L * 0.75, 11, -52); ctx.closePath();
+          const gr = ctx.createLinearGradient(0, -52, 0, -L); gr.addColorStop(0, '#e9a53a'); gr.addColorStop(1, '#fbe3a0'); ctx.fillStyle = gr; ctx.fill(); ctx.strokeStyle = 'rgba(120,70,20,0.55)'; ctx.lineWidth = 2; ctx.stroke(); ctx.restore(); }
+        const gd = ctx.createRadialGradient(-14, -16, 6, 0, 0, 60); gd.addColorStop(0, '#fff3c4'); gd.addColorStop(0.55, '#f2bf55'); gd.addColorStop(1, '#c97d26'); ctx.fillStyle = gd; ctx.beginPath(); ctx.arc(0, 0, 58, 0, 6.28); ctx.fill();
+        ctx.strokeStyle = 'rgba(120,70,20,0.6)'; ctx.lineWidth = 3; ctx.stroke(); ctx.strokeStyle = 'rgba(255,245,210,0.6)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(0, 0, 44, -2.6, -1.2); ctx.stroke();
+        ctx.restore();
+      } else { ctx.save(); ctx.translate(fx + fw - 70, fy + 40); ctx.rotate(0.25 + Math.sin(M.t * 1.3) * 0.04); ctx.drawImage(UI.IMG['lune grande'], -80, -85, 160, 170); ctx.restore(); }
       // titre, en beige, au-dessus des feuilles
       const titre = { pause: 'Pause', reglages: 'Réglages', touches: 'Touches' }[M.page];
       UI.texte(ctx, titre, W / 2, fy - 20, { taille: 150, couleur: BEIGE, ombre: 'rgba(0,0,0,0.55)' });

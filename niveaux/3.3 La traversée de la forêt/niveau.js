@@ -59,7 +59,7 @@
     // la grande forêt (les autres forêts reprennent ses images)
     F1 = Foret.creer({ contenu: N.decorForet('foret'), ctx, cam, racine: RACINE, images: { 'sol ruines': IMG['sol ruines'] } });
     await F1.charger();
-    for (const n of ['Roromanus', 'Nomene', 'Passeur', 'Squelette mineur', 'Ours', 'Cerf', 'Renard', 'Blaireau', 'Lapin', 'Loup', 'Chauve-souris', 'Sanglier']) if (window.MARIONNETTES[n]) MOD[n] = await Marionnette.charger(MARIONNETTES[n]);
+    for (const n of ['Roromanus', 'Nomene', 'Passeur', 'Squelette mineur', 'Ours', 'Cerf', 'Renard', 'Blaireau', 'Lapin', 'Loup', 'Chauve-souris', 'Sanglier', 'Biche']) if (window.MARIONNETTES[n]) MOD[n] = await Marionnette.charger(MARIONNETTES[n]);
     await UI.charger(RACINE, J2D.VERSION);
     for (const [k, uri] of Object.entries(window.BRUITAGES || {})) son.echantillon(k, uri);
     EAU = Eau.creer(ctx, IMG);
@@ -713,7 +713,7 @@
     F1.cuire();
     pense = UI.pensees({ modele: MOD.Roromanus, son });
     bandeau = UI.bandeau({ son });
-    menu = UI.menuPause({ son, touches: TOUCHES, reglages: REG, appliquer: appliquerReglages, recommencer: () => location.reload(), ferme: () => { B.enPause = false; } });
+    menu = UI.menuPause({ son, astre: 'soleil', touches: TOUCHES, reglages: REG, appliquer: appliquerReglages, recommencer: () => location.reload(), ferme: () => { B.enPause = false; } });
     appliquerReglages();
     const depart = new URLSearchParams(location.search).get('zone');   // pour essayer une zone : ?zone=caverne
     await ouvrirZone(depart && FAB[depart] ? depart : 'foret', depart && FAB[depart] ? C.zones[depart].depart : C.zones.foret.depart);

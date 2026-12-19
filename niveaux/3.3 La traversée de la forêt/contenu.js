@@ -283,6 +283,7 @@ const CONTENU = {
         { t: 'plateforme', x0: 17100, x1: 17700, y: 300, style: 'tronc' },
         { t: 'ennemi', type: 'loup', x: 19000, zone: [18000, 20800] },   // un seul loup (retour de Louenn)
         { t: 'bete', espece: 'Lapin', x: 20200, comportement: 'craintif' },
+        { t: 'voix', x: 20200, volume: 0.05 },   // la voix, à peine, au loin (on l'entend dès la grande forêt)
         { t: 'reprise', x: 21500 },
         // E · passage calme : des cerfs au loin, une nuée d'oiseaux, des hérissons
         { t: 'image', nom: 'tombe mousse', x: 22700, h: 220, plan: 'arriere', recul: 20 }, { t: 'image', nom: 'tombes trio', x: 23050, h: 230, plan: 'arriere', recul: 30 },   // les cerfs d'ici sont retirés (retour de Louenn) ; quelques tombes : les villages disparus
@@ -404,7 +405,7 @@ const CONTENU = {
         { t: 'image', nom: 'arbre mort 01', x: 3100, h: 900, plan: 'arriere', recul: 60, sombre: 0.25 }, { t: 'image', nom: 'arbre mort 02', x: 8600, h: 1000, plan: 'arriere', recul: 60, sombre: 0.25 },
         { t: 'image', nom: 'arbre mort 03', x: 13100, h: 950, plan: 'arriere', recul: 60, sombre: 0.25 }, { t: 'image', nom: 'arbre mort 01', x: 16900, h: 1050, plan: 'arriere', recul: 60, sombre: 0.3, miroir: true },
         { t: 'bete', espece: 'Renard', x: 4100, comportement: 'curieux' },
-        { t: 'pensee', x: 9500, cle: 'chemin', expression: 'inquietude' },
+        { t: 'pensee', x: 9500, cle: 'chemin', expression: 'inquietude' }, { t: 'voix', x: 8800, volume: 0.08 },
         { t: 'nuee', x: 9300, n: 6, espece: 'pigeon' },
         { t: 'bete', espece: 'Sanglier', x: 15000, comportement: 'craintif', taille: 0.9 },
         { t: 'reprise', x: 10600 }, { t: 'reprise', x: 17000 },
@@ -421,11 +422,11 @@ const CONTENU = {
       parties: [{ x: 1400, dialogue: 'barque2' }, { x: 7600, dialogue: 'barque3', musique: 'terminus' }, { x: 18200, pensee: 'vivante' }, { x: 20000, pensee: 'villages' }, { x: 23300, musique: 'refuge' }, { x: 24500, dialogue: 'barque4' }],
       // ce qui passe sur l'autre rive : forêt, villages en ruine, forêt brûlée, brume, la rive d'arrivée
       rive: [
-        { x: 2500, nom: 'ruine muret', h: 220 }, { x: 5200, nom: 'maison arbre', h: 520, sombre: 0.3 }, { x: 7400, nom: 'ruine fenetre', h: 520 },
-        { x: 10300, nom: 'ruine mur 01', h: 460 }, { x: 11600, nom: 'ruine arche 01', h: 380 }, { x: 13200, nom: 'ruine mur 02', h: 520 }, { x: 14600, nom: 'ruine muret', h: 200 },
+        { x: 2500, nom: 'ruine basse', h: 240 }, { x: 5200, nom: 'ruine tour escalier', h: 560, sombre: 0.25 }, { x: 7400, nom: 'tombe socle', h: 200 },   // 20 déc. : rien de déjà vu ailleurs dans le niveau
+        { x: 10300, nom: 'muret mousse', h: 200 }, { x: 11600, nom: 'tombe 04', h: 210 }, { x: 13200, nom: 'ruine arche mousse', h: 480 }, { x: 14600, nom: 'tombe 02', h: 190 },
         { x: 16000, nom: 'arbre mort 01', h: 720, brule: true }, { x: 16900, nom: 'arbre mort 02', h: 640, brule: true }, { x: 17800, nom: 'arbre mort 03', h: 760, brule: true },
         { x: 18700, nom: 'ruine arche 02', h: 420, brule: true }, { x: 19600, nom: 'arbre mort 01', h: 680, brule: true, miroir: true }, { x: 20600, nom: 'arbre mort 02', h: 760, brule: true },
-        { x: 21500, nom: 'ruine colonnade', h: 480, brule: true }, { x: 22600, nom: 'arbre mort 03', h: 700, brule: true }, { x: 23800, nom: 'arbre mort 01', h: 620, brule: true },
+        { x: 21500, nom: 'ruine basse', h: 260, brule: true, miroir: true }, { x: 22600, nom: 'arbre mort 03', h: 700, brule: true }, { x: 23800, nom: 'arbre mort 01', h: 620, brule: true },
         { x: 26000, nom: 'ruine fenetre', h: 460, sombre: 0.35 }, { x: 28800, nom: 'lanterne arbre 02', h: 320 },
       ],
       brulee: [11000, 19500],   // la forêt de l'autre rive est brûlée entre ces distances
@@ -439,17 +440,17 @@ const CONTENU = {
       objets: [
         { t: 'reprise', x: 700 },
         { t: 'pensee', x: 1000, cle: 'differente', expression: 'doute' },
-        { t: 'lanterne', nom: 'lanterne arbre 01', x: 2400, h: 640 }, { t: 'image', nom: 'ruine colonnade', x: 4600, h: 1100, plan: 'fond', p: 0.7, sombre: 0.2 },
+        { t: 'lanterne', nom: 'lanterne arbre 01', x: 2400, h: 640 }, { t: 'image', nom: 'ruine fenetre', x: 4600, h: 1100, plan: 'fond', p: 0.55, sombre: 0.2 },
         { t: 'bete', espece: 'Lapin', x: 1800, comportement: 'craintif' },
         { t: 'bloc', nom: 'roche mousse 01', x0: 3000, x1: 3300, haut: 140, style: 'roche' },
         { t: 'bloc', nom: 'roche fleurs', x0: 5300, x1: 5650, haut: 190, style: 'roche' }, { t: 'plateforme', x0: 5750, x1: 6250, y: 320, style: 'tronc' },
         { t: 'bete', espece: 'Renard', x: 6900, comportement: 'curieux' }, { t: 'pose', espece: 'herisson', x: 8200, pose: 1 },
-        { t: 'bete', espece: 'Cerf', x: 7300, comportement: 'fond', plan: 0.55, taille: 0.55 }, { t: 'bete', espece: 'Cerf', x: 8200, comportement: 'fond', plan: 0.5, taille: 0.5 },
+        { t: 'voix', x: 7600, volume: 0.12 },   // la voix, encore lointaine (les cerfs d'ici sont retirés)
         { t: 'lanterne', nom: 'lanterne arbre 02', x: 7100, h: 600 },
-        { t: 'image', nom: 'maison arbre', x: 9300, h: 1150, plan: 'fond', p: 0.6, sombre: 0.35 },
+        { t: 'image', nom: 'maison champignon', x: 9300, h: 700, plan: 'fond', p: 0.6, sombre: 0.3 },
         { t: 'ennemi', type: 'loup', x: 10000, zone: [9300, 10900] },
         { t: 'ennemi', type: 'blaireau', x: 11600, zone: [11100, 12300] },
-        { t: 'image', nom: 'ruine fenetre', x: 12600, h: 1050, plan: 'arriere', recul: 40, sombre: 0.15 },
+        { t: 'image', nom: 'ruine arche 01', x: 12600, h: 1000, plan: 'fond', p: 0.58, sombre: 0.2 },
         { t: 'reprise', x: 12900 },
         // la clairière des cerfs et le roi des cerfs
         { t: 'cerfs', x: 14200 },

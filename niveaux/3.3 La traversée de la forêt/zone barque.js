@@ -12,7 +12,7 @@
 window.ZONES_33 = window.ZONES_33 || {};
 window.ZONES_33.reglagesForet.barque = Object.assign({}, window.ZONES_33.reglagesForet.marecages, {
   graine: 3341,
-  ambiance: { brume: '#b3bba4', ombre: '#121c16', soleil: '#eef0cc', ciel: ['#d3d6bf', '#98a48f', '#58665a'], canopee: 0.32, vignette: 0.55, teinteHeroine: 'rgba(20,32,26,0.24)' },
+  ambiance: { brume: '#cbb894', ombre: '#1c1610', soleil: '#f4dcae', ciel: ['#e6d3aa', '#b79c74', '#5e4e3c'], canopee: 0.32, vignette: 0.55, teinteHeroine: 'rgba(40,26,14,0.2)' },   // 20 déc. : automne
   rayons: { angle: 0.36, fond: { parallaxe: 0.55, tous: 1100, chance: 0.6, largeur: [160, 320], force: [0.16, 0.26] }, devant: { parallaxe: 1.0, tous: 1600, chance: 0.4, largeur: [140, 240], force: [0.06, 0.1] }, poussieres: 40 },
 });
 window.ZONES_33.barque = function (N) {
@@ -53,10 +53,12 @@ window.ZONES_33.barque = function (N) {
     pm.maj(dt);
     bq.rame += dt; if (ramer && bq.rame > 1.6 / Math.max(0.6, Math.abs(v) / D.vitesse)) { bq.rame = 0; N.EAU.rond(bq.x + 330 * (bq.repart ? -1 : 1), YE + 4, 0.9); N.bruit('vague', 0.18, 1.2); }
     bq.sillage += dt; if (bq.sillage > 0.45 && Math.abs(v) > 20) { bq.sillage = 0; N.EAU.rond(bq.x - Math.sign(v) * wB * 0.48, YE + 6, 1.2); }
+    Z.triste = (Z.triste || 0) + (((enCours === 'barque3') ? 1 : 0) - (Z.triste || 0)) * Math.min(1, dt * 0.6);
+    if (Math.random() < dt * 3) part.emettre('poussiere', cam.x + Math.random() * W, cam.y + 80 + Math.random() * 200, 1, { vitesse: 60, angle: Math.PI * 0.6, dispersion: 0.8, vie: 6, taille: 7, couleur: ['#c2702a', '#d8a040', '#9c4a1e'][Math.floor(Math.random() * 3)], gravite: 40 });
     // Roromanus, assise face au passeur ; Nomène volette au-dessus
     const b = Math.sin(bq.ph * 1.4) * 5;
     if (!bq.debarque) { h.x = bq.x - 210; h.y = Z.solA() + b; h.vx = 0; h.vy = 0; h.auSol = true; h.etat = 'cine'; if (h.clip !== 'assise') N.clip('assise', { houle: 0.6 }, 0.2); }
-    const f = N.fee; if (f && f.etat !== 'parti' && !bq.debarque) { f.x = bq.x - 40 + Math.sin(bq.ph * 0.7) * 50; f.y = rebord() - 230 + Math.sin(bq.ph * 1.9) * 16; if (f.m.regard !== (N.dialogue && N.dialogue.ligne && N.dialogue.ligne.qui === 'P' ? 1 : -1)) f.m.tourner('profil', N.dialogue && N.dialogue.ligne && N.dialogue.ligne.qui === 'P' ? 1 : -1); }
+    const f = N.fee; if (f && f.etat !== 'parti' && !bq.debarque) { f.x = bq.x - 420 + Math.sin(bq.ph * 0.7) * 40; f.y = rebord() - 300 + Math.sin(bq.ph * 1.9) * 16;   /* 20 déc. : à l'avant, loin de la bulle du passeur */ if (f.m.regard !== (N.dialogue && N.dialogue.ligne && N.dialogue.ligne.qui === 'P' ? 1 : -1)) f.m.tourner('profil', N.dialogue && N.dialogue.ligne && N.dialogue.ligne.qui === 'P' ? 1 : -1); }
     // les étapes : dialogues, pensées, musiques, à leur place sur la rivière
     if (!parle && !enCours && !N.pense.active) for (const p of parties) {
       if (p.fait || bq.x < p.x) continue; p.fait = true;
@@ -118,9 +120,13 @@ window.ZONES_33.barque = function (N) {
     if (g === ctx) { const o = F.acteur((gg, base) => pm.dessiner(gg, px, py, passeur.ech, { base }), px, py, { soleil: 0.3 }); passeur.cadreTete = N.cadre(pm, o, ['capuche']); const cb = N.cadre(pm, o, ['bras']); passeur.main = cb ? [cb.x0 + (cb.x1 - cb.x0) * (bq.repart ? 0.85 : 0.15), cb.y1 - 12] : null; }
     else pm.dessiner(g, px, py, passeur.ech, { base: [k, 0, 0, k, 0, 0] });
     if (passeur.main && g === ctx) {
-      const r = N.IMG.rame, L = 470, w = r.width * L / r.height, ph = Math.sin(bq.ph * 1.6 * Math.PI * 2 / Math.PI * 0.5), d = bq.repart ? -1 : 1;
-      const ang = d * (0.55 + 0.22 * ph);
-      g.save(); g.translate(passeur.main[0], passeur.main[1]); g.rotate(-ang); g.drawImage(r, -w / 2, -L * 0.12, w, L); g.restore();
+      // 20 déc. : cycle de pagaie : l'attaque (pale plantée devant), la poussée (la pale balaie l'eau vers l'arrière), le dégagé, puis le retour pale levée
+      const r = N.IMG.rame, L = 470, w = r.width * L / r.height, d = bq.repart ? -1 : 1, TAU = Math.PI * 2;
+      const u = (((pm.phase || 0) % TAU) + TAU) % TAU, pousse = u < Math.PI, s2 = (v2) => v2 * v2 * (3 - 2 * v2);
+      const a = pousse ? -0.5 + 1.0 * s2(u / Math.PI) : 0.5 - 1.0 * s2((u - Math.PI) / Math.PI), leve = pousse ? 0 : 70 * Math.sin(u - Math.PI);
+      const ang = d * (0.35 + 0.55 * a);
+      g.save(); g.translate(passeur.main[0], passeur.main[1] - leve); g.rotate(-ang); g.drawImage(r, -w / 2, -L * 0.12, w, L); g.restore();
+      if (pousse && u < 0.25 && !bq.plonge) { bq.plonge = true; N.EAU.rond(bq.x + d * 420, YE + 4, 1); } if (!pousse) bq.plonge = false;
     }
     g.save(); if (g === ctx) { g.beginPath(); g.rect(x - wB, y - hh * 2.5, wB * 2, hh * 2.5 + 6); g.clip(); }
     g.translate(x, y); g.rotate(rot); if (bq.repart) g.scale(-1, 1); g.drawImage(im, -wB / 2, -hh * 0.72, wB, hh); g.restore();
@@ -142,7 +148,9 @@ window.ZONES_33.barque = function (N) {
   Z.dessiner = function () {
     F.vue = W; F.fondT = null; F.temps = N.temps;
     F.fond();
+    N.ecran(); { ctx.save(); ctx.globalCompositeOperation = 'soft-light'; ctx.fillStyle = 'rgba(230,120,40,0.55)'; ctx.fillRect(0, 0, W, 760); ctx.restore(); }   // 20 déc. : l'automne sur l'autre rive
     N.monde(); autreRive(ctx, 1); brulee();
+    { const t2 = Z.triste || 0; if (t2 > 0.01) { N.ecran(); ctx.save(); ctx.globalCompositeOperation = 'saturation'; ctx.fillStyle = `rgba(60,60,60,${0.6 * t2})`; ctx.fillRect(0, 0, W, H); ctx.globalCompositeOperation = 'source-over'; ctx.fillStyle = `rgba(14,18,28,${0.32 * t2})`; ctx.fillRect(0, 0, W, H); ctx.restore(); N.monde(); } }   // le récit de Drakulah : tout s'assombrit
     // brume au ras de l'eau
     for (let i = 0; i < 5; i++) { const x = ((i * 700 - cam.x * 0.5 + N.temps * 12) % (W + 1400)) - 500; ctx.save(); ctx.globalAlpha = 0.32; const g = ctx.createRadialGradient(x, 790, 0, x, 790, 600); g.addColorStop(0, 'rgba(220,226,210,0.9)'); g.addColorStop(1, 'rgba(220,226,210,0)'); ctx.fillStyle = g; ctx.fillRect(x - 600, 690, 1200, 200); ctx.restore(); }
     pontons();

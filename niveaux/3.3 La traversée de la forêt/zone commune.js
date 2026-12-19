@@ -60,7 +60,7 @@ window.ZONES_33 = window.ZONES_33 || {};
     for (const ob of D.objets) {
       switch (ob.t) {
         case 'reprise': Z.reprises.push(ob.x); break;
-        case 'musique': case 'pensee': Z.decl.push(Object.assign({ fait: false }, ob)); break;
+        case 'musique': case 'pensee': case 'voix': Z.decl.push(Object.assign({ fait: false }, ob)); break;
         case 'image': (ob.plan === 'fond' ? Z.fond : ob.plan === 'devant' ? Z.devant : Z.arriere).push(ob); break;
         case 'lanterne': Z.lanternes.push(Object.assign({ ph: Math.random() * 6 }, ob)); break;
         case 'camera': Z.cameras.push(ob); break;
@@ -109,6 +109,7 @@ window.ZONES_33 = window.ZONES_33 || {};
       if (h.etat === 'libre' && !N.dialogue && !N.gel) for (const d of Z.decl) {
         if (d.fait || h.x < d.x || (d.t === 'pensee' && !h.auSol)) continue; d.fait = true;
         if (d.t === 'musique') N.musique(d.nom, d.volume === undefined ? 0.3 : d.volume);
+        if (d.t === 'voix') N.voix(d.volume || 0.1);   // 20 déc. : la voix de la statue, de plus en plus présente au fil du niveau
         else N.pense.dire(N.PE[d.cle], { une: d.cle, expression: N.expr(d.expression) });
         break;
       }
@@ -168,7 +169,7 @@ window.ZONES_33 = window.ZONES_33 || {};
             if (p.style === 'branche') N.poser(sn, p.x0 + 40, SOL + 30, (SOL - p.y) + 520, { sombre: 0.25 });
             else N.poser(sn, (p.x0 + p.x1) / 2 + ((p.k || 0) % 2 ? -60 : 60), SOL + 24, SOL - p.y + 70, { sombre: 0.15 });
           }
-          ctx.drawImage(im, 0, 0, im.width, im.height, x0 - 30, y - hh * 0.22, w + 60, hh);
+          const im2 = p.style === 'rondin' && N.IMG['tronc mousse 01'] ? N.IMG['tronc mousse 01'] : im; ctx.drawImage(im2, 0, 0, im2.width, im2.height, x0 - 30, y - hh * 0.22, w + 60, p.style === 'rondin' ? hh * 1.25 : hh);
           if (p.style === 'branche') N.poser('buisson 05', p.x1 - 40, p.y + 10, 150, {});
           break;
         }
@@ -187,7 +188,7 @@ window.ZONES_33 = window.ZONES_33 || {};
           ctx.strokeStyle = 'rgba(40,26,14,0.8)'; ctx.lineWidth = 8; ctx.beginPath(); ctx.moveTo(x0 + 26, y + 40); ctx.lineTo(x1 - 26, sol - 40); ctx.stroke();
           break;
         }
-        case 'pierre': { const n = ROCHERS[(p.k || 0) % ROCHERS.length]; N.poser(n, (p.x0 + p.x1) / 2, p.y + 60, 90, { sombre: 0.15 }); break; }
+        case 'pierre': { N.poser(['rocher mousse', 'roche herbe 02'][(p.k || 0) % 2], (p.x0 + p.x1) / 2, p.y + 70, 120, { sombre: 0.05 }); N.EAU.rond && Math.random() < 0.01 && N.EAU.rond((p.x0 + p.x1) / 2, p.y + 40, 0.4); break; }   // 20 déc. : pierres de gué bien visibles
       }
     };
     Z.dessinerBloc = function (p) {

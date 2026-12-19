@@ -10,7 +10,7 @@
 'use strict';
 window.ZONES_33 = window.ZONES_33 || {};
 window.ZONES_33.cerfs = function (N) {
-  const { cam, ctx, cl, SOL, part, son } = N, D = N.C.zones.cerfs, W = N.W, OU = N.C.ours, RQ = OU.repliques;
+  const { cam, ctx, cl, SOL, part, son } = N, hasard = Foret.hasard, D = N.C.zones.cerfs, W = N.W, OU = N.C.ours, RQ = OU.repliques;
   const F = Foret.creer({ contenu: N.decorForet('cerfs'), ctx, cam, racine: '../../', images: { 'sol foret profonde': N.IMG['sol foret profonde'] }, depuis: N.F1 });
   const Z = window.ZONES_33.foretBase(N, 'cerfs', F, { brume: '#93aaa2', cielEau: '#c8dad2', teinte: 'rgba(10,30,28,0.3)', poussiere: '#5d6a52' });
   const ob = (t) => D.objets.filter(o => o.t === t)[0];
@@ -38,13 +38,14 @@ window.ZONES_33.cerfs = function (N) {
   // ============================================================ LA CLAIRIÈRE DES CERFS
   const harde = []; let roi = null;
   const sc = { etat: 'avant', t: 0 };
-  function cerf(x, plan, taille) {
-    const m = N.MOD.Cerf.creer({ vue: 'profil', regard: -1 }); m.tourner('profil', Math.random() < 0.6 ? -1 : 1); m.jouer('cerf aguets', { alerte: 0 }, Math.random());
+  function cerf(x, plan, taille, espece) {
+    const m = N.MOD[espece || 'Cerf'].creer({ vue: 'profil', regard: -1 }); m.tourner('profil', Math.random() < 0.6 ? -1 : 1); m.jouer('cerf aguets', { alerte: 0 }, Math.random());
     return { m, x, plan, ech: taille / m.m.hauteur, alpha: 1, t: Math.random() * 5, dir: -1, vx: 0, broute: Math.random() < 0.7 };
   }
   function creerHarde() {
-    const pos = [[-500, 0.52, 430], [-260, 0.58, 470], [60, 0.48, 400], [330, 0.55, 450], [620, 0.5, 410], [900, 0.6, 480], [1150, 0.46, 380], [1420, 0.54, 430], [1700, 0.5, 400]];
-    for (const [dx, p, t] of pos) harde.push(cerf(SC.x + 500 + dx, p, t));
+    // 20 déc. : des cerfs, des biches (sans bois) et des faons
+    const pos = [[-520, 0.52, 430, 'Cerf'], [-300, 0.58, 400, 'Biche'], [-150, 0.6, 230, 'Biche'], [60, 0.48, 400, 'Cerf'], [330, 0.55, 380, 'Biche'], [520, 0.57, 220, 'Biche'], [700, 0.5, 410, 'Cerf'], [920, 0.6, 390, 'Biche'], [1150, 0.46, 380, 'Cerf'], [1350, 0.55, 360, 'Biche'], [1500, 0.58, 210, 'Biche'], [1720, 0.5, 400, 'Cerf']];
+    for (const [dx, p, t, e] of pos) harde.push(cerf(SC.x + 500 + dx, p, t, N.MOD[e] ? e : 'Cerf'));
   }
   function majScene(dt) {
     const h = N.h; sc.t += dt;
@@ -65,8 +66,8 @@ window.ZONES_33.cerfs = function (N) {
     } else if (sc.etat === 'roi') {
       if (roi.etat === 'arrive' && sc.t > 4.6 && !sc.p2) { sc.p2 = true; roi.etat = 'la'; N.pense.dire(N.PE.immense, { expression: 'surprise', apres: () => { for (const c of harde) c.agite = true; roi.agite = true; son.jouer('hurle', 0.2); N.plusTard(2, () => N.pense.dire(N.PE.agites, { expression: 'inquietude', apres: () => { sc.etat = 'voix'; sc.t = 0; N.voix(0.2); } })); } }); }
     } else if (sc.etat === 'voix') {
-      if (sc.t > 1.2 && !sc.fuite) { sc.fuite = true; roi.etat = 'fuit'; for (const c of harde) { c.fuit = true; c.m.tourner('profil', -1); c.m.jouer('qd marche', { cadence: 12, amplitude: 1 }, 0.2); c.vx = -(520 + Math.random() * 260); } son.jouer('pierre', 0.3); }
-      if (sc.t > 4.2) {
+      if (sc.t > 1.2 && !sc.fuite) { sc.fuite = true; roi.etat = 'regarde'; roi.tr = 0; harde.forEach((c, i) => { c.fuit = true; c.retard = i * 0.07; c.m.tourner('profil', -1); c.m.jouer('qd marche', { cadence: 13, amplitude: 1 }, 0.2); c.vx = -(700 + (i % 3) * 40); }); son.jouer('pierre', 0.3); N.bruit('roches', 0.3, 0.6); }
+      if (sc.t > 6.4) {
         sc.etat = 'fini'; h.dos = false; h.prof = 0; N.tourner(1); h.m.expression('inquietude'); N.libre();
         const f = N.fee; if (f) { f.etat = 'suit'; f.prof = 0; f.m.tourner('profil', 1); f.vue = 'profil'; }
         N.musique('aventure', 0.32);
@@ -74,22 +75,55 @@ window.ZONES_33.cerfs = function (N) {
     }
     for (const c of harde) {
       c.t += dt;
-      if (c.fuit) { c.x += c.vx * dt; c.alpha = Math.max(0, c.alpha - dt * 0.35); }
+      if (c.fuit) { if (c.retard > 0) { c.retard -= dt; } else { c.x += c.vx * dt; c.saut = (c.saut || 0) + dt * 5.5; c.alpha = Math.max(0, c.alpha - dt * 0.28); } }
       else c.m.parametres({ alerte: c.alerte ? 1 : 0, agite: c.agite ? 1 : 0, tete: c.alerte ? 0 : 18 });
       c.m.maj(dt);
     }
     if (roi) majRoi(dt);
   }
-  function creerRoi() { const r = cerf(SC.x + 2600, 0.52, 820); r.m.tourner('profil', -1); r.m.jouer('qd marche', { cadence: 4, amplitude: 0.6 }, 0.2); roi = Object.assign(r, { etat: 'arrive', cible: SC.x + 980, alpha: 0 }); son.jouer('hurle', 0.15); }
+  function creerRoi() { roi = { x: SC.x + 2700, plan: 0.5, taille: 900, etat: 'arrive', cible: SC.x + 1050, alpha: 0, ph: 0, face: 0, marche: 1, agite: false }; son.jouer('hurle', 0.15); }
   function majRoi(dt) {
     const r = roi;
-    if (r.etat === 'arrive') { r.alpha = Math.min(1, r.alpha + dt * 0.5); const dx = r.cible - r.x; if (Math.abs(dx) > 10) r.x += Math.sign(dx) * 150 * dt; else if (r.m.clip.nom !== 'cerf aguets') r.m.jouer('cerf aguets', { alerte: 1 }, 0.4); }
-    else if (r.etat === 'la') { if (r.m.clip.nom !== 'cerf aguets') r.m.jouer('cerf aguets', { alerte: 1 }, 0.4); r.m.parametres({ alerte: 1, agite: r.agite ? 0.5 : 0 }); }
-    else if (r.etat === 'fuit') { if (r.m.clip.nom !== 'qd marche') { r.m.tourner('profil', -1); r.m.jouer('qd marche', { cadence: 9, amplitude: 1 }, 0.2); } r.x -= 480 * dt; r.alpha = Math.max(0, r.alpha - dt * 0.3); }
-    r.m.maj(dt);
+    if (r.etat === 'arrive') { r.alpha = Math.min(1, r.alpha + dt * 0.5); const dx = r.cible - r.x; if (Math.abs(dx) > 10) { r.x += Math.sign(dx) * 140 * dt; r.ph += dt * 3.2; r.marche = 1; } else r.marche = 0; }
+    else if (r.etat === 'la') { r.marche = 0; }
+    else if (r.etat === 'regarde') {   // la harde file ; lui reste, tourne la tête vers elle, la regarde… puis s'en va le dernier
+      r.tr += dt; r.face = Math.min(1, Math.max(0, (r.tr - 0.8) / 0.5)) * (r.tr < 3.6 ? 1 : Math.max(0, 1 - (r.tr - 3.6) / 0.4));
+      if (r.tr > 4.1) { r.etat = 'fuit'; son.jouer('hurle', 0.12); }
+    }
+    else if (r.etat === 'fuit') { r.marche = 2; r.ph += dt * 7; r.x -= 640 * dt; r.alpha = Math.max(0, r.alpha - dt * 0.28); }
+  }
+  function dessinerRoi(r) {   // corps, pattes qui marchent, tête de profil ou de face (fondu)
+    if (r.alpha <= 0) return; const x = rv(r.x, r.plan), y = cam.sy(SOL - (1 - r.plan) * 380), k = r.taille * r.plan / 1150;
+    if (x < -800 || x > W / cam.z + 800) return;
+    const I = (n) => N.IMG['roi cerf ' + n]; const C2 = I('corps'), PA = I('patte avant'), PR = I('patte arriere'), TP = I('tete profil'), TF = I('tete face'); if (!C2 || !PA || !PR || !TP) return;
+    N.ombre(x, y, 900 * k, 0.45 * r.alpha);
+    ctx.save(); ctx.globalAlpha = r.alpha; ctx.translate(x, y); ctx.scale(k, k);
+    const bob = r.marche ? Math.sin(r.ph * 2) * (r.marche > 1 ? 14 : 6) : Math.sin(N.temps * 1.2) * 2, bx = -560, by = -1050 + bob, sw = r.marche ? (r.marche > 1 ? 0.42 : 0.2) : 0;
+    const patte = (im, px, ph) => { ctx.save(); ctx.translate(px, by + 440); ctx.rotate(Math.sin(r.ph + ph) * sw); ctx.drawImage(im, -im.width / 2, -40, im.width, im.height * 1.06); ctx.restore(); };
+    patte(PR, bx + 860, Math.PI); patte(PA, bx + 230, 0);
+    ctx.drawImage(C2, bx, by, C2.width, C2.height);
+    const hx = bx + 150, hy = by + 150, f = r.face, ag = r.agite ? Math.sin(N.temps * 7) * 0.04 : 0;
+    ctx.save(); ctx.translate(hx, hy); ctx.rotate(-0.05 + ag + (r.marche > 1 ? Math.sin(r.ph * 2) * 0.05 : 0));
+    if (f < 1) { ctx.globalAlpha = r.alpha * (1 - f); ctx.drawImage(TP, -TP.width * 0.62, -TP.height * 0.97, TP.width, TP.height); }
+    if (f > 0 && TF) { ctx.globalAlpha = r.alpha * f; ctx.drawImage(TF, -TF.width * 0.5, -TF.height * 0.97, TF.width, TF.height); }
+    ctx.restore(); ctx.restore();
+    ctx.save(); ctx.globalCompositeOperation = 'lighter'; const gy = y - 900 * k, g = ctx.createRadialGradient(x, gy, 0, x, gy, 620); g.addColorStop(0, `rgba(230,255,220,${(0.2 * r.alpha).toFixed(3)})`); g.addColorStop(1, 'rgba(230,255,220,0)'); ctx.fillStyle = g; ctx.fillRect(x - 620, gy - 620, 1240, 1240); ctx.restore();
+  }
+  // la clairière, faite exprès pour cette scène : de grands troncs moussus, des colonnes de lumière dorée, des spores qui flottent
+  const SPORES = []; { const rs = hasard(1414); for (let i = 0; i < 90; i++) SPORES.push({ x: SC.x - 1800 + rs() * 5200, y: SOL - 80 - rs() * 1100, p: 0.4 + rs() * 0.6, ph: rs() * 6.28, k: 1 + rs() * 2.5 }); }
+  function dessinerClairiere() {
+    if (!N.vis(SC.x - 2600, SC.x + 3800)) return;
+    const k0 = cl(1 - Math.abs(cam.x + W / cam.z / 2 - (SC.x + 600)) / 3200, 0, 1); if (k0 <= 0) return;
+    ctx.save(); ctx.globalAlpha = k0;
+    for (const [dx, n, hh, p] of [[-1500, 'arbre noueux', 2300, 0.62], [2700, 'arbre noueux', 2500, 0.62], [-300, 'tronc debout 02', 1500, 0.55], [1900, 'tronc debout 01', 1600, 0.55]]) { const im = N.IMG[n]; if (!im) continue; const ww = hh * im.width / im.height, x = rv(SC.x + dx, p); ctx.save(); ctx.filter = 'brightness(0.45) saturate(0.8)'; ctx.drawImage(im, x - ww / 2, cam.sy(SOL - (1 - p) * 380) - hh * p, ww * p, hh * p); ctx.restore(); }
+    ctx.globalCompositeOperation = 'lighter';
+    for (let i = 0; i < 6; i++) { const x = rv(SC.x - 900 + i * 650, 0.5), top = cam.sy(-600), bas = cam.sy(SOL), w2 = 120 + (i % 3) * 70, sh = 0.08 + 0.04 * Math.sin(N.temps * 0.4 + i);
+      const g = ctx.createLinearGradient(0, top, 0, bas); g.addColorStop(0, `rgba(255,235,160,${sh})`); g.addColorStop(1, 'rgba(200,255,170,0)'); ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(x - w2 * 0.3, top); ctx.lineTo(x + w2 * 0.3, top); ctx.lineTo(x + w2 * 1.4 + 300, bas); ctx.lineTo(x - w2 * 0.6 + 300, bas); ctx.closePath(); ctx.fill(); }
+    for (const sp of SPORES) { const x = rv(sp.x + Math.sin(N.temps * 0.3 + sp.ph) * 40, sp.p), y = cam.sy(sp.y + Math.sin(N.temps * 0.5 + sp.ph) * 30), a = 0.35 + 0.35 * Math.sin(N.temps * 1.3 + sp.ph); ctx.fillStyle = `rgba(230,255,190,${(a * 0.8).toFixed(3)})`; ctx.beginPath(); ctx.arc(x, y, sp.k, 0, 6.28); ctx.fill(); ctx.fillStyle = `rgba(230,255,190,${(a * 0.12).toFixed(3)})`; ctx.beginPath(); ctx.arc(x, y, sp.k * 6, 0, 6.28); ctx.fill(); }
+    ctx.restore();
   }
   function dessinerCerfFond(c, roiOuNon) {
-    if (c.alpha <= 0) return; const x = rv(c.x, c.plan), y = SOL - (1 - c.plan) * 380, k = c.ech * c.plan;
+    if (c.alpha <= 0) return; const x = rv(c.x, c.plan), y = SOL - (1 - c.plan) * 380 - (c.fuit && c.saut ? Math.abs(Math.sin(c.saut)) * 80 * c.plan : 0), k = c.ech * c.plan;   // en fuite : ils bondissent
     if (x < -600 || x > W / cam.z + 600) return;
     N.ombre(x, cam.sy(y), c.m.m.hauteur * k * 1.2, 0.4 * c.alpha);
     if (roiOuNon) {   // le roi des cerfs : un halo pâle autour de lui, ses bois qui luisent
@@ -103,7 +137,7 @@ window.ZONES_33.cerfs = function (N) {
   function lancerFuyard(espece, plan, o) {
     o = o || {}; const M = N.MOD[espece]; if (!M) return;
     const m = M.creer({ vue: 'profil', regard: -1 }); m.tourner('profil', -1);
-    const taille = { Lapin: 120, Renard: 210, Sanglier: 230, Cerf: 520, Blaireau: 150 }[espece] * (o.taille || 1);
+    const taille = { Lapin: 120, Renard: 210, Sanglier: 230, Cerf: 520, Biche: 470, Loup: 290, Blaireau: 150 }[espece] * (o.taille || 1);
     m.jouer(espece === 'Lapin' ? 'lapin bond' : 'qd marche', espece === 'Lapin' ? { cadence: 3.2 } : { cadence: o.cadence || 15, amplitude: 1 }, 0);
     const xEcran = W / cam.z + 300 + Math.random() * 300;
     fuyards.push({ m, espece, plan, ech: taille / m.m.hauteur, xs: xEcran, v: o.v || 640 + Math.random() * 300, alpha: 1, saut: o.saut, t: 0, k: o.k || 1 });
@@ -143,7 +177,7 @@ window.ZONES_33.cerfs = function (N) {
   function majDebandade(dt) {
     const h = N.h;
     if (db.etat === 'avant' && h.x >= DB.x && h.etat === 'libre' && h.auSol) {
-      db.etat = 'grondement'; db.t = 0; N.cine(); N.tourner(1); N.clip('garde', {}, 0.2); h.m.expression('peur'); N.musique('combat', 0.42, 1.5); N.voix(0.2);
+      db.etat = 'grondement'; db.t = 0; N.bruit('cerfs grande fuite', 0.95); N.cine(); N.tourner(1); N.clip('garde', {}, 0.2); h.m.expression('peur'); N.musique('combat', 0.42, 1.5); N.voix(0.2);
       if (N.fee) { N.fee.etat = 'cine'; N.fee.cible = { x: h.x - 120, y: h.y - 300, vitesse: 4 }; }
     }
     if (db.etat === 'grondement') {
@@ -153,9 +187,11 @@ window.ZONES_33.cerfs = function (N) {
       db.t += dt; cam.secouer(0.12); if (Math.random() < dt * 10) son.jouer('lourd', 0.6);
       if (db.n < 34 && db.t > db.n * 0.16) {
         db.n++; const r = Math.random();
-        if (r < 0.42) lancerFuyard('Cerf', 0.55 + Math.random() * 0.2, { taille: 0.8 + Math.random() * 0.3, cadence: 14, v: 1100 + Math.random() * 300 });
-        else if (r < 0.75) lancerFuyard('Cerf', 1, { taille: 0.95, cadence: 15, v: 1250 + Math.random() * 250, saut: true });
-        else lancerFuyard('Cerf', 1.28, { taille: 1.1, cadence: 15, v: 1500 + Math.random() * 300 });
+        // 20 déc. : pas que des cerfs : biches, sangliers, renards, loups, lapins, et des nuées d'oiseaux
+        const esp = r < 0.25 ? 'Cerf' : r < 0.42 ? 'Biche' : r < 0.55 ? 'Sanglier' : r < 0.66 ? 'Renard' : r < 0.74 ? 'Loup' : r < 0.84 ? 'Lapin' : 'Cerf';
+        const plan = Math.random() < 0.45 ? 0.55 + Math.random() * 0.25 : Math.random() < 0.7 ? 1 : 1.28;
+        lancerFuyard(N.MOD[esp] ? esp : 'Cerf', plan, { taille: (esp === 'Biche' && Math.random() < 0.3 ? 0.6 : 1) * (0.85 + Math.random() * 0.25), cadence: 15, v: (esp === 'Lapin' ? 900 : 1150) + Math.random() * 400, saut: plan === 1 && (esp === 'Cerf' || esp === 'Biche') });
+        if (Math.random() < 0.12) Z.betes.push(Z.B.creer({ t: 'nuee', x: h.x + 600 + Math.random() * 400, n: 8, espece: N.choisir(['pie', 'pigeon', 'hirondelle']) }));
         part.emettre('poussiere', h.x + 900, SOL - 20, 10, { vitesse: 300, vie: 1.4, taille: 18, couleur: '#7d7563', gravite: -20 });
       }
       if (db.t > 7.5) {
@@ -181,14 +217,14 @@ window.ZONES_33.cerfs = function (N) {
       if (bif.t > 4.8) { f.etat = 'parti'; N.etat.nomene = false; bif.etat = 'fini'; }
     }
   }
-  function dessinerSentier() {
+  function dessinerSentier() {   // 20 déc. : le chemin de terre de Louenn, vu de face, qui part vers le fond ; un petit panneau ; une lumière douce
     if (!N.vis(BF.x - 900, BF.x + 2200)) return;
-    // un sentier plus clair qui quitte le chemin et s'enfonce vers le fond, une lanterne à son entrée
-    const x0 = cam.sx(BF.x + 160), y0 = cam.sy(SOL - 120), x1 = cam.sx(BF.x + 900), y1 = cam.sy(SOL - 430);
-    ctx.save(); ctx.beginPath(); ctx.moveTo(x0 - 220, y0 + 36); ctx.bezierCurveTo(x0 + 120, y0 - 20, x1 - 220, y1 + 140, x1 - 20, y1); ctx.lineTo(x1 + 24, y1 + 2); ctx.bezierCurveTo(x1 - 120, y1 + 150, x0 + 360, y0, x0 + 260, y0 + 40); ctx.closePath();
-    ctx.globalAlpha = 0.85; ctx.fillStyle = Z.motif('tex feuilles', 0.3, 0.3); ctx.fill(); const g = ctx.createLinearGradient(0, y0 + 40, 0, y1); g.addColorStop(0, 'rgba(147,170,162,0)'); g.addColorStop(1, 'rgba(147,170,162,0.95)'); ctx.fillStyle = g; ctx.fill(); ctx.restore();
-    for (const [dx, dy, n] of [[-90, 40, 'fougere touffe 01'], [420, -120, 'buisson 05'], [720, -260, 'fougere 02']]) N.poser(n, BF.x + 160 + dx, SOL - 110 + dy, 130 - dy * 0.15, { sombre: 0.2, teinte: '#93aaa2' });
-    N.poser('lanterne arbre 02', BF.x + 60, SOL - 60, 560, {});
+    const im = N.IMG['chemin terre face']; if (im) { const hh = 620, ww = hh * im.width / im.height, x = cam.sx(BF.x + 560), y = cam.sy(SOL + 24); ctx.save(); ctx.filter = 'brightness(0.8) saturate(0.85)'; ctx.drawImage(im, x - ww / 2, y - hh, ww, hh); ctx.restore();
+      const g = ctx.createLinearGradient(0, y - hh, 0, y - hh * 0.55); g.addColorStop(0, 'rgba(160,185,170,0.95)'); g.addColorStop(1, 'rgba(160,185,170,0)'); ctx.fillStyle = g; ctx.fillRect(x - ww / 2, y - hh - 4, ww, hh * 0.46);
+      ctx.save(); ctx.globalCompositeOperation = 'lighter'; const gl = ctx.createRadialGradient(x + ww * 0.25, y - hh * 0.95, 0, x + ww * 0.25, y - hh * 0.95, 520); gl.addColorStop(0, 'rgba(255,240,190,0.35)'); gl.addColorStop(1, 'rgba(255,240,190,0)'); ctx.fillStyle = gl; ctx.fillRect(x - 600, y - hh - 600, 1400, 1200); ctx.restore(); }
+    for (const [dx, dy, n, hh] of [[-60, 10, 'fougere touffe 01', 200], [980, -10, 'fougere 02', 230], [1180, 0, 'buisson 05', 260], [200, -330, 'touffe mousse', 90], [820, -360, 'roche herbe 02', 110]]) N.poser(n, BF.x + dx, SOL + 20 + dy, hh, { sombre: 0.15 });
+    N.poser('panneau', BF.x + 60, SOL + 12, 300, { sombre: 0.1 });
+    N.poser('lanterne arbre 02', BF.x + 1250, SOL - 20, 560, {});
   }
 
   // ============================================================ L'OURS
@@ -209,10 +245,16 @@ window.ZONES_33.cerfs = function (N) {
     if (o.recul) { const k = o.recul * Math.min(1, dt * 8); o.x += k; o.recul -= k; if (Math.abs(o.recul) < 1) o.recul = 0; }
     const dx = h.x - o.x, loin = Math.abs(dx);
     if (o.etat === 'cache') {
-      if (h.x > OB.arene[0] + 500 && h.x < OB.arene[1] - 200 && h.etat === 'libre' && h.auSol) {
-        o.etat = 'surgit'; o.t = 0; o.alpha = 1; o.x = OB.x + 900; N.cine(); N.tourner(1); h.m.expression('peur'); N.musique('combat', 0.4, 1);
+      if (h.x > OB.arene[0] + 500 && h.x < OB.arene[1] - 200 && h.etat === 'libre' && h.auSol) {   // 20 déc. : d'abord les buissons qui tremblent et un grognement sourd
+        o.etat = 'annonce'; o.t = 0; N.cine(); N.tourner(1); h.m.expression('surprise'); N.musique(null, 0, 1.2); son.jouer('feuilles'); son.jouer('grogne', 0.4); N.bruit('ours souffle 1', 0.5);
+      }
+    } else if (o.etat === 'annonce') {
+      if (Math.random() < 0.15) son.jouer('feuilles'); cam.secouer(0.03);
+      if (o.t > 0.9 && !o.a1) { o.a1 = true; N.bruit('ours gronde long 1', 0.7); N.clip('garde', {}, 0.2); h.m.expression('peur'); }
+      if (o.t > 1.9) {
+        o.etat = 'surgit'; o.t = 0; o.alpha = 1; o.x = OB.x + 900; N.musique('combat', 0.4, 1);
         if (N.fee) N.fee.etat = 'parti';
-        om.tourner('profil', -1); om.jouer('qd marche', { cadence: 14, amplitude: 1, cri: 1 }, 0.05); son.jouer('grogneLoup'); son.jouer('buisson'); murs.forEach(m => { m.inactif = false; });
+        om.tourner('profil', -1); om.jouer('qd marche', { cadence: 14, amplitude: 1, cri: 0 }, 0.05); son.jouer('grogneLoup'); son.jouer('buisson'); murs.forEach(m => { m.inactif = false; });
         part.emettre('poussiere', o.x + 100, SOL - 150, 18, { vitesse: 300, vie: 1, taille: 8, couleur: '#4f6a35', gravite: 300 });
       }
     } else if (o.etat === 'surgit') {
@@ -237,7 +279,7 @@ window.ZONES_33.cerfs = function (N) {
   }
   const solA = (x) => F.solA(x);
   function impact(blesse) {   // il retombe de tout son poids : le sol tremble, une onde de poussière court sur le sol
-    const o = ours, xi = o.x + o.dir * 130; cam.secouer(0.55); son.jouer('lourd'); son.jouer('pierre', 0.6); N.bruit('impact sort', 0.4);
+    const o = ours, xi = o.x + o.dir * 130; cam.secouer(0.55); son.jouer('lourd'); N.bruit('ours grogne ' + (1 + Math.floor(Math.random() * 2)), 0.8); son.jouer('pierre', 0.6); N.bruit('impact sort', 0.4);
     part.emettre('poussiere', xi, SOL - 10, 26, { vitesse: 520, angle: -Math.PI / 2, dispersion: 2.6, vie: 0.9, taille: 12, couleur: '#6f6a52', gravite: 300 });
     if (blesse) { const h = N.h; if (Math.abs(h.x - xi) < 430 && h.auSol && h.y > SOL - 60) { N.blesser(xi); ours.touche = true; } else esquive(); }
   }
@@ -261,8 +303,8 @@ window.ZONES_33.cerfs = function (N) {
       }
       case 'prepare': {   // il gratte le sol, gronde, baisse la tête
         o.dir = Math.sign(dx) || o.dir; om.tourner('profil', o.dir); if (om.clip.nom !== 'ours halete') om.jouer('ours halete', {}, 0.2);
-        if (o.at < dt * 1.5) { son.jouer('grogne', 0.7); part.emettre('poussiere', o.x - o.dir * 80, SOL - 10, 6, { vitesse: 200, vie: 0.6, taille: 8, couleur: '#6f6a52', gravite: 400 }); }
-        if (o.at > 0.8 / lent) { action('charge'); om.jouer('qd marche', { cadence: 18, amplitude: 1, cri: 1 }, 0.05); son.jouer('grogneLoup'); if (o.phase === 1 && o.dit.voix) dire('ennemie', 2.6); }
+        if (o.at < dt * 1.5) { son.jouer('grogne', 0.4); N.bruit('ours gronde long 2', 0.6); part.emettre('poussiere', o.x - o.dir * 80, SOL - 10, 6, { vitesse: 200, vie: 0.6, taille: 8, couleur: '#6f6a52', gravite: 400 }); }
+        if (o.at > 0.8 / lent) { action('charge'); om.jouer('qd marche', { cadence: 18, amplitude: 1, cri: 0 }, 0.05); son.jouer('grogneLoup'); if (o.phase === 1 && o.dit.voix) dire('ennemie', 2.6); }
         break;
       }
       case 'charge': {
@@ -341,7 +383,11 @@ window.ZONES_33.cerfs = function (N) {
     }
   };
   function dessinerOurs() {
-    const o = ours; if (o.etat === 'cache' || o.etat === 'parti' || o.alpha <= 0 || !N.vis(o.x - 600, o.x + 600)) return;
+    const o = ours;
+    if (o.etat === 'cache' || o.etat === 'annonce' || (o.etat === 'surgit' && o.t < 1.2)) {   // le fourré d'où il sort
+      const tr = o.etat === 'annonce' ? Math.sin(N.temps * 30) * 0.06 * Math.min(1, o.t * 2) : o.etat === 'surgit' ? Math.sin(N.temps * 40) * 0.1 * (1 - o.t / 1.2) : 0;
+      N.poser('buisson 05', OB.x + 980, SOL + 30, 420, { rot: tr, sombre: 0.2 }); N.poser('fougere touffe 01', OB.x + 760, SOL + 30, 300, { rot: -tr, sombre: 0.25 });
+    } if (o.etat === 'cache' || o.etat === 'parti' || o.alpha <= 0 || !N.vis(o.x - 600, o.x + 600)) return;
     const k = 1 - (o.prof || 0) * 0.35, sx = cam.sx(o.x), sy = cam.sy(o.y);
     N.ombre(sx, sy, 420 * k, 0.85 * o.alpha);
     F.acteur((g, base) => om.dessiner(g, sx, sy, o.ech * k, { base, opacite: o.alpha }), sx, sy, { soleil: F.lumiere(sx, sy - 160), blanc: o.flash > 0 ? 'rgba(255,246,232,0.7)' : null });
@@ -360,13 +406,24 @@ window.ZONES_33.cerfs = function (N) {
   }
   function dessinerStatue() {
     if (!N.vis(ST.x - 2000, ST.x + 2000)) return;
-    const im = N.IMG['statue face'], hh = 1700, w = hh * im.width / im.height, x = cam.sx(ST.x), y = cam.sy(SOL + 30);
+    const im = N.IMG['statue profil'] || N.IMG['statue face'], hh = 1700, w = hh * im.width / im.height, x = cam.sx(ST.x), y = cam.sy(SOL + 30);   // 20 déc. : vue de côté
     const a = cl((N.h.x - (ST.x - 4200)) / 2600, 0, 1);
     // un rayon de lumière tombe sur elle
     ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.5 * a; const g = ctx.createLinearGradient(0, y - hh * 1.4, 0, y); g.addColorStop(0, 'rgba(255,246,214,0.55)'); g.addColorStop(1, 'rgba(255,246,214,0.05)'); ctx.fillStyle = g;
     ctx.beginPath(); ctx.moveTo(x - 260 + 300, y - hh * 1.5); ctx.lineTo(x + 260 + 300, y - hh * 1.5); ctx.lineTo(x + w * 0.9, y); ctx.lineTo(x - w * 0.9, y); ctx.closePath(); ctx.fill(); ctx.restore();
     N.ombre(x, y - 20, w * 1.4, 0.9 * a);
-    ctx.save(); ctx.globalAlpha = a; ctx.drawImage(im, x - w / 2, y - hh, w, hh); ctx.restore();
+    // derrière le socle : des racines et un arbre qui l'enlacent (la forêt a repris la statue)
+    ctx.save(); ctx.globalAlpha = a;
+    for (const [dx, n, h2, mi] of [[-w * 0.42, 'arbre noueux', 1500, false], [w * 0.5, 'tronc debout 02', 900, true]]) { const t = N.IMG[n]; if (!t) continue; const w2 = h2 * t.width / t.height; ctx.save(); ctx.translate(x + dx, y); if (mi) ctx.scale(-1, 1); ctx.filter = 'brightness(0.7)'; ctx.drawImage(t, -w2 / 2, -h2, w2, h2); ctx.restore(); }
+    ctx.drawImage(im, x - w / 2, y - hh, w, hh);
+    // sur le socle : mousse, lierre, branches moussues ; contre lui : armes et instruments, pris dans les racines
+    for (const [dx, dy, n, h2, rot, mi] of [[-w * 0.3, -hh * 0.2, 'branche mousse 02', 120, 0.1, false], [w * 0.2, -hh * 0.24, 'touffe mousse', 90, 0, true], [-w * 0.05, -hh * 0.27, 'branche mousse 03', 80, -0.05, false], [w * 0.35, -hh * 0.05, 'lierre 03', 420, 0, false], [-w * 0.38, -hh * 0.06, 'lierre 06', 380, 0, true]]) { const t = N.IMG[n]; if (!t) continue; const w2 = h2 * t.width / t.height; ctx.save(); ctx.translate(x + dx, y + dy); ctx.rotate(rot); if (mi) ctx.scale(-1, 1); ctx.drawImage(t, -w2 / 2, -h2 * (n.startsWith('lierre') ? 0.1 : 0.85), w2, h2); ctx.restore(); }
+    for (const [dx, n, L, rot] of [[-w * 0.4, 'rapiere', 560, -1.3], [-w * 0.22, 'luth debout', 300, -0.16], [w * 0.16, 'sceptre', 600, -1.86], [w * 0.34, 'dague ondulee', 400, -1.8], [-w * 0.02, 'luth couche', 380, -0.06]]) {
+      const t = N.IMG[n]; if (!t) continue; ctx.save(); ctx.translate(x + dx, y - 8); ctx.rotate(rot);
+      if (t.width > t.height) { const hg = L * t.height / t.width; ctx.drawImage(t, -L * 0.06, -hg / 2, L, hg); } else { const wg = L * t.width / t.height; ctx.drawImage(t, -wg / 2, -L, wg, L); }
+      ctx.restore(); }
+    for (const [dx, n, h2] of [[-w * 0.5, 'racines mortes', 220], [w * 0.46, 'racines mortes', 200], [-w * 0.15, 'fougere touffe 01', 170], [w * 0.4, 'fougere 03', 210]]) N.poser(n, ST.x + dx / cam.z * 0 + dx, SOL + 30, h2, { sombre: 0.15, miroir: dx > 0 });
+    ctx.restore();
     if (st.lueur > 0) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; const gy = y - hh * 0.83, p = st.lueur * (0.7 + 0.3 * Math.sin(N.temps * 5)), gg = ctx.createRadialGradient(x, gy, 0, x, gy, 360); gg.addColorStop(0, `rgba(255,236,190,${(0.4 * p).toFixed(3)})`); gg.addColorStop(1, 'rgba(255,236,190,0)'); ctx.fillStyle = gg; ctx.fillRect(x - 360, gy - 360, 720, 720); ctx.restore(); }
     // la brume se lève à mesure qu'elle approche
     for (let i = 0; i < 4; i++) Z.brumeTache(x - 600 + i * 400, y - hh * (0.2 + 0.18 * i), 1400, 520, 0.55 * (1 - a * 0.8));
@@ -392,7 +449,7 @@ window.ZONES_33.cerfs = function (N) {
     N.foretT(); Z.dessinerFond();
     N.monde(); Z.dessinerSousSol();
     // la harde et le roi au loin, les fuyards du fond
-    for (const c of harde) dessinerCerfFond(c, false); if (roi) dessinerCerfFond(roi, true);
+    dessinerClairiere(); for (const c of harde) dessinerCerfFond(c, false); if (roi) dessinerRoi(roi);
     N.foretT(); F.sol(); N.monde(); dessinerSentier();
     N.foretT(); F.decorArriere(); N.monde();
     dessinerStatue();

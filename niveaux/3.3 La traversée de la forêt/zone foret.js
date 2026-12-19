@@ -87,7 +87,7 @@ window.ZONES_33.foret = function (N) {
     if (ebou.etat === 'avant' && h.x > SC.x && h.etat === 'libre' && h.auSol) {
       ebou.etat = 'chute'; ebou.t = 0; N.cine(); N.tourner(1); N.clip('garde', {}, 0.1); h.m.expression('surprise'); N.musique(null, 0, 2);
       const M = N.MOD.Sanglier; if (M) { const m = M.creer({ vue: 'profil', regard: -1 }); m.tourner('profil', -1); m.jouer('qd marche', { cadence: 19, amplitude: 1, cri: 1 }, 0); sang = { m, ech: 300 / m.m.hauteur, x: EB.x1 + 1500, y: CORN, alpha: 1, ombre: false, flash: 0 }; }
-      son.jouer('sanglier', 0.8); son.jouer('buisson');
+      son.jouer('sanglier', 0.8); son.jouer('buisson'); N.bruit('eboulement', 0.5);
     }
     if (ebou.etat === 'chute') {
       ebou.t += dt;

@@ -185,7 +185,7 @@ window.BETES_33 = function (N) {
       if (e.recul) { const k = e.recul * Math.min(1, dt * 8); e.x += k; e.recul -= k; if (Math.abs(e.recul) < 1) e.recul = 0; }
       if (e.etat === 'guette') {
         e.m.parametres({ tete: 4 * Math.sin(e.t * 0.7) });
-        if (!e.vu && loin < 1400) { e.vu = true; e.etat = 'hurle'; e.t = 0; e.m.tourner('profil', Math.sign(dx) || -1); e.m.jouer('qd hurle', {}, 0.2); son.jouer('hurle'); }
+        if (!e.vu && loin < 1400) { e.vu = true; e.etat = 'hurle'; e.t = 0; e.m.tourner('profil', Math.sign(dx) || -1); e.m.jouer('qd hurle', {}, 0.2); son.jouer('hurle'); N.bruit('loup hurle', 0.55); }
         else if (loin < 900 && h.etat !== 'ko') { e.etat = 'approche'; e.t = 0; son.jouer('grogneLoup'); }
       } else if (e.etat === 'hurle') { if (e.t > 2.1) { e.etat = 'guette'; e.m.jouer('qd repos', {}, 0.3); } }
       else if (e.etat === 'approche') {
@@ -215,7 +215,7 @@ window.BETES_33 = function (N) {
     e.maj = (dt) => {
       if (e.etat === 'parti') return; e.t += dt; if (e.flash > 0) e.flash -= dt;
       const h = N.h;
-      if (e.etat === 'dort') { if (Math.abs(h.x - e.x) < 760) { e.etat = 'reveil'; e.t = 0; e.m.jouer('cs vol', {}, 0.1); son.jouer('couic'); } }
+      if (e.etat === 'dort') { if (Math.abs(h.x - e.x) < 760) { N.bruit('chauve-souris ' + (1 + Math.floor(Math.random() * 2)), 0.5); e.etat = 'reveil'; e.t = 0; e.m.jouer('cs vol', {}, 0.1); son.jouer('couic'); } }
       else if (e.etat === 'reveil' || e.etat === 'vole') {
         e.etat = 'vole'; const cx = h.x + Math.sin(e.t * 1.3) * 260, cy = h.y - 520 + Math.sin(e.t * 2.6) * 70;
         e.x += (cx - e.x) * Math.min(1, dt * 1.6); e.y += (cy - e.y) * Math.min(1, dt * 1.6);
@@ -311,7 +311,7 @@ window.BETES_33 = function (N) {
     };
     const blesse = (k, d) => { e.vie -= k; e.flash = 0.12; e.dirCoup = d || -e.dir; e.recul = (d || -e.dir) * 110; e.etat = 'touche'; e.t = 0; e.coup = false; e.coincee = false; e.m.jouer('sq touche', {}, 0.03); son.jouer('os'); son.jouer('impact'); };
     e.frapper = (d) => {
-      if (e.etat === 'releve') return;
+      if (e.etat === 'releve') return; N.bruit('os ' + [0, 4, 8][Math.floor(Math.random() * 3)], 0.7);
       if (e.pioche && !e.coincee && e.etourdi <= 0) {   // il pare avec le manche de sa pioche : il faut frapper quand elle est plantée dans le sol
         e.flash = 0.06; N.bruit('parade', 0.7); part.emettre('etincelle', e.x - e.dir * 10, e.y - 230, 10, { vitesse: 380, vie: 0.25, couleur: '#fff0c0', gravite: 0 }); N.h.vx = -d * 380; e.parades = (e.parades || 0) + 1;
         if (e.parades === 2 && !N.etat.astucePioche) { N.etat.astucePioche = true; N.msg.dire('Il pare ! Frappe quand sa pioche est plantée dans le sol', 4); }

@@ -952,7 +952,7 @@
     pense = UI.pensees({ modele: MOD.Roromanus, son });
     if (SO.ambiance) { pistes = { ambiance: son.piste(SO.ambiance.fichier, { boucle: true }), exploration: son.piste(SO.exploration.fichier, { boucle: true }), golem: son.piste(SO.golem.fichier, { boucle: true }) }; }
     bandeau = UI.bandeau({ son });
-    menu = UI.menuPause({ son, touches: TOUCHES, reglages: REG, appliquer: appliquerReglages, recommencer: () => location.reload(), ferme: () => { B.enPause = false; } });
+    menu = UI.menuPause({ son, astre: 'soleil', touches: TOUCHES, reglages: REG, appliquer: appliquerReglages, recommencer: () => location.reload(), ferme: () => { B.enPause = false; } });
     appliquerReglages();
     return J2D.prechauffer(ctx, [...Object.values(F.IMG), ...Object.values(UI.IMG), ...Object.values(MOD).flatMap(m => Object.values(m.imgs))].filter(im => im instanceof HTMLImageElement));
   }).then(() => {

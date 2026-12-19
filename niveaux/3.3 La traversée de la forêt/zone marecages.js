@@ -24,7 +24,8 @@ window.ZONES_33.marecages = function (N) {
   // la barque, au bout du ponton, et le passeur assis dedans
   const BQ = { x: PAS.x + 520, k: 1050 / N.IMG.barque.width };
   const pm = N.MOD.Passeur.creer({ vue: 'profil', regard: -1 }); pm.tourner('profil', -1); pm.jouer('passeur repos', { tete: 22 }, 0);
-  const passeur = { m: pm, ech: 250 / pm.m.hauteur, x: BQ.x + 190, tete: 22, leve: 0, cadreTete: null };
+  // 20 déc. : il dort assis au bout du ponton ; réveillé, il monte dans sa barque (vue de côté)
+  const passeur = { m: pm, ech: 250 / pm.m.hauteur, x: ponton.x1 - 110, tete: 22, leve: 0, cadreTete: null, surPonton: true, monte: null };
   N.orateurs.P = () => { const c = passeur.cadreTete; return c ? [((c.x0 + c.x1) / 2) * cam.z, (c.y0 - 6) * cam.z] : null; };
   const LIBRES = []; for (const t of Z.trous) LIBRES.push([t.x0 - 300, t.x1 + 300]); LIBRES.push([0, 1400]); LIBRES.push([PON.x - 400, 40000]);
   for (const p of Z.plates) if (p.style || p.bloc) LIBRES.push([p.x0 - 160, p.x1 + 160]);
@@ -55,7 +56,11 @@ window.ZONES_33.marecages = function (N) {
   Z.agir = () => { if (procheBarque()) { scene = 'dialogue'; N.marcherVers(ponton.x1 - 160, () => { N.tourner(1); N.dialoguer('ponton', () => {}); }); } };
   Z.actions = {
     passeurLeve(fini) { passeur.leve = 1; pm.jouer('passeur parle', { tete: 0 }, 0.3); N.bruit('peddler question', 0.3, 0.9); N.plusTard(0.9, fini); },
-    embarque(fini) {   // elle saute dans la barque, s'assoit face au passeur ; la fée se pose au-dessus ; un moment, seulement le bruit de l'eau
+    embarque(fini) {   // il descend d'abord dans sa barque ; puis elle saute, s'assoit face à lui ; la fée se pose au-dessus
+      passeur.monte = { t: 0, x0: passeur.x, x1: BQ.x + 190 }; pm.jouer('passeur repos', { tete: 0 }, 0.2);
+      N.plusTard(1.4, () => Z.actions.embarque2(fini));
+    },
+    embarque2(fini) {
       const h = N.h; scene = 'embarque'; N.clip('saut', { etat: 'elan' }, 0.05); h.saute = { t: 0, x0: h.x, y0: h.y, x1: BQ.x - 160, y1: SOL - 20 };
       N.bruit('atterrit bois', 0.5); N.musique(null, 0, 3);
       N.plusTard(0.8, () => { N.bruit('vague', 0.5); N.clip('assise', { houle: 0.6 }, 0.2); h.m.expression('neutre'); });
@@ -68,7 +73,8 @@ window.ZONES_33.marecages = function (N) {
     if (u >= 1) { h.saute = null; }
     if (N.fee) N.fee.cible = { x: BQ.x - 20, y: SOL - 360, vitesse: 2 }, N.fee.etat = 'cine';
   };
-  const majBase = Z.maj; Z.maj = (dt, gel) => { majBase(dt, gel); if (!gel) majSaut(dt); };
+  const majMonte = (dt) => { const m = passeur.monte; if (!m) return; m.t += dt; const u = Math.min(1, m.t / 1.1); passeur.x = m.x0 + (m.x1 - m.x0) * u; passeur.hop = Math.sin(u * Math.PI) * 90; if (u >= 1) { passeur.monte = null; passeur.surPonton = false; passeur.hop = 0; N.bruit('atterrit bois', 0.5); N.bruit('vague', 0.4); } };
+  const majBase = Z.maj; Z.maj = (dt, gel) => { majBase(dt, gel); if (!gel) { majSaut(dt); majMonte(dt); } };
   Z.solA = (x) => (N.h && (N.h.saute || scene === 'embarque') ? (N.h.saute ? Infinity : SOL - 20) : (Z.trouEn(x) ? Infinity : F.solA(x)));
   Z.camera = () => {
     const v = Z.zoomVise();
@@ -80,7 +86,8 @@ window.ZONES_33.marecages = function (N) {
   function barqueEtPasseur(g, k) {   // aussi pour le reflet (g = petite toile, k = échelle)
     const im = N.IMG.barque, w = im.width * BQ.k, hh = im.height * BQ.k, b = Math.sin(N.temps * 1.4) * 5, x = (g === ctx ? cam.sx(BQ.x) : BQ.x - cam.x), y = (g === ctx ? cam.sy(yEau) : yEau - cam.y) + b;
     // le passeur, assis à l'arrière, la rame posée en travers
-    const px = (g === ctx ? cam.sx(passeur.x) : passeur.x - cam.x), py = y - hh * 0.28;
+    const yP = passeur.surPonton ? (g === ctx ? cam.sy(ponton.y) : ponton.y - cam.y) + 38 : y - hh * 0.28;
+    const px = (g === ctx ? cam.sx(passeur.x) : passeur.x - cam.x), py = (passeur.monte ? yP + ((y - hh * 0.28) - yP) * Math.min(1, passeur.monte.t / 1.1) : yP) - (passeur.hop || 0);
     if (g === ctx) {
       const o = Z.acteur((gg, base) => pm.dessiner(gg, px, py, passeur.ech, { base }), px, py, passeur);
       passeur.cadreTete = N.cadre(pm, o, ['capuche']);
@@ -91,7 +98,7 @@ window.ZONES_33.marecages = function (N) {
     g.restore();
   }
   function dessinerPonton() {
-    const im = N.IMG.ponton, w = 1150, hh = w * im.height / im.width, x0 = cam.sx(PON.x - 90), y = cam.sy(ponton.y) - hh * 0.58;
+    const im = N.IMG['ponton cote'] || N.IMG.ponton, w = ponton.x1 - ponton.x0 + 160, hh = w * im.height / im.width, x0 = cam.sx(ponton.x0 - 60), y = cam.sy(ponton.y) - hh * 0.3;   // 20 déc. : le nouveau ponton, vu de côté
     ctx.drawImage(im, x0, y, w, hh);
   }
   Z.dessiner = function () {
