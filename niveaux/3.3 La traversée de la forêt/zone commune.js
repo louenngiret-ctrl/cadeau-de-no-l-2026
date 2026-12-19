@@ -109,7 +109,7 @@ window.ZONES_33 = window.ZONES_33 || {};
       if (h.etat === 'libre' && !N.dialogue && !N.gel) for (const d of Z.decl) {
         if (d.fait || h.x < d.x || (d.t === 'pensee' && !h.auSol)) continue; d.fait = true;
         if (d.t === 'musique') N.musique(d.nom, d.volume === undefined ? 0.3 : d.volume);
-        if (d.t === 'voix') N.voix(d.volume || 0.1);   // 20 déc. : la voix de la statue, de plus en plus présente au fil du niveau
+        else if (d.t === 'voix') N.voix(d.volume || 0.1);   // 20 déc. : la voix de la statue, de plus en plus présente au fil du niveau
         else N.pense.dire(N.PE[d.cle], { une: d.cle, expression: N.expr(d.expression) });
         break;
       }

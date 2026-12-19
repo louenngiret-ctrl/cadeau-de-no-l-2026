@@ -220,9 +220,8 @@ window.ZONES_33.cerfs = function (N) {
   function dessinerSentier() {   // 20 déc. : le chemin de terre de Louenn, vu de face, qui part vers le fond ; un petit panneau ; une lumière douce
     if (!N.vis(BF.x - 900, BF.x + 2200)) return;
     const im = N.IMG['chemin terre face']; if (im) { const hh = 620, ww = hh * im.width / im.height, x = cam.sx(BF.x + 560), y = cam.sy(SOL + 24); ctx.save(); ctx.filter = 'brightness(0.8) saturate(0.85)'; ctx.drawImage(im, x - ww / 2, y - hh, ww, hh); ctx.restore();
-      const g = ctx.createLinearGradient(0, y - hh, 0, y - hh * 0.55); g.addColorStop(0, 'rgba(160,185,170,0.95)'); g.addColorStop(1, 'rgba(160,185,170,0)'); ctx.fillStyle = g; ctx.fillRect(x - ww / 2, y - hh - 4, ww, hh * 0.46);
       ctx.save(); ctx.globalCompositeOperation = 'lighter'; const gl = ctx.createRadialGradient(x + ww * 0.25, y - hh * 0.95, 0, x + ww * 0.25, y - hh * 0.95, 520); gl.addColorStop(0, 'rgba(255,240,190,0.35)'); gl.addColorStop(1, 'rgba(255,240,190,0)'); ctx.fillStyle = gl; ctx.fillRect(x - 600, y - hh - 600, 1400, 1200); ctx.restore(); }
-    for (const [dx, dy, n, hh] of [[-60, 10, 'fougere touffe 01', 200], [980, -10, 'fougere 02', 230], [1180, 0, 'buisson 05', 260], [200, -330, 'touffe mousse', 90], [820, -360, 'roche herbe 02', 110]]) N.poser(n, BF.x + dx, SOL + 20 + dy, hh, { sombre: 0.15 });
+    for (const [dx, dy, n, hh] of [[-60, 10, 'fougere touffe 01', 200], [980, -10, 'fougere 02', 230], [1180, 0, 'buisson 05', 260]]) N.poser(n, BF.x + dx, SOL + 20 + dy, hh, { sombre: 0.15 });
     N.poser('panneau', BF.x + 60, SOL + 12, 300, { sombre: 0.1 });
     N.poser('lanterne arbre 02', BF.x + 1250, SOL - 20, 560, {});
   }
