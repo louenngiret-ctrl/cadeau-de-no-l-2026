@@ -117,6 +117,20 @@
      ],
      "parent": "bras",
      "z": 33
+    },
+    {
+     "id": "bouche",
+     "image": "pieces/profil/bouche.webp",
+     "x": 203.0,
+     "y": 565.0,
+     "w": 40,
+     "h": 26,
+     "pivot": [
+      223,
+      578
+     ],
+     "parent": "tete",
+     "z": 30.5
     }
    ],
    "regard": "gauche"
@@ -264,6 +278,20 @@
      ],
      "parent": "robe",
      "z": 30
+    },
+    {
+     "id": "bouche",
+     "image": "pieces/face/bouche.webp",
+     "x": 832.0,
+     "y": 598.0,
+     "w": 62,
+     "h": 34,
+     "pivot": [
+      863,
+      615
+     ],
+     "parent": "tete",
+     "z": 30.5
     }
    ]
   },

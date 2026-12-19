@@ -196,7 +196,8 @@
     else if (h.etat !== 'touche') { const f = h.auSol ? 3600 : 500; h.vx -= Math.sign(h.vx) * Math.min(Math.abs(h.vx), f * dt); }
     if (Z.profondeur && Z.profondeur(h.x) && !bloque && h.auSol) {
       const p = (E.tenu('haut') ? 1 : 0) - (E.tenu('bas') ? 1 : 0); h.prof = cl(h.prof + p * dt * 1.1, 0, 1);
-      if (p && !g && Math.abs(h.vx) < 30) { h.pas += 160 * dt; if (h.clip !== 'marche') clip('marche'); m.parametres({ vitesse: 150 / h.ech }); }
+      if (p && !g && Math.abs(h.vx) < 30) { h.pas += 160 * dt; if (h.clip !== 'marche') clip('marche'); m.parametres({ vitesse: 150 / h.ech }); if (m.vue !== (p > 0 ? 'dos' : 'face')) m.tourner(p > 0 ? 'dos' : 'face'); }   // 20 déc. : de dos quand elle monte, de face quand elle descend
+      else if (g && m.vue !== 'profil') m.tourner('profil', g);
     } else if (h.prof > 0 && !(Z.profondeur && Z.profondeur(h.x))) h.prof = Math.max(0, h.prof - dt * 1.5);
     if (h.auSol) h.coyote = R.coyote; else h.coyote -= dt;
     if (!bloque && E.appuye('saut')) h.tampon = R.tampon; else h.tampon -= dt;
@@ -628,7 +629,7 @@
     else if (qui === 'N' && fee) { const t = fee.tete || [cam.sx(fee.x), cam.sy(fee.y) - 150]; p = [t[0] * cam.z, t[1] * cam.z - 10]; }
     else if (N.orateurs[qui]) { p = N.orateurs[qui](); }
     if (!p) p = [W / 2, H * 0.4];
-    UI.bulle(ctx, B2.texte, p[0], p[1], STYLE[qui] || 'papier', a * (rp ? Math.min(1, (rp.duree - rp.t) / 0.3) : 1), { n: B2.n, haut: 16, invite: inv, taille: 34, largeur: qui === 'P' ? 470 : 400 });
+    UI.bulle(ctx, B2.texte, p[0], p[1], STYLE[qui] || 'papier', a * (rp ? Math.min(1, (rp.duree - rp.t) / 0.3) : 1), { n: B2.n, haut: 16, invite: inv, taille: qui === 'N' ? 28 : 34, largeur: qui === 'P' ? 470 : qui === 'N' ? 330 : 400 });
   }
   function interface_() {
     ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0);

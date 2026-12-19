@@ -59,15 +59,18 @@
   }
   function corpsFee(t, m, vue, p) {
     const H = m.m.hauteur, b = Math.sin(t * 2.4);
-    const P = Object.assign({ racine: { y: -H * 0.04 * b } }, ailes(t, vue, p.battement || 26, p.amplitude === undefined ? 1 : p.amplitude));
-    if (vue === 'profil') Object.assign(P, { robe: { rot: 3 * Math.sin(t * 1.3) }, tete: { rot: 3 * Math.sin(t * 0.9) + (p.tete || 0) }, jambe: { rot: 8 + 6 * Math.sin(t * 2.4 + 0.8) }, 'jambe loin': { rot: -4 + 6 * Math.sin(t * 2.4 + 1.6) }, bras: { rot: 10 + 6 * Math.sin(t * 2.4 + 0.4) }, main: { rot: 6 } });
-    else Object.assign(P, { robe: { rot: 2 * Math.sin(t * 1.1) }, tete: { rot: 2 * Math.sin(t * 0.8) + (p.tete || 0) }, 'jambe G': { rot: 4 + 4 * Math.sin(t * 2.4) }, 'jambe D': { rot: -4 - 4 * Math.sin(t * 2.4 + 0.7) }, 'bras G': { rot: 8 + 4 * Math.sin(t * 2) }, 'bras D': { rot: -8 - 4 * Math.sin(t * 2 + 0.5) } });
+    const P = Object.assign({ racine: { y: -H * 0.04 * b }, bouche: { opacite: 0 } }, ailes(t, vue, p.battement || 26, p.amplitude === undefined ? 1 : p.amplitude));
+    // 20 déc. : jambes qui pendent et suivent le vol avec du retard (balancier lent), bras plus souples
+    const v = Math.sin(t * 2.4 - 0.9), w2 = Math.sin(t * 1.7);
+    if (vue === 'profil') Object.assign(P, { robe: { rot: 3 * Math.sin(t * 1.3) + 2 * v }, tete: { rot: 3 * Math.sin(t * 0.9) + (p.tete || 0) }, jambe: { rot: 10 + 9 * v + 3 * w2 }, 'jambe loin': { rot: -2 + 9 * Math.sin(t * 2.4 - 1.5) - 3 * w2 }, bras: { rot: 12 + 7 * Math.sin(t * 2.4 - 0.4) }, main: { rot: 8 + 6 * Math.sin(t * 2.4 - 0.9) } });
+    else Object.assign(P, { robe: { rot: 2 * Math.sin(t * 1.1) }, tete: { rot: 2 * Math.sin(t * 0.8) + (p.tete || 0) }, 'jambe G': { rot: 5 + 6 * v }, 'jambe D': { rot: -5 - 6 * Math.sin(t * 2.4 - 0.2) }, 'bras G': { rot: 9 + 5 * Math.sin(t * 2 - 0.3) }, 'main G': { rot: 6 * Math.sin(t * 2 - 0.8) }, 'bras D': { rot: -9 - 5 * Math.sin(t * 2 + 0.2) }, 'main D': { rot: -6 * Math.sin(t * 2 - 0.3) } });
     return P;
   }
   C['fee vole'] = (t, m, p, vue) => corpsFee(t, m, vue, p);
   /** Parle : petits gestes du bras, la tête qui hoche */
   C['fee parle'] = (t, m, p, vue) => {
-    const P = corpsFee(t, m, vue, p), g = Math.sin(t * 5);
+    const P = corpsFee(t, m, vue, p), g = Math.sin(t * 5), o = Math.max(0, Math.sin(t * 15) * (0.6 + 0.4 * Math.sin(t * 4.7)));
+    P.bouche = { opacite: o > 0.12 ? 1 : 0, sy: 0.45 + 0.75 * o };   // 20 déc. : la bouche s'ouvre en parlant
     if (vue === 'profil') { P.bras = { rot: 40 + 25 * Math.max(0, g) }; P.main = { rot: 20 }; P.tete = { rot: 4 * Math.sin(t * 3.1) }; }
     else { P['bras D'] = { rot: -40 - 30 * Math.max(0, g) }; P.tete = { rot: 3 * Math.sin(t * 3.1) }; }
     return P;

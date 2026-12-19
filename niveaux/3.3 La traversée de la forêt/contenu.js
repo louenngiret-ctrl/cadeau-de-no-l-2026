@@ -260,14 +260,14 @@ const CONTENU = {
         { t: 'nuee', x: 3200, n: 7, espece: 'pie' },
         { t: 'reprise', x: 900 },
         // B · premières ruines (muret à sauter, mur à escalader, arche)
-        { t: 'image', nom: 'ruine fenetre', x: 5200, h: 980, plan: 'fond', p: 0.7, sombre: 0.25 },
-        { t: 'bloc', nom: 'ruine muret', x0: 4700, x1: 5150, haut: 150, style: 'muret' },
-        { t: 'image', nom: 'ruine mur 01', x: 6550, h: 900, plan: 'arriere', recul: 40 },
+        { t: 'image', nom: 'ruine tour', x: 5200, h: 1050, plan: 'fond', p: 0.55, sombre: 0.2 },
+        { t: 'bloc', nom: 'mur pierres seches', x0: 4700, x1: 5150, haut: 150, style: 'muret' },
+        { t: 'image', nom: 'ruine mur angle', x: 6800, h: 1000, plan: 'fond', p: 0.62, sombre: 0.15 },
         { t: 'plateforme', x0: 5750, x1: 6050, y: 190, style: 'dalle' }, { t: 'plateforme', x0: 6150, x1: 6550, y: 380, style: 'dalle' },
         { t: 'plateforme', x0: 6650, x1: 7150, y: 560, style: 'muraille' }, { t: 'plateforme', x0: 7250, x1: 7600, y: 330, style: 'dalle' },
         { t: 'vol', espece: 'papillon', x0: 6600, x1: 7200, n: 3, haut: 700 },
         { t: 'bete', espece: 'Renard', x: 7900, comportement: 'curieux' }, { t: 'bete', espece: 'Renard', x: 8120, comportement: 'curieux', taille: 0.55 }, { t: 'bete', espece: 'Renard', x: 8260, comportement: 'curieux', taille: 0.5 },   // une renarde et ses deux renardeaux
-        { t: 'image', nom: 'ruine arche 01', x: 8800, h: 820, plan: 'arriere', recul: 30 },
+        { t: 'image', nom: 'arche pierre', x: 8900, h: 900, plan: 'fond', p: 0.6, sombre: 0.15 },
         { t: 'reprise', x: 9200 },
         // C · plateformes naturelles, petit ravin, chemin en hauteur, le blaireau, le coffre de la torche
         { t: 'trou', x0: 10300, x1: 10560, fond: 'ravin' },
@@ -275,7 +275,7 @@ const CONTENU = {
         { t: 'plateforme', x0: 11400, x1: 11850, y: 330, style: 'tronc' }, { t: 'plateforme', x0: 11950, x1: 12650, y: 480, style: 'branche' },
         { t: 'plateforme', x0: 12750, x1: 13100, y: 270, style: 'tronc' },
         { t: 'ennemi', type: 'blaireau', x: 13500, zone: [12900, 14000] },
-        { t: 'image', nom: 'ruine arche 02', x: 14650, h: 760, plan: 'arriere', recul: 30 },
+        { t: 'image', nom: 'ruine arche ocre', x: 14900, h: 1000, plan: 'fond', p: 0.55, sombre: 0.2 }, { t: 'image', nom: 'souche mousse', x: 14400, h: 300, plan: 'arriere', recul: 10 },
         { t: 'coffre', x: 14650, contenu: 'torche', id: 'torche' },
         { t: 'reprise', x: 15100 },
         // D · les rochers et les loups
@@ -285,14 +285,14 @@ const CONTENU = {
         { t: 'bete', espece: 'Lapin', x: 20200, comportement: 'craintif' },
         { t: 'reprise', x: 21500 },
         // E · passage calme : des cerfs au loin, une nuée d'oiseaux, des hérissons
-        { t: 'bete', espece: 'Cerf', x: 22600, comportement: 'fond', plan: 0.55, taille: 0.6 }, { t: 'bete', espece: 'Cerf', x: 23300, comportement: 'fond', plan: 0.55, taille: 0.55 },
+        { t: 'image', nom: 'tombe mousse', x: 22700, h: 220, plan: 'arriere', recul: 20 }, { t: 'image', nom: 'tombes trio', x: 23050, h: 230, plan: 'arriere', recul: 30 },   // les cerfs d'ici sont retirés (retour de Louenn) ; quelques tombes : les villages disparus
         { t: 'pose', espece: 'herisson', x: 23200, pose: 4 }, { t: 'pose', espece: 'herisson', x: 23420, pose: 2 },
         { t: 'nuee', x: 24300, n: 9, espece: 'pigeon' }, { t: 'vol', espece: 'papillon', x0: 22500, x1: 25500, n: 6 },
         // F · les ruines de l'ancien village : maison dans l'arbre, lanternes, colonnade, grand mur
-        { t: 'image', nom: 'maison arbre', x: 27200, h: 1100, plan: 'fond', p: 0.62, sombre: 0.25 },
+        { t: 'image', nom: 'maison arbre', x: 27200, h: 1250, plan: 'fond', p: 0.58, sombre: 0.22 },
         { t: 'lanterne', nom: 'lanterne arbre 01', x: 26600, h: 640 }, { t: 'lanterne', nom: 'lanterne arbre 02', x: 28900, h: 600 },
-        { t: 'image', nom: 'ruine colonnade', x: 29400, h: 1000, plan: 'fond', p: 0.75, sombre: 0.1 },
-        { t: 'image', nom: 'ruine mur 02', x: 30800, h: 1050, plan: 'arriere', recul: 40 },
+        { t: 'image', nom: 'ruine colonnade', x: 29400, h: 1100, plan: 'fond', p: 0.52, sombre: 0.2 },
+        { t: 'image', nom: 'abbaye ruine', x: 31000, h: 1250, plan: 'fond', p: 0.6, sombre: 0.15 },
         { t: 'plateforme', x0: 29900, x1: 30300, y: 230, style: 'dalle' }, { t: 'plateforme', x0: 30400, x1: 31000, y: 450, style: 'muraille' }, { t: 'plateforme', x0: 31100, x1: 31600, y: 260, style: 'dalle' },
         { t: 'ennemi', type: 'renard', x: 31700, zone: [31200, 32300] },   // un renard qui, pour une fois, attaque
         { t: 'ennemi', type: 'blaireau', x: 32500, zone: [32000, 33200] },
@@ -327,7 +327,7 @@ const CONTENU = {
         // I · la forêt reprend, puis l'éboulement et l'entrée de la caverne
         { t: 'bete', espece: 'Lapin', x: 51200, comportement: 'craintif' }, { t: 'bete', espece: 'Lapin', x: 51500, comportement: 'craintif', taille: 0.8 },
         { t: 'pose', espece: 'herisson', x: 53400, pose: 3 }, { t: 'vol', espece: 'papillon', x0: 50500, x1: 54500, n: 4 },
-        { t: 'image', nom: 'caverne entree', x: 55700, h: 980, plan: 'arriere', recul: 20 },
+        
         { t: 'eboulement', x0: 56300, x1: 57100 },
         { t: 'scene', x: 55950, nom: 'eboulement' },
       ],
@@ -359,7 +359,7 @@ const CONTENU = {
         { t: 'image', nom: 'charbon 01', x: 15250, h: 230, plan: 'arriere' }, { t: 'image', nom: 'charbon 02', x: 17350, h: 210, plan: 'arriere' }, { t: 'image', nom: 'ferraille mine', x: 18100, h: 170, plan: 'arriere' },
         { t: 'image', nom: 'casque', x: 16800, h: 80, plan: 'devant' }, { t: 'image', nom: 'outils mine', x: 19050, h: 260, plan: 'arriere' }, { t: 'image', nom: 'charbon 01', x: 20600, h: 200, plan: 'arriere', miroir: true },
         { t: 'image', nom: 'pelle 01', x: 21300, h: 240, plan: 'arriere', rot: -0.25 },
-        { t: 'lanterne', nom: 'lanterne', x: 15050, h: 110, y: 470, mine: true }, { t: 'lanterne', nom: 'lanterne', x: 17450, h: 110, y: 470, mine: true }, { t: 'lanterne', nom: 'lanterne', x: 19850, h: 110, y: 470, mine: true },
+        { t: 'lanterne', nom: 'lanterne', x: 15480, h: 110, y: 690, mine: true }, { t: 'lanterne', nom: 'lanterne', x: 17400, h: 110, y: 690, mine: true }, { t: 'lanterne', nom: 'lanterne', x: 19960, h: 110, y: 690, mine: true },   // accrochées aux traverses des étais
         { t: 'plateforme', x0: 17850, x1: 18450, y: 270, style: 'echafaudage' }, { t: 'plateforme', x0: 18650, x1: 19250, y: 270, style: 'echafaudage' },
         { t: 'ennemi', type: 'squelette pioche', x: 20300, zone: [19500, 21500] },
         { t: 'pensee', x: 19450, cle: 'pioche', expression: 'peur', ajoute: true },
@@ -378,7 +378,7 @@ const CONTENU = {
         { t: 'reprise', x: 39600 },
         // la fontaine de Jouvence
         { t: 'fontaine', x: 42250, profondeur: [40500, 44000] },
-        { t: 'pensee', x: 40650, cle: 'fontaine', expression: 'surprise' }, { t: 'pensee', x: 40650, cle: 'repos', expression: 'doute' },
+        { t: 'pensee', x: 41550, cle: 'fontaine', expression: 'surprise' }, { t: 'pensee', x: 41550, cle: 'repos', expression: 'doute' },   // 20 déc. : plus tard, quand la fontaine est bien en vue
         { t: 'musique', x: 40200, nom: 'sanctuaire', volume: 0.42 },
         { t: 'reprise', x: 44700 },
         { t: 'sortieCaverne', x: 48200 },

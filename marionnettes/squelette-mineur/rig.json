@@ -65,13 +65,13 @@
     {
      "id": "main loin",
      "image": "pieces/profil/main loin.webp",
-     "x": 112,
-     "y": 370,
+     "x": 59,
+     "y": 1005,
      "w": 212,
      "h": 382,
      "pivot": [
-      218,
-      378
+      190,
+      1015
      ],
      "parent": "avant bras loin",
      "z": 8
@@ -177,13 +177,13 @@
     {
      "id": "main",
      "image": "pieces/profil/main.webp",
-     "x": 78,
-     "y": 370,
+     "x": 25,
+     "y": 1005,
      "w": 212,
      "h": 382,
      "pivot": [
-      184,
-      378
+      156,
+      1015
      ],
      "parent": "avant bras",
      "z": 42

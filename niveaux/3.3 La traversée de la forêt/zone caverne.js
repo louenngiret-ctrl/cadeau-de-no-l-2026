@@ -36,12 +36,34 @@ window.ZONES_33.caverne = function (N) {
   for (let x = 300; x < D.x1; x += 380 + r() * 420) { const n = ROCHES[Math.floor(r() * ROCHES.length)]; milieu.push({ nom: n, x, h: 260 + r() * 420, miroir: r() < 0.5 }); }
   for (let x = 200; x < D.x1; x += 520 + r() * 700) plafond.push({ nom: r() < 0.2 ? 'colonne' : 'stalactites 0' + (1 + Math.floor(r() * 3)), x, h: 240 + r() * 260, miroir: r() < 0.5 });
   for (let x = 900; x < D.x1; x += 1500 + r() * 1700) if (!(x > FON.profondeur[0] - 1800 && x < FON.profondeur[1] + 1800) && x < SORTIE - 2500) avant.push({ nom: ['roche cave 02', 'roche cave 04', 'roche cave 05', 'roche cave 08', 'roche cave 03'][Math.floor(r() * 5)], x, h: 300 + r() * 240, miroir: r() < 0.5 });
-  // la mine : étais tous les 640 px, rails, blocs taillés empilés
+  // 20 déc. : trois plans de piliers (stalactites et stalagmites qui se rejoignent), de plus en plus clairs et voilés au loin
+  const PLANS_C = [{ p: 0.22, pas: 420, clair: 0.55 }, { p: 0.4, pas: 560, clair: 0.32 }, { p: 0.62, pas: 760, clair: 0.12 }].map((P, k) => {
+    const rp = hasard(4100 + k), L = []; for (let x = -2000; x < D.x1 * P.p + 4000; x += P.pas * (0.6 + rp() * 0.8)) L.push({ x, w: 60 + rp() * 200 * (1 + k * 0.4), joint: rp() < 0.55, h1: 0.25 + rp() * 0.35, h2: 0.2 + rp() * 0.3, d: rp() });
+    return Object.assign(P, { L });
+  });
+  function teinteCave() { const cx = cam.x + W / cam.z / 2; if (cx > GAL.x0 - 600 && cx < GAL.x1 + 600) return [70, 80, 160]; if (cx > MINE.x0 - 600 && cx < MINE.x1 + 600) return [120, 86, 54]; if (cx > FON.profondeur[0] - 900 && cx < FON.profondeur[1] + 900) return [60, 120, 130]; if (cx > VEG.x0 - 800) return [70, 96, 70]; return [150, 120, 84]; }
+  function colonnades() {
+    const [tr, tg, tb] = teinteCave(), haut = cam.sy(-300), bas = cam.sy(SOL);
+    for (const P of PLANS_C) {
+      ctx.save(); ctx.beginPath();
+      for (const c of P.L) {
+        const x = W / 2 + (c.x - W / 2 - cam.x * P.p); if (x < -400 || x > W / cam.z + 400) continue; const w = c.w, Hh = bas - haut;
+        if (c.joint) { ctx.moveTo(x - w * 0.9, haut); ctx.bezierCurveTo(x - w * 0.3, haut + Hh * 0.35, x - w * 0.12, haut + Hh * 0.55, x - w * 0.3, bas); ctx.lineTo(x + w * 0.35, bas); ctx.bezierCurveTo(x + w * 0.15, haut + Hh * 0.5, x + w * 0.4, haut + Hh * 0.3, x + w * 0.8, haut); ctx.closePath(); }
+        else { ctx.moveTo(x - w * 0.7, haut); ctx.quadraticCurveTo(x - w * 0.1, haut + Hh * c.h1 * 0.6, x + c.d * 20, haut + Hh * c.h1); ctx.quadraticCurveTo(x + w * 0.2, haut + Hh * c.h1 * 0.5, x + w * 0.7, haut); ctx.closePath();
+          ctx.moveTo(x - w * 0.6, bas); ctx.quadraticCurveTo(x - w * 0.1, bas - Hh * c.h2 * 0.5, x + 10, bas - Hh * c.h2); ctx.quadraticCurveTo(x + w * 0.15, bas - Hh * c.h2 * 0.5, x + w * 0.65, bas); ctx.closePath(); }
+      }
+      ctx.fillStyle = Z.motif('tex roche grise', 0, 0.5, P.p); ctx.fill('nonzero'); ctx.clip();
+      ctx.globalCompositeOperation = 'multiply'; ctx.fillStyle = `rgb(${tr + 60},${tg + 60},${tb + 60})`; ctx.fillRect(0, haut - 200, W / cam.z + 400, bas - haut + 400);
+      ctx.globalCompositeOperation = 'source-over'; const g = ctx.createLinearGradient(0, haut, 0, bas); g.addColorStop(0, `rgba(${tr * 0.3},${tg * 0.3},${tb * 0.3},${0.5 + P.p * 0.4})`); g.addColorStop(0.5, `rgba(${tr},${tg},${tb},${P.clair})`); g.addColorStop(1, `rgba(${tr * 0.4},${tg * 0.4},${tb * 0.4},${0.4 + P.p * 0.4})`); ctx.fillStyle = g; ctx.fillRect(0, haut - 200, W / cam.z + 400, bas - haut + 400);
+      ctx.restore();
+    }
+  }
+  // la mine : étais tous les 640 px, rails (20 déc. : plus de blocs cubiques)
   const etais = []; for (let x = MINE.x0 + 200; x < MINE.x1; x += 640) etais.push({ x, k: etais.length });
-  const blocs = [[15550, 2, 2], [17950, 1, 3], [19600, 2, 1], [21000, 3, 2]].map(([x, l, hh]) => ({ x, l, h: hh }));
+  const blocs = [];
   // la galerie des cristaux : chacun sur un plan, il s'allume quand elle passe
   const cristaux = [];
-  { const rc = hasard(777), N0 = 78;
+  { const rc = hasard(777), N0 = 46;
     for (let i = 0; i < N0; i++) {
       const x = GAL.x0 + 200 + i * (GAL.x1 - GAL.x0 - 400) / N0 + rc() * 120, t = rc(), k = 1 + Math.floor(rc() * 15), nom = 'cristal ' + String(k).padStart(2, '0');
       const plan = t < 0.3 ? 1 : t < 0.62 ? 0.86 : t < 0.88 ? 0.62 : 0.9;
@@ -50,8 +72,18 @@ window.ZONES_33.caverne = function (N) {
       else if (plan === 1) { c.hh = 120 + rc() * 150; c.y = SOL + 14; }
       else if (plan === 0.86) { c.hh = 170 + rc() * 190; c.y = SOL - 170 - rc() * 420; }
       else { c.hh = 200 + rc() * 220; c.y = SOL - 210 - rc() * 260; }
-      cristaux.push(c);
+      c.hh *= 0.5; cristaux.push(c);
     }
+  }
+  // 20 déc. : une pluie d'étoiles sur les parois de la galerie (points bleus et blancs qui s'allument à son passage)
+  const etoiles = []; { const re = hasard(4242); for (let i = 0; i < 520; i++) etoiles.push({ x: GAL.x0 + re() * (GAL.x1 - GAL.x0), y: 60 + re() * (SOL - 260), p: 0.3 + re() * 0.5, k: 1 + re() * 2.6, c: re() < 0.7 ? '150,200,255' : '235,245,255', ph: re() * 6.28, a: 0 }); }
+  function dessinerEtoiles() {
+    const t = N.temps, hx = N.h.x; ctx.save(); ctx.globalCompositeOperation = 'lighter';
+    for (const e of etoiles) { const x = W / 2 + (e.x - W / 2 - cam.x) * e.p; if (x < -50 || x > W / cam.z + 50) continue;
+      if (hx > e.x - 1400) e.a = Math.min(1, e.a + 0.012); const a = e.a * (0.55 + 0.45 * Math.sin(t * 2 + e.ph)); if (a <= 0.01) continue;
+      const y = cam.sy(e.y); ctx.fillStyle = `rgba(${e.c},${(0.9 * a).toFixed(3)})`; ctx.beginPath(); ctx.arc(x, y, e.k, 0, 6.28); ctx.fill();
+      ctx.fillStyle = `rgba(${e.c},${(0.18 * a).toFixed(3)})`; ctx.beginPath(); ctx.arc(x, y, e.k * 6, 0, 6.28); ctx.fill(); if (a > 0.5 && Math.random() < 0.02) LUM.ajouter(x * cam.z, y * cam.z, 140 * cam.z, 0.3 * a, 'rgba(150,200,255,0.15)'); }
+    ctx.restore();
   }
   // végétation : lierres qui pendent, racines, gouttes
   const lierres = []; { const rv = hasard(919); for (let x = VEG.x0; x < VEG.x1; x += 260 + rv() * 380) lierres.push({ nom: 'lierre 0' + (1 + Math.floor(rv() * 8)), x, h: 240 + rv() * 380, plan: rv() < 0.6 ? 1 : 0.85, ph: rv() * 6, miroir: rv() < 0.5 }); }
@@ -66,14 +98,16 @@ window.ZONES_33.caverne = function (N) {
   // ------------------------------------------------------------ obscurité : de l'entrée (encore un peu de jour) jusqu'à la sortie (le jour revient)
   let alluMoy = 0;
   function obscurite(x) {
-    if (x < 2600) return 0.28 + 0.68 * sm((x - 500) / 2100);
-    if (x > SORTIE - 2400) return 0.94 - 0.5 * sm((x - (SORTIE - 2400)) / 2300);
-    if (x > GAL.x0 && x < GAL.x1 + 600) return 0.97 - 0.42 * alluMoy;
-    if (x > FON.profondeur[0] && x < FON.profondeur[1]) return 0.84;
-    if (x > MINE.x0 && x < MINE.x1) return 0.93;
-    return 0.95;
+    // 20 déc. : moins noir (on voit les piliers du fond), et sans saut d'une salle à l'autre (lissé dans Z.dessiner)
+    if (x < 2600) return 0.28 + 0.55 * sm((x - 500) / 2100);
+    if (x > SORTIE - 2400) return 0.83 - 0.4 * sm((x - (SORTIE - 2400)) / 2300);
+    if (x > GAL.x0 && x < GAL.x1 + 600) return 0.9 - 0.45 * alluMoy;
+    if (x > FON.profondeur[0] - 600 && x < FON.profondeur[1] + 600) return 0.66;
+    if (x > MINE.x0 && x < MINE.x1) return 0.8;
+    return 0.83;
   }
-  Z.entrer = () => { N.musique('recherche', 0.22); N.ambiance('caverne', 0.3); N.h.m.expression('neutre'); N.plusTard(0.8, () => N.bruit('torche allume', 0.6)); };
+  let obsL = null;
+  Z.entrer = () => { obsL = null; N.musique('recherche', 0.22); N.ambiance('caverne', 0.3); N.h.m.expression('neutre'); N.plusTard(0.8, () => N.bruit('torche allume', 0.6)); };
   Z.essai = () => { N.etat.torche = true; };
 
   // ------------------------------------------------------------ mise à jour
@@ -124,7 +158,9 @@ window.ZONES_33.caverne = function (N) {
   }
   // ------------------------------------------------------------ la scène de la fontaine (moments joués pendant le dialogue)
   Z.actions = {
-    inspecte(fini) { const h = N.h; N.tourner(Math.sign(FON.x - h.x) || 1); N.clip('reflechit', {}, 0.2); h.m.expression('doute'); N.plusTard(1.1, fini); },
+    inspecte(fini) {   // 20 déc. : on la voit de dos devant la fontaine, plan large
+      const h = N.h; N.tourner(Math.sign(FON.x - h.x) || 1); h.m.tourner('dos'); N.clip('repos', {}, 0.2); h.m.expression('doute'); Z.profVise = 0.55;
+      Z.camScene = { z: 0.6, bas: 1200, cx: FON.x }; N.plusTard(1.8, fini); },
     emerge(fini) {   // l'eau jaillit, une lumière monte sous la surface, la fée sort de l'eau en bâillant et en s'étirant
       const h = N.h; fontaine.jet = 1; fontaine.lueur = 1; son.jouer('eclat'); N.bruit('eclaboussure', 0.8); N.bruit('vague', 0.5); N.clip('surprise', {}, 0.1); h.m.expression('surprise');
       cam.secouer(0.15);
@@ -134,11 +170,14 @@ window.ZONES_33.caverne = function (N) {
       });
       N.plusTard(3.6, fini);
     },
-    remarque(fini) { const f = N.fee; f.m.tourner('profil', Math.sign(N.h.x - f.x) || -1); f.m.jouer('fee parle', {}, 0.1); N.bruit('voix fae question', 0.4); N.h.m.expression('malice'); N.plusTard(0.6, fini); },
+    remarque(fini) {   // la caméra se rapproche, la fée file vers elle, elle se tourne de côté : la discussion peut commencer
+      const f = N.fee, h = N.h, cote = h.x < FON.x ? 1 : -1; f.cible = { x: h.x + cote * 190, y: h.y - 250 - (h.prof || 0) * 220, vitesse: 2.2 }; f.prof = h.prof || 0;
+      Z.camScene = { z: 1, bas: 1090, cx: h.x + cote * 90 };
+      N.plusTard(0.9, () => { f.m.tourner('profil', -cote); f.m.jouer('fee parle', {}, 0.1); h.m.tourner('profil', cote); h.regard = cote; N.bruit('voix fae question', 0.4); h.m.expression('malice'); fini(); }); },
     gene(fini) { const f = N.fee; f.m.tourner('profil', Math.sign(f.x - N.h.x) || 1); f.cible = { x: f.x + 60, y: f.y - 20, vitesse: 2 }; N.plusTard(0.8, fini); },
     rire(fini) { const f = N.fee; f.m.tourner('profil', Math.sign(N.h.x - f.x) || -1); N.clip('joie', {}, 0.1); N.h.m.expression('joie'); f.cible = { x: f.x, y: f.y - 30, vitesse: 4 }; N.bruit('voix fae', 0.4, 1.3); N.plusTard(1.6, () => { N.clip('repos', {}, 0.2); fini(); }); },
     alliance(fini) {
-      const f = N.fee; f.etat = 'suit'; f.cible = null; f.prof = 0; N.etat.nomene = true; son.jouer('tresor'); son.jouer('artefact');
+      const f = N.fee; f.etat = 'suit'; f.cible = null; f.prof = 0; Z.camScene = null; Z.profVise = null; N.etat.nomene = true; son.jouer('tresor'); son.jouer('artefact');
       N.bandeau.montrer(N.MS.nomene[0], N.MS.nomene[1]); fontaine.etat = 'fini';
       N.plusTard(1.5, () => { N.musique('recherche', 0.2, 4); fini(); });
     },
@@ -151,10 +190,10 @@ window.ZONES_33.caverne = function (N) {
     if (s.t > 2.6) { Z.feeSort = null; f.m.jouer('fee vole', {}, 0.3); f.m.tourner('face'); }
     if (Math.random() < 0.5 && s.t < 1.6) part.emettre('poussiere', f.x + (Math.random() - 0.5) * 60, f.y - 20, 2, { vitesse: 200, vie: 0.6, taille: 5, couleur: 'rgba(200,235,255,0.9)', gravite: 900 });
   };
-  const majBase = Z.maj; Z.maj = (dt, gel) => { majBase(dt, gel); if (!gel) majFee(dt); };
+  const majBase = Z.maj; Z.maj = (dt, gel) => { majBase(dt, gel); if (!gel) majFee(dt); if (Z.profVise != null) { const h = N.h; h.prof += (Z.profVise - (h.prof || 0)) * Math.min(1, dt * 1.6); } };
 
   // ------------------------------------------------------------ caméra
-  Z.camera = () => { const v = Z.zoomVise(); return { z: v.z, bas: v.bas }; };
+  Z.camera = () => { if (Z.camScene) return Z.camScene; const v = Z.zoomVise(); return { z: v.z, bas: v.bas }; };
 
   // ------------------------------------------------------------ dessin
   const rv = (x, p) => W / 2 + (x - W / 2 - cam.x) * p;   // x écran (sans zoom) d'un objet d'un plan p (x = rendez-vous)
@@ -169,7 +208,7 @@ window.ZONES_33.caverne = function (N) {
   function fond() {
     // paroi du fond (défile lentement) : roche grise, roche taillée dans la mine, bleutée dans la galerie
     const mine = cam.x > MINE.x0 - W && cam.x < MINE.x1, gal = cam.x > GAL.x0 - W && cam.x < GAL.x1;
-    ctx.fillStyle = Z.motif('tex roche grise', 0.35, 0.5, 0.3); ctx.fillRect(cam.sx(cam.x - 100), cam.sy(cam.y - 100), W / cam.z + 200, H / cam.z + 200);
+    ctx.fillStyle = Z.motif('tex roche sombre', 0.62, 0.6, 0.15); ctx.fillRect(cam.sx(cam.x - 100), cam.sy(cam.y - 100), W / cam.z + 200, H / cam.z + 200);
     const cx = cam.x + W / cam.z / 2, km = cl(Math.min(cx - MINE.x0, MINE.x1 - cx) / 900, 0, 1);
     if (mine && km > 0) { ctx.save(); ctx.globalAlpha = km; ctx.fillStyle = Z.motif('tex mine', 0.3, 0.5, 0.3); ctx.fillRect(cam.sx(cam.x - 100), cam.sy(cam.y - 100), W / cam.z + 200, H / cam.z + 200); ctx.restore(); }
     if (gal) { ctx.save(); ctx.globalCompositeOperation = 'multiply'; ctx.fillStyle = 'rgba(90,110,190,1)'; ctx.fillRect(cam.sx(cam.x - 100), cam.sy(cam.y - 100), W / cam.z + 200, H / cam.z + 200); ctx.restore(); }
@@ -177,8 +216,9 @@ window.ZONES_33.caverne = function (N) {
     // entrée : le jour derrière elle (à gauche)
     if (cam.x < 2800) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; const X = cam.sx(-200), Y = cam.sy(SOL - 380), gr = ctx.createRadialGradient(X, Y, 0, X, Y, 1700); gr.addColorStop(0, 'rgba(220,235,200,0.85)'); gr.addColorStop(0.4, 'rgba(160,190,140,0.25)'); gr.addColorStop(1, 'rgba(0,0,0,0)'); ctx.fillStyle = gr; ctx.fillRect(X - 1700, Y - 1700, 3400, 3400); ctx.restore(); LUM.ajouter(X * cam.z, Y * cam.z, 2600 * cam.z, 0.95, 'rgba(200,230,180,0.25)'); }
     if (cam.x + W / cam.z > SORTIE - 2600) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; const X = cam.sx(SORTIE + 500), Y = cam.sy(SOL - 380), gr = ctx.createRadialGradient(X, Y, 0, X, Y, 2000); gr.addColorStop(0, 'rgba(250,250,235,1)'); gr.addColorStop(0.5, 'rgba(210,225,200,0.35)'); gr.addColorStop(1, 'rgba(0,0,0,0)'); ctx.fillStyle = gr; ctx.fillRect(X - 2000, Y - 2000, 4000, 4000); ctx.restore(); LUM.ajouter(X * cam.z, Y * cam.z, 3600 * cam.z, 1, 'rgba(255,255,235,0.3)'); }
-    // rochers du milieu (plan 0,6), assombris
-    for (const m of milieu) { const x = rv(m.x, 0.6); if (x < -600 || x > W / cam.z + 600) continue; poserP(m.nom, x, SOL - 70, m.h * 0.8, { sombre: 0.45, miroir: m.miroir }); }
+    // 20 déc. : une lueur chaude au fond, derrière les piliers (comme l'inspiration), puis les trois plans de piliers
+    { const [tr, tg, tb] = teinteCave(); ctx.save(); ctx.globalCompositeOperation = 'lighter'; const X = cam.sx(cam.x + W / cam.z * 0.5), Y = cam.sy(SOL - 520), gr = ctx.createRadialGradient(X, Y, 0, X, Y, 1600); gr.addColorStop(0, `rgba(${tr},${tg},${tb},0.35)`); gr.addColorStop(1, 'rgba(0,0,0,0)'); ctx.fillStyle = gr; ctx.fillRect(X - 1600, Y - 1600, 3200, 3200); ctx.restore(); }
+    colonnades();
   }
   /** pose une image d'un plan qui défile autrement (x en coordonnées de la caméra, sans cam.x) */
   function poserP(nom, x, yBase, hh, o) {
@@ -269,8 +309,26 @@ window.ZONES_33.caverne = function (N) {
     const a = Math.max(RU.x0, cam.x - 60), b = Math.min(RU.x1, cam.x + W / cam.z + 60); if (b <= a) return;
     N.EAU.ruisseau(cam.sx(a), cam.sx(b), cam.sy(SOL + 30), (xs) => largeurRuisseau(xs + cam.x - cam.ox), N.temps, { courant: 150, couleur: '#2a4f58', ciel: '#cfe8ef' });
   }
+  // 20 déc. : la salle de la fontaine, un ancien sanctuaire des fées : dallage en perspective, mosaïque, arche et anges de pierre
+  function dessinerSanctuaire() {
+    const [a0, a1] = FON.profondeur; if (!N.vis(a0 - 800, a1 + 800)) return;
+    const xc = cam.sx(FON.x), yF = cam.sy(SOL + 60), yB = cam.sy(SOL - 250);
+    for (const [n, dx, hh, mi] of [['arche pierre', 0, 1250, false], ['statue ange 02', -820, 760, false], ['statue ange 01', 820, 760, true]]) {
+      const im = N.IMG[n]; if (!im) continue; const c = sombreDe(n, 0.35, 'rgba(30,70,80,1)'), ww = hh * im.width / im.height;
+      ctx.save(); ctx.translate(xc + dx, yB + 10); if (mi) ctx.scale(-1, 1); ctx.drawImage(c, -ww / 2, -hh, ww, hh); ctx.restore(); }
+    ctx.save(); ctx.beginPath(); ctx.moveTo(cam.sx(a0 - 200), yF); ctx.lineTo(cam.sx(a1 + 200), yF); ctx.lineTo(cam.sx(a1 - 300), yB); ctx.lineTo(cam.sx(a0 + 300), yB); ctx.closePath();
+    ctx.fillStyle = Z.motif('tex calcaire', 0.25, 0.35); ctx.fill(); ctx.clip();
+    ctx.strokeStyle = 'rgba(20,30,30,0.45)'; ctx.lineWidth = 3;   // joints des dalles, fuyant vers la fontaine
+    for (let i = -14; i <= 14; i++) { ctx.beginPath(); ctx.moveTo(xc + i * 170, yF); ctx.lineTo(xc + i * 95, yB); ctx.stroke(); }
+    for (let k = 1; k < 6; k++) { const u = Math.pow(k / 6, 1.6), y = yB + (yF - yB) * u; ctx.beginPath(); ctx.moveTo(cam.sx(a0 - 400), y); ctx.lineTo(cam.sx(a1 + 400), y); ctx.stroke(); }
+    for (let r = 6; r >= 1; r--) {   // mosaïque en anneaux autour du bassin
+      ctx.beginPath(); ctx.ellipse(xc, yB + 40, 120 * r + 80, 26 * r + 20, 0, 0, 6.28); ctx.fillStyle = r % 2 ? 'rgba(120,170,175,0.22)' : 'rgba(230,220,190,0.16)'; ctx.fill(); ctx.stroke(); }
+    const g = ctx.createRadialGradient(xc, yB, 0, xc, yB, 1400); g.addColorStop(0, 'rgba(150,220,230,0.25)'); g.addColorStop(1, 'rgba(0,10,12,0.55)'); ctx.fillStyle = g; ctx.fillRect(cam.sx(a0 - 400), yB, cam.sx(a1 + 400) - cam.sx(a0 - 400), yF - yB);
+    ctx.restore();
+  }
   function dessinerFontaine() {
     if (!N.vis(FON.profondeur[0] - 600, FON.profondeur[1] + 600)) return;
+    dessinerSanctuaire();
     const x = cam.sx(FON.x), yb = cam.sy(SOL - 220), hh = 760, im = N.IMG.fontaine, w = hh * im.width / im.height;
     // deux ruisseaux qui descendent vers la fontaine, de chaque côté de la salle
     for (const [xa, c] of [[FON.profondeur[0] + 150, 1], [FON.profondeur[1] - 150, -1]]) {
@@ -323,12 +381,13 @@ window.ZONES_33.caverne = function (N) {
     N.ecran(); ctx.fillStyle = '#07060a'; ctx.fillRect(0, 0, W, H);
     N.monde(); fond();
     plafondDessin();
-    if (cam.x < GAL.x1 && cam.x + W / cam.z > GAL.x0) { dessinerCristaux('loin'); dessinerLac(); }
+    if (cam.x < GAL.x1 && cam.x + W / cam.z > GAL.x0) { dessinerEtoiles(); dessinerCristaux('loin'); dessinerLac(); }
     dessinerVegetation();
     if (N.vis(MINE.x0, MINE.x1)) dessinerMine();
     // le sol (caverne, mine, humide) et le puits
     N.monde(); Z.dessinerSousSol();
     solBande('sol caverne', 0, MINE.x0 + 30); solBande('sol mine', MINE.x0, MINE.x1); solBande('sol caverne', MINE.x1 - 30, VEG.x0 + 30); solBande('sol humide', VEG.x0, D.x1 + 400);
+    for (const xj of [MINE.x0, MINE.x1, VEG.x0]) { if (!N.vis(xj - 500, xj + 500)) continue; const g = ctx.createLinearGradient(cam.sx(xj - 420), 0, cam.sx(xj + 420), 0); g.addColorStop(0, 'rgba(8,6,6,0)'); g.addColorStop(0.5, 'rgba(8,6,6,0.75)'); g.addColorStop(1, 'rgba(8,6,6,0)'); ctx.fillStyle = g; ctx.fillRect(cam.sx(xj - 420), cam.sy(SOL - 160), 840, 400); N.poser(['roche cave 03', 'roche cave 05', 'roche cave 08'][Math.floor(xj) % 3], xj, SOL + 30, 230, { sombre: 0.5 }); }   // 20 déc. : jonctions de sol cachées
     Z.dessinerTrous();
     dessinerRails(); Z.dessinerSolHumide(); dessinerRuisseau();
     dessinerFontaine();
@@ -342,7 +401,7 @@ window.ZONES_33.caverne = function (N) {
     dessinerVolant();
     avantPlan();
     // l'obscurité, trouée par la torche, les cristaux, les lanternes, la fée
-    LUM.appliquer(ctx, obscurite(N.h.x), 'rgba(5,4,12,1)', 0.45);
+    obsL = obsL === null ? obscurite(N.h.x) : obsL + (obscurite(N.h.x) - obsL) * 0.04; LUM.appliquer(ctx, obsL, 'rgba(5,4,12,1)', 0.45);
   };
   Z.etatTest = () => ({ cristaux: +alluMoy.toFixed(2), fontaine: fontaine.etat, obscurite: +obscurite(N.h.x).toFixed(2) });
   Z.reprendre0 = Z.reprendre;
