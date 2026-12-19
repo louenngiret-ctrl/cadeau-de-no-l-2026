@@ -29,7 +29,7 @@
   const UI = { IMG: {}, pret: false };
   const FICHIERS = ['cadre pensee', 'rouleau', 'onglet', 'fond feuilles', 'fond parchemin', 'touche E', 'touche A', 'touche vierge 1', 'touche vierge 2',
     'vie lune', 'vie lune vide', 'vie etoile', 'vie etoile vide', 'lune grande', 'bulle carton', 'bulle papier', 'bulle froissee',
-    'bulle beige', 'bulle grise', 'bulle blanche', 'bulle moutarde'];   // 3.3 : Nomène (beige), le passeur (grise), deux de réserve
+    'bulle beige', 'bulle grise', 'bulle blanche', 'bulle moutarde', 'bulle terre'];   // 20 déc. : la grise (filigranée) est remplacée par « terre » pour le passeur   // 3.3 : Nomène (beige), le passeur (grise), deux de réserve
 
   // ------------------------------------------------------------ chargement (images décodées d'avance, police prête)
   UI.charger = async function (racine, version) {
@@ -168,6 +168,7 @@
       const e = P.file.shift(); P.actuelle = e || null; P.active = !!e;
       if (!e) return;
       e.t = 0; e.n = 0; e.fin = false; e.sortie = 0; e.lignes = null; e.blip = 0;
+      if (o.son && o.sonPensee !== false) o.son.jouer('pensee');
       if (portrait) { portrait.expression(e.expression); portrait.dire(e.texte.replace(/[…?!.]/g, ' '), e.texte.length / e.vitesse); }
     }
     P.maj = (dt, E) => {
@@ -390,7 +391,7 @@
   // o.repli = { x, y, cote } : si la bulle ne tient pas au-dessus de la pointe à sa taille normale, elle se met à côté de ce point
   // 3.3 : bulles dont la queue part du bas (pointe = place de la pointe dans l'image, corps = bas du corps, aspect = hauteur / largeur
   // la plus petite, zone = part du corps occupée par le texte) ; la bulle se pose au-dessus de la pointe, la queue sur (x, y)
-  const BAS = { beige: { pointe: [0.462, 0.995], corps: 0.843, aspect: 0.66, zone: 0.62 }, grise: { pointe: [0.79, 0.974], corps: 0.886, aspect: 0.4, zone: 0.6 },
+  const BAS = { terre: { pointe: [0.811, 0.997], corps: 0.76, aspect: 0.55, zone: 0.62 }, beige: { pointe: [0.462, 0.995], corps: 0.843, aspect: 0.66, zone: 0.62 }, grise: { pointe: [0.79, 0.974], corps: 0.886, aspect: 0.4, zone: 0.6 },
     blanche: { pointe: [0.488, 0.994], corps: 0.834, aspect: 0.6, zone: 0.62 }, moutarde: { pointe: [0.591, 0.976], corps: 0.699, aspect: 0.5, zone: 0.6 } };
   UI.bulle = function (ctx, texte, x, y, style, a, o) {
     o = o || {};

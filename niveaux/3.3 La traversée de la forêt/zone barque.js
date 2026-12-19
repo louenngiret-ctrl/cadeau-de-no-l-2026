@@ -43,7 +43,7 @@ window.ZONES_33.barque = function (N) {
     if (gel) return;
     const h = N.h, parle = !!N.dialogue;
     // la barque avance (plus vite avec Maj quand personne ne parle), ralentit pour accoster
-    let v = D.vitesse * (!parle && N.E.tenu('courir') && !arrivee ? 3.2 : 1);
+    let v = D.vitesse * (!parle && (N.E.tenu('courir') || N.E.tenu('haut')) && !arrivee ? 3.2 : 1);
     if (arrivee) v = Math.max(0, D.vitesse * (1 - arrivee.t / 3)) * (bq.repart ? 0 : 1);
     if (bq.repart) v = -D.vitesse * 1.3;
     bq.x += v * dt; bq.ph += dt;

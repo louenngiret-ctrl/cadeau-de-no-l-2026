@@ -282,7 +282,7 @@ window.ZONES_33.cerfs = function (N) {
       case 'peur': if (o.at < dt * 1.5) om.jouer('ours peur', {}, 0.1); o.x -= (Math.sign(dx) || 1) * 160 * dt; if (o.at > 1.4) action('observe'); break;
       case 'epuise': {   // il s'épuise : il halète, tête basse ; c'est le moment de l'apaiser (E)
         if (om.clip.nom !== 'ours halete') om.jouer('ours halete', {}, 0.3);
-        if (o.at > OU.epuise) { o.fatigue = 0; action('observe'); }
+        if (o.at > OU.epuise * 1.6) { o.fatigue = 0; action('observe'); }   // 20 déc. : fenêtre plus longue pour l'apaiser
         break;
       }
       case 'apaise': {
@@ -302,7 +302,7 @@ window.ZONES_33.cerfs = function (N) {
         break;
       }
     }
-    if (o.act !== 'apaise' && o.act !== 'epuise' && o.fatigue >= OU.fatigue && ['observe', 'freine', 'frappe', 'prepare'].includes(o.act) && !o.tape) {
+    if (o.act !== 'apaise' && o.act !== 'epuise' && o.fatigue >= (o.phase === 2 ? 2 : OU.fatigue) && ['observe', 'freine', 'frappe', 'prepare'].includes(o.act) && !o.tape) {
       if (o.phase === 1) {   // première fois : la voix, plus claire ; il se dresse, recule… elle comprend
         o.phase = 2; o.etat = 'apaiser'; o.fatigue = 0; N.voix(0.6); action('recule'); om.jouer('ours dresse', {}, 0.1); son.jouer('grogneLoup');
         N.plusTard(1.2, () => { dire('aider', 2.8); N.plusTard(3, () => N.pense.dire(N.PE.calmer, { expression: 'fierte', apres: () => { Z.pasDeCombat = true; N.msg.dire(N.MS.apaiser, 5); } })); });
@@ -312,7 +312,27 @@ window.ZONES_33.cerfs = function (N) {
   }
   function suite() { action('observe'); }
   // E : l'apaiser quand il est épuisé
-  const procheOurs = () => ours.etat === 'apaiser' && ours.act === 'epuise' && ours.calme < 3 && Math.abs(N.h.x - ours.x) < 520;
+  const procheOurs = () => ours.etat === 'apaiser' && ours.act === 'epuise' && ours.calme < 3 && Math.abs(N.h.x - ours.x) < 760;
+  // 20 déc. : barre de mini-boss, mais d'apaisement : trois crans de calme, et la jauge d'essoufflement qui annonce le moment d'agir
+  const barre = { a: 0, calme: 0 };
+  Z.interface = (g) => {
+    const o = ours, vis = ['intro', 'combat', 'apaiser', 'part'].includes(o.etat); barre.a += ((vis ? 1 : 0) - barre.a) * 0.08; if (barre.a < 0.02) return;
+    barre.calme += (o.calme - barre.calme) * 0.1;
+    const X = 960, Y = 74, L = 760, H = 26, ess = o.act === 'epuise' ? 1 : Math.min(1, o.fatigue / (o.phase === 2 ? 2 : OU.fatigue));
+    g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = barre.a; g.globalCompositeOperation = 'source-over'; g.filter = 'none';
+    g.fillStyle = 'rgba(30,22,14,0.55)'; g.beginPath(); g.roundRect(X - L / 2 - 26, Y - 44, L + 52, 112, 18); g.fill();
+    g.font = '600 30px "Parchemin", Georgia, serif'; g.textAlign = 'center'; g.fillStyle = '#f3e4c4'; g.fillText(o.phase === 2 ? 'L’ours a peur : apaise-le' : 'L’ours, fou de peur', X, Y - 12);
+    g.fillStyle = '#3a2c1c'; g.beginPath(); g.roundRect(X - L / 2, Y, L, H, 13); g.fill();
+    const gr = g.createLinearGradient(X - L / 2, 0, X + L / 2, 0); gr.addColorStop(0, '#9fd3c4'); gr.addColorStop(1, '#f6e9a8');
+    g.fillStyle = gr; g.beginPath(); g.roundRect(X - L / 2 + 3, Y + 3, Math.max(0, (L - 6) * barre.calme / 3), H - 6, 10); g.fill();
+    g.strokeStyle = 'rgba(243,228,196,0.8)'; g.lineWidth = 2; for (let i = 1; i < 3; i++) { g.beginPath(); g.moveTo(X - L / 2 + L * i / 3, Y + 2); g.lineTo(X - L / 2 + L * i / 3, Y + H - 2); g.stroke(); }
+    // essoufflement : petite jauge sous la barre ; pleine, elle clignote (c'est le moment d'appuyer sur E)
+    const cl2 = o.act === 'epuise' ? 0.6 + 0.4 * Math.sin(N.temps * 10) : 1;
+    g.fillStyle = 'rgba(243,228,196,0.25)'; g.fillRect(X - L / 2, Y + H + 10, L, 8);
+    g.fillStyle = `rgba(240,170,90,${cl2})`; g.fillRect(X - L / 2, Y + H + 10, L * ess, 8);
+    if (o.act === 'epuise' && o.etat === 'apaiser') { g.font = '600 26px Georgia, serif'; g.fillStyle = '#ffe9b0'; g.fillText('Il s’essouffle : approche-toi et appuie sur E', X, Y + H + 52); }
+    g.restore();
+  };
   Z.invite = () => (procheOurs() ? { x: ours.x, y: SOL - 460, cle: 'ours' } : null);
   Z.agir = () => {
     if (procheOurs()) {

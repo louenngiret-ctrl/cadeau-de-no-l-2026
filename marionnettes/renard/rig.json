@@ -79,16 +79,16 @@
     {
      "id": "queue",
      "image": "pieces/profil/queue.webp",
-     "x": 1351,
-     "y": 201,
+     "x": 1296,
+     "y": 306,
      "w": 720,
      "h": 565,
      "pivot": [
-      1394,
-      257
+      1339,
+      362
      ],
      "parent": "corps",
-     "z": 21
+     "z": 19.5
     },
     {
      "id": "tete calme",

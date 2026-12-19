@@ -344,6 +344,7 @@
     if (D.i >= D.liste.length) { dialogue = null; golem.parle = false; const f = D.apres; if (f) f(); return; }
     const it = D.liste[D.i++];
     if (Array.isArray(it)) {
+      if (D.saute) { suivante(); return; }   // M : on passe les répliques jusqu'au prochain choix
       const [qui, t, o] = it, morceaux = couperLongue(remplir(t, D.vars)), texte = morceaux[0];
       if (morceaux.length > 1) D.liste.splice(D.i, 0, ...morceaux.slice(1).map(m => [qui, m, { deja: true }]));
       D.ligne = { qui, texte, t: 0, n: 0, fin: false, blip: 0 };
@@ -351,7 +352,7 @@
       if (qui === 'R') { if (o && o.expression) h.m.expression(o.expression); h.m.dire(texte.replace(/[…?!.]/g, ' '), texte.length / 34); if (h.clip === 'repos') clip('parle', {}, 0.2); }
       else if (h.clip === 'parle') clip('repos', {}, 0.2);
     } else if (it.action) { D.ligne = null; D.attente = true; golem.parle = false; ACTIONS[it.action](() => { D.attente = false; suivante(); }); }
-    else if (it.choix) { D.ligne = null; golem.parle = false; choix = { liste: it.choix, Q: UI.choix(it.choix.map(c => c[0]), { son }) }; }
+    else if (it.choix) { D.ligne = null; D.saute = false; golem.parle = false; choix = { liste: it.choix, Q: UI.choix(it.choix.map(c => c[0]), { son }) }; }
     else if (it.aller) { D.liste = C.dialogues[it.aller].slice(); D.i = 0; suivante(); }
     else if (it.noter) { etat.notes[it.noter] = true; suivante(); }
     else if (it.si) { D.liste = C.dialogues[etat.notes[it.si] ? it.alors : it.sinon].slice(); D.i = 0; suivante(); }
@@ -368,6 +369,7 @@
   /** insère des répliques juste après le moment en cours (réaction du golem aux mauvais cailloux…) */
   function inserer(nom, vars) { if (!dialogue) return; const L = C.dialogues[nom].map(l => Array.isArray(l) ? [l[0], remplir(l[1], vars || {}), l[2]] : l); dialogue.liste.splice(dialogue.i, 0, ...L); }
   function majDialogue(dt) {
+    if (dialogue && !choix && E.appuye('passer') && !dialogue.saute) { dialogue.saute = true; son.jouer('page'); golem.parle = false; h.m.labiale = null; if (dialogue.ligne) { dialogue.ligne = null; suivante(); } return; }
     if (choix) {
       const k = choix.Q.maj(dt, E);
       if (k >= 0) { const suite = choix.liste[k][1]; choix = null; dialogue.liste = C.dialogues[suite].slice(); dialogue.i = 0; suivante(); }
@@ -586,7 +588,7 @@
       if (dialogue) majDialogue(dt);
     }
     if (E.appuye('aide')) aide = aide > 0 ? 0 : 999;
-    if (E.appuye('son')) son.basculer();
+    if (E.appuye('son') && !E.appuye('passer')) son.basculer();
     if (fin) { fin.t += dt; if (E.appuye('rejouer')) location.reload(); }
     majHeroine(dt); majGolem(dt); majSangliers(dt); majLoup(dt);
     boite.maj(dt, (o, r0, r1) => {   // l'onde de soleil : les bêtes qu'elle touche s'enfuient (on ne fait de mal à personne)
@@ -791,18 +793,20 @@
     const sx = cam.sx(h.x), sy = cam.sy(h.y), sup = appui(h.x, LH * 0.6, h.y), k = cl(1 - (sup - h.y) / 400, 0.35, 1);
     F.ombre(sx, cam.sy(sup), (h.clip === 'allongee' ? 320 : 150) * k, 0.9 * k);
     const o = F.acteur((g, base) => {
-      h.m.dessiner(g, sx, sy, h.ech, { base });
-      if (etat.baton && h.etat !== 'onde') dessinerBaton(g);
+      const vu = etat.baton && h.etat !== 'onde' && temps - h.dernierCoup < 0.5;   // 20 déc. : le bâton n'apparaît que pendant le coup, tenu dans la paume
+      h.m.main('D', vu ? 'poing cote' : null);
+      h.m.dessiner(g, sx, sy, h.ech, { base, avant: vu ? { 'main D': (gg, paume) => dessinerBaton(gg, paume) } : null });
     }, sx, sy, { soleil: F.lumiere(sx, sy - 160) });
     const t = h.m.pointEcran('tete'); h.tete = t ? [t[0] + o.ox, t[1] + o.oy] : [sx, sy - 300];
     const mn = h.m.pointEcran('main D'); h.mainEcran = mn ? [mn[0] + o.ox, mn[1] + o.oy] : null;
     h.cadreTete = cadre(h.m, o, ['tete']);
   }
-  function dessinerBaton(g) {   // le bâton tenu dans la main proche, dans l'axe de l'avant-bras
+  function dessinerBaton(g, paume) {   // le bâton tenu dans la main proche, dans l'axe de l'avant-bras
     const m = h.m, p1 = m.pointEcran('avant bras D'), p2 = m.pointEcran('main D'); if (!p1 || !p2) return;
     const ang = Math.atan2(p2[1] - p1[1], p2[0] - p1[0]) - 0.6 * h.regard, b = F.IMG.baton, L = 215, w = L * b.width / b.height;
-    g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.translate(p2[0], p2[1]); g.rotate(ang - Math.PI / 2);
-    g.drawImage(b, -w / 2, -L * 0.18, w, L); g.restore();
+    const vu = Math.min(1, (temps - h.dernierCoup) / 0.06, (h.dernierCoup + 0.5 - temps) / 0.12);
+    g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha *= Math.max(0, vu); g.translate(paume[0], paume[1]); g.rotate(ang - Math.PI / 2);
+    g.drawImage(b, -w / 2, -L * 0.3, w, L);
   }
   function dessinerVolants() {
     for (const v of volants) {

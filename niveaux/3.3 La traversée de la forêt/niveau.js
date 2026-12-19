@@ -134,7 +134,7 @@
   function clip(nom, p, f) { if (h.clip !== nom || p) { h.m.jouer(nom, p, f); h.clip = nom; } }
   N.clip = clip;
   N.libre = () => { h.etat = 'libre'; h.m.expression('neutre'); h.auto = null; clip('repos', {}, 0.2); };
-  N.cine = () => { h.etat = 'cine'; h.vx = 0; };
+  N.cine = () => { h.etat = 'cine'; h.vx = 0; if (h.auSol && /marche|course|cours/.test(h.clip || '')) clip('repos', {}, 0.2); };   // 20 déc. : plus de marche sur place pendant les dialogues
   /** marche automatique jusqu'à x, puis f() */
   N.marcherVers = (x, f, o) => { h.etat = 'cine'; h.auto = { x, f, vite: o && o.vite }; };
   N.tourner = (d) => { h.regard = d; h.m.tourner('profil', d); };
@@ -390,7 +390,7 @@
   };
 
   // ------------------------------------------------------------ dialogues : bulles au-dessus des têtes, choix cliquables
-  const STYLE = { R: 'papier', N: 'beige', P: 'grise' };
+  const STYLE = { R: 'papier', N: 'beige', P: 'terre' };
   N.orateurs = {};   // N.orateurs.P = () => [x, y] (pointe de la bulle, écran)
   function dialoguer(nom, apres, vars) {
     dialogue = { liste: C.dialogues[nom].slice(), i: 0, vars: vars || {}, apres, ligne: null, attente: false };
@@ -406,6 +406,7 @@
     const it = D.liste[D.i++];
     if (fee) fee.parle = false;
     if (Array.isArray(it)) {
+      if (D.saute) { suivante(); return; }   // M : on passe les répliques jusqu'au prochain choix
       const [qui, t, o] = it, morceaux = couperLongue(remplir(t, D.vars)), texte = morceaux[0];
       if (morceaux.length > 1) D.liste.splice(D.i, 0, ...morceaux.slice(1).map(m => [qui, m, { deja: true, expression: o && o.expression }]));
       D.ligne = { qui, texte, t: 0, n: 0, fin: false, blip: 0 };
@@ -413,8 +414,10 @@
       else { if (h.clip === 'parle') clip('repos', {}, 0.2); if (qui === 'N' && fee) { fee.parle = true; if (fee.etat === 'cine' || fee.etat === 'suit') fee.m.jouer('fee parle', {}, 0.2); } }
       if (Z && Z.orateur) Z.orateur(qui);
     } else if (it.action) { D.ligne = null; D.attente = true; const f = (Z && Z.actions && Z.actions[it.action]) || ACTIONS[it.action]; f(() => { D.attente = false; suivante(); }); }
-    else if (it.choix) { D.ligne = null; choix = { liste: it.choix, Q: UI.choix(it.choix.map(c => c[0]), { son }) }; }
+    else if (it.choix) { D.ligne = null; D.saute = false; choix = { liste: it.choix, Q: UI.choix(it.choix.map(c => c[0]), { son }) }; }
     else if (it.aller) { D.liste = C.dialogues[it.aller].slice(); D.i = 0; suivante(); }
+    else if (it.pause && D.saute) suivante();
+    else if (it.pensee && D.saute) suivante();
     else if (it.pause) { D.ligne = null; D.attente = true; plusTard(it.pause, () => { D.attente = false; suivante(); }); }
     else if (it.pensee) { D.ligne = null; pense.dire(PE[it.pensee], { expression: 'doute', apres: suivante }); }
     else suivante();
@@ -433,6 +436,7 @@
     else if (L.qui === 'P') N.bruit(/\?/.test(L.texte) ? 'peddler question' : 'peddler', 0.3, 0.92);
   }
   function majDialogue(dt) {
+    if (dialogue && !choix && E.appuye('passer') && !dialogue.saute) { dialogue.saute = true; son.jouer('page'); if (fee) fee.parle = false; h.m.labiale = null; if (dialogue.ligne) { dialogue.ligne = null; suivante(); } return; }
     if (choix) {
       const k = choix.Q.maj(dt, E);
       if (k >= 0) { const suite = choix.liste[k][1]; choix = null; dialogue.liste = C.dialogues[suite].slice(); dialogue.i = 0; suivante(); }
@@ -521,9 +525,11 @@
       let b = base; kb = Math.hypot(base[0], base[1]);
       if (h.rot) { const hx = cam.sx(h.main[0]), hy = cam.sy(h.main[1]), c = Math.cos(h.rot), s = Math.sin(h.rot); const M = [c, s, -s, c, hx - c * hx + s * hy, hy - s * hx - c * hy]; b = mulM(base, M); }
       if (h.eau) { g.save(); g.beginPath(); g.rect(-5000, -5000, 10000, cam.sy(h.eau) + 5000 + base[5]); g.clip(); }
-      h.m.dessiner(g, sx, sy, h.ech * k, { base: b });
-      if (etat.baton && h.etat !== 'onde' && h.etat !== 'liane') dessinerBaton(g, kb);
-      if (etat.torche && Z && Z.torche) dessinerTorche(g, kb);
+      const avant = {};
+      h.m.main('D', batonVisible() ? 'poing cote' : null); h.m.main('G', etat.torche && Z && Z.torche ? 'poing cote' : null);
+      if (batonVisible()) avant['main D'] = (gg, paume, poignet) => dessinerBaton(gg, kb, paume);
+      if (etat.torche && Z && Z.torche) avant['main G'] = (gg, paume, poignet) => dessinerTorche(gg, kb, paume); else h.flamme = null;
+      h.m.dessiner(g, sx, sy, h.ech * k, { base: b, avant });
       if (h.eau) g.restore();
     };
     let kb = 1;
@@ -540,18 +546,20 @@
     }
   };
   function mulM(m, n) { return [m[0] * n[0] + m[2] * n[1], m[1] * n[0] + m[3] * n[1], m[0] * n[2] + m[2] * n[3], m[1] * n[2] + m[3] * n[3], m[0] * n[4] + m[2] * n[5] + m[4], m[1] * n[4] + m[3] * n[5] + m[5]]; }
-  function dessinerBaton(g, kb) {   // le bâton tenu dans la main proche, dans l'axe de l'avant-bras
+  // 20 déc. : le bâton n'apparaît que pendant le coup (touche A), tenu dans la paume ; la torche aussi est tenue dans la paume
+  function batonVisible() { return etat.baton && (h.etat === 'frappe' || temps - (h.dernierCoup || -9) < 0.5) && h.etat !== 'onde' && h.etat !== 'liane'; }
+  function dessinerBaton(g, kb, paume) {
     const m = h.m, p1 = m.pointEcran('avant bras D'), p2 = m.pointEcran('main D'); if (!p1 || !p2) return;
     const ang = Math.atan2(p2[1] - p1[1], p2[0] - p1[0]) - 0.6 * h.regard, b = F1.IMG.baton, L = 215 * (1 - (h.prof || 0) * 0.25) * (kb || 1), w = L * b.width / b.height;
-    g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.translate(p2[0], p2[1]); g.rotate(ang - Math.PI / 2); g.drawImage(b, -w / 2, -L * 0.18, w, L); g.restore();
+    const vu = cl((temps - (h.dernierCoup || 0)) / 0.06, 0, 1) * cl((h.dernierCoup + 0.5 - temps) / 0.12, 0, 1);   // apparaît et disparaît vite
+    g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha *= vu; g.translate(paume[0], paume[1]); g.rotate(ang - Math.PI / 2); g.drawImage(b, -w / 2, -L * 0.3, w, L);
   }
-  function dessinerTorche(g, kb) {   // la torche, tenue dans l'autre main, levée devant elle
+  function dessinerTorche(g, kb, paume) {   // la torche, tenue dans l'autre main, levée devant elle
     const m = h.m, p1 = m.pointEcran('avant bras G'), p2 = m.pointEcran('main G'); if (!p1 || !p2) { h.flamme = null; return; }
     const ang = Math.atan2(p2[1] - p1[1], p2[0] - p1[0]), T = IMG.torche, L = 170 * (1 - (h.prof || 0) * 0.25) * (kb || 1), w = L * T.width / T.height;
-    // la torche reste à peu près droite (on la tient levée) ; elle suit un peu le bras
-    const a = -Math.PI / 2 + cl(ang + Math.PI / 2, -0.5, 0.5) * 0.4 + h.regard * 0.18;
-    g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.translate(p2[0], p2[1]); g.rotate(a + Math.PI / 2); g.drawImage(T, -w / 2, -L * 0.78, w, L); g.restore();
-    h.flamme = [p2[0] + Math.cos(a) * L * 0.8, p2[1] + Math.sin(a) * L * 0.8];
+    const a = -Math.PI / 2 + cl(ang + Math.PI / 2, -0.5, 0.5) * 0.4 + h.regard * 0.18;   // reste à peu près droite, suit un peu le bras
+    g.setTransform(1, 0, 0, 1, 0, 0); g.translate(paume[0], paume[1]); g.rotate(a + Math.PI / 2); g.drawImage(T, -w / 2, -L * 0.7, w, L);
+    h.flamme = [paume[0] + Math.cos(a) * L * 0.72, paume[1] + Math.sin(a) * L * 0.72];
   }
   N.ombre = (x, y, w, a) => { if (F1) F1.ombre(x, y, w, a); };
 
@@ -561,7 +569,7 @@
     fondu = { a: fondu.a, cible: 1, vitesse: o.vitesse || 0.5, blanc: o.blanc !== false, apres: () => { fin = { t: 0 }; J2D.message({ cadeau: 'fin' }); } };
   };
   N.artefact = function () {
-    etat.artefact = true; etat.artefacts++; J2D.message({ cadeau: 'artefact', nom: C.artefact.nom });
+    etat.artefact = true; etat.artefacts++; son.jouer('artefact'); J2D.message({ cadeau: 'artefact', nom: C.artefact.nom });
     try { const o = JSON.parse(localStorage.getItem('cadeau-noel-objets') || '{}'); o.secondaire2 = true; localStorage.setItem('cadeau-noel-objets', JSON.stringify(o)); } catch (e) { /* rien */ }
   };
 
@@ -579,7 +587,7 @@
       if (dialogue) majDialogue(dt);
     }
     if (E.appuye('aide')) aide = aide > 0 ? 0 : 999;
-    if (E.appuye('son')) son.basculer();
+    if (E.appuye('son') && !E.appuye('passer')) son.basculer();
     if (fin) { fin.t += dt; if (E.appuye('rejouer')) location.reload(); }
     if (Z && h) {
       majHeroine(dt);

@@ -73,14 +73,14 @@ window.ZONES_33.caverne = function (N) {
     if (x > MINE.x0 && x < MINE.x1) return 0.93;
     return 0.95;
   }
-  Z.entrer = () => { N.musique('recherche', 0.22); N.ambiance('caverne', 0.55); N.h.m.expression('neutre'); N.plusTard(0.8, () => N.bruit('torche allume', 0.6)); };
+  Z.entrer = () => { N.musique('recherche', 0.22); N.ambiance('caverne', 0.3); N.h.m.expression('neutre'); N.plusTard(0.8, () => N.bruit('torche allume', 0.6)); };
   Z.essai = () => { N.etat.torche = true; };
 
   // ------------------------------------------------------------ mise à jour
   Z.maj = (dt, gel) => {
     if (gel) return;
     Z.majBase(dt); const h = N.h;
-    N.boucle('torche', 0.18);
+    N.boucle('torche', 0.1);
     // cristaux : ils s'allument quand elle passe devant
     let n = 0, s = 0;
     for (const c of cristaux) {
@@ -89,8 +89,8 @@ window.ZONES_33.caverne = function (N) {
     }
     alluMoy = n ? s / n : 0;
     // ruisseau, cascade de la fontaine, gouttes
-    const dr = h.x > RU.x0 - 1500 && h.x < RU.x1 ? 0.28 : 0; N.boucle('ruisseau', dr);
-    N.boucle('cascade', Math.max(0, 0.35 - Math.abs(h.x - FON.x) / 6000));
+    const dr = h.x > RU.x0 - 1500 && h.x < RU.x1 ? 0.18 : 0; N.boucle('ruisseau', dr);
+    N.boucle('cascade', Math.max(0, 0.22 - Math.abs(h.x - FON.x) / 6000));
     if (h.x > VEG.x0 - 400 && h.x < VEG.x1 && Math.random() < dt * 1.6) { const x = h.x + (Math.random() - 0.3) * 1600; gouttes.push({ x, y: 120, vy: 0 }); }
     for (const g of gouttes) { g.vy += 2200 * dt; g.y += g.vy * dt; if (g.y > SOL + 10) { g.fini = true; N.EAU.rond(g.x, SOL + 10, 0.35); if (Math.abs(g.x - h.x) < 900) son.jouer('goutte'); } }
     for (let i = gouttes.length - 1; i >= 0; i--) if (gouttes[i].fini) gouttes.splice(i, 1);

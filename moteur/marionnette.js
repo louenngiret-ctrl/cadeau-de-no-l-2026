@@ -276,7 +276,8 @@
         if (op <= 0.003) continue;
         const M = monde(p.id);
         ctx.globalAlpha = op;
-        if (p.type === 'main') { this._dessinerMain(ctx, p, M, pose, info); continue; }
+        // objet tenu (bâton, torche) : opt.avant[id](ctx, paume, poignet) dessiné juste avant la main, pour que les doigts passent dessus
+        if (p.type === 'main') { this._dessinerMain(ctx, p, M, pose, info, opt.avant && opt.avant[p.id], op); continue; }
         const im = this.m.imgs[p.image];
         if (p.pli && q.pli) { this._dessinerPli(ctx, p, mul(M, T(p.x - p.pivot[0], p.y - p.pivot[1])), im, q.pli); }
         else {
@@ -312,7 +313,7 @@
         if (oe && oe !== 'ouvert') put(vis.yeux[oe]);
       }
     }
-    _dessinerMain(ctx, p, M, pose, info) {
+    _dessinerMain(ctx, p, M, pose, info, avant, op) {
       const cote = p.id.slice(-1);
       const geste = this.mains[cote] || (pose['main ' + cote] && pose['main ' + cote].geste) || p.defaut;
       const mi = this.m.rig.mains.images[geste] || this.m.rig.mains.images[p.defaut];
@@ -324,6 +325,10 @@
       let D = mul(M, R(rot));
       D = mul(D, S(p.miroir ? -ech : ech, ech));
       D = mul(D, T(-px, -py));
+      if (avant) {
+        const ap = (x, y) => [D[0] * x + D[2] * y + D[4], D[1] * x + D[3] * y + D[5]];
+        ctx.save(); avant(ctx, ap(mi.taille[0] * 0.5, mi.taille[1] * 0.42), ap(px, py)); ctx.restore(); ctx.globalAlpha = op;
+      }
       ctx.setTransform(D[0], D[1], D[2], D[3], D[4], D[5]);
       ctx.drawImage(im, 0, 0, mi.taille[0], mi.taille[1]);
     }

@@ -266,7 +266,7 @@ const CONTENU = {
         { t: 'plateforme', x0: 5750, x1: 6050, y: 190, style: 'dalle' }, { t: 'plateforme', x0: 6150, x1: 6550, y: 380, style: 'dalle' },
         { t: 'plateforme', x0: 6650, x1: 7150, y: 560, style: 'muraille' }, { t: 'plateforme', x0: 7250, x1: 7600, y: 330, style: 'dalle' },
         { t: 'vol', espece: 'papillon', x0: 6600, x1: 7200, n: 3, haut: 700 },
-        { t: 'bete', espece: 'Renard', x: 7900, comportement: 'curieux' }, { t: 'bete', espece: 'Renard', x: 8350, comportement: 'curieux', taille: 0.9 },
+        { t: 'bete', espece: 'Renard', x: 7900, comportement: 'curieux' }, { t: 'bete', espece: 'Renard', x: 8120, comportement: 'curieux', taille: 0.55 }, { t: 'bete', espece: 'Renard', x: 8260, comportement: 'curieux', taille: 0.5 },   // une renarde et ses deux renardeaux
         { t: 'image', nom: 'ruine arche 01', x: 8800, h: 820, plan: 'arriere', recul: 30 },
         { t: 'reprise', x: 9200 },
         // C · plateformes naturelles, petit ravin, chemin en hauteur, le blaireau, le coffre de la torche
@@ -281,7 +281,7 @@ const CONTENU = {
         // D · les rochers et les loups
         { t: 'bloc', nom: 'roche plantes', x0: 16000, x1: 16340, haut: 210, style: 'roche' }, { t: 'bloc', nom: 'roche mousse 04', x0: 16550, x1: 16850, haut: 140, style: 'roche' },
         { t: 'plateforme', x0: 17100, x1: 17700, y: 300, style: 'tronc' },
-        { t: 'ennemi', type: 'loup', x: 18600, zone: [18000, 20600] }, { t: 'ennemi', type: 'loup', x: 19400, zone: [18300, 20800] },
+        { t: 'ennemi', type: 'loup', x: 19000, zone: [18000, 20800] },   // un seul loup (retour de Louenn)
         { t: 'bete', espece: 'Lapin', x: 20200, comportement: 'craintif' },
         { t: 'reprise', x: 21500 },
         // E · passage calme : des cerfs au loin, une nuée d'oiseaux, des hérissons
@@ -294,7 +294,7 @@ const CONTENU = {
         { t: 'image', nom: 'ruine colonnade', x: 29400, h: 1000, plan: 'fond', p: 0.75, sombre: 0.1 },
         { t: 'image', nom: 'ruine mur 02', x: 30800, h: 1050, plan: 'arriere', recul: 40 },
         { t: 'plateforme', x0: 29900, x1: 30300, y: 230, style: 'dalle' }, { t: 'plateforme', x0: 30400, x1: 31000, y: 450, style: 'muraille' }, { t: 'plateforme', x0: 31100, x1: 31600, y: 260, style: 'dalle' },
-        { t: 'bete', espece: 'Renard', x: 31900, comportement: 'curieux' },
+        { t: 'ennemi', type: 'renard', x: 31700, zone: [31200, 32300] },   // un renard qui, pour une fois, attaque
         { t: 'ennemi', type: 'blaireau', x: 32500, zone: [32000, 33200] },
         { t: 'reprise', x: 33000 },
         // G · le pont suspendu au-dessus du grand ravin (la caméra recule)
@@ -344,7 +344,7 @@ const CONTENU = {
         { t: 'plateforme', x0: 3500, x1: 3900, y: 200, style: 'corniche' }, { t: 'plateforme', x0: 4050, x1: 4650, y: 390, style: 'corniche' },
         { t: 'bloc', nom: 'roche cave 07', x0: 5250, x1: 5520, haut: 200, style: 'roche' },
         { t: 'ennemi', type: 'squelette', x: 6400, zone: [5700, 7300] },
-        { t: 'pensee', x: 5650, cle: 'squelette', expression: 'peur', ajoute: true },
+        { t: 'pensee', x: 6050, cle: 'squelette', expression: 'peur', ajoute: true },
         { t: 'reprise', x: 7400 },
         { t: 'ennemi', type: 'chauve-souris', x: 8200 }, { t: 'ennemi', type: 'chauve-souris', x: 8900 },
         { t: 'trou', x0: 9700, x1: 9960, fond: 'puits' },
@@ -367,7 +367,7 @@ const CONTENU = {
         // la galerie des cristaux lumineux
         { t: 'galerie', x0: 22300, x1: 32500, lac: [24800, 30200] },
         { t: 'camera', x0: 22300, x1: 32300, zoom: 0.8, bas: 1150 },
-        { t: 'musique', x: 22400, nom: 'cristaux', volume: 0.5 },
+        { t: 'musique', x: 21600, nom: 'cristaux', volume: 0.9 },
         { t: 'pensee', x: 23500, cle: 'cristaux', expression: 'joie' }, { t: 'pensee', x: 25000, cle: 'passage', expression: 'surprise' },
         { t: 'reprise', x: 27000 },
         { t: 'musique', x: 33200, nom: 'recherche', volume: 0.18 },
@@ -415,10 +415,10 @@ const CONTENU = {
     },
     // ---------------------------------------------------------- ZONE 4 · LA TRAVERSÉE EN BARQUE (environ cinq minutes)
     barque: {
-      type: 'barque', longueur: 34000, vitesse: 112,   // la barque avance de 112 px/s : 34 000 px en 5 min environ
+      type: 'barque', longueur: 25500, vitesse: 112,   // 20 déc. : traversée raccourcie (environ 3 min 45 ; Z ou Maj pour accélérer hors dialogue)
       musique: 'refuge', ambiance: 'riviere',
       // les parties du dialogue commencent quand la barque passe ces distances (la barque attend la fin d'une partie avant la suivante)
-      parties: [{ x: 1400, dialogue: 'barque2' }, { x: 9200, dialogue: 'barque3', musique: 'terminus' }, { x: 24500, pensee: 'vivante' }, { x: 26800, pensee: 'villages' }, { x: 31800, musique: 'refuge' }, { x: 33000, dialogue: 'barque4' }],
+      parties: [{ x: 1400, dialogue: 'barque2' }, { x: 7600, dialogue: 'barque3', musique: 'terminus' }, { x: 18200, pensee: 'vivante' }, { x: 20000, pensee: 'villages' }, { x: 23300, musique: 'refuge' }, { x: 24500, dialogue: 'barque4' }],
       // ce qui passe sur l'autre rive : forêt, villages en ruine, forêt brûlée, brume, la rive d'arrivée
       rive: [
         { x: 2500, nom: 'ruine muret', h: 220 }, { x: 5200, nom: 'maison arbre', h: 520, sombre: 0.3 }, { x: 7400, nom: 'ruine fenetre', h: 520 },
@@ -428,7 +428,7 @@ const CONTENU = {
         { x: 21500, nom: 'ruine colonnade', h: 480, brule: true }, { x: 22600, nom: 'arbre mort 03', h: 700, brule: true }, { x: 23800, nom: 'arbre mort 01', h: 620, brule: true },
         { x: 26000, nom: 'ruine fenetre', h: 460, sombre: 0.35 }, { x: 28800, nom: 'lanterne arbre 02', h: 320 },
       ],
-      brulee: [15200, 25000],   // la forêt de l'autre rive est brûlée entre ces distances
+      brulee: [11000, 19500],   // la forêt de l'autre rive est brûlée entre ces distances
     },
     // ---------------------------------------------------------- ZONE 5 · LA FORÊT DU ROI DES CERFS
     cerfs: {

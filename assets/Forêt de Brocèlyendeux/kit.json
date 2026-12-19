@@ -406,21 +406,10 @@
    "fichier": "souche 08.webp",
    "type": "souche",
    "taille": [
-    628,
-    646
+    1011,
+    900
    ],
-   "source": "planches de Louenn",
-   "pied": 0.913
-  },
-  "souche 09": {
-   "fichier": "souche 09.webp",
-   "type": "souche",
-   "taille": [
-    625,
-    547
-   ],
-   "source": "planches de Louenn",
-   "pied": 0.907
+   "source": "nouvelles planches de Louenn (20 déc.), remplace un élément filigrané"
   },
   "tronc couche 01": {
    "fichier": "tronc couche 01.webp",
@@ -496,31 +485,28 @@
    "fichier": "tronc couche 08.webp",
    "type": "tronc couche",
    "taille": [
-    828,
-    333
+    1400,
+    568
    ],
-   "source": "planches de Louenn",
-   "pied": 0.94
+   "source": "nouvelles planches de Louenn (20 déc.), remplace un élément filigrané"
   },
   "tronc couche 09": {
    "fichier": "tronc couche 09.webp",
    "type": "tronc couche",
    "taille": [
-    789,
-    199
+    1382,
+    520
    ],
-   "source": "planches de Louenn",
-   "pied": 0.95
+   "source": "nouvelles planches de Louenn (20 déc.), remplace un élément filigrané"
   },
   "tronc couche 10": {
    "fichier": "tronc couche 10.webp",
    "type": "tronc couche",
    "taille": [
-    888,
-    450
+    1400,
+    636
    ],
-   "source": "planches de Louenn",
-   "pied": 0.9
+   "source": "nouvelles planches de Louenn (20 déc.), remplace un élément filigrané"
   },
   "tronc couche 11": {
    "fichier": "tronc couche 11.webp",
@@ -586,11 +572,10 @@
    "fichier": "bois mort 03.webp",
    "type": "bois mort",
    "taille": [
-    700,
-    394
+    1137,
+    483
    ],
-   "source": "planches de Louenn",
-   "pied": 0.868
+   "source": "nouvelles planches de Louenn (20 déc.), remplace un élément filigrané"
   },
   "rocher 01": {
    "fichier": "rocher 01.webp",
@@ -706,31 +691,28 @@
    "fichier": "arbre mort 01.webp",
    "type": "arbre mort",
    "taille": [
-    232,
-    749
+    828,
+    1400
    ],
-   "source": "planches de Louenn",
-   "pied": 0.999
+   "source": "nouvelles planches de Louenn (20 déc.), remplace un élément filigrané"
   },
   "arbre mort 02": {
    "fichier": "arbre mort 02.webp",
    "type": "arbre mort",
    "taille": [
-    391,
-    1065
+    1069,
+    1400
    ],
-   "source": "planches de Louenn",
-   "pied": 0.995
+   "source": "nouvelles planches de Louenn (20 déc.), remplace un élément filigrané"
   },
   "arbre mort 03": {
    "fichier": "arbre mort 03.webp",
    "type": "arbre mort",
    "taille": [
-    638,
-    985
+    539,
+    1014
    ],
-   "source": "planches de Louenn",
-   "pied": 0.982
+   "source": "nouvelles planches de Louenn (20 déc.), remplace un élément filigrané"
   },
   "liane 01": {
    "fichier": "liane 01.webp",

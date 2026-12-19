@@ -279,6 +279,7 @@
       pas: () => bruit(0.05, 500, 1, 0.08, 'lowpass', 200),
       blip: () => ton(560 + Math.random() * 60, 520, 0.045, 0.045, 'triangle'),
       page: () => bruit(0.32, 2400, 0.7, 0.16, 'bandpass', 700),
+      pensee: () => { [988, 1319].forEach((f, i) => ton(f, f, 0.32, 0.05, 'sine', i * 0.07)); bruit(0.25, 2600, 0.7, 0.07, 'bandpass', 900); },   // une bulle de pensée s'ouvre
       clic: () => ton(900, 700, 0.04, 0.06, 'triangle'),
       oiseau: () => { const f = 2600 + Math.random() * 1600, n = 2 + Math.floor(Math.random() * 3); for (let i = 0; i < n; i++) ton(f * (1 + Math.random() * 0.2), f * (1.3 + Math.random() * 0.3), 0.07 + Math.random() * 0.05, 0.025, 'sine', i * (0.1 + Math.random() * 0.06)); },
       feuilles: () => bruit(0.07, 1800, 0.8, 0.06, 'bandpass', 900),

@@ -58,7 +58,7 @@
     };
     const SECOURS = {};
     (function () {
-      const n = { 'arbre loin': 19, 'arbre proche': 6, buisson: 7, 'buisson baies': 3, arbuste: 5, fougere: 5, 'fougere touffe': 1, souche: 9, 'tronc couche': 14, 'bois mort': 3, rocher: 11, 'arbre mort': 3, liane: 2, champignons: 2, champignon: 13, 'champignon grand': 2, racine: 2 };
+      const n = { 'arbre loin': 19, 'arbre proche': 6, buisson: 7, 'buisson baies': 3, arbuste: 5, fougere: 5, 'fougere touffe': 1, souche: 8, 'tronc couche': 14, 'bois mort': 3, rocher: 11, 'arbre mort': 3, liane: 2, champignons: 2, champignon: 13, 'champignon grand': 2, racine: 2 };
       for (const [t, k] of Object.entries(n)) for (let i = 1; i <= k; i++) { const nom = `${t} ${String(i).padStart(2, '0')}`; SECOURS[nom] = { fichier: nom + '.webp' }; }
       for (const nom of ['sol bande', 'baton', 'panneau', 'grand chene tronc']) SECOURS[nom] = { fichier: nom + '.webp' };
     })();

@@ -1107,6 +1107,510 @@
    "usage": "Relief des vaguelettes (reflets)",
    "source": "Texture « water textures 2k » fournie par Louenn",
    "type": "texture"
+  },
+  "branche morte longue": {
+   "fichier": "branche morte longue.webp",
+   "taille": [
+    1400,
+    305
+   ],
+   "usage": "Branche (décor, parcours en hauteur)",
+   "source": "Asset foret nouveau (1)"
+  },
+  "branche mousse 01": {
+   "fichier": "branche mousse 01.webp",
+   "taille": [
+    1400,
+    400
+   ],
+   "usage": "Branche (décor, parcours en hauteur)",
+   "source": "Asset foret nouveau (1)"
+  },
+  "branche mousse 02": {
+   "fichier": "branche mousse 02.webp",
+   "taille": [
+    1400,
+    519
+   ],
+   "usage": "Branche (décor, parcours en hauteur)",
+   "source": "Asset foret nouveau (1)"
+  },
+  "branche mousse 03": {
+   "fichier": "branche mousse 03.webp",
+   "taille": [
+    1400,
+    358
+   ],
+   "usage": "Branche (décor, parcours en hauteur)",
+   "source": "Asset foret nouveau (1)"
+  },
+  "branche mousse 04": {
+   "fichier": "branche mousse 04.webp",
+   "taille": [
+    1400,
+    346
+   ],
+   "usage": "Branche (décor, parcours en hauteur)",
+   "source": "Asset foret nouveau (1)"
+  },
+  "tronc debout 01": {
+   "fichier": "tronc debout 01.webp",
+   "taille": [
+    539,
+    1014
+   ],
+   "usage": "Tronc mort debout",
+   "source": "Asset foret nouveau (2)"
+  },
+  "tronc debout 02": {
+   "fichier": "tronc debout 02.webp",
+   "taille": [
+    570,
+    970
+   ],
+   "usage": "Tronc mort debout",
+   "source": "Asset foret nouveau (2)"
+  },
+  "arbre mort nu": {
+   "fichier": "arbre mort nu.webp",
+   "taille": [
+    828,
+    1400
+   ],
+   "usage": "Arbre mort sans feuilles",
+   "source": "Asset foret nouveau (2)"
+  },
+  "souche mousse": {
+   "fichier": "souche mousse.webp",
+   "taille": [
+    1011,
+    900
+   ],
+   "usage": "Souche couverte de mousse",
+   "source": "Asset foret nouveau (2)"
+  },
+  "tronc lichen": {
+   "fichier": "tronc lichen.webp",
+   "taille": [
+    1400,
+    568
+   ],
+   "usage": "Tronc couché à lichen (plateforme)",
+   "source": "Asset foret nouveau (2)"
+  },
+  "arbre noueux": {
+   "fichier": "arbre noueux.webp",
+   "taille": [
+    1069,
+    1400
+   ],
+   "usage": "Arbre noueux (premier plan ou fond)",
+   "source": "Asset foret nouveau (2)"
+  },
+  "souche couchee mousse": {
+   "fichier": "souche couchee mousse.webp",
+   "taille": [
+    1137,
+    483
+   ],
+   "usage": "Élément de sol moussu (parcours naturel)",
+   "source": "Asset foret nouveau (3)"
+  },
+  "roche herbe 01": {
+   "fichier": "roche herbe 01.webp",
+   "taille": [
+    939,
+    516
+   ],
+   "usage": "Élément de sol moussu (parcours naturel)",
+   "source": "Asset foret nouveau (3)"
+  },
+  "roche champignons": {
+   "fichier": "roche champignons.webp",
+   "taille": [
+    901,
+    503
+   ],
+   "usage": "Élément de sol moussu (parcours naturel)",
+   "source": "Asset foret nouveau (3)"
+  },
+  "touffe mousse": {
+   "fichier": "touffe mousse.webp",
+   "taille": [
+    868,
+    504
+   ],
+   "usage": "Élément de sol moussu (parcours naturel)",
+   "source": "Asset foret nouveau (3)"
+  },
+  "roche herbe 02": {
+   "fichier": "roche herbe 02.webp",
+   "taille": [
+    944,
+    460
+   ],
+   "usage": "Élément de sol moussu (parcours naturel)",
+   "source": "Asset foret nouveau (3)"
+  },
+  "rocher mousse": {
+   "fichier": "rocher mousse.webp",
+   "taille": [
+    1034,
+    407
+   ],
+   "usage": "Élément de sol moussu (parcours naturel)",
+   "source": "Asset foret nouveau (3)"
+  },
+  "muret mousse": {
+   "fichier": "muret mousse.webp",
+   "taille": [
+    1400,
+    384
+   ],
+   "usage": "Élément de sol moussu (parcours naturel)",
+   "source": "Asset foret nouveau (3)"
+  },
+  "tronc mousse 01": {
+   "fichier": "tronc mousse 01.webp",
+   "taille": [
+    1382,
+    520
+   ],
+   "usage": "Tronc couché moussu (plateforme)",
+   "source": "Asset foret nouveau (3)"
+  },
+  "tronc mousse 02": {
+   "fichier": "tronc mousse 02.webp",
+   "taille": [
+    1400,
+    636
+   ],
+   "usage": "Tronc couché moussu (plateforme)",
+   "source": "Asset foret nouveau (3)"
+  },
+  "ruine tour": {
+   "fichier": "ruine tour.webp",
+   "taille": [
+    1400,
+    1367
+   ],
+   "usage": "Ruine",
+   "source": "nouvel ruine (1)"
+  },
+  "ruine mur angle": {
+   "fichier": "ruine mur angle.webp",
+   "taille": [
+    1400,
+    1354
+   ],
+   "usage": "Ruine",
+   "source": "nouvel ruine (1)"
+  },
+  "ruine arche mousse": {
+   "fichier": "ruine arche mousse.webp",
+   "taille": [
+    1307,
+    1183
+   ],
+   "usage": "Ruine",
+   "source": "nouvel ruine (1)"
+  },
+  "ruine basse": {
+   "fichier": "ruine basse.webp",
+   "taille": [
+    1247,
+    426
+   ],
+   "usage": "Ruine",
+   "source": "nouvel ruine (1)"
+  },
+  "tombe mousse": {
+   "fichier": "tombe mousse.webp",
+   "taille": [
+    446,
+    633
+   ],
+   "usage": "Ruine ou tombe (villages disparus)",
+   "source": "nouvel ruine (2)"
+  },
+  "arche pierre": {
+   "fichier": "arche pierre.webp",
+   "taille": [
+    1380,
+    1400
+   ],
+   "usage": "Ruine ou tombe (villages disparus)",
+   "source": "nouvel ruine (2)"
+  },
+  "tombe 01": {
+   "fichier": "tombe 01.webp",
+   "taille": [
+    494,
+    670
+   ],
+   "usage": "Ruine ou tombe (villages disparus)",
+   "source": "nouvel ruine (2)"
+  },
+  "tombe 02": {
+   "fichier": "tombe 02.webp",
+   "taille": [
+    256,
+    614
+   ],
+   "usage": "Ruine ou tombe (villages disparus)",
+   "source": "nouvel ruine (2)"
+  },
+  "abbaye ruine": {
+   "fichier": "abbaye ruine.webp",
+   "taille": [
+    808,
+    1400
+   ],
+   "usage": "Ruine ou tombe (villages disparus)",
+   "source": "nouvel ruine (2)"
+  },
+  "tombe 03": {
+   "fichier": "tombe 03.webp",
+   "taille": [
+    285,
+    643
+   ],
+   "usage": "Ruine ou tombe (villages disparus)",
+   "source": "nouvel ruine (2)"
+  },
+  "tombes trio": {
+   "fichier": "tombes trio.webp",
+   "taille": [
+    525,
+    673
+   ],
+   "usage": "Ruine ou tombe (villages disparus)",
+   "source": "nouvel ruine (2)"
+  },
+  "statue ange 01": {
+   "fichier": "statue ange 01.webp",
+   "taille": [
+    419,
+    929
+   ],
+   "usage": "Ruine ou tombe (villages disparus)",
+   "source": "nouvel ruine (2)"
+  },
+  "statue ange 02": {
+   "fichier": "statue ange 02.webp",
+   "taille": [
+    551,
+    879
+   ],
+   "usage": "Ruine ou tombe (villages disparus)",
+   "source": "nouvel ruine (2)"
+  },
+  "tombe 04": {
+   "fichier": "tombe 04.webp",
+   "taille": [
+    552,
+    717
+   ],
+   "usage": "Ruine ou tombe (villages disparus)",
+   "source": "nouvel ruine (2)"
+  },
+  "tombe socle": {
+   "fichier": "tombe socle.webp",
+   "taille": [
+    438,
+    702
+   ],
+   "usage": "Ruine ou tombe (villages disparus)",
+   "source": "nouvel ruine (2)"
+  },
+  "ruine tour escalier": {
+   "fichier": "ruine tour escalier.webp",
+   "taille": [
+    648,
+    1400
+   ],
+   "usage": "Ruine",
+   "source": "nouvel ruine (3)"
+  },
+  "ruine arche ocre": {
+   "fichier": "ruine arche ocre.webp",
+   "taille": [
+    1400,
+    1335
+   ],
+   "usage": "Ruine",
+   "source": "nouvel ruine (3)"
+  },
+  "maison champignon": {
+   "fichier": "maison champignon.webp",
+   "taille": [
+    908,
+    1139
+   ],
+   "usage": "Ruine",
+   "source": "nouvel ruine (3)"
+  },
+  "muret pierre": {
+   "fichier": "muret pierre.webp",
+   "taille": [
+    1324,
+    360
+   ],
+   "usage": "Ruine",
+   "source": "nouvel ruine (3)"
+  },
+  "mur pierres seches": {
+   "fichier": "mur pierres seches.webp",
+   "taille": [
+    1400,
+    504
+   ],
+   "usage": "Ruine",
+   "source": "nouvel ruine (3)"
+  },
+  "pierre carree": {
+   "fichier": "pierre carree.webp",
+   "taille": [
+    516,
+    435
+   ],
+   "usage": "Parcours naturel, chemin de face",
+   "source": "asset parkou + chemin vue face"
+  },
+  "pierre etroite": {
+   "fichier": "pierre etroite.webp",
+   "taille": [
+    181,
+    426
+   ],
+   "usage": "Parcours naturel, chemin de face",
+   "source": "asset parkou + chemin vue face"
+  },
+  "pierre plate": {
+   "fichier": "pierre plate.webp",
+   "taille": [
+    590,
+    302
+   ],
+   "usage": "Parcours naturel, chemin de face",
+   "source": "asset parkou + chemin vue face"
+  },
+  "dalle schiste": {
+   "fichier": "dalle schiste.webp",
+   "taille": [
+    1394,
+    516
+   ],
+   "usage": "Parcours naturel, chemin de face",
+   "source": "asset parkou + chemin vue face"
+  },
+  "chemin terre face": {
+   "fichier": "chemin terre face.webp",
+   "taille": [
+    1800,
+    1059
+   ],
+   "usage": "Parcours naturel, chemin de face",
+   "source": "asset parkou + chemin vue face"
+  },
+  "rapiere": {
+   "fichier": "rapiere.webp",
+   "taille": [
+    1400,
+    194
+   ],
+   "usage": "Arme ou instrument posé contre le socle de la statue",
+   "source": "asset arme deoosé sur contre status"
+  },
+  "dague ondulee": {
+   "fichier": "dague ondulee.webp",
+   "taille": [
+    1324,
+    314
+   ],
+   "usage": "Arme ou instrument posé contre le socle de la statue",
+   "source": "asset arme deoosé sur contre status"
+  },
+  "luth debout": {
+   "fichier": "luth debout.webp",
+   "taille": [
+    589,
+    1400
+   ],
+   "usage": "Arme ou instrument posé contre le socle de la statue",
+   "source": "asset arme deoosé sur contre status"
+  },
+  "sceptre": {
+   "fichier": "sceptre.webp",
+   "taille": [
+    1400,
+    166
+   ],
+   "usage": "Arme ou instrument posé contre le socle de la statue",
+   "source": "asset arme deoosé sur contre status"
+  },
+  "luth couche": {
+   "fichier": "luth couche.webp",
+   "taille": [
+    1400,
+    341
+   ],
+   "usage": "Arme ou instrument posé contre le socle de la statue",
+   "source": "asset arme deoosé sur contre status"
+  },
+  "ponton cote": {
+   "fichier": "ponton cote.webp",
+   "taille": [
+    2000,
+    426
+   ],
+   "usage": "Ponton vu de côté (embarcadère du passeur)",
+   "source": "Asset nouveau pouton"
+  },
+  "roi cerf tete face": {
+   "fichier": "roi cerf tete face.webp",
+   "taille": [
+    728,
+    882
+   ],
+   "usage": "Marionnette du roi des cerfs",
+   "source": "Asset marionette roi cerf"
+  },
+  "roi cerf tete profil": {
+   "fichier": "roi cerf tete profil.webp",
+   "taille": [
+    780,
+    865
+   ],
+   "usage": "Marionnette du roi des cerfs",
+   "source": "Asset marionette roi cerf"
+  },
+  "roi cerf corps": {
+   "fichier": "roi cerf corps.webp",
+   "taille": [
+    1099,
+    548
+   ],
+   "usage": "Marionnette du roi des cerfs",
+   "source": "Asset marionette roi cerf"
+  },
+  "roi cerf patte avant": {
+   "fichier": "roi cerf patte avant.webp",
+   "taille": [
+    279,
+    544
+   ],
+   "usage": "Marionnette du roi des cerfs",
+   "source": "Asset marionette roi cerf"
+  },
+  "roi cerf patte arriere": {
+   "fichier": "roi cerf patte arriere.webp",
+   "taille": [
+    395,
+    569
+   ],
+   "usage": "Marionnette du roi des cerfs",
+   "source": "Asset marionette roi cerf"
   }
  }
 }

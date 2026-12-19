@@ -28,7 +28,7 @@ window.ZONES_33.foret = function (N) {
   const champis = ob('champignon').map((c, i) => {
     const im = N.IMG[c.nom], k = CHAP[c.nom], asp = im.width / im.height, Hmin = c.haut + 380;
     let Wm = c.w / k.capW; if (Wm / asp < Hmin) Wm = Hmin * asp; const Hm = Wm / asp, w = k.capW * Wm;
-    const p = { x0: c.x - w / 2, x1: c.x + w / 2, y: SOL - c.haut, champignon: true, matiere: 'bois', cx: c.x, reprise: !!c.reprise, spores: i % 2 ? '#f0d8c0' : '#e8e0b0', ecrase: 0 };
+    const p = { x0: c.x - w / 2 - 75, x1: c.x + w / 2 + 75, y: SOL - c.haut, champignon: true, matiere: 'bois', cx: c.x, reprise: !!c.reprise, spores: i % 2 ? '#f0d8c0' : '#e8e0b0', ecrase: 0 };
     Z.plates.push(p);
     return Object.assign({ p, Wm, Hm, k, im, ph: Math.random() * 6 }, c);
   });
@@ -214,7 +214,9 @@ window.ZONES_33.foret = function (N) {
     for (const l of Z.lianes) {
       if (!N.vis(l.x - 900, l.x + 900)) continue;
       const len = l.L + 70, w = im.width * len / im.height * 0.62;
-      ctx.save(); ctx.translate(cam.sx(l.x), cam.sy(l.y0)); ctx.rotate(-l.ang); ctx.drawImage(im, -w / 2, -30, w, len); ctx.restore();
+      let ang = l.ang; const ax = cam.sx(l.x), ay = cam.sy(l.y0), mn = N.h.mainEcran;
+      if (l.prise && mn && mn[1] > ay + 80) ang = Math.atan2(mn[0] - ax, mn[1] - ay);   // 20 déc. : tenue, la liane passe exactement dans sa main
+      ctx.save(); ctx.translate(ax, ay); ctx.rotate(-ang); ctx.drawImage(im, -w / 2, -30, w, len); ctx.restore();
       N.poser('buisson 04', l.x, l.y0 + 50, 150, { sombre: 0.25 });
     }
   }

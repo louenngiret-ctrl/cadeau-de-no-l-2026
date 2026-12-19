@@ -152,8 +152,8 @@ window.BETES_33 = function (N) {
     e.reset = () => { if (e.etat !== 'parti' && e.etat !== 'fuit') { e.x = e.x0; e.etat = e.depart || 'guette'; e.t = 0; } };
   }
   /** blaireau : il grogne, puis charge en ligne droite ; deux coups de bâton et il s'enfuit */
-  function blaireau(o) {
-    const e = hostile('Blaireau', o, 160); e.type = 'blaireau'; e.etat = 'guette'; e.vie = 2; e.m.jouer('qd repos', { flaire: 1 }, 0); commun(e);
+  function blaireau(o, espece) {   // 20 déc. : plus petit ; sert aussi au renard qui attaque (rarement)
+    const e = hostile(espece || 'Blaireau', o, espece === 'Renard' ? 205 : 122); e.type = espece === 'Renard' ? 'renard' : 'blaireau'; e.etat = 'guette'; e.vie = 2; e.m.jouer('qd repos', { flaire: 1 }, 0); commun(e);
     e.maj = (dt) => {
       if (e.etat === 'parti') return; e.t += dt; if (e.flash > 0) e.flash -= dt; if (e.cd > 0) e.cd -= dt;
       const h = N.h, dx = h.x - e.x, loin = Math.abs(dx);
@@ -209,9 +209,9 @@ window.BETES_33 = function (N) {
   /** chauve-souris (plus sombre que celles de Chad City) : accrochée au plafond ; elle se réveille et pique sur Roromanus */
   function chauveSouris(o) {
     const m = N.MOD['Chauve-souris'].creer({ vue: 'face' }); m.jouer('cs dort', {}, 0);
-    const e = { type: 'chauve-souris', m, ech: 150 / m.m.hauteur, x: o.x, y: N.SOL - 760, y0: N.SOL - 760, x0: o.x, etat: 'dort', t: Math.random(), alpha: 1, flash: 0, hostile: true, auSol: false, ombre: false, vie: 1 };
+    const e = { type: 'chauve-souris', m, ech: 64 / m.m.hauteur, x: o.x, y: N.SOL - 760, y0: N.SOL - 760, x0: o.x, etat: 'dort', t: Math.random(), alpha: 1, flash: 0, hostile: true, auSol: false, ombre: false, vie: 1 };
     e.actif = () => !['parti', 'fuit'].includes(e.etat);
-    e.boite = () => ({ x0: e.x - 70, x1: e.x + 70, y0: e.y - 120, y1: e.y });
+    e.boite = () => ({ x0: e.x - 45, x1: e.x + 45, y0: e.y - 70, y1: e.y });
     e.maj = (dt) => {
       if (e.etat === 'parti') return; e.t += dt; if (e.flash > 0) e.flash -= dt;
       const h = N.h;
@@ -359,6 +359,7 @@ window.BETES_33 = function (N) {
         case 'vol': return papillons(o);
         case 'nuee': return nuee(o);
         case 'blaireau': return blaireau(o);
+        case 'renard': return blaireau(o, 'Renard');
         case 'loup': return loup(o);
         case 'chauve-souris': return chauveSouris(o);
         case 'squelette': return squelette(o, false);
