@@ -727,6 +727,17 @@
     B.lancer(); window.jeuPret = true;
   }).catch(err => { document.getElementById('charge').textContent = 'Erreur de chargement : ' + err.message; console.error(err); });
 
+  // ------------------------------------------------------------ raccourci de Louenn (20 déc.)
+  // Ctrl + T (ou Alt + T, car Chrome garde Ctrl + T pour ouvrir un onglet) : passe directement après la zone des champignons, torche en poche
+  addEventListener('keydown', e => {
+    if (e.code !== 'KeyT' || !(e.ctrlKey || e.altKey) || e.repeat || !h || fin) return;
+    e.preventDefault();
+    dialogue = null; choix = null; gel = false;
+    if (pense && pense.toutPasser) { pense.file.length = 0; pense.actuelle = null; pense.active = false; }
+    etat.torche = true;
+    ouvrirZone('foret', 48800).then(() => { (Z.decl || []).forEach(d => { if (d.x < 48500) d.fait = true; }); (Z.coffres || []).forEach(c => { if (c.x < 48500) { c.ouvert = true; c.rappel = true; } }); if (pense) { pense.file.length = 0; pense.actuelle = null; pense.active = false; } N.libre(); N.msg.dire('Après les champignons', 2.5); });
+  }, true);
+
   // ------------------------------------------------------------ accès pour les tests automatiques
   window.jeu = {
     get etat() {
