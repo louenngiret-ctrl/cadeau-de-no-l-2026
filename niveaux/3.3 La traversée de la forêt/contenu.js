@@ -25,7 +25,7 @@ const CONTENU = {
     coyote: 0.1, tampon: 0.12,
     baton: { recharge: 0.3, portee: 230, degats: 1 },
     onde: { rayon: 820, recharge: 2.2 },                  // la boîte du Soleil
-    champignon: 1.42,                                      // un chapeau de champignon renvoie 1,42 fois plus haut qu'un saut
+    champignon: 1.22,                                      // 20 déc. : on tient debout sur un chapeau ; un saut depuis un chapeau part 1,22 fois plus vite (environ 1,5 fois plus haut)
     liane: { gravite: 2400, elan: 4.2, lacher: 1.15 },     // balancement : gravité, force de l'élan (flèches), vitesse au lâcher
     boue: 0.62,                                            // vitesse dans la boue
     chute: 1,                                              // étoiles perdues en tombant dans un ravin ou un marais
@@ -309,18 +309,22 @@ const CONTENU = {
         { t: 'musique', x: 39900, nom: 'magique', volume: 0.32 },
         { t: 'trou', x0: 40400, x1: 48300, fond: 'marais' },
         { t: 'camera', x0: 40000, x1: 48700, zoom: 0.7, bas: 1330 },
-        { t: 'champignon', nom: 'champignon geant 01', x: 40720, haut: 220, w: 270 },
-        { t: 'champignon', nom: 'champignon geant 02', x: 41300, haut: 380, w: 300 },
-        { t: 'liane', x: 41880, haut: 1050, longueur: 640 },
-        { t: 'champignon', nom: 'champignon geant 03', x: 42640, haut: 300, w: 320 },
-        { t: 'champignon', nom: 'champignon geant 04', x: 43260, haut: 470, w: 260 },
-        { t: 'liane', x: 43860, haut: 1100, longueur: 660 },
-        { t: 'champignon', nom: 'champignon geant 02', x: 44620, haut: 330, w: 320, reprise: true },
-        { t: 'champignon', nom: 'champignon geant 01', x: 45250, haut: 230, w: 270 },
-        { t: 'liane', x: 45820, haut: 1100, longueur: 640 },
-        { t: 'liane', x: 46380, haut: 1120, longueur: 680 },
-        { t: 'champignon', nom: 'champignon geant 03', x: 47140, haut: 280, w: 330 },
-        { t: 'champignon', nom: 'champignon geant 04', x: 47760, haut: 200, w: 260 },
+        // 20 déc. : parcours refait, plus doux. On tient debout sur les chapeaux (on rebondit seulement en sautant),
+        // chapeaux à hauteur de saut, deux lianes seulement, au-dessus des deux grands vides, et le lâcher mène au chapeau suivant
+        { t: 'champignon', nom: 'champignon geant 01', x: 40660, haut: 120, w: 300 },
+        { t: 'champignon', nom: 'champignon geant 02', x: 41200, haut: 230, w: 320 },
+        { t: 'champignon', nom: 'champignon geant 03', x: 41720, haut: 160, w: 340 },
+        { t: 'champignon', nom: 'champignon geant 04', x: 42260, haut: 290, w: 300 },
+        { t: 'liane', x: 42730, haut: 1050, longueur: 760 },
+        { t: 'champignon', nom: 'champignon geant 03', x: 43640, haut: 200, w: 340, reprise: true },
+        { t: 'champignon', nom: 'champignon geant 02', x: 44170, haut: 310, w: 320 },
+        { t: 'champignon', nom: 'champignon geant 01', x: 44700, haut: 200, w: 300 },
+        { t: 'champignon', nom: 'champignon geant 03', x: 45240, haut: 130, w: 340 },
+        { t: 'champignon', nom: 'champignon geant 04', x: 45800, haut: 260, w: 300 },
+        { t: 'liane', x: 46260, haut: 1070, longueur: 780 },
+        { t: 'champignon', nom: 'champignon geant 03', x: 47120, haut: 210, w: 340 },
+        { t: 'champignon', nom: 'champignon geant 02', x: 47660, haut: 140, w: 320 },
+        { t: 'champignon', nom: 'champignon geant 01', x: 48070, haut: 70, w: 280 },
         { t: 'vol', espece: 'papillon', x0: 41000, x1: 47800, n: 6, haut: 900 },
         { t: 'reprise', x: 40100 },
         { t: 'musique', x: 48600, nom: 'exploration' },

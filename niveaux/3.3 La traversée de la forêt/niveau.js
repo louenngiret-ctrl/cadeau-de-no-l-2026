@@ -192,8 +192,9 @@
     // --- déplacement (boue : plus lent ; profondeur : Z et S dans les grandes salles)
     const lent = Z.boue && Z.boue(h.x) && h.auSol ? R.boue : 1;
     const vmax = (h.auto ? (h.auto.vite ? R.course : R.marche * 0.85) : E.tenu('courir') ? R.course : R.marche) * lent, acc = h.auSol ? 3400 : 1900;
-    if (g && h.etat !== 'touche') { h.vx += Math.sign(g * vmax - h.vx) * Math.min(Math.abs(g * vmax - h.vx), acc * dt); if (h.etat === 'libre' || !h.auSol) h.regard = g; }
-    else if (h.etat !== 'touche') { const f = h.auSol ? 3600 : 500; h.vx -= Math.sign(h.vx) * Math.min(Math.abs(h.vx), f * dt); }
+    if (h.assist > 0) { h.assist -= dt; if (h.auSol) h.assist = 0; }   // 20 déc. : lâcher de liane assisté, la trajectoire mène au champignon suivant
+    else if (g && h.etat !== 'touche') { h.vx += Math.sign(g * vmax - h.vx) * Math.min(Math.abs(g * vmax - h.vx), acc * dt); if (h.etat === 'libre' || !h.auSol) h.regard = g; }
+    else if (h.etat !== 'touche' && !(h.assist > 0)) { const f = h.auSol ? 3600 : 500; h.vx -= Math.sign(h.vx) * Math.min(Math.abs(h.vx), f * dt); }
     if (Z.profondeur && Z.profondeur(h.x) && !bloque && h.auSol) {
       const p = (E.tenu('haut') ? 1 : 0) - (E.tenu('bas') ? 1 : 0); h.prof = cl(h.prof + p * dt * 1.1, 0, 1);
       if (p && !g && Math.abs(h.vx) < 30) { h.pas += 160 * dt; if (h.clip !== 'marche') clip('marche'); m.parametres({ vitesse: 150 / h.ech }); if (m.vue !== (p > 0 ? 'dos' : 'face')) m.tourner(p > 0 ? 'dos' : 'face'); }   // 20 déc. : de dos quand elle monte, de face quand elle descend
@@ -202,7 +203,9 @@
     if (h.auSol) h.coyote = R.coyote; else h.coyote -= dt;
     if (!bloque && E.appuye('saut')) h.tampon = R.tampon; else h.tampon -= dt;
     if (h.tampon > 0 && h.coyote > 0 && (h.etat === 'libre' || h.etat === 'frappe')) {
-      h.vy = -V0; h.auSol = false; h.coyote = 0; h.tampon = 0; h.etat = 'libre'; clip('saut', { etat: 'elan' }, 0.03); h.etatSaut = 'elan'; son.jouer('feuilles'); etat.sautes++;
+      const ch = h.sur && h.sur.champignon ? h.sur : null;   // 20 déc. : on tient debout sur un chapeau ; on rebondit seulement si on saute
+      h.vy = -V0 * (ch ? R.champignon : 1); h.auSol = false; h.coyote = 0; h.tampon = 0; h.etat = 'libre'; clip('saut', { etat: 'elan' }, 0.03); h.etatSaut = 'elan'; son.jouer('feuilles'); etat.sautes++;
+      if (ch) { ch.ecrase = 1; h.rebond = true; son.jouer('elastique'); part.emettre('poussiere', h.x, h.y - 6, 10, { vitesse: 160, vie: 0.6, taille: 6, couleur: ch.spores || '#e8d9a8', gravite: 60 }); }
     }
     if (E.lache('saut') && h.vy < -300 && !h.rebond) h.vy *= 0.45;
     // passer sous une plateforme : flèche du bas
@@ -214,17 +217,16 @@
     if (h.etat !== 'cine' || h.auto) h.x += h.vx * dt;
     for (const p of Z.plates) if (p.solide && !p.inactif && h.y > yPlate(p, h.x) + 8 && h.x + LH > p.x0 && h.x - LH < p.x1 && h.y - HH < (p.bas === undefined ? 1e9 : p.bas)) { h.x = (h.x - h.vx * dt) < (p.x0 + p.x1) / 2 ? p.x0 - LH : p.x1 + LH; h.vx = 0; }
     h.x = cl(h.x, Z.x0 + 120, Z.x1 - 120);
-    if (h.etat !== 'cine' || !h.auSol) { h.vy = Math.min(2600, h.vy + G * (h.vy > 0 ? R.saut.chute : 1) * dt); h.y += h.vy * dt; }
+    if (h.etat !== 'cine' || !h.auSol) { h.vy = Math.min(2600, h.vy + G * (h.vy > 0 ? R.saut.chute : 1) * (E.tenu('saut') && Math.abs(h.vy) < 240 && !(h.assist > 0) ? 0.5 : 1) * dt); h.y += h.vy * dt; }
     const s = appui(h.x, LH * 0.6, yAvant), p = appui.p;
     h.auSol = false;
     if (h.vy >= 0 && h.y >= s) { h.y = s; h.vy = 0; h.auSol = true; }
     else if (etaitSol && h.vy >= 0 && s - h.y < 50 && s < 1e8) { h.y = s; h.vy = 0; h.auSol = true; }
     h.sur = h.auSol ? p : null;
-    if (h.auSol && p && p.champignon) {   // un chapeau de champignon : il s'écrase et la renvoie en l'air
-      p.ecrase = 1; h.auSol = false; h.rebond = true; h.vy = -V0 * R.champignon * (E.tenu('saut') ? 1.08 : 0.94); h.coyote = 0;
-      son.jouer('elastique'); N.bruit('atterrit bois', 0.25, 0.7); clip('saut', { etat: 'elan' }, 0.03); h.etatSaut = 'elan';
-      part.emettre('poussiere', h.x, h.y - 6, 10, { vitesse: 160, vie: 0.6, taille: 6, couleur: p.spores || '#e8d9a8', gravite: 60 });
-    }
+    if (h.auSol && p && p.champignon) {   // 20 déc. : un chapeau de champignon tient debout ; il s'écrase un peu quand on s'y pose
+      if (!etaitSol) { p.ecrase = 1; son.jouer('elastique', 0.4); part.emettre('poussiere', h.x, h.y - 6, 6, { vitesse: 110, vie: 0.5, taille: 5, couleur: p.spores || '#e8d9a8', gravite: 60 }); }
+      h.dernierChamp = p.cx;
+    } else if (h.auSol && !(Z.trouEn && Z.trouEn(h.x))) h.dernierChamp = null;
     if (h.auSol) h.rebond = false;
     if (!etaitSol && h.auSol) {
       const mat = (p && p.matiere) || (Z.matiere ? Z.matiere(h.x) : 'terre');
@@ -279,7 +281,7 @@
       const bx = l.x + Math.sin(l.ang) * l.L, by = l.y0 + Math.cos(l.ang) * l.L;
       // distance de la main au segment (attache → bout)
       const vx = bx - l.x, vy = by - l.y0, u = cl(((mx - l.x) * vx + (my - l.y0) * vy) / (vx * vx + vy * vy), 0, 1), px = l.x + vx * u, py = l.y0 + vy * u;
-      if (u < 0.42 || Math.hypot(mx - px, my - py) > 80) continue;
+      if (u < 0.3 || Math.hypot(mx - px, my - py) > 135) continue;   // 20 déc. : prise plus large
       const r = cl(Math.hypot(mx - l.x, my - l.y0), l.L * 0.5, l.L), th = Math.atan2(mx - l.x, my - l.y0);
       h.etat = 'liane'; h.liane = l; l.r = r; l.th = th; l.om = (h.vx * Math.cos(th) - h.vy * Math.sin(th)) / r; l.prise = true;
       h.vx = h.vy = 0; h.auSol = false; clip('liane', { elan: 0 }, 0.06); son.jouer('feuilles'); N.bruit('atterrit bois', 0.2, 1.3);
@@ -303,12 +305,26 @@
     const v = l.om * l.r * (lance ? R.liane.lacher : 0.6);
     h.vx = v * Math.cos(l.th); h.vy = -v * Math.sin(l.th) - (lance ? 420 : 0);
     if (lance && Math.abs(h.vx) < 200) h.vx = h.regard * 260;
+    if (lance) visee(Math.sign(h.vx) || h.regard);
     h.etat = 'libre'; h.liane = null; h.rot = 0; h.lianeCd = 0.45; l.prise = false; h.etatSaut = null;
     clip('saut', { etat: 'monte' }, 0.08); son.jouer('feuilles');
   }
+  /** 20 déc. : lâcher assisté. On cherche le chapeau suivant dans le sens du lâcher et on règle la vitesse
+      pour s'y poser au milieu (même physique que le jeu : montée G, descente G × chute). */
+  function visee(dir) {
+    const cs = (Z.champis || []).map(c => c.p).filter(p => (p.cx - h.x) * dir > 160 && Math.abs(p.cx - h.x) < 1700).sort((a, b) => Math.abs(a.cx - h.x) - Math.abs(b.cx - h.x));
+    const p = cs[0]; if (!p) return;
+    const dx = p.cx - h.x, vx = dir * cl(Math.abs(dx) / 0.7, 600, 1250), T = Math.abs(dx / vx), ty = p.y - 2;
+    const yA = (vy) => { let y = h.y, v = vy; for (let t = 0; t < T; t += 1 / 240) { v = Math.min(2600, v + G * (v > 0 ? R.saut.chute : 1) / 240); y += v / 240; } return { y, v }; };
+    let a = -2800, b = 400;
+    for (let i = 0; i < 30; i++) { const m2 = (a + b) / 2, r = yA(m2); if (r.y > ty) b = m2; else a = m2; }
+    const vy = (a + b) / 2; if (yA(vy).v < 0) return;   // on doit arriver en descendant sur le chapeau
+    h.vx = vx; h.vy = vy; h.assist = T + 0.25; h.regard = dir;
+  }
   // ---- chute dans un trou
   function tomber(tr) {
-    h.etat = 'chute'; h.t = 0; h.vx *= 0.3; etat.chutes++;
+    h.etat = 'chute'; h.t = 0; h.vx *= 0.3; etat.chutes++; h.assist = 0;
+    const tz = Z.trouEn ? Z.trouEn(h.x) : null; h.chuteDouce = !!(tz && tz.fond === 'marais');   // 20 déc. : le marais des champignons ne coûte pas d'étoile
     const eau = tr && tr.eau;
     if (eau) { N.bruit('eclaboussure', 0.8); EAU && EAU.rond(h.x, tr.y, 1.6); part.emettre('poussiere', h.x, tr.y, 22, { vitesse: 420, angle: -Math.PI / 2, dispersion: 1.6, vie: 0.8, taille: 7, couleur: tr.couleur || 'rgba(190,220,215,0.9)', gravite: 1400 }); h.eau = tr.y; }
     else { son.jouer('touchee'); h.eau = null; }
@@ -317,11 +333,11 @@
   function majChute(dt) {
     if (h.eau) { h.y = Math.min(h.y + 260 * dt, h.eau + 260); h.vx *= 0.9; } else { h.vy = Math.min(2600, h.vy + G * dt); h.y += h.vy * dt; }
     h.m.maj(dt);
-    if (h.t > (h.eau ? 0.7 : 0.45) && !fondu.apres) {
-      fondu = { a: fondu.a, cible: 1, vitesse: 3, apres: () => {
-        h.vie -= R.chute; coupVie = { t: 0 };
+    if (h.t > (h.eau ? (h.chuteDouce ? 0.45 : 0.7) : 0.45) && !fondu.apres) {
+      fondu = { a: fondu.a, cible: 1, vitesse: h.chuteDouce ? 5 : 3, apres: () => {
+        if (!h.chuteDouce) { h.vie -= R.chute; coupVie = { t: 0 }; }
         if (h.vie <= 0) h.vie = R.vie;   // dernière étoile : on reprend au point de reprise avec toutes les étoiles
-        const x = Z.reprise ? Z.reprise(h.x) : etat.reprise.x;
+        const x = h.chuteDouce && h.dernierChamp ? h.dernierChamp : Z.reprise ? Z.reprise(h.x) : etat.reprise.x;
         placerHeroine(x); h.inv = 1.2; msg.dire(MS.chute, 2.2);
       } };
     }

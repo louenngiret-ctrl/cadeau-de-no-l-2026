@@ -28,7 +28,7 @@ window.ZONES_33.foret = function (N) {
   const champis = ob('champignon').map((c, i) => {
     const im = N.IMG[c.nom], k = CHAP[c.nom], asp = im.width / im.height, Hmin = c.haut + 380;
     let Wm = c.w / k.capW; if (Wm / asp < Hmin) Wm = Hmin * asp; const Hm = Wm / asp, w = k.capW * Wm;
-    const p = { x0: c.x - w / 2 - 75, x1: c.x + w / 2 + 75, y: SOL - c.haut, champignon: true, matiere: 'bois', cx: c.x, reprise: !!c.reprise, spores: i % 2 ? '#f0d8c0' : '#e8e0b0', ecrase: 0 };
+    const p = { x0: c.x - w / 2 - 60, x1: c.x + w / 2 + 60, y: SOL - c.haut, champignon: true, matiere: 'bois', cx: c.x, reprise: !!c.reprise, spores: i % 2 ? '#f0d8c0' : '#e8e0b0', ecrase: 0 };
     Z.plates.push(p);
     return Object.assign({ p, Wm, Hm, k, im, ph: Math.random() * 6 }, c);
   });
@@ -66,6 +66,8 @@ window.ZONES_33.foret = function (N) {
     // le grondement de la rivière au fond du gouffre
     const dg = Math.min(Math.abs(h.x - pont.x0), Math.abs(h.x - pont.x1)), dans = h.x > pont.x0 && h.x < pont.x1;
     N.boucle('riviere', dans ? 0.3 : Math.max(0, 0.3 - dg / 4000));
+    // 20 déc. : de petits ronds dans l'eau au pied des champignons
+    if (N.EAU && Math.random() < dt * 2.2) { const c = champis[Math.floor(Math.random() * champis.length)]; if (c && N.vis(c.x - 300, c.x + 300)) N.EAU.rond(c.x + (Math.random() - 0.5) * 60, SOL + 300, 0.35); }
     // lianes libres : elles se balancent doucement (et finissent leur élan quand elle les lâche)
     for (const l of Z.lianes) if (!l.prise) { l.om += (-(2400 / l.L) * Math.sin(l.ang) + Math.sin(N.temps * 0.8 + l.ph) * 0.05) * dt; l.om *= Math.max(0, 1 - dt * 0.45); l.ang = cl(l.ang + l.om * dt, -1.2, 1.2); }
     // le coffre : un rappel si elle passe sans l'ouvrir
@@ -217,6 +219,8 @@ window.ZONES_33.foret = function (N) {
     }
   }
   function dessinerChampignons() {
+    const tm = Z.trous.find(t => t.fond === 'marais');   // 20 déc. : rien ne dépasse sous la terre des berges
+    ctx.save(); if (tm) { ctx.beginPath(); ctx.rect(cam.sx(tm.x0 + 20), -1e4, cam.sx(tm.x1 - 20) - cam.sx(tm.x0 + 20), 3e4); ctx.clip(); }
     for (const c of champis) {
       if (!N.vis(c.x - c.Wm, c.x + c.Wm)) continue;
       const e = c.p.ecrase, sy = 1 - 0.05 * e * Math.sin(Math.min(1, (1 - e) * 3) * Math.PI + 0.5), x = cam.sx(c.x - c.k.cx * c.Wm), top = cam.sy(SOL - c.haut) - c.k.top * c.Hm, bas = top + c.Hm;
@@ -228,6 +232,7 @@ window.ZONES_33.foret = function (N) {
       for (let i = 0; i < 4; i++) { const a = N.temps * 0.5 + c.ph + i * 1.6, px = cam.sx(c.x + Math.cos(a) * c.Wm * 0.18), py = cam.sy(SOL - c.haut - 60 - 50 * Math.sin(a * 1.3)); ctx.globalAlpha = 0.25 + 0.25 * Math.sin(a * 3); ctx.fillStyle = '#fff3c8'; ctx.beginPath(); ctx.arc(px, py, 3, 0, 7); ctx.fill(); }
       ctx.restore();
     }
+    ctx.restore();
   }
   function dessinerBranche() {
     if (!N.vis(BR.x0, BR.x1)) return;
@@ -266,6 +271,26 @@ window.ZONES_33.foret = function (N) {
     ctx.save(); ctx.globalCompositeOperation = 'lighter'; const X = cam.sx(x), Y = cam.sy(y), g = ctx.createRadialGradient(X, Y, 0, X, Y, 140); g.addColorStop(0, 'rgba(255,214,120,0.6)'); g.addColorStop(1, 'rgba(255,170,60,0)'); ctx.fillStyle = g; ctx.fillRect(X - 140, Y - 140, 280, 280); ctx.restore();
     N.poser('torche', x, y + 80, 170, { rot: v.t * 6 });
   }
+  /** 20 déc. : le bord du marais, devant la bande de sol : souche moussue, racines qui plongent, pierres et fougères (plus de coupe nette) */
+  function bergesMarais() {
+    for (const t of Z.trous) {
+      if (t.fond !== 'marais' || !N.vis(t.x0 - 600, t.x1 + 600)) continue;
+      const yw = cam.sy(SOL + 300), bas = cam.sy(cam.y + N.H / cam.z + 40);
+      for (const [X, c] of [[t.x0, 1], [t.x1, -1]]) {
+        // la terre de la berge qui descend sous l'eau (par-dessus le bord de l'eau : plus de coupe verticale)
+        const xe = cam.sx(X); ctx.beginPath(); ctx.moveTo(xe - c * 12, cam.sy(SOL + 110)); ctx.lineTo(xe + c * 30, cam.sy(SOL + 120));
+        ctx.bezierCurveTo(xe + c * 110, cam.sy(SOL + 190), xe + c * 150, yw - 20, xe + c * 220, yw + 40); ctx.bezierCurveTo(xe + c * 260, yw + 110, xe + c * 250, bas - 40, xe + c * 240, bas); ctx.lineTo(xe - c * 12, bas); ctx.closePath();
+        ctx.save(); ctx.fillStyle = Z.motif('tex litiere', 0.72); ctx.fill(); ctx.clip();
+        const gl = ctx.createLinearGradient(0, yw - 30, 0, yw + 80); gl.addColorStop(0, 'rgba(30,44,26,0)'); gl.addColorStop(1, 'rgba(24,36,22,0.55)'); ctx.fillStyle = gl; ctx.fillRect(xe - 400, yw - 30, 800, bas - yw + 30); ctx.restore();
+        N.poser('tronc mousse 02', X + c * 120, SOL + 150, 230, { sombre: 0.18, rot: c * 0.32, miroir: c < 0 });
+        N.poser('racines mortes', X + c * 40, SOL + 190, 280, { sombre: 0.28, miroir: c < 0 });
+        N.poser('roche mousse 02', X + c * 110, SOL + 150, 130, { sombre: 0.25, miroir: c < 0 });
+        N.poser('souche mousse', X - c * 30, SOL + 36, 210, { sombre: 0.12, miroir: c < 0 });
+        N.poser('fougere touffe 01', X - c * 150, SOL + 22, 140, { sombre: 0.08, miroir: c > 0 });
+        N.poser('touffe mousse', X + c * 60, SOL + 40, 90, { sombre: 0.1 });
+      }
+    }
+  }
   /** reflet dans l'eau du marais : les champignons et la branche */
   function refletMarais(g, kr) {
     for (const c of champis) { if (!N.vis(c.x - c.Wm, c.x + c.Wm)) continue; const top = (SOL - c.haut - cam.y) - c.k.top * c.Hm; g.drawImage(c.im, c.x - c.k.cx * c.Wm - cam.x, top, c.Wm, c.Hm); }
@@ -283,6 +308,7 @@ window.ZONES_33.foret = function (N) {
     for (const b of Z.betes) if (b.dessinerFond) b.dessinerFond();
     dessinerFalaise(); Z.dessinerArriere(); dessinerBranche(); Z.dessinerLanternes();
     N.foretT(); F.levre(); F.taches(); N.monde();
+    bergesMarais();
     Z.dessinerSolHumide();
     for (const p of Z.plates) { if (p.bloc) Z.dessinerBloc(p); else if (p.style) Z.dessinerPlate(p); }
     Z.dessinerCoffres(); dessinerPont(); dessinerEboulement(); dessinerLianes();

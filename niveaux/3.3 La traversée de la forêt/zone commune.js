@@ -304,18 +304,40 @@ window.ZONES_33 = window.ZONES_33 || {};
           if (t.fond !== 'puits') { N.poser('racines mortes', t.x0 + 60, SOL + 260, 300, { sombre: 0.4 }); N.poser('racines mortes', t.x1 - 60, SOL + 240, 260, { sombre: 0.4, miroir: true });
             const gb = ctx.createLinearGradient(0, cam.sy(SOL - 10), 0, cam.sy(SOL + 160)); gb.addColorStop(0, 'rgba(0,0,0,0)'); gb.addColorStop(0.2, 'rgba(0,0,0,0.55)'); gb.addColorStop(1, 'rgba(0,0,0,0.85)'); ctx.fillStyle = gb; ctx.fillRect(x0 + 40, cam.sy(SOL - 10), x1 - x0 - 80, cam.sy(SOL + 160) - cam.sy(SOL - 10));
             N.poser('touffe mousse', t.x0 + 10, SOL + 22, 80, { sombre: 0.1 }); N.poser('touffe mousse', t.x1 - 10, SOL + 22, 80, { sombre: 0.1, miroir: true }); }
-        } else if (t.fond === 'marais') {
-          const yw = cam.sy(Z.niveauEau(t));
-          // la berge d'en face : de la boue et des racines qui descendent vers l'eau, voilées par la brume
-          ctx.fillStyle = Z.motif('tex boue', 0.1, 0.5, 0.9); ctx.fillRect(x0, yh, x1 - x0, yw - yh + 40);
-          let g = ctx.createLinearGradient(0, yh, 0, yw); g.addColorStop(0, (o.brume || '#bfc9a3') + 'd8'); g.addColorStop(0.35, 'rgba(60,72,44,0.55)'); g.addColorStop(1, 'rgba(14,20,12,0.85)'); ctx.fillStyle = g; ctx.fillRect(x0, yh, x1 - x0, yw - yh + 40);
-          for (let x = t.x0 + 200; x < t.x1 - 150; x += 520) N.poser(['racines mortes', 'racine 01', 'racine 02'][Math.floor(x / 520) % 3], x + 90 * Math.sin(x * 0.3), Z.niveauEau(t) - 120 * Math.abs(Math.sin(x)), 220, { sombre: 0.35 });
-          // roseaux au bord de l'eau
-          ctx.lineWidth = 3; for (let x = t.x0 + 40; x < t.x1; x += 37) { const xx = cam.sx(x + 20 * Math.sin(x * 0.7)), hh = 60 + 70 * Math.abs(Math.sin(x * 0.13)), b = Math.sin(N.temps * 1.2 + x) * 5; ctx.strokeStyle = `rgba(${40 + (x % 3) * 12},${58 + (x % 5) * 6},${30},0.9)`; ctx.beginPath(); ctx.moveTo(xx, yw + 4); ctx.quadraticCurveTo(xx + b * 0.5, yw - hh * 0.5, xx + b, yw - hh); ctx.stroke(); }
-          // berges en pente
-          for (const [xe, c] of [[x0, 1], [x1, -1]]) {
-            ctx.beginPath(); ctx.moveTo(xe - c * 30, yh); ctx.lineTo(xe + c * 10, yh); ctx.bezierCurveTo(xe + c * 80, yh + 120, xe + c * 120, yw - 80, xe + c * 210, yw + 20); ctx.lineTo(xe - c * 30, yw + 40); ctx.closePath();
-            ctx.fillStyle = Z.motif('tex litiere', 0.45); ctx.fill(); g = ctx.createLinearGradient(0, yh, 0, yw); g.addColorStop(0, 'rgba(0,0,0,0.1)'); g.addColorStop(1, 'rgba(0,0,0,0.7)'); ctx.fillStyle = g; ctx.fill();
+        } else if (t.fond === 'marais') {   // 20 déc. : une forêt inondée. L'eau s'étend jusqu'au fond, les arbres lointains y plongent ;
+          // au milieu, des troncs couchés et des racines à demi noyés ; au fond, une lisière de fougères et de buissons ; berges en photos
+          const yw = cam.sy(Z.niveauEau(t)), yz = cam.sy(SOL - 70), L = t.x1 - t.x0;
+          let g = ctx.createLinearGradient(0, yz, 0, yw);
+          g.addColorStop(0, o.eauLoin || '#aab59a'); g.addColorStop(0.18, '#7c8a66'); g.addColorStop(0.6, '#4a5838'); g.addColorStop(1, '#36432a');
+          ctx.fillStyle = g; ctx.fillRect(x0, yz - 2, x1 - x0, yw - yz + 6);
+          // reflets des troncs du fond : bandes verticales sombres qui ondulent
+          ctx.save(); ctx.globalAlpha = 0.22;
+          for (let i = 0; i < L / 230; i++) { const xx = cam.sx(t.x0 + i * 230 + 90 * Math.sin(i * 2.7)) - cam.x * 0.0, w2 = 26 + 30 * Math.abs(Math.sin(i * 1.9)), o2 = Math.sin(N.temps * 0.9 + i) * 4;
+            const gg = ctx.createLinearGradient(0, yz, 0, yw); gg.addColorStop(0, 'rgba(30,36,24,0.9)'); gg.addColorStop(1, 'rgba(30,36,24,0)'); ctx.fillStyle = gg; ctx.fillRect(xx + o2, yz, w2, (yw - yz) * 0.8); }
+          ctx.restore();
+          // reflets de lumière qui glissent sur l'eau dormante (plus serrés vers l'horizon)
+          ctx.save(); ctx.globalCompositeOperation = 'lighter';
+          for (let i = 0; i < 70; i++) { const u = (i * 0.618) % 1, d = Math.pow((i * 0.377) % 1, 1.7), yy = yz + 8 + (yw - yz - 12) * d, ww = (40 + 160 * d) * (0.6 + u), xx = x0 + ((u * (x1 - x0) + N.temps * (6 + 14 * d)) % Math.max(1, x1 - x0));
+            ctx.fillStyle = `rgba(235,240,205,${0.05 + 0.06 * (1 - d)})`; ctx.fillRect(xx, yy, ww, 1.5 + 2 * d); }
+          ctx.restore();
+          // la lisière d'en face, posée sur l'eau, voilée par la brume
+          const LIS = ['fougere touffe 01', 'buisson 05', 'roche herbe 01', 'fougere 03', 'buisson 06', 'souche mousse', 'fougere 02', 'touffe mousse'];
+          for (let x = t.x0 + 60, i = 0; x < t.x1 - 40; x += 190, i++) N.poser(LIS[i % LIS.length], x + 50 * Math.sin(i * 2.3), SOL - 52 + 6 * Math.sin(i), 70 + 50 * Math.abs(Math.sin(i * 1.7)), { sombre: 0.42, miroir: i % 2 === 1 });
+          for (let i = 0; i < L / 900; i++) Z.brumeTache(cam.sx(t.x0 + (i + 0.5) * 900 + Math.sin(N.temps * 0.07 + i) * 140), yz + 18, 1100, 120, 0.55);
+          // au milieu de l'eau : troncs couchés, souches et racines à demi noyés (plus petits et plus voilés au loin)
+          const MIL = ['tronc mousse 02', 'racines mortes', 'souche couchee mousse', 'roche mousse 03', 'tronc lichen', 'souche mousse', 'racines mortes', 'roche mousse 01'];
+          for (let i = 0; i < L / 640; i++) { const d = 0.25 + 0.5 * Math.abs(Math.sin(i * 2.1)), yy = (SOL - 70) + (Z.niveauEau(t) - (SOL - 70)) * d, hh = 70 + 190 * d, nom = MIL[i % MIL.length];
+            N.poser(nom, t.x0 + 320 + i * 640 + 160 * Math.sin(i * 3.7), yy + hh * 0.22, hh, { sombre: 0.5 - 0.35 * d, miroir: i % 2 === 0 }); }
+          for (let i = 0; i < L / 1100; i++) Z.brumeTache(cam.sx(t.x0 + (i + 0.3) * 1100 + Math.sin(N.temps * 0.1 + i * 2) * 200), cam.sy(SOL + 140), 1300, 160, 0.3);
+          // les berges, de chaque côté : la terre descend dans l'eau, racines, souches, fougères et pierres moussues
+          for (const [xe, c, X] of [[x0, 1, t.x0], [x1, -1, t.x1]]) {
+            ctx.beginPath(); ctx.moveTo(xe - c * 40, yh + 120); ctx.lineTo(xe + c * 10, yh + 128); ctx.bezierCurveTo(xe + c * 90, yh + 220, xe + c * 150, yw - 60, xe + c * 250, yw + 20); ctx.lineTo(xe - c * 40, yw + 60); ctx.closePath();
+            ctx.fillStyle = Z.motif('tex litiere', 0.4); ctx.fill(); g = ctx.createLinearGradient(0, yh + 120, 0, yw + 40); g.addColorStop(0, 'rgba(0,0,0,0.05)'); g.addColorStop(1, 'rgba(10,14,6,0.75)'); ctx.fillStyle = g; ctx.fill();
+            N.poser('racines mortes', X + c * 70, Z.niveauEau(t) + 30, 300, { sombre: 0.3, miroir: c < 0 });
+            N.poser('souche mousse', X + c * 140, Z.niveauEau(t) - 30, 190, { sombre: 0.22, miroir: c < 0 });
+            N.poser('roche herbe 01', X + c * 30, SOL + 40, 150, { sombre: 0.15, miroir: c < 0 });
+            N.poser('fougere touffe 01', X - c * 10, SOL + 18, 120, { sombre: 0.1, miroir: c > 0 });
+            N.poser('roche mousse 02', X + c * 230, Z.niveauEau(t) + 26, 110, { sombre: 0.35 });
           }
         } else if (t.fond === 'mare') {   // une mare : berges de boue en pente, l'eau un peu plus bas que le chemin
           const yw = cam.sy(Z.niveauEau(t)), yt = cam.sy(SOL - 40);
@@ -331,7 +353,7 @@ window.ZONES_33 = window.ZONES_33 || {};
       for (const t of Z.trous) {
         if (!t.eau || !N.vis(t.x0 - 100, t.x1 + 100)) continue;
         const yw = cam.sy(Z.niveauEau(t)), x0 = cam.sx(t.x0), x1 = cam.sx(t.x1);
-        if (t.fond === 'marais') N.EAU.surface(x0 + 60, x1 - 60, yw, 700, N.temps, { couleur: ['#56663a', '#121a0c'], ciel: o.cielEau || '#c9d2a0', courant: 10, vagues: 3, transparence: 0.1, eclats: 0.7, fond: 0.5, reflet, refletAlpha: 0.45, lisere: 'rgba(230,240,200,0.4)' });
+        if (t.fond === 'marais') N.EAU.surface(x0, x1, yw, 700, N.temps, { couleur: ['#36432a', '#0b1008'], ciel: '#4f5c40', courant: 6, vagues: 2, transparence: 0.04, eclats: 0.5, fond: 0.55, reflet, refletAlpha: 0.6, lisere: 'rgba(220,230,190,0.18)', lisere2: 'rgba(0,0,0,0)' });   // 20 déc. : eau dormante, sombre et miroir
         else N.EAU.surface(x0 - 10, x1 + 10, yw, 400, N.temps, { couleur: ['#5f7356', '#1a2418'], ciel: o.cielEau || '#c9d2a0', courant: 6, vagues: 2, transparence: 0.25, eclats: 0.8, fond: 0.4, reflet, refletAlpha: 0.4 });
         for (let i = 0; i < Math.ceil((t.x1 - t.x0) / 700); i++) { const xx = x0 + ((i + 0.5) * 700 + Math.sin(N.temps * 0.2 + i) * 90) % Math.max(1, x1 - x0); Z.brumeTache(xx, yw - 30, 800, 170, 0.28); }
       }
