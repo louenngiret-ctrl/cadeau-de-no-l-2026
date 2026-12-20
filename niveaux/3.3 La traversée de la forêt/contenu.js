@@ -220,11 +220,11 @@ const CONTENU = {
   },
   // l'ours : répliques de Romane pendant la rencontre (bulles, le combat continue) ; « quand » = le moment du combat
   ours: {
-    vie: 3,                    // nombre de fois qu'il faut l'apaiser
-    fatigue: 3,                // esquives (charges ou coups évités) avant qu'il s'épuise
-    epuise: 4.2,               // secondes pendant lesquelles il est épuisé (E pour l'apaiser)
-    voix: 9,                   // la voix résonne toutes les 9 s environ pendant le combat
-    vitesse: 720, taille: 330,
+    vie: 2,                    // 20 déc. : nombre de fois qu'il faut l'apaiser (3 avant : trop long)
+    fatigue: 2,                // esquives (charges ou coups évités) avant qu'il comprenne ; ensuite une seule esquive avant chaque épuisement
+    epuise: 7,                 // secondes pendant lesquelles il est épuisé (E pour l'apaiser)
+    voix: 14,                  // la voix résonne toutes les 14 s environ pendant le combat
+    vitesse: 560, taille: 330,
     repliques: {
       surgit: 'Woah ! Doucement ! Qu’est-ce qui te prend ?!',
       sol: 'Hé ! Je ne te veux aucun mal !',

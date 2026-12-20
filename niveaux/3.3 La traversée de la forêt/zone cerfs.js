@@ -232,7 +232,7 @@ window.ZONES_33.cerfs = function (N) {
   const murs = [{ x0: OB.arene[0] - 80, x1: OB.arene[0], y: SOL - 2000, solide: true, inactif: true, cache: true }, { x0: OB.arene[1], x1: OB.arene[1] + 80, y: SOL - 2000, solide: true, inactif: true, cache: true }];
   Z.plates.push(...murs);
   ours.actif = () => ['combat', 'apaiser'].includes(ours.etat);
-  ours.boite = () => { const k = ours.ech * om.m.hauteur; return { x0: ours.x - k * 0.7, x1: ours.x + k * 0.7, y0: ours.y - k * 0.9, y1: ours.y }; };
+  ours.boite = () => { const k = ours.ech * om.m.hauteur; return { x0: ours.x - k * 0.62, x1: ours.x + k * 0.62, y0: ours.y - k * (ours.act === 'charge' ? 0.5 : 0.9), y1: ours.y }; };   // 20 déc. : il charge tête basse : on peut lui sauter par-dessus
   const dire = (cle, d) => { if (ours.dit[cle]) return false; ours.dit[cle] = true; N.replique('R', RQ[cle], d); return true; };
   ours.frapper = (d) => { ours.flash = 0.1; ours.recul = d * 50; son.jouer('impact'); son.jouer('grogne', 0.5); if (N.temps - ours.frappeT > 8) { ours.frappeT = N.temps; N.replique('R', RQ.frappe, 2.6); } };
   ours.onde = () => { ours.flash = 0.15; ours.act = 'peur'; ours.at = 0; om.jouer('ours peur', {}, 0.1); };
@@ -280,7 +280,7 @@ window.ZONES_33.cerfs = function (N) {
   function impact(blesse) {   // il retombe de tout son poids : le sol tremble, une onde de poussière court sur le sol
     const o = ours, xi = o.x + o.dir * 130; cam.secouer(0.55); son.jouer('lourd'); N.bruit('ours grogne ' + (1 + Math.floor(Math.random() * 2)), 0.8); son.jouer('pierre', 0.6); N.bruit('impact sort', 0.4);
     part.emettre('poussiere', xi, SOL - 10, 26, { vitesse: 520, angle: -Math.PI / 2, dispersion: 2.6, vie: 0.9, taille: 12, couleur: '#6f6a52', gravite: 300 });
-    if (blesse) { const h = N.h; if (Math.abs(h.x - xi) < 430 && h.auSol && h.y > SOL - 60) { N.blesser(xi); ours.touche = true; } else esquive(); }
+    if (blesse) { const h = N.h; if (Math.abs(h.x - xi) < 340 && h.auSol && h.y > SOL - 60) { N.blesser(xi); ours.touche = true; } else esquive(); }
   }
   function esquive() {
     const o = ours; o.fatigue++;
@@ -291,7 +291,7 @@ window.ZONES_33.cerfs = function (N) {
     if (h.x > OB.arene[1] - 60) h.x = OB.arene[1] - 60; if (h.x < OB.arene[0] + 60) h.x = OB.arene[0] + 60;
     // la voix revient : il se tourne vers elle et rugit
     o.voixT = (o.voixT || 0) + dt;
-    if (o.voixT > OU.voix && !['epuise', 'apaise', 'recule', 'dernier', 'voix', 'charge', 'frappe'].includes(o.act) && o.calme < 3 && !N.pense.active) { o.voixT = 0; N.voix(o.phase === 1 ? 0.45 : 0.55); action('voix'); om.tourner('profil', 1); om.jouer('ours dresse', { hauteur: 0.7 }, 0.15); son.jouer('grogneLoup'); }
+    if (o.voixT > OU.voix && !['epuise', 'apaise', 'recule', 'dernier', 'voix', 'charge', 'frappe'].includes(o.act) && o.calme < OU.vie && !N.pense.active) { o.voixT = 0; N.voix(o.phase === 1 ? 0.45 : 0.55); action('voix'); om.tourner('profil', 1); om.jouer('ours dresse', { hauteur: 0.7 }, 0.15); son.jouer('grogneLoup'); }
     switch (o.act) {
       case 'voix': if (o.at > 1.6) { if (o.phase === 1 && dire('voix', 3)) N.plusTard(3.1, () => N.pense.dire(N.PE.fou, { expression: 'inquietude' })); action('prepare'); } break;
       case 'observe': {
@@ -303,12 +303,13 @@ window.ZONES_33.cerfs = function (N) {
       case 'prepare': {   // il gratte le sol, gronde, baisse la tête
         o.dir = Math.sign(dx) || o.dir; om.tourner('profil', o.dir); if (om.clip.nom !== 'ours halete') om.jouer('ours halete', {}, 0.2);
         if (o.at < dt * 1.5) { son.jouer('grogne', 0.4); N.bruit('ours gronde long 2', 0.6); part.emettre('poussiere', o.x - o.dir * 80, SOL - 10, 6, { vitesse: 200, vie: 0.6, taille: 8, couleur: '#6f6a52', gravite: 400 }); }
-        if (o.at > 0.8 / lent) { action('charge'); om.jouer('qd marche', { cadence: 18, amplitude: 1, cri: 0 }, 0.05); son.jouer('grogneLoup'); if (o.phase === 1 && o.dit.voix) dire('ennemie', 2.6); }
+        if (o.at > 1.15 / lent) { action('charge'); om.jouer('qd marche', { cadence: 18, amplitude: 1, cri: 0 }, 0.05); son.jouer('grogneLoup'); if (o.phase === 1 && o.dit.voix) dire('ennemie', 2.6); }
         break;
       }
       case 'charge': {
         o.x += o.dir * OU.vitesse * lent * dt;
-        if (!o.touche && N.recouvre(N.boiteH(), o.boite()) && h.inv <= 0) { if (N.blesser(o.x)) o.touche = true; }
+        if (!o.touche && h.auSol && Math.abs(h.x - o.x) < 150 && h.inv <= 0) { if (N.blesser(o.x)) o.touche = true; }   // 20 déc. : sauter au bon moment suffit pour l'éviter
+        if (!o.astuce) { o.astuce = true; N.msg.dire('Saute quand il charge !', 3.5); }
         const passe = Math.sign(h.x - o.x) !== o.dir && loin > 420, bord = o.x < OB.arene[0] + 150 || o.x > OB.arene[1] - 150;
         if (passe || bord || o.at > 2.4) { if (!o.touche) esquive(); action('freine'); part.emettre('poussiere', o.x, SOL - 10, 16, { vitesse: 260, vie: 0.8, taille: 12, couleur: '#6f6a52', gravite: 200 }); }
         break;
@@ -323,27 +324,27 @@ window.ZONES_33.cerfs = function (N) {
       case 'peur': if (o.at < dt * 1.5) om.jouer('ours peur', {}, 0.1); o.x -= (Math.sign(dx) || 1) * 160 * dt; if (o.at > 1.4) action('observe'); break;
       case 'epuise': {   // il s'épuise : il halète, tête basse ; c'est le moment de l'apaiser (E)
         if (om.clip.nom !== 'ours halete') om.jouer('ours halete', {}, 0.3);
-        if (o.at > OU.epuise * 1.6) { o.fatigue = 0; action('observe'); }   // 20 déc. : fenêtre plus longue pour l'apaiser
+        if (o.at > OU.epuise) { o.fatigue = 0; action('observe'); }   // 20 déc. : fenêtre plus longue pour l'apaiser
         break;
       }
       case 'apaise': {
         if (o.at > 2.2) {
           o.calme++; N.libre(); o.fatigue = 0;
-          if (o.calme === 1) { dire('apaise1', 2.6); action('recule'); }
-          else if (o.calme === 2) { dire('apaise2', 4); action('recule'); }
-          else { N.voix(0.7); action('dernier'); }
+          // 20 déc. : deux apaisements suffisent (combat plus court) ; toutes les répliques de Louenn restent
+          if (o.calme < OU.vie) { dire('apaise1', 2.6); action('recule'); }
+          else { dire('apaise2', 3.4); N.voix(0.7); action('dernier'); }
         }
         break;
       }
       case 'recule': if (o.at < dt * 1.5) om.jouer('ours peur', {}, 0.2); o.x -= (Math.sign(dx) || 1) * 120 * dt; if (o.at > 1.6) action('observe'); break;
       case 'dernier': {   // la voix, une dernière fois : il baisse la tête, tremble, recule
         if (o.at < dt * 1.5) om.jouer('ours peur', {}, 0.2); o.x -= (Math.sign(dx) || 1) * 60 * dt;
-        if (o.at > 1.4 && !o.d1) { o.d1 = true; dire('labas', 3); }
-        if (o.at > 4.6) { o.etat = 'part'; o.t = 0; om.jouer('qd repos', {}, 0.4); }
+        if (o.at > 3.6 && !o.d1) { o.d1 = true; dire('labas', 3); }
+        if (o.at > 6.8) { o.etat = 'part'; o.t = 0; om.jouer('qd repos', {}, 0.4); }
         break;
       }
     }
-    if (o.act !== 'apaise' && o.act !== 'epuise' && o.fatigue >= (o.phase === 2 ? 2 : OU.fatigue) && ['observe', 'freine', 'frappe', 'prepare'].includes(o.act) && !o.tape) {
+    if (o.act !== 'apaise' && o.act !== 'epuise' && o.fatigue >= (o.phase === 2 ? 1 : OU.fatigue) && ['observe', 'freine', 'frappe', 'prepare'].includes(o.act) && !o.tape) {
       if (o.phase === 1) {   // première fois : la voix, plus claire ; il se dresse, recule… elle comprend
         o.phase = 2; o.etat = 'apaiser'; o.fatigue = 0; N.voix(0.6); action('recule'); om.jouer('ours dresse', {}, 0.1); son.jouer('grogneLoup');
         N.plusTard(1.2, () => { dire('aider', 2.8); N.plusTard(3, () => N.pense.dire(N.PE.calmer, { expression: 'fierte', apres: () => { Z.pasDeCombat = true; N.msg.dire(N.MS.apaiser, 5); } })); });
@@ -353,20 +354,20 @@ window.ZONES_33.cerfs = function (N) {
   }
   function suite() { action('observe'); }
   // E : l'apaiser quand il est épuisé
-  const procheOurs = () => ours.etat === 'apaiser' && ours.act === 'epuise' && ours.calme < 3 && Math.abs(N.h.x - ours.x) < 760;
+  const procheOurs = () => ours.etat === 'apaiser' && ours.act === 'epuise' && ours.calme < OU.vie && Math.abs(N.h.x - ours.x) < 900;
   // 20 déc. : barre de mini-boss, mais d'apaisement : trois crans de calme, et la jauge d'essoufflement qui annonce le moment d'agir
   const barre = { a: 0, calme: 0 };
   Z.interface = (g) => {
-    const o = ours, vis = ['intro', 'combat', 'apaiser', 'part'].includes(o.etat); barre.a += ((vis ? 1 : 0) - barre.a) * 0.08; if (barre.a < 0.02) return;
+    const o = ours, vis = ['intro', 'combat', 'apaiser', 'part'].includes(o.etat); barre.a += ((vis ? 1 : 0) - barre.a) * 0.2; if (barre.a < 0.02) return;
     barre.calme += (o.calme - barre.calme) * 0.1;
-    const X = 960, Y = 74, L = 760, H = 26, ess = o.act === 'epuise' ? 1 : Math.min(1, o.fatigue / (o.phase === 2 ? 2 : OU.fatigue));
+    const X = 960, Y = 74, L = 760, H = 26, ess = o.act === 'epuise' ? 1 : Math.min(1, o.fatigue / (o.phase === 2 ? 1 : OU.fatigue));
     g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = barre.a; g.globalCompositeOperation = 'source-over'; g.filter = 'none';
-    g.fillStyle = 'rgba(30,22,14,0.55)'; g.beginPath(); g.roundRect(X - L / 2 - 26, Y - 44, L + 52, 112, 18); g.fill();
+    g.fillStyle = 'rgba(24,18,10,0.82)'; g.beginPath(); g.roundRect(X - L / 2 - 26, Y - 46, L + 52, 116, 18); g.fill(); g.strokeStyle = 'rgba(214,180,110,0.9)'; g.lineWidth = 3; g.stroke();   // 20 déc. : bien lisible
     g.font = '600 30px "Parchemin", Georgia, serif'; g.textAlign = 'center'; g.fillStyle = '#f3e4c4'; g.fillText(o.phase === 2 ? 'L’ours a peur : apaise-le' : 'L’ours, fou de peur', X, Y - 12);
     g.fillStyle = '#3a2c1c'; g.beginPath(); g.roundRect(X - L / 2, Y, L, H, 13); g.fill();
     const gr = g.createLinearGradient(X - L / 2, 0, X + L / 2, 0); gr.addColorStop(0, '#9fd3c4'); gr.addColorStop(1, '#f6e9a8');
-    g.fillStyle = gr; g.beginPath(); g.roundRect(X - L / 2 + 3, Y + 3, Math.max(0, (L - 6) * barre.calme / 3), H - 6, 10); g.fill();
-    g.strokeStyle = 'rgba(243,228,196,0.8)'; g.lineWidth = 2; for (let i = 1; i < 3; i++) { g.beginPath(); g.moveTo(X - L / 2 + L * i / 3, Y + 2); g.lineTo(X - L / 2 + L * i / 3, Y + H - 2); g.stroke(); }
+    g.fillStyle = gr; g.beginPath(); g.roundRect(X - L / 2 + 3, Y + 3, Math.max(0, (L - 6) * barre.calme / OU.vie), H - 6, 10); g.fill();
+    g.strokeStyle = 'rgba(243,228,196,0.8)'; g.lineWidth = 2; for (let i = 1; i < OU.vie; i++) { g.beginPath(); g.moveTo(X - L / 2 + L * i / OU.vie, Y + 2); g.lineTo(X - L / 2 + L * i / OU.vie, Y + H - 2); g.stroke(); }
     // essoufflement : petite jauge sous la barre ; pleine, elle clignote (c'est le moment d'appuyer sur E)
     const cl2 = o.act === 'epuise' ? 0.6 + 0.4 * Math.sin(N.temps * 10) : 1;
     g.fillStyle = 'rgba(243,228,196,0.25)'; g.fillRect(X - L / 2, Y + H + 10, L, 8);
