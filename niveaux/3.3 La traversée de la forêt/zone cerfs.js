@@ -106,30 +106,57 @@ window.ZONES_33.cerfs = function (N) {
     const c = document.createElement('canvas'); c.width = im.width; c.height = im.height; const g = c.getContext('2d');
     g.filter = cle === 'faon' ? 'brightness(1.28) saturate(1.05) sepia(0.25)' : 'brightness(1.16) saturate(0.95) sepia(0.12)'; g.drawImage(im, 0, 0); TEINTE.set(k2, c); return c;
   }
+  // 20 déc. (3) : les deux pattes de chaque paire séparées (chaque patte a son pivot et sa phase), tête dessinée DERRIÈRE le corps
+  // (le cou sort de l'épaule, plus de raccord visible), bois intacts ; galop transverse : arrière, arrière, avant, avant, suspension.
+  const PATTES = {};
+  function pattesSeparees(im, nom, avant) {
+    const cle = nom + (avant ? 'A' : 'R') + im.width; if (PATTES[cle]) return PATTES[cle];
+    const W2 = im.width, H2 = im.height, coupe = Math.round(W2 * (avant ? 0.5 : 0.52)), haut = avant ? 0 : Math.round(H2 * 0.34), res = [];
+    for (const [x0, x1] of [[0, coupe], [coupe, W2]]) {
+      const c = document.createElement('canvas'); c.width = W2; c.height = H2; const g = c.getContext('2d');
+      g.save(); g.beginPath(); g.rect(x0, haut, x1 - x0, H2 - haut); if (haut && x0 === 0) g.rect(0, 0, W2, haut + 2); g.clip(); g.drawImage(im, 0, 0); g.restore();   // la cuisse n'est gardée qu'une fois
+      // on ne garde que le plus grand morceau (pas de bouts de l'autre patte qui flottent)
+      const d = g.getImageData(0, 0, W2, H2), A = d.data, lab = new Int32Array(W2 * H2); let n = 0, best = 0, bestN = 0; const pile = [];
+      for (let i = 0; i < W2 * H2; i++) { if (lab[i] || A[i * 4 + 3] < 30) continue; n++; let cnt = 0; pile.push(i); lab[i] = n;
+        while (pile.length) { const q = pile.pop(); cnt++; const qx = q % W2, qy = (q - qx) / W2;
+          for (const r of [q - 1, q + 1, q - W2, q + W2]) { if (r < 0 || r >= W2 * H2 || lab[r] || A[r * 4 + 3] < 30) continue; if ((r === q - 1 && qx === 0) || (r === q + 1 && qx === W2 - 1)) continue; lab[r] = n; pile.push(r); } void qy; }
+        if (cnt > bestN) { bestN = cnt; best = n; } }
+      for (let i = 0; i < W2 * H2; i++) if (lab[i] !== best && A[i * 4 + 3] >= 30) A[i * 4 + 3] = 0;
+      g.putImageData(d, 0, 0);
+      res.push({ c, cx: (x0 + x1) / 2 });
+    }
+    PATTES[cle] = res; return res;
+  }
   function cerfPhoto(x, y, k, o) {
     const I = (n) => N.IMG['roi cerf ' + n]; let C2 = I('corps'), PA = I('patte avant'), PR = I('patte arriere'), TP = I('tete profil'); const TF = I('tete face');
     if (!C2 || !PA || !PR || !TP) return;
     const t2 = o.biche ? (o.faon ? 'faon' : 'biche') : null; C2 = teinteCerf(C2, t2); PA = teinteCerf(PA, t2); PR = teinteCerf(PR, t2); TP = teinteCerf(TP, t2);
     const ph = o.ph || 0, al = o.allure || 0, a = o.alpha === undefined ? 1 : o.alpha; if (a <= 0) return;
-    const sus = al === 2 ? Math.max(0, Math.sin(ph)) : 0, lift = al === 2 ? -150 * sus : al === 1 ? -12 * Math.abs(Math.sin(ph)) : -4 * Math.sin(N.temps * 1.4 + ph);
-    const pitch = al === 2 ? 0.09 * Math.cos(ph) : al === 1 ? 0.015 * Math.sin(ph * 2) : 0;
+    const sus = al === 2 ? Math.max(0, Math.sin(ph - 0.6)) : 0, lift = al === 2 ? -130 * sus : al === 1 ? -10 * Math.abs(Math.sin(ph)) : -3 * Math.sin(N.temps * 1.4 + ph);
+    const pitch = al === 2 ? 0.08 * Math.cos(ph - 0.6) : al === 1 ? 0.012 * Math.sin(ph * 2) : 0;
     if (o.ombre !== false) N.ombre(x, y, 700 * k * (1 - 0.35 * sus), 0.42 * a * (1 - 0.4 * sus));
     ctx.save(); ctx.globalAlpha = a; ctx.translate(x, y); ctx.scale(k * (o.dir > 0 ? -1 : 1), k); ctx.translate(0, lift);
     const bx = -560, by = -976;
     ctx.translate(bx + 545, by + 380); ctx.rotate(pitch); ctx.translate(-(bx + 545), -(by + 380));
-    // pattes : paire arrière (pivot hanche), paire avant (pivot épaule) ; au galop, grand balancier décalé
-    const aA = al === 2 ? 0.62 * Math.sin(ph + 0.9) - 0.08 : al === 1 ? 0.22 * Math.sin(ph) : 0, aR = al === 2 ? 0.55 * Math.sin(ph - 1.3) + 0.1 : al === 1 ? 0.22 * Math.sin(ph + Math.PI) : 0;
-    const patte = (im, px, ang, loin) => { ctx.save(); ctx.translate(px, by + 440); ctx.rotate(ang); if (loin) ctx.filter = 'brightness(0.72)'; ctx.drawImage(im, -im.width / 2, -40, im.width, im.height * 1.06); ctx.restore(); };
-    patte(PR, bx + 875, aR - 0.12, true); patte(PA, bx + 245, aA + 0.12, true);   // les pattes du fond, décalées, plus sombres
-    patte(PR, bx + 860, aR); patte(PA, bx + 230, aA);
+    // angle de chaque patte : galop (deux temps arrière puis deux temps avant) ou pas (quatre temps)
+    const ang = (i) => {
+      if (al === 2) { const d = [0, 0.45, 2.3, 2.75][i], A = i < 2 ? 0.5 : 0.58; return A * Math.sin(ph + d) + (i < 2 ? 0.06 : -0.04); }
+      if (al === 1) return 0.24 * Math.sin(ph + [0, Math.PI, Math.PI * 0.5, Math.PI * 1.5][i]);
+      return 0;
+    };
+    const RR = pattesSeparees(PR, t2 || 'cerf', false), AA = pattesSeparees(PA, t2 || 'cerf', true);
+    const patte = (P, im, px, an, loin) => { ctx.save(); ctx.translate(px, by + 430); ctx.rotate(an); if (loin) ctx.filter = 'brightness(0.68)'; ctx.drawImage(P.c, -P.cx, -40, im.width, im.height * 1.06); ctx.restore(); };
+    // les pattes du fond d'abord (plus sombres), puis le cou et la tête (derrière le corps), le corps, et les pattes de devant
+    patte(RR[1], PR, bx + 885, ang(1), true); patte(AA[1], PA, bx + 255, ang(3), true);
+    const hx = bx + 300, hy = by + 240, f = o.face || 0, ag = o.agite ? Math.sin(N.temps * 7 + ph) * 0.04 : 0;
+    ctx.save(); ctx.translate(hx, hy); ctx.rotate(-0.04 - (o.tete || 0) + ag + (al === 2 ? Math.sin(ph + 2.3) * 0.08 : al === 1 ? Math.sin(ph * 2) * 0.03 : 0));
+    if (o.biche) { ctx.scale(0.86, 0.86); ctx.beginPath(); ctx.rect(-TP.width, -TP.height * 0.46, TP.width * 2, TP.height * 1.5); ctx.clip(); }   // plus petite tête, sans bois (les oreilles restent)
+    if (f < 1) { ctx.globalAlpha = a * (1 - f); ctx.drawImage(TP, -TP.width * 0.62, -TP.height * 0.95, TP.width, TP.height); }
+    if (f > 0 && TF && !o.biche) { ctx.globalAlpha = a * f; ctx.drawImage(TF, -TF.width * 0.58, -TF.height * 1.04, TF.width, TF.height); }   // de face : la tête un peu plus haute et en avant
+    ctx.restore();
     ctx.drawImage(C2, bx, by, C2.width, C2.height);
-    // la tête : elle broute (o.tete > 0 : vers le sol), se relève, se tourne vers nous (o.face)
-    const hx = bx + 150, hy = by + 150, f = o.face || 0, ag = o.agite ? Math.sin(N.temps * 7 + ph) * 0.04 : 0;
-    ctx.save(); ctx.translate(hx, hy); ctx.rotate(-0.05 - (o.tete || 0) + ag + (al === 2 ? Math.sin(ph) * 0.07 : 0));   // o.tete > 0 : la tête descend vers l'herbe
-    if (o.biche) { ctx.beginPath(); ctx.rect(-TP.width, -TP.height * 0.455, TP.width * 2, TP.height); ctx.clip(); }
-    if (f < 1) { ctx.globalAlpha = a * (1 - f); ctx.drawImage(TP, -TP.width * 0.62, -TP.height * 0.97, TP.width, TP.height); }
-    if (f > 0 && TF && !o.biche) { ctx.globalAlpha = a * f; ctx.drawImage(TF, -TF.width * 0.5, -TF.height * 0.97, TF.width, TF.height); }
-    ctx.restore(); ctx.restore();
+    patte(RR[0], PR, bx + 860, ang(0)); patte(AA[0], PA, bx + 230, ang(2));
+    ctx.restore();
   }
   function dessinerRoi(r) {   // 20 déc. (2) : le roi, avec le même cerf photo (galop, tête qui se tourne vers elle)
     if (r.alpha <= 0) return; const x = rv(r.x, r.plan), y = cam.sy(SOL - (1 - r.plan) * 380), k = r.taille * r.plan / 1150;
@@ -278,13 +305,13 @@ window.ZONES_33.cerfs = function (N) {
   }
   function dessinerSentier() {
     if (!N.vis(BF.x - 900, BF.x + 2200)) return;
-    const X0 = BF.x - 420, X1 = BF.x + 1700, Y0 = SOL - 420, Y1 = SOL + 30, Wc = X1 - X0, Hc = Y1 - Y0;
+    const X0 = BF.x - 120, X1 = BF.x + 1600, Y0 = SOL - 420, Y1 = SOL + 30, Wc = X1 - X0, Hc = Y1 - Y0;
     // 1. le sol de la forêt qui s'enfonce vers le fond, fondu par le haut et sur les côtés
     if (!SENT) {
       SENT = document.createElement('canvas'); SENT.width = Wc; SENT.height = Hc; const g = SENT.getContext('2d');
       const tex = N.IMG['tex litiere'] || N.IMG['sol foret profonde'];
       if (tex) { const pat = g.createPattern(tex, 'repeat'); pat.setTransform(new DOMMatrix([0.45, 0, 0, 0.32, 0, 0])); g.fillStyle = pat; g.fillRect(0, 0, Wc, Hc); }
-      let gr = g.createLinearGradient(0, 0, 0, Hc); gr.addColorStop(0, 'rgba(126,138,108,0.8)'); gr.addColorStop(0.35, 'rgba(66,76,48,0.5)'); gr.addColorStop(1, 'rgba(24,28,16,0.45)'); g.fillStyle = gr; g.fillRect(0, 0, Wc, Hc);
+      let gr = g.createLinearGradient(0, 0, 0, Hc); gr.addColorStop(0, 'rgba(116,128,100,0.8)'); gr.addColorStop(0.35, 'rgba(56,66,40,0.58)'); gr.addColorStop(1, 'rgba(22,26,14,0.55)'); g.fillStyle = gr; g.fillRect(0, 0, Wc, Hc);
       g.globalCompositeOperation = 'destination-in';
       gr = g.createLinearGradient(0, 0, 0, Hc); gr.addColorStop(0, 'rgba(0,0,0,0)'); gr.addColorStop(0.3, 'rgba(0,0,0,1)'); gr.addColorStop(1, 'rgba(0,0,0,1)'); g.fillStyle = gr; g.fillRect(0, 0, Wc, Hc);
       gr = g.createLinearGradient(0, 0, Wc, 0); gr.addColorStop(0, 'rgba(0,0,0,0)'); gr.addColorStop(0.22, 'rgba(0,0,0,1)'); gr.addColorStop(0.8, 'rgba(0,0,0,1)'); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.fillRect(0, 0, Wc, Hc);
@@ -302,7 +329,10 @@ window.ZONES_33.cerfs = function (N) {
         g.globalCompositeOperation = 'destination-in'; const gr = g.createLinearGradient(0, 0, 0, hh); gr.addColorStop(0, 'rgba(0,0,0,0.15)'); gr.addColorStop(0.35, 'rgba(0,0,0,0.85)'); gr.addColorStop(0.6, 'rgba(0,0,0,1)'); g.fillStyle = gr; g.fillRect(0, 0, ww, hh);
         g.globalCompositeOperation = 'source-atop'; const gb = g.createLinearGradient(0, 0, 0, hh); gb.addColorStop(0, 'rgba(190,198,168,0.55)'); gb.addColorStop(0.5, 'rgba(190,198,168,0)'); g.fillStyle = gb; g.fillRect(0, 0, ww, hh); }
       ctx.drawImage(CHEM, cam.sx(BF.x + 560) - ww / 2, cam.sy(SOL + 26) - hv, ww, hv);
+      { const yb = cam.sy(SOL + 26), gb = ctx.createLinearGradient(0, yb - 60, 0, yb); gb.addColorStop(0, 'rgba(40,34,22,0)'); gb.addColorStop(1, 'rgba(40,34,22,0.45)'); ctx.fillStyle = gb; ctx.fillRect(cam.sx(BF.x + 560) - ww / 2, yb - 60, ww, 60); }
     }
+    // 3 bis. des troncs qui bordent le sentier en s'éloignant (comme dans l'inspiration de Louenn), de plus en plus voilés
+    for (const [u, c, n] of [[0.62, -1, 'arbre noueux'], [0.5, 1, 'arbre mort 02'], [0.3, -1, 'arbre noueux'], [0.2, 1, 'arbre mort 01']]) { const [x, y] = bordSentier(u, c); N.poser(n, x + c * 90 * (1 - u), y + 20, 1500 * (1 - 0.62 * u), { sombre: 0.25 + 0.4 * u, miroir: c > 0 }); }
     // 4. fougères et buissons le long des deux bords, du fond vers l'avant (plus petits et voilés au loin)
     for (const b of BORDS) { const [x, y] = bordSentier(b.u, b.cote), k = Math.pow(1 - 0.85 * b.u, 1.3); N.poser(b.n, x + (b.j - 0.5) * 60 * k, y + 8, (70 + 110 * b.j) * k + 14, { sombre: 0.12 + 0.3 * b.u, miroir: b.cote > 0 }); }
     for (let i = 0; i < 3; i++) Z.brumeTache(cam.sx(BF.x + 900 + i * 120), cam.sy(SOL - 300 + i * 25), 700, 140, 0.4);
@@ -555,7 +585,7 @@ window.ZONES_33.cerfs = function (N) {
     N.ecran(); F.avantPlan(); F.voile();
   };
   Z.etatTest = () => ({ scene: sc.etat, debandade: db.etat, bif: bif.etat, ours: ours.etat + ':' + ours.act + ' f' + ours.fatigue + ' c' + ours.calme, statue: st.etat, reprise: N.etat.reprise.x });
-  Z.ours = ours;
+  Z.ours = ours; Z.cerfPhoto = cerfPhoto;
   /** pour les essais : les scènes d'avant x sont déjà jouées */
   Z.passerAvant = (x) => { if (x > SC.x) sc.etat = 'fini'; if (x > DB.x) db.etat = 'fini'; if (x > BF.x) { bif.etat = 'fini'; N.etat.nomene = false; if (N.fee) N.fee.etat = 'parti'; } for (const d of Z.decl) if (d.x < x) d.fait = true; if (x > OB.arene[1]) ours.etat = 'parti'; };
   return Z;
