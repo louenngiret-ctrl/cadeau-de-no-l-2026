@@ -263,17 +263,54 @@ window.ZONES_33.cerfs = function (N) {
     if (bif.etat === 'avant' && h.x >= BF.x - 60 && h.etat === 'libre' && h.auSol && N.fee && N.etat.nomene) { bif.etat = 'dialogue'; N.dialoguer('adieux', () => { N.libre(); N.plusTard(2.5, () => N.pense.dire(N.PE.seule, { expression: 'tristesse' })); }); }
     if (bif.etat === 'envol') {   // elle s'envole le long du sentier, vers le fond, et disparaît dans la brume
       bif.t += dt; const f = N.fee; if (!f) return; const u = sm((bif.t - 1.2) / 3.4);
-      if (bif.t > 1.2) { f.etat = 'cine'; f.cible = null; f.x = BF.x + 260 + u * 900; f.y = SOL - 380 - u * 260 + Math.sin(bif.t * 3) * 14; f.prof = u * 0.8; f.alpha = 1 - sm((bif.t - 3) / 1.6); }
+      if (bif.t > 1.2) { f.etat = 'cine'; f.cible = null; f.x = BF.x + 260 + u * 790; f.y = SOL - 380 + u * 40 + Math.sin(bif.t * 3) * 14; f.prof = u * 0.8; f.alpha = 1 - sm((bif.t - 3) / 1.6); }
       if (bif.t > 4.8) { f.etat = 'parti'; N.etat.nomene = false; bif.etat = 'fini'; }
     }
   }
-  function dessinerSentier() {   // 20 déc. : le chemin de terre de Louenn, vu de face, qui part vers le fond ; un petit panneau ; une lumière douce
+  // 20 déc. (2) : la bifurcation refaite. Le sentier de Louenn part vers le fond de la forêt : autour de lui, le sol de la forêt
+  // s'enfonce en profondeur (fondu dans la brume, sans bord), fougères et buissons le bordent en rapetissant vers le fond,
+  // une lumière dorée l'attend tout au bout ; à l'entrée, le petit panneau. Nomène s'y envole.
+  let SENT = null, CHEM = null;
+  const BORDS = []; { const rs = hasard(2626); for (let i = 0; i < 26; i++) { const u = Math.pow(i / 25, 0.8); BORDS.push({ u, cote: i % 2 ? 1 : -1, n: ['fougere 02', 'buisson 05', 'fougere touffe 01', 'fougere 03', 'buisson 06', 'touffe mousse', 'arbuste 02'][Math.floor(rs() * 7)], j: rs() }); } BORDS.sort((a, b) => b.u - a.u); }
+  function bordSentier(u, cote) {   // point du bord du sentier (u = 0 devant, 1 tout au fond), en coordonnées du monde
+    const xg = BF.x + 40 + (1010 - 40) * Math.pow(u, 0.9), xd = BF.x + 720 + (1085 - 720) * Math.pow(u, 1.3), y = SOL + 10 - 300 * Math.pow(u, 0.85);
+    return [cote < 0 ? xg - 60 * (1 - u) : xd + 60 * (1 - u), y];
+  }
+  function dessinerSentier() {
     if (!N.vis(BF.x - 900, BF.x + 2200)) return;
-    const im = N.IMG['chemin terre face']; if (im) { const hh = 620, ww = hh * im.width / im.height, x = cam.sx(BF.x + 560), y = cam.sy(SOL + 24); ctx.save(); ctx.filter = 'brightness(0.8) saturate(0.85)'; ctx.drawImage(im, x - ww / 2, y - hh, ww, hh); ctx.restore();
-      ctx.save(); ctx.globalCompositeOperation = 'lighter'; const gl = ctx.createRadialGradient(x + ww * 0.25, y - hh * 0.95, 0, x + ww * 0.25, y - hh * 0.95, 520); gl.addColorStop(0, 'rgba(255,240,190,0.35)'); gl.addColorStop(1, 'rgba(255,240,190,0)'); ctx.fillStyle = gl; ctx.fillRect(x - 600, y - hh - 600, 1400, 1200); ctx.restore(); }
-    for (const [dx, dy, n, hh] of [[-60, 10, 'fougere touffe 01', 200], [980, -10, 'fougere 02', 230], [1180, 0, 'buisson 05', 260]]) N.poser(n, BF.x + dx, SOL + 20 + dy, hh, { sombre: 0.15 });
-    N.poser('panneau', BF.x + 60, SOL + 12, 300, { sombre: 0.1 });
-    N.poser('lanterne arbre 02', BF.x + 1250, SOL - 20, 560, {});
+    const X0 = BF.x - 420, X1 = BF.x + 1700, Y0 = SOL - 420, Y1 = SOL + 30, Wc = X1 - X0, Hc = Y1 - Y0;
+    // 1. le sol de la forêt qui s'enfonce vers le fond, fondu par le haut et sur les côtés
+    if (!SENT) {
+      SENT = document.createElement('canvas'); SENT.width = Wc; SENT.height = Hc; const g = SENT.getContext('2d');
+      const tex = N.IMG['tex litiere'] || N.IMG['sol foret profonde'];
+      if (tex) { const pat = g.createPattern(tex, 'repeat'); pat.setTransform(new DOMMatrix([0.45, 0, 0, 0.32, 0, 0])); g.fillStyle = pat; g.fillRect(0, 0, Wc, Hc); }
+      let gr = g.createLinearGradient(0, 0, 0, Hc); gr.addColorStop(0, 'rgba(126,138,108,0.8)'); gr.addColorStop(0.35, 'rgba(66,76,48,0.5)'); gr.addColorStop(1, 'rgba(24,28,16,0.45)'); g.fillStyle = gr; g.fillRect(0, 0, Wc, Hc);
+      g.globalCompositeOperation = 'destination-in';
+      gr = g.createLinearGradient(0, 0, 0, Hc); gr.addColorStop(0, 'rgba(0,0,0,0)'); gr.addColorStop(0.3, 'rgba(0,0,0,1)'); gr.addColorStop(1, 'rgba(0,0,0,1)'); g.fillStyle = gr; g.fillRect(0, 0, Wc, Hc);
+      gr = g.createLinearGradient(0, 0, Wc, 0); gr.addColorStop(0, 'rgba(0,0,0,0)'); gr.addColorStop(0.22, 'rgba(0,0,0,1)'); gr.addColorStop(0.8, 'rgba(0,0,0,1)'); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.fillRect(0, 0, Wc, Hc);
+    }
+    ctx.drawImage(SENT, cam.sx(X0), cam.sy(Y0));
+    // 2. la lumière qui attend au bout du chemin
+    { const [xf, yf] = [cam.sx(BF.x + 1050), cam.sy(SOL - 300)]; ctx.save(); ctx.globalCompositeOperation = 'lighter'; const gl = ctx.createRadialGradient(xf, yf, 0, xf, yf, 620); gl.addColorStop(0, 'rgba(255,236,170,0.42)'); gl.addColorStop(0.4, 'rgba(255,230,160,0.16)'); gl.addColorStop(1, 'rgba(255,230,160,0)'); ctx.fillStyle = gl; ctx.fillRect(xf - 620, yf - 620, 1240, 1240);
+      for (let i = 0; i < 3; i++) { const sh = 0.07 + 0.03 * Math.sin(N.temps * 0.5 + i), g2 = ctx.createLinearGradient(0, cam.sy(-400), 0, yf + 80); g2.addColorStop(0, `rgba(255,235,170,${sh})`); g2.addColorStop(1, 'rgba(255,235,170,0)'); ctx.fillStyle = g2; ctx.beginPath(); ctx.moveTo(xf - 260 + i * 160, cam.sy(-400)); ctx.lineTo(xf - 160 + i * 160, cam.sy(-400)); ctx.lineTo(xf + 40 + i * 90, yf + 80); ctx.lineTo(xf - 80 + i * 90, yf + 80); ctx.closePath(); ctx.fill(); }
+      ctx.restore(); }
+    // 3. le chemin de terre, qui se fond dans la brume au loin
+    const im = N.IMG['chemin terre face'];
+    if (im) {
+      const hh = 640, ww = hh * im.width / im.height, hv = 330;   // écrasé en hauteur : il fuit vers l'horizon
+      if (!CHEM) { CHEM = document.createElement('canvas'); CHEM.width = Math.round(ww); CHEM.height = hh; const g = CHEM.getContext('2d'); g.filter = 'brightness(0.78) saturate(0.85)'; g.drawImage(im, 0, 0, ww, hh); g.filter = 'none';
+        g.globalCompositeOperation = 'destination-in'; const gr = g.createLinearGradient(0, 0, 0, hh); gr.addColorStop(0, 'rgba(0,0,0,0.15)'); gr.addColorStop(0.35, 'rgba(0,0,0,0.85)'); gr.addColorStop(0.6, 'rgba(0,0,0,1)'); g.fillStyle = gr; g.fillRect(0, 0, ww, hh);
+        g.globalCompositeOperation = 'source-atop'; const gb = g.createLinearGradient(0, 0, 0, hh); gb.addColorStop(0, 'rgba(190,198,168,0.55)'); gb.addColorStop(0.5, 'rgba(190,198,168,0)'); g.fillStyle = gb; g.fillRect(0, 0, ww, hh); }
+      ctx.drawImage(CHEM, cam.sx(BF.x + 560) - ww / 2, cam.sy(SOL + 26) - hv, ww, hv);
+    }
+    // 4. fougères et buissons le long des deux bords, du fond vers l'avant (plus petits et voilés au loin)
+    for (const b of BORDS) { const [x, y] = bordSentier(b.u, b.cote), k = Math.pow(1 - 0.85 * b.u, 1.3); N.poser(b.n, x + (b.j - 0.5) * 60 * k, y + 8, (70 + 110 * b.j) * k + 14, { sombre: 0.12 + 0.3 * b.u, miroir: b.cote > 0 }); }
+    for (let i = 0; i < 3; i++) Z.brumeTache(cam.sx(BF.x + 900 + i * 120), cam.sy(SOL - 300 + i * 25), 700, 140, 0.4);
+    // 5. à l'entrée : le panneau, une souche, et l'herbe haute qui cache les bords
+    N.poser('panneau', BF.x - 60, SOL + 14, 300, { sombre: 0.1 });
+    N.poser('souche mousse', BF.x - 230, SOL + 30, 170, { sombre: 0.15 });
+    for (const [dx, n, hh] of [[-120, 'fougere touffe 01', 190], [800, 'fougere 02', 210], [940, 'buisson 05', 240]]) N.poser(n, BF.x + dx, SOL + 24, hh, { sombre: 0.12 });
+    N.poser('lanterne arbre 02', BF.x + 1260, SOL - 20, 560, {});
   }
 
   // ============================================================ L'OURS
