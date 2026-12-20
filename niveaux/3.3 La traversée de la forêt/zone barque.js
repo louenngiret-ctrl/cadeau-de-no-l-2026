@@ -49,7 +49,7 @@ window.ZONES_33.barque = function (N) {
     bq.x += v * dt; bq.ph += dt;
     // les rames : un coup toutes les 1,6 s environ, la pale plonge et fait des ronds
     const ramer = !arrivee || bq.repart; pm.parametres({ cadence: ramer ? 1.6 * Math.max(0.6, Math.abs(v) / D.vitesse) : 0, force: ramer ? 1 : 0.2 });
-    if (passeur.parle) { if (pm.clip.nom !== 'passeur parle') pm.jouer('passeur parle', {}, 0.3); } else if (pm.clip.nom !== 'passeur rame') pm.jouer('passeur rame', { cadence: 1.6 }, 0.4);
+    bq.ramer = ramer; if (pm.clip.nom !== 'passeur rame') pm.jouer('passeur rame', { cadence: 1.6 }, 0.4); pm.parametres({ parle: passeur.parle ? 1 : 0 });   // 20 déc. : il continue de ramer en parlant (la tête bouge)
     pm.maj(dt);
     bq.rame += dt; if (ramer && bq.rame > 1.6 / Math.max(0.6, Math.abs(v) / D.vitesse)) { bq.rame = 0; N.EAU.rond(bq.x + 330 * (bq.repart ? -1 : 1), YE + 4, 0.9); N.bruit('vague', 0.18, 1.2); }
     bq.sillage += dt; if (bq.sillage > 0.45 && Math.abs(v) > 20) { bq.sillage = 0; N.EAU.rond(bq.x - Math.sign(v) * wB * 0.48, YE + 6, 1.2); }
@@ -117,19 +117,44 @@ window.ZONES_33.barque = function (N) {
     const im = N.IMG.barque, b = Math.sin(bq.ph * 1.4) * 5, x = cam.sx(bq.x), y = YE + b, rot = Math.sin(bq.ph * 1.1) * 0.014 + (Math.abs(bq.x) > 1 ? 0 : 0);
     // le passeur, assis à l'arrière, face à elle ; sa rame qui plonge dans l'eau
     const px = x + 230 * (bq.repart ? -1 : 1), py = rebord() + 70 + b;
-    if (g === ctx) { const o = F.acteur((gg, base) => pm.dessiner(gg, px, py, passeur.ech, { base }), px, py, { soleil: 0.3 }); passeur.cadreTete = N.cadre(pm, o, ['capuche']); const cb = N.cadre(pm, o, ['bras']); passeur.main = cb ? [cb.x0 + (cb.x1 - cb.x0) * (bq.repart ? 0.85 : 0.15), cb.y1 - 12] : null; }
+    if (g === ctx) { const o = F.acteur((gg, base) => pm.dessiner(gg, px, py, passeur.ech, { base }), px, py, { soleil: 0.3 }); passeur.o = o; passeur.cadreTete = N.cadre(pm, o, ['capuche']); const cb = N.cadre(pm, o, ['bras']); passeur.main = cb ? [cb.x0 + (cb.x1 - cb.x0) * (bq.repart ? 0.85 : 0.15), cb.y1 - 12] : null; }
     else pm.dessiner(g, px, py, passeur.ech, { base: [k, 0, 0, k, 0, 0] });
-    if (passeur.main && g === ctx) {
-      // 20 déc. : cycle de pagaie : l'attaque (pale plantée devant), la poussée (la pale balaie l'eau vers l'arrière), le dégagé, puis le retour pale levée
-      const r = N.IMG.rame, L = 470, w = r.width * L / r.height, d = bq.repart ? -1 : 1, TAU = Math.PI * 2;
-      const u = (((pm.phase || 0) % TAU) + TAU) % TAU, pousse = u < Math.PI, s2 = (v2) => v2 * v2 * (3 - 2 * v2);
-      const a = pousse ? -0.5 + 1.0 * s2(u / Math.PI) : 0.5 - 1.0 * s2((u - Math.PI) / Math.PI), leve = pousse ? 0 : 70 * Math.sin(u - Math.PI);
-      const ang = d * (0.35 + 0.55 * a);
-      g.save(); g.translate(passeur.main[0], passeur.main[1] - leve); g.rotate(-ang); g.drawImage(r, -w / 2, -L * 0.12, w, L); g.restore();
-      if (pousse && u < 0.25 && !bq.plonge) { bq.plonge = true; N.EAU.rond(bq.x + d * 420, YE + 4, 1); } if (!pousse) bq.plonge = false;
-    }
     g.save(); if (g === ctx) { g.beginPath(); g.rect(x - wB, y - hh * 2.5, wB * 2, hh * 2.5 + 6); g.clip(); }
     g.translate(x, y); g.rotate(rot); if (bq.repart) g.scale(-1, 1); g.drawImage(im, -wB / 2, -hh * 0.72, wB, hh); g.restore();
+    // 20 déc. (soir) : la rame, du côté du spectateur. Elle passe sur le plat-bord (tolet fixe), sa pale sort de la coque et plonge
+    // dans l'eau : attaque (la pale entre devant), propulsion (elle balaie l'eau vers l'arrière), dégagé, puis retour pale levée
+    // (la rame pivote vers nous : vue de côté, elle paraît plus courte en hauteur). La main du passeur suit la poignée.
+    if (g === ctx && passeur.o) {
+      const o2 = passeur.o, k2 = o2.k || 1, ecr = (q) => q ? [q[0] / k2 + o2.ox, q[1] / k2 + o2.oy] : null;
+      const S = ecr(pm.pointEcran('bras', [0, 0])), Hr = ecr(pm.pointEcran('bras', [-522, 448]));
+      if (S && Hr) {
+        const d = bq.repart ? -1 : 1, TAU = Math.PI * 2, s2 = (v2) => v2 * v2 * (3 - 2 * v2), PD = 0.45;
+        const ramer2 = bq.ramer !== false, u = ramer2 ? ((((pm.phase || 0) % TAU) + TAU) % TAU) / TAU : 0.62;
+        const psiD = u < PD ? 58 + 70 * s2(u / PD) : 128 - 70 * s2((u - PD) / (1 - PD));
+        const w = cl(Math.min((u + 0.05) / 0.09, (PD + 0.04 - u) / 0.09, 1), 0, 1), wl = u > 0.95 ? cl((u - 0.95) / 0.09, 0, 1) : 0, c = 0.4 + 0.6 * s2(Math.max(w, wl));
+        const psi = (d > 0 ? psiD : 180 - psiD) * Math.PI / 180, dx = Math.cos(psi), dy = Math.sin(psi) * c;
+        const T = [S[0] - 62 * d, y - hh * 0.72 + hh * 0.285 + 2], Lb = 270, Lh = 74;   // le tolet, sur le plat-bord, devant ses mains
+        const Hd = [T[0] - dx * Lh, T[1] - dy * Lh], B = [T[0] + dx * Lb, T[1] + dy * Lb];
+        // le bras vise la poignée ; le buste se penche en avant à l'attaque, en arrière au dégagé
+        const lean = u < PD ? -7 + 14 * s2(u / PD) : 7 - 14 * s2((u - PD) / (1 - PD));
+        // calibrage : l'angle actuel de la main moins la rotation appliquée donne l'angle de repos du bras
+        const thA = Math.atan2(Hr[1] - S[1], Hr[0] - S[0]) * 180 / Math.PI, th0 = thA - (passeur.rotBras || 0);
+        const th = Math.atan2(Hd[1] - S[1], Hd[0] - S[0]) * 180 / Math.PI;
+        let rb = th - th0; rb = ((rb + 540) % 360) - 180; passeur.rotBras = rb;
+        pm.parametres({ bras: rb - lean, corps: lean });
+        const Ha = Hr;
+        const r = N.IMG.rame, L = Math.hypot(B[0] - Ha[0], B[1] - Ha[1]) * 1.06, ww = r.width * L / r.height * 1.45, ang = Math.atan2(B[0] - Ha[0], B[1] - Ha[1]), yl = y + 2;
+        const rame = (alpha) => { g.save(); g.globalAlpha = alpha; g.translate(Ha[0], Ha[1]); g.rotate(-ang); g.drawImage(r, -ww / 2, -L * 0.04, ww, L); g.restore(); };
+        g.save(); g.beginPath(); g.rect(0, -1e4, W / cam.z + 400, yl + 1e4); g.clip(); rame(1); g.restore();   // hors de l'eau
+        g.save(); g.beginPath(); g.rect(0, yl, W / cam.z + 400, 1e4); g.clip(); rame(0.42); g.fillStyle = 'rgba(40,70,70,0.25)'; g.globalCompositeOperation = 'source-atop'; g.restore();   // sous l'eau : vue à travers l'eau
+        if (B[1] > yl) { g.save(); g.globalCompositeOperation = 'lighter'; g.strokeStyle = 'rgba(230,245,250,0.3)'; g.lineWidth = 2; const xi = Ha[0] + (B[0] - Ha[0]) * (yl - Ha[1]) / (B[1] - Ha[1]); g.beginPath(); g.ellipse(xi, yl, 26, 5, 0, 0, Math.PI * 2); g.stroke(); g.restore(); }
+        passeur.main = Ha; Z.rameDbg = { u: +u.toFixed(2), c: +c.toFixed(2), Ha: Ha.map(Math.round), T: T.map(Math.round), B: B.map(Math.round), S: S.map(Math.round), YE };
+        // la pale entre dans l'eau : un rond et des gouttes ; elle en sort : des gouttes qui tombent
+        const dedans = B[1] > YE + 6;
+        if (dedans && !bq.plonge) { bq.plonge = true; const xw = cam.x + B[0] - cam.ox * 0; N.EAU.rond(bq.x + (B[0] - x), YE + 4, 0.9); part.emettre('poussiere', bq.x + (B[0] - x), YE - 4, 8, { vitesse: 260, angle: -Math.PI / 2, dispersion: 1.2, vie: 0.5, taille: 4, couleur: 'rgba(220,235,240,0.85)', gravite: 1200 }); void xw; }
+        if (!dedans && bq.plonge) { bq.plonge = false; part.emettre('poussiere', bq.x + (B[0] - x), YE - 10, 6, { vitesse: 120, angle: -Math.PI / 2, dispersion: 0.8, vie: 0.6, taille: 3.5, couleur: 'rgba(220,235,240,0.8)', gravite: 1400 }); }
+      }
+    }
   }
   function reflet(g, k) {   // ce que l'eau reflète : la barque et ses passagers, la berge d'en face
     g.save(); autreRive(g, k); g.restore();
@@ -164,5 +189,6 @@ window.ZONES_33.barque = function (N) {
   };
   Z.etatTest = () => ({ x: Math.round(bq.x), enCours, arrivee: !!arrivee, fini });
   Z.bq = bq;
+  Z.passeur = passeur; Z.bq = bq;
   return Z;
 };

@@ -237,7 +237,7 @@ window.ZONES_33.foret = function (N) {
   function dessinerBranche() {
     if (!N.vis(BR.x0, BR.x1)) return;
     // la grosse branche moussue, de l'arbre de gauche à celui de droite (les lianes y sont accrochées)
-    N.poser('arbre mort 02', BR.x0 - 120, SOL + 40, 1700, { sombre: 0.35 }); N.poser('arbre mort 03', BR.x1 + 140, SOL + 40, 1750, { sombre: 0.35, miroir: true });
+    N.poser('arbre mort 02', BR.x0 - 120, SOL + 40, 1700, { sombre: 0.35 }); N.poser('arbre mort 03', BR.x1 + 390, SOL + 150, 1800, { sombre: 0.35, miroir: true });   // 20 déc. : sa motte de mousse repose sur la terre, plus au-dessus de l'eau
     const im = F.IMG['tronc couche 07'] || F.IMG['tronc couche 05'], seg = 900;
     for (let x = BR.x0; x < BR.x1; x += seg - 40) {
       if (!N.vis(x - seg, x + seg)) continue; const ya = cam.sy(BR.y + Math.sin(x * 0.001) * 30);
@@ -278,10 +278,11 @@ window.ZONES_33.foret = function (N) {
       const yw = cam.sy(SOL + 300), bas = cam.sy(cam.y + N.H / cam.z + 40);
       for (const [X, c] of [[t.x0, 1], [t.x1, -1]]) {
         // la terre de la berge qui descend sous l'eau (par-dessus le bord de l'eau : plus de coupe verticale)
-        const xe = cam.sx(X); ctx.beginPath(); ctx.moveTo(xe - c * 12, cam.sy(SOL + 110)); ctx.lineTo(xe + c * 30, cam.sy(SOL + 120));
-        ctx.bezierCurveTo(xe + c * 110, cam.sy(SOL + 190), xe + c * 150, yw - 20, xe + c * 220, yw + 40); ctx.bezierCurveTo(xe + c * 260, yw + 110, xe + c * 250, bas - 40, xe + c * 240, bas); ctx.lineTo(xe - c * 12, bas); ctx.closePath();
-        ctx.save(); ctx.fillStyle = Z.motif('tex litiere', 0.72); ctx.fill(); ctx.clip();
-        const gl = ctx.createLinearGradient(0, yw - 30, 0, yw + 80); gl.addColorStop(0, 'rgba(30,44,26,0)'); gl.addColorStop(1, 'rgba(24,36,22,0.55)'); ctx.fillStyle = gl; ctx.fillRect(xe - 400, yw - 30, 800, bas - yw + 30); ctx.restore();
+        // la berge : une pente de terre et de pierres moussues qui descend dans l'eau (photos), le bord de la terre adouci
+        const xe = cam.sx(X), yb2 = cam.sy(SOL + 200);
+        { const g = ctx.createLinearGradient(xe - c * 220, 0, xe + c * 40, 0); g.addColorStop(0, 'rgba(20,24,14,0)'); g.addColorStop(1, 'rgba(20,24,14,0.55)'); ctx.fillStyle = g; ctx.fillRect(Math.min(xe - c * 220, xe + c * 40), yb2, 260, bas - yb2); }
+        for (const [dx, yy, hh, nom] of [[40, SOL + 480, 230, 'roche mousse 02'], [170, SOL + 470, 170, 'rocher mousse'], [60, SOL + 150, 150, 'roche mousse 01'], [150, SOL + 230, 130, 'roche mousse 03'], [225, SOL + 315, 120, 'rocher mousse'], [300, SOL + 345, 90, 'roche mousse 04'], [20, SOL + 300, 170, 'roche herbe 02']])
+          N.poser(nom, X + c * dx, yy, hh, { sombre: 0.2 + (yy - SOL) / 1400, miroir: c < 0 });
         N.poser('tronc mousse 02', X + c * 120, SOL + 150, 230, { sombre: 0.18, rot: c * 0.32, miroir: c < 0 });
         N.poser('racines mortes', X + c * 40, SOL + 190, 280, { sombre: 0.28, miroir: c < 0 });
         N.poser('roche mousse 02', X + c * 110, SOL + 150, 130, { sombre: 0.25, miroir: c < 0 });

@@ -17,7 +17,7 @@ window.ZONES_33 = window.ZONES_33 || {};
   const Zs = window.ZONES_33;
   // ------------------------------------------------------------ les autres forêts (changent commun/foret decor.js)
   Zs.reglagesForet = {
-    foret: { graine: 3301 },
+    foret: { graine: 3301, exclus: ['buisson 03', 'liane 01', 'arbuste 01', 'tronc couche 10', 'arbre mort 03', 'tronc couche 08', 'tronc couche 09', 'bois mort 03', 'souche 08'] },   // 20 déc. : le tronc à grosse motte moussue flottait au-dessus du sol au dézoom
     marecages: {
       graine: 3317, exclus: ['buisson 03', 'liane 01', 'arbuste 01', 'tronc couche 10', 'buisson baies 01', 'buisson baies 02', 'buisson baies 03'],
       ambiance: { brume: '#a3ab92', ombre: '#0f1913', soleil: '#e3e8c0', ciel: ['#c6cbb2', '#8b9784', '#4d5a4b'], canopee: 0.46, vignette: 0.62, teinteHeroine: 'rgba(16,30,22,0.3)' },

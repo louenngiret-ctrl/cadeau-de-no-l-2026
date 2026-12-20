@@ -172,7 +172,8 @@
   /** Rame : le bras tire vers lui (p.cadence) ; p.force 0..1 */
   C['passeur rame'] = (t, m, p, vue, dt) => {
     m.phase += dt * (p.cadence || 1.6); const f = m.phase, k = p.force === undefined ? 1 : p.force;
-    return { bras: { rot: (-18 + 30 * Math.sin(f)) * k }, corps: { rot: 3 * Math.sin(f) * k }, capuche: { rot: -2 * Math.sin(f) * k + Math.sin(t * 0.4) } };
+    // 20 déc. : la zone peut piloter le bras et le buste (p.bras, p.corps, en degrés) pour que la main suive vraiment la poignée de la rame
+    return { bras: { rot: p.bras !== undefined ? p.bras : (-18 + 30 * Math.sin(f)) * k }, corps: { rot: p.corps !== undefined ? p.corps : 3 * Math.sin(f) * k }, capuche: { rot: -2 * Math.sin(f) * k + Math.sin(t * 0.4) + (p.parle ? 3 * Math.sin(t * 3.4) : 0) } };
   };
   C['passeur repos'] = (t, m, p) => ({ bras: { rot: -6 + Math.sin(t * 0.8) }, capuche: { rot: (p.tete || 0) + Math.sin(t * 0.5) * 2 }, corps: { rot: Math.sin(t * 0.9) * 0.6 } });
   C['passeur parle'] = (t, m, p) => ({ bras: { rot: 4 + 12 * Math.max(0, Math.sin(t * 2.6)) }, capuche: { rot: (p.tete || 0) + 3 * Math.sin(t * 3.4) }, corps: { rot: Math.sin(t * 0.9) * 0.8 } });

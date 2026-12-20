@@ -29,7 +29,7 @@
   const toile = (w, h) => { const c = document.createElement('canvas'); c.width = Math.max(1, Math.round(w)); c.height = Math.max(1, Math.round(h)); return c; };
   function rgba(hex, a) { const n = parseInt(hex.slice(1), 16); return `rgba(${n >> 16},${(n >> 8) & 255},${n & 255},${a})`; }
   // familles dont le « pied » (là où l'objet touche le sol) se lit sur l'image : souches à racines, fougères…
-  const AVEC_PIED = ['souche', 'fougere', 'fougere touffe', 'buisson', 'buisson baies', 'arbuste', 'tronc couche', 'bois mort', 'rocher', 'racine', 'champignons'];
+  const AVEC_PIED = ['arbre mort', 'souche', 'fougere', 'fougere touffe', 'buisson', 'buisson baies', 'arbuste', 'tronc couche', 'bois mort', 'rocher', 'racine', 'champignons'];
 
   function creer(o) {
     const C = o.contenu, A = C.ambiance, ctx = o.ctx, cam = o.cam;
