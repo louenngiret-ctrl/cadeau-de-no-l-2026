@@ -39,13 +39,17 @@ window.ZONES_33.cerfs = function (N) {
   const harde = []; let roi = null;
   const sc = { etat: 'avant', t: 0 };
   function cerf(x, plan, taille, espece) {
-    const m = N.MOD[espece || 'Cerf'].creer({ vue: 'profil', regard: -1 }); m.tourner('profil', Math.random() < 0.6 ? -1 : 1); m.jouer('cerf aguets', { alerte: 0 }, Math.random());
-    return { m, x, plan, ech: taille / m.m.hauteur, alpha: 1, t: Math.random() * 5, dir: -1, vx: 0, broute: Math.random() < 0.7 };
+    const m = (N.MOD[espece] || N.MOD.Cerf).creer({ vue: 'profil', regard: -1 }); m.tourner('profil', Math.random() < 0.6 ? -1 : 1); m.jouer('cerf aguets', { alerte: 0 }, Math.random());
+    return { m, x, plan, taille, espece: espece || 'Cerf', ech: taille / m.m.hauteur, alpha: 1, t: Math.random() * 5, dir: -1, vx: 0, broute: Math.random() < 0.7, ph: Math.random() * 6, dirV: m.regard || (Math.random() < 0.6 ? -1 : 1), tete: 0 };
   }
   function creerHarde() {
     // 20 déc. : des cerfs, des biches (sans bois) et des faons
-    const pos = [[-520, 0.52, 430, 'Cerf'], [-300, 0.58, 400, 'Biche'], [-150, 0.6, 230, 'Biche'], [60, 0.48, 400, 'Cerf'], [330, 0.55, 380, 'Biche'], [520, 0.57, 220, 'Biche'], [700, 0.5, 410, 'Cerf'], [920, 0.6, 390, 'Biche'], [1150, 0.46, 380, 'Cerf'], [1350, 0.55, 360, 'Biche'], [1500, 0.58, 210, 'Biche'], [1720, 0.5, 400, 'Cerf']];
-    for (const [dx, p, t, e] of pos) harde.push(cerf(SC.x + 500 + dx, p, t, N.MOD[e] ? e : 'Cerf'));
+    // 20 déc. (2) : en petits groupes sur plusieurs profondeurs (loin dans la brume, au milieu, deux plus près), tailles variées
+    const pos = [[-620, 0.42, 420, 'Biche'], [-430, 0.44, 250, 'Biche'], [-260, 0.6, 470, 'Cerf'], [-80, 0.62, 410, 'Biche'], [70, 0.64, 240, 'Biche'],
+      [380, 0.5, 450, 'Cerf'], [560, 0.52, 400, 'Biche'], [760, 0.72, 430, 'Biche'], [930, 0.74, 260, 'Biche'], [1150, 0.46, 430, 'Cerf'],
+      [1330, 0.58, 390, 'Biche'], [1480, 0.4, 380, 'Biche'], [1650, 0.56, 480, 'Cerf'], [1820, 0.6, 230, 'Biche']];
+    for (const [dx, p, t, e] of pos) harde.push(cerf(SC.x + 500 + dx, p, t, e));
+    harde.sort((a, b) => a.plan - b.plan);   // les plus loin d'abord
   }
   function majScene(dt) {
     const h = N.h; sc.t += dt;
@@ -60,13 +64,13 @@ window.ZONES_33.cerfs = function (N) {
     } else if (sc.etat === 'dos') {
       h.prof = Math.max(-0.32, h.prof - dt * 0.4); if (N.fee) N.fee.prof = h.prof;
       if (sc.t > 1.4 && !sc.p1) { sc.p1 = true; N.pense.dire(N.PE.cerfs, { expression: 'joie', apres: () => {
-        for (const c of harde) { c.alerte = true; c.m.tourner('profil', 1); }   // toutes les têtes se tournent vers la même direction
+        for (const c of harde) { c.alerte = true; c.m.tourner('profil', 1); c.dirV = 1; }   // toutes les têtes se tournent vers la même direction
         N.plusTard(1.4, () => N.pense.dire(N.PE.direction, { expression: 'surprise', apres: () => { sc.etat = 'roi'; sc.t = 0; creerRoi(); N.pense.dire(N.PE.labas, { expression: 'surprise' }); } }));
       } }); }
     } else if (sc.etat === 'roi') {
       if (roi.etat === 'arrive' && sc.t > 4.6 && !sc.p2) { sc.p2 = true; roi.etat = 'la'; N.pense.dire(N.PE.immense, { expression: 'surprise', apres: () => { for (const c of harde) c.agite = true; roi.agite = true; son.jouer('hurle', 0.2); N.plusTard(2, () => N.pense.dire(N.PE.agites, { expression: 'inquietude', apres: () => { sc.etat = 'voix'; sc.t = 0; N.voix(0.2); } })); } }); }
     } else if (sc.etat === 'voix') {
-      if (sc.t > 1.2 && !sc.fuite) { sc.fuite = true; roi.etat = 'regarde'; roi.tr = 0; harde.forEach((c, i) => { c.fuit = true; c.retard = i * 0.07; c.m.tourner('profil', -1); c.m.jouer('qd marche', { cadence: 13, amplitude: 1 }, 0.2); c.vx = -(700 + (i % 3) * 40); }); son.jouer('pierre', 0.3); N.bruit('roches', 0.3, 0.6); }
+      if (sc.t > 1.2 && !sc.fuite) { sc.fuite = true; roi.etat = 'regarde'; roi.tr = 0; harde.forEach((c, i) => { c.fuit = true; c.retard = i * 0.07; c.m.tourner('profil', -1); c.dirV = -1; c.m.jouer('qd marche', { cadence: 13, amplitude: 1 }, 0.2); c.vx = -(700 + (i % 3) * 40); }); son.jouer('pierre', 0.3); N.bruit('roches', 0.3, 0.6); }
       if (sc.t > 6.4) {
         sc.etat = 'fini'; h.dos = false; h.prof = 0; N.tourner(1); h.m.expression('inquietude'); N.libre();
         const f = N.fee; if (f) { f.etat = 'suit'; f.prof = 0; f.m.tourner('profil', 1); f.vue = 'profil'; }
@@ -75,8 +79,8 @@ window.ZONES_33.cerfs = function (N) {
     }
     for (const c of harde) {
       c.t += dt;
-      if (c.fuit) { if (c.retard > 0) { c.retard -= dt; } else { c.x += c.vx * dt; c.saut = (c.saut || 0) + dt * 5.5; c.alpha = Math.max(0, c.alpha - dt * 0.28); } }
-      else c.m.parametres({ alerte: c.alerte ? 1 : 0, agite: c.agite ? 1 : 0, tete: c.alerte ? 0 : 18 });
+      if (c.fuit) { if (c.retard > 0) { c.retard -= dt; } else { c.x += c.vx * dt; c.ph += dt * 12.5; c.galop = true; c.alpha = Math.max(0, c.alpha - dt * 0.22); } }
+      else { c.m.parametres({ alerte: c.alerte ? 1 : 0, agite: c.agite ? 1 : 0, tete: c.alerte ? 0 : 18 }); const cible = c.alerte ? -0.04 : c.broute ? 0.62 + 0.05 * Math.sin(c.t * 2.3) : 0.08 * Math.sin(c.t * 0.6); c.tete += (cible - c.tete) * Math.min(1, dt * 3); }
       c.m.maj(dt);
     }
     if (roi) majRoi(dt);
@@ -90,23 +94,47 @@ window.ZONES_33.cerfs = function (N) {
       r.tr += dt; r.face = Math.min(1, Math.max(0, (r.tr - 0.8) / 0.5)) * (r.tr < 3.6 ? 1 : Math.max(0, 1 - (r.tr - 3.6) / 0.4));
       if (r.tr > 4.1) { r.etat = 'fuit'; son.jouer('hurle', 0.12); }
     }
-    else if (r.etat === 'fuit') { r.marche = 2; r.ph += dt * 7; r.x -= 640 * dt; r.alpha = Math.max(0, r.alpha - dt * 0.28); }
+    else if (r.etat === 'fuit') { r.marche = 2; r.ph += dt * 12; r.x -= 640 * dt; r.alpha = Math.max(0, r.alpha - dt * 0.28); }
   }
-  function dessinerRoi(r) {   // corps, pattes qui marchent, tête de profil ou de face (fondu)
+  // 20 déc. (2) : un cerf « photo » fait des pièces du roi cerf de Louenn (corps, paire de pattes avant, paire de pattes arrière,
+  // tête de profil ou de face). Allures : 0 repos (respire, peut brouter), 1 marche, 2 galop bondissant : les pattes arrière
+  // poussent ensemble, suspension étendue, les avant se posent, suspension groupée ; le corps tangue et décolle du sol.
+  // Biches et faons : même corps éclairci, tête sans bois (on garde le bas de la tête).
+  const TEINTE = new Map();
+  function teinteCerf(im, cle) {
+    if (!cle) return im; const k2 = cle + im.width; if (TEINTE.has(k2)) return TEINTE.get(k2);
+    const c = document.createElement('canvas'); c.width = im.width; c.height = im.height; const g = c.getContext('2d');
+    g.filter = cle === 'faon' ? 'brightness(1.28) saturate(1.05) sepia(0.25)' : 'brightness(1.16) saturate(0.95) sepia(0.12)'; g.drawImage(im, 0, 0); TEINTE.set(k2, c); return c;
+  }
+  function cerfPhoto(x, y, k, o) {
+    const I = (n) => N.IMG['roi cerf ' + n]; let C2 = I('corps'), PA = I('patte avant'), PR = I('patte arriere'), TP = I('tete profil'); const TF = I('tete face');
+    if (!C2 || !PA || !PR || !TP) return;
+    const t2 = o.biche ? (o.faon ? 'faon' : 'biche') : null; C2 = teinteCerf(C2, t2); PA = teinteCerf(PA, t2); PR = teinteCerf(PR, t2); TP = teinteCerf(TP, t2);
+    const ph = o.ph || 0, al = o.allure || 0, a = o.alpha === undefined ? 1 : o.alpha; if (a <= 0) return;
+    const sus = al === 2 ? Math.max(0, Math.sin(ph)) : 0, lift = al === 2 ? -150 * sus : al === 1 ? -12 * Math.abs(Math.sin(ph)) : -4 * Math.sin(N.temps * 1.4 + ph);
+    const pitch = al === 2 ? 0.09 * Math.cos(ph) : al === 1 ? 0.015 * Math.sin(ph * 2) : 0;
+    if (o.ombre !== false) N.ombre(x, y, 700 * k * (1 - 0.35 * sus), 0.42 * a * (1 - 0.4 * sus));
+    ctx.save(); ctx.globalAlpha = a; ctx.translate(x, y); ctx.scale(k * (o.dir > 0 ? -1 : 1), k); ctx.translate(0, lift);
+    const bx = -560, by = -976;
+    ctx.translate(bx + 545, by + 380); ctx.rotate(pitch); ctx.translate(-(bx + 545), -(by + 380));
+    // pattes : paire arrière (pivot hanche), paire avant (pivot épaule) ; au galop, grand balancier décalé
+    const aA = al === 2 ? 0.62 * Math.sin(ph + 0.9) - 0.08 : al === 1 ? 0.22 * Math.sin(ph) : 0, aR = al === 2 ? 0.55 * Math.sin(ph - 1.3) + 0.1 : al === 1 ? 0.22 * Math.sin(ph + Math.PI) : 0;
+    const patte = (im, px, ang, loin) => { ctx.save(); ctx.translate(px, by + 440); ctx.rotate(ang); if (loin) ctx.filter = 'brightness(0.72)'; ctx.drawImage(im, -im.width / 2, -40, im.width, im.height * 1.06); ctx.restore(); };
+    patte(PR, bx + 875, aR - 0.12, true); patte(PA, bx + 245, aA + 0.12, true);   // les pattes du fond, décalées, plus sombres
+    patte(PR, bx + 860, aR); patte(PA, bx + 230, aA);
+    ctx.drawImage(C2, bx, by, C2.width, C2.height);
+    // la tête : elle broute (o.tete > 0 : vers le sol), se relève, se tourne vers nous (o.face)
+    const hx = bx + 150, hy = by + 150, f = o.face || 0, ag = o.agite ? Math.sin(N.temps * 7 + ph) * 0.04 : 0;
+    ctx.save(); ctx.translate(hx, hy); ctx.rotate(-0.05 - (o.tete || 0) + ag + (al === 2 ? Math.sin(ph) * 0.07 : 0));   // o.tete > 0 : la tête descend vers l'herbe
+    if (o.biche) { ctx.beginPath(); ctx.rect(-TP.width, -TP.height * 0.455, TP.width * 2, TP.height); ctx.clip(); }
+    if (f < 1) { ctx.globalAlpha = a * (1 - f); ctx.drawImage(TP, -TP.width * 0.62, -TP.height * 0.97, TP.width, TP.height); }
+    if (f > 0 && TF && !o.biche) { ctx.globalAlpha = a * f; ctx.drawImage(TF, -TF.width * 0.5, -TF.height * 0.97, TF.width, TF.height); }
+    ctx.restore(); ctx.restore();
+  }
+  function dessinerRoi(r) {   // 20 déc. (2) : le roi, avec le même cerf photo (galop, tête qui se tourne vers elle)
     if (r.alpha <= 0) return; const x = rv(r.x, r.plan), y = cam.sy(SOL - (1 - r.plan) * 380), k = r.taille * r.plan / 1150;
     if (x < -800 || x > W / cam.z + 800) return;
-    const I = (n) => N.IMG['roi cerf ' + n]; const C2 = I('corps'), PA = I('patte avant'), PR = I('patte arriere'), TP = I('tete profil'), TF = I('tete face'); if (!C2 || !PA || !PR || !TP) return;
-    N.ombre(x, y, 900 * k, 0.45 * r.alpha);
-    ctx.save(); ctx.globalAlpha = r.alpha; ctx.translate(x, y); ctx.scale(k, k);
-    const bob = r.marche ? Math.sin(r.ph * 2) * (r.marche > 1 ? 14 : 6) : Math.sin(N.temps * 1.2) * 2, bx = -560, by = -1050 + bob, sw = r.marche ? (r.marche > 1 ? 0.42 : 0.2) : 0;
-    const patte = (im, px, ph) => { ctx.save(); ctx.translate(px, by + 440); ctx.rotate(Math.sin(r.ph + ph) * sw); ctx.drawImage(im, -im.width / 2, -40, im.width, im.height * 1.06); ctx.restore(); };
-    patte(PR, bx + 860, Math.PI); patte(PA, bx + 230, 0);
-    ctx.drawImage(C2, bx, by, C2.width, C2.height);
-    const hx = bx + 150, hy = by + 150, f = r.face, ag = r.agite ? Math.sin(N.temps * 7) * 0.04 : 0;
-    ctx.save(); ctx.translate(hx, hy); ctx.rotate(-0.05 + ag + (r.marche > 1 ? Math.sin(r.ph * 2) * 0.05 : 0));
-    if (f < 1) { ctx.globalAlpha = r.alpha * (1 - f); ctx.drawImage(TP, -TP.width * 0.62, -TP.height * 0.97, TP.width, TP.height); }
-    if (f > 0 && TF) { ctx.globalAlpha = r.alpha * f; ctx.drawImage(TF, -TF.width * 0.5, -TF.height * 0.97, TF.width, TF.height); }
-    ctx.restore(); ctx.restore();
+    cerfPhoto(x, y, k, { dir: -1, ph: r.ph, allure: r.marche || 0, face: r.face, agite: r.agite, alpha: r.alpha });
     ctx.save(); ctx.globalCompositeOperation = 'lighter'; const gy = y - 900 * k, g = ctx.createRadialGradient(x, gy, 0, x, gy, 620); g.addColorStop(0, `rgba(230,255,220,${(0.2 * r.alpha).toFixed(3)})`); g.addColorStop(1, 'rgba(230,255,220,0)'); ctx.fillStyle = g; ctx.fillRect(x - 620, gy - 620, 1240, 1240); ctx.restore();
   }
   // la clairière, faite exprès pour cette scène : de grands troncs moussus, des colonnes de lumière dorée, des spores qui flottent
@@ -122,14 +150,35 @@ window.ZONES_33.cerfs = function (N) {
     for (const sp of SPORES) { const x = rv(sp.x + Math.sin(N.temps * 0.3 + sp.ph) * 40, sp.p), y = cam.sy(sp.y + Math.sin(N.temps * 0.5 + sp.ph) * 30), a = 0.35 + 0.35 * Math.sin(N.temps * 1.3 + sp.ph); ctx.fillStyle = `rgba(230,255,190,${(a * 0.8).toFixed(3)})`; ctx.beginPath(); ctx.arc(x, y, sp.k, 0, 6.28); ctx.fill(); ctx.fillStyle = `rgba(230,255,190,${(a * 0.12).toFixed(3)})`; ctx.beginPath(); ctx.arc(x, y, sp.k * 6, 0, 6.28); ctx.fill(); }
     ctx.restore();
   }
-  function dessinerCerfFond(c, roiOuNon) {
-    if (c.alpha <= 0) return; const x = rv(c.x, c.plan), y = SOL - (1 - c.plan) * 380 - (c.fuit && c.saut ? Math.abs(Math.sin(c.saut)) * 80 * c.plan : 0), k = c.ech * c.plan;   // en fuite : ils bondissent
-    if (x < -600 || x > W / cam.z + 600) return;
-    N.ombre(x, cam.sy(y), c.m.m.hauteur * k * 1.2, 0.4 * c.alpha);
-    if (roiOuNon) {   // le roi des cerfs : un halo pâle autour de lui, ses bois qui luisent
-      ctx.save(); ctx.globalCompositeOperation = 'lighter'; const gy = cam.sy(y) - c.m.m.hauteur * k * 0.75, g = ctx.createRadialGradient(x, gy, 0, x, gy, 520); g.addColorStop(0, `rgba(220,255,240,${(0.22 * c.alpha).toFixed(3)})`); g.addColorStop(1, 'rgba(220,255,240,0)'); ctx.fillStyle = g; ctx.fillRect(x - 520, gy - 520, 1040, 1040); ctx.restore();
-    }
-    c.m.dessiner(ctx, x, cam.sy(y), k, { base: N.base(), opacite: c.alpha * (roiOuNon ? 1 : 0.92) });
+  // 20 déc. (2) : le sol de la clairière, qui s'étend vers le fond : les cerfs posent leurs sabots dessus (plus de cerfs qui flottent)
+  const TOUFFES = []; { const rs = hasard(1515); for (let i = 0; i < 70; i++) TOUFFES.push({ x: SC.x - 1700 + rs() * 5000, d: rs(), n: ['fougere 02', 'touffe mousse', 'fougere 03', 'roche herbe 01', 'buisson 05', 'fougere touffe 01', 'champignons 01'][Math.floor(rs() * 7)], k: 0.7 + rs() * 0.6, m: rs() < 0.5 });
+    TOUFFES.sort((a, b) => a.d - b.d); }
+  let SOLC = null;
+  function solClairiere() {
+    if (!N.vis(SC.x - 2600, SC.x + 3800)) return;
+    const k0 = cl(1 - Math.abs(cam.x + W / cam.z / 2 - (SC.x + 600)) / 3200, 0, 1); if (k0 <= 0) return;
+    const yH = cam.sy(SOL - 300), yB = cam.sy(SOL + 30), L = W / cam.z + 100, hh2 = Math.ceil(yB - yH);
+    // dessiné à part puis fondu par le haut dans la brume du fond (pas de bord net)
+    if (!SOLC || SOLC.width !== Math.ceil(L) || SOLC.height !== hh2) { SOLC = document.createElement('canvas'); SOLC.width = Math.ceil(L); SOLC.height = hh2; }
+    const g2 = SOLC.getContext('2d'); g2.setTransform(1, 0, 0, 1, 0, 0); g2.globalCompositeOperation = 'source-over'; g2.clearRect(0, 0, SOLC.width, hh2);
+    g2.save(); g2.translate(50, -yH); g2.fillStyle = Z.motif('tex litiere', 0.38, 0.7, 0.6); g2.fillRect(-50, yH, L, hh2); g2.restore();
+    let g = g2.createLinearGradient(0, 0, 0, hh2); g.addColorStop(0, 'rgba(150,166,130,0.9)'); g.addColorStop(0.25, 'rgba(96,112,72,0.45)'); g.addColorStop(1, 'rgba(26,30,16,0.3)'); g2.fillStyle = g; g2.fillRect(0, 0, SOLC.width, hh2);
+    const xc = rv(SC.x + 700, 0.6) + 50; g2.globalCompositeOperation = 'soft-light'; const gr = g2.createRadialGradient(xc, hh2 * 0.4, 0, xc, hh2 * 0.4, 1100); gr.addColorStop(0, 'rgba(255,220,140,0.7)'); gr.addColorStop(1, 'rgba(255,220,140,0)'); g2.fillStyle = gr; g2.fillRect(0, 0, SOLC.width, hh2);
+    g2.globalCompositeOperation = 'destination-in'; const gm = g2.createLinearGradient(0, 0, 0, hh2); gm.addColorStop(0, 'rgba(0,0,0,0)'); gm.addColorStop(0.28, 'rgba(0,0,0,1)'); gm.addColorStop(1, 'rgba(0,0,0,1)'); g2.fillStyle = gm; g2.fillRect(0, 0, SOLC.width, hh2);
+    ctx.save(); ctx.globalAlpha = k0; ctx.drawImage(SOLC, -50, yH);
+    ctx.globalCompositeOperation = 'source-over';
+    for (const t of TOUFFES) { const pl = 0.4 + 0.58 * t.d, yy = SOL - (1 - pl) * 380 + 6; N.poser(t.n, cam.x - (cam.ox || 0) + rv(t.x, pl), yy, (60 + 80 * t.d) * t.k, { sombre: 0.12 + 0.3 * (1 - t.d), miroir: t.m, alpha: k0 }); }
+    ctx.restore();
+  }
+  function dessinerCerfFond(c, roiOuNon) {   // 20 déc. (2) : la harde, en cerfs photo (biches et faons sans bois)
+    if (c.alpha <= 0) return; const x = rv(c.x, c.plan), y = SOL - (1 - c.plan) * 380;
+    if (x < -700 || x > W / cam.z + 700) return; void roiOuNon;
+    const biche = c.espece === 'Biche', faon = biche && c.taille < 280, k = c.taille * c.plan / (biche ? 1000 : 1150);
+    // plus loin = plus voilé par la brume dorée de la clairière
+    const voile = cl((0.62 - c.plan) / 0.25, 0, 1);
+    if (voile > 0.05) { ctx.save(); ctx.filter = `brightness(${(1 + 0.25 * voile).toFixed(2)}) saturate(${(1 - 0.35 * voile).toFixed(2)}) blur(${(voile * 1.2).toFixed(1)}px)`; }
+    cerfPhoto(x, cam.sy(y), k, { dir: c.dirV, ph: c.ph, allure: c.galop ? 2 : 0, tete: c.galop ? 0 : c.tete, agite: c.agite, alpha: c.alpha, biche, faon });
+    if (voile > 0.05) ctx.restore();
   }
 
   // ============================================================ LES ANIMAUX QUI FUIENT, PUIS LA GRANDE FUITE DES CERFS
@@ -140,7 +189,7 @@ window.ZONES_33.cerfs = function (N) {
     const taille = { Lapin: 120, Renard: 210, Sanglier: 230, Cerf: 520, Biche: 470, Loup: 290, Blaireau: 150 }[espece] * (o.taille || 1);
     m.jouer(espece === 'Lapin' ? 'lapin bond' : 'qd marche', espece === 'Lapin' ? { cadence: 3.2 } : { cadence: o.cadence || 15, amplitude: 1 }, 0);
     const xEcran = W / cam.z + 300 + Math.random() * 300;
-    fuyards.push({ m, espece, plan, ech: taille / m.m.hauteur, xs: xEcran, v: o.v || 640 + Math.random() * 300, alpha: 1, saut: o.saut, t: 0, k: o.k || 1 });
+    fuyards.push({ m, espece, plan, taille, ph: Math.random() * 6, ech: taille / m.m.hauteur, xs: xEcran, v: o.v || 640 + Math.random() * 300, alpha: 1, saut: o.saut, t: 0, k: o.k || 1 });
   }
   function majFuyards(dt) {
     const h = N.h;
@@ -154,7 +203,7 @@ window.ZONES_33.cerfs = function (N) {
       }
     }
     for (const f of fuyards) {
-      f.t += dt; f.xs -= f.v * dt * (f.plan === 1 ? 1 : f.plan);
+      f.t += dt; f.ph += dt * 13; f.xs -= f.v * dt * (f.plan === 1 ? 1 : f.plan);
       f.m.maj(dt);
     }
     for (let i = fuyards.length - 1; i >= 0; i--) if (fuyards[i].xs < -500) fuyards.splice(i, 1);
@@ -169,7 +218,8 @@ window.ZONES_33.cerfs = function (N) {
       const xs = f.xs, ys = cam.sy(y) - saut;
       if (f.plan >= 1) N.ombre(xs, cam.sy(y), f.m.m.hauteur * k * 1.2, 0.6);
       if (f.plan > 1) { ctx.save(); ctx.filter = 'brightness(0.35) blur(2px)'; }
-      f.m.dessiner(ctx, xs, ys, k, { base: N.base() });
+      if (f.espece === 'Cerf' || f.espece === 'Biche') { const bi = f.espece === 'Biche'; cerfPhoto(xs, ys, f.taille * f.plan / (bi ? 1000 : 1150), { dir: -1, ph: f.ph, allure: 2, biche: bi, faon: bi && f.taille < 300, ombre: f.plan >= 1 && !saut }); }   // 20 déc. (2) : cerfs photo au galop
+      else f.m.dessiner(ctx, xs, ys, k, { base: N.base() });
       if (f.plan > 1) ctx.restore();
     }
   }
@@ -449,7 +499,7 @@ window.ZONES_33.cerfs = function (N) {
     N.foretT(); Z.dessinerFond();
     N.monde(); Z.dessinerSousSol();
     // la harde et le roi au loin, les fuyards du fond
-    dessinerClairiere(); for (const c of harde) dessinerCerfFond(c, false); if (roi) dessinerRoi(roi);
+    dessinerClairiere(); solClairiere(); for (const c of harde) dessinerCerfFond(c, false); if (roi) dessinerRoi(roi);
     N.foretT(); F.sol(); N.monde(); dessinerSentier();
     N.foretT(); F.decorArriere(); N.monde();
     dessinerStatue();
