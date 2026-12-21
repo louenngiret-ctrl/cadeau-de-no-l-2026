@@ -141,12 +141,12 @@ window.ZONES_33 = window.ZONES_33 || {};
       const x0 = cam.sx(p.x0), x1 = cam.sx(p.x1), y = cam.sy(p.y + (p.ecrase || 0) * 0), w = x1 - x0, sol = cam.sy(SOL + 20);
       if (!N.vis(p.x0 - 300, p.x1 + 300) || p.cache) return;
       switch (p.style) {
-        case 'tertre': if (!p.roche) {   // 21 déc. (3) : en forêt, un vrai rocher photo. Son profil (le haut de la pierre) est mesuré une fois :
+        case 'tertre': {   // 21 déc. (3) : en forêt, un vrai rocher photo. Son profil (le haut de la pierre) est mesuré une fois :
           // le milieu de la pierre arrive exactement à la hauteur où elle marche ; la mousse est posée sur le vrai bord de la pierre
           const H = sol - y, r = (k) => 0.5 + 0.5 * Math.sin(p.graine * 7.1 + k * 2.3);
           // 21 déc. (4) : on choisit la pierre ET la part de sa largeur sous la plateforme pour que le dessus soit le plus plat possible
           // sous les pieds : le point le plus BAS du dessus (sur la plateforme) est calé à la hauteur de marche, donc jamais de pied dans le vide
-          if (!p.roc) { let bd = 1e9; for (const n of ['roche mousse 02', 'roche mousse 01', 'rocher mousse', 'roche mousse 03', 'rocher 05', 'rocher 09']) { const im = N.IMG[n] || (F.IMG && F.IMG[n]); if (!im) continue; const pr = Z.profil(im), T = pr.t.length - 1;
+          if (!p.roc) { let bd = 1e9; for (const n of (p.roche ? ['roche cave 01', 'roche cave 03', 'roche cave 05', 'roche cave 06', 'roche cave 11', 'rocher cave 01', 'roche cave 12'] : ['roche mousse 02', 'roche mousse 01', 'rocher mousse', 'roche mousse 03', 'rocher 05', 'rocher 09'])) { const im = N.IMG[n] || (F.IMG && F.IMG[n]); if (!im) continue; const pr = Z.profil(im), T = pr.t.length - 1;
               for (let f = 0.6; f <= 0.85; f += 0.025) { let tA = 0, tB = 1; for (let k = 0; k <= 10; k++) { const u = 0.5 + (k / 10 - 0.5) * f * 0.9, v = pr.t[Math.round(u * T)]; tA = Math.max(tA, v); tB = Math.min(tB, v); }
                 if (tA > 0.6) continue; const ww = w / f, hh = (H + 26) / (1 - tA), d = Math.abs(Math.log(hh / (ww * im.height / im.width))) + (tA - tB) * hh / 70 + (n === 'rocher 05' && H < w ? 0.6 : 0);
                 if (d < bd) { bd = d; p.roc = n; p.f = f; p.tA = tA; } } } p.mir = r(60) > 0.5; }
@@ -154,15 +154,15 @@ window.ZONES_33 = window.ZONES_33 || {};
           if (im) {
             const pr = Z.profil(im), f = p.f || 0.72, tA = p.tA === undefined ? pr.moy : p.tA, ww = w / f, hh = (sol + 26 - y) / (1 - tA), left = x0 - (1 - f) / 2 * ww, top = y - tA * hh;
             ctx.save(); if (p.mir) { ctx.translate(x0 + w / 2, 0); ctx.scale(-1, 1); ctx.translate(-(x0 + w / 2), 0); }
-            Z.dessinerFiltre(ctx, im, 'brightness(0.82) saturate(0.9)', left, top, ww, hh); ctx.restore();
-            const t = N.IMG['touffe mousse'];   // quelques touffes de mousse posées sur le vrai bord de la pierre
+            Z.dessinerFiltre(ctx, im, p.roche ? 'brightness(0.72) saturate(0.85)' : 'brightness(0.82) saturate(0.9)', left, top, ww, hh); ctx.restore();
+            const t = !p.roche && N.IMG['touffe mousse'];   // quelques touffes de mousse posées sur le vrai bord de la pierre
             if (t) for (let i = 0; i < 2 + Math.floor(w / 220); i++) { const u = 0.2 + 0.6 * ((i + 0.3 + 0.4 * r(i + 90)) / (2 + Math.floor(w / 220))), uu = p.mir ? 1 - u : u, yy = top + pr.t[Math.min(pr.t.length - 1, Math.round(uu * (pr.t.length - 1)))] * hh, th = 34 + 22 * r(i + 31), tw = th * t.width / t.height; ctx.drawImage(t, left + u * ww - tw / 2, yy - th * 0.55, tw, th); }
           }
-          const base = (cam.y + sol - cam.oy);
+          const base = (cam.y + sol - cam.oy); if (p.roche) break;
           N.poser(r(51) > 0.5 ? 'roche herbe 02' : 'fougere touffe 01', p.x0 - 60, base + 16, Math.min(140, H * 0.3), { sombre: 0.25, miroir: true });
           N.poser(r(52) > 0.5 ? 'fougere touffe 01' : 'roche herbe 01', p.x1 + 60, base + 18, Math.min(140, H * 0.32), { sombre: 0.2 });
           break;
-        } /* falls through : la corniche de la caverne */
+        }
         case 'tertre-roche': {   // 21 déc. : affleurement rocheux naturel (photo de roche, strates, lumière par le haut, terre et mousse sur le dessus,
           // pierres et fougères au pied) ; plus de flancs plats « en carton » ni de touffes collées en l'air sur les côtés
           const H = sol - y, ev = Math.min(120, H * 0.18), r = (k) => 0.5 + 0.5 * Math.sin(p.graine * 7.1 + k * 2.3), N2 = 14;

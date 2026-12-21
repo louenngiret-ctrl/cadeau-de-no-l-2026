@@ -42,21 +42,33 @@ window.ZONES_33.caverne = function (N) {
     return Object.assign(P, { L });
   });
   function teinteCave() { const cx = cam.x + W / cam.z / 2; if (cx > GAL.x0 - 600 && cx < GAL.x1 + 600) return [70, 80, 160]; if (cx > MINE.x0 - 600 && cx < MINE.x1 + 600) return [120, 86, 54]; if (cx > FON.profondeur[0] - 900 && cx < FON.profondeur[1] + 900) return [60, 120, 130]; if (cx > VEG.x0 - 800) return [70, 96, 70]; return [150, 120, 84]; }
+  // 21 déc. : les piliers sont de vraies photos (colonne soudée, stalactites, aiguilles de roche), voilées selon leur plan :
+  // loin = clair et brumeux, près = sombre et détaillé. La teinte de la section est posée une fois sur tout le fond.
+  const VOILE_P = ['rgba(64,66,76,0.6)', 'rgba(50,52,60,0.38)', 'rgba(8,8,10,0.2)'], PILV = new Map();
+  function voilePlan(nom, k) {
+    const cle = nom + '|' + k; if (PILV.has(cle)) return PILV.get(cle); const im = N.IMG[nom]; if (!im) return null;
+    const c = Z.toile(Math.round(im.width / 2), Math.round(im.height / 2)), g = c.getContext('2d'); g.drawImage(im, 0, 0, c.width, c.height);
+    g.globalCompositeOperation = 'source-atop'; g.fillStyle = VOILE_P[k]; g.fillRect(0, 0, c.width, c.height); PILV.set(cle, c); return c;
+  }
+  const PIEDS = ['pic rocheux', 'roche cave 02', 'roche cave 03'], PENDUS = ['stalactites 01', 'stalactites 02'];
   function colonnades() {
-    const [tr, tg, tb] = teinteCave(), haut = cam.sy(-300), bas = cam.sy(SOL);
-    for (const P of PLANS_C) {
-      ctx.save(); ctx.beginPath();
+    const [tr, tg, tb] = teinteCave(), Wv = W / cam.z, yH = -340, yB = SOL + 40, Hh = yB - yH;
+    PLANS_C.forEach((P, k) => {
+      const ech = 0.55 + 0.22 * k;   // plus loin = plus petit
       for (const c of P.L) {
-        const x = W / 2 + (c.x - W / 2 - cam.x * P.p); if (x < -400 || x > W / cam.z + 400) continue; const w = c.w, Hh = bas - haut;
-        if (c.joint) { ctx.moveTo(x - w * 0.9, haut); ctx.bezierCurveTo(x - w * 0.3, haut + Hh * 0.35, x - w * 0.12, haut + Hh * 0.55, x - w * 0.3, bas); ctx.lineTo(x + w * 0.35, bas); ctx.bezierCurveTo(x + w * 0.15, haut + Hh * 0.5, x + w * 0.4, haut + Hh * 0.3, x + w * 0.8, haut); ctx.closePath(); }
-        else { ctx.moveTo(x - w * 0.7, haut); ctx.quadraticCurveTo(x - w * 0.1, haut + Hh * c.h1 * 0.6, x + c.d * 20, haut + Hh * c.h1); ctx.quadraticCurveTo(x + w * 0.2, haut + Hh * c.h1 * 0.5, x + w * 0.7, haut); ctx.closePath();
-          ctx.moveTo(x - w * 0.6, bas); ctx.quadraticCurveTo(x - w * 0.1, bas - Hh * c.h2 * 0.5, x + 10, bas - Hh * c.h2); ctx.quadraticCurveTo(x + w * 0.15, bas - Hh * c.h2 * 0.5, x + w * 0.65, bas); ctx.closePath(); }
+        const x = W / 2 + (c.x - W / 2 - cam.x * P.p); if (x < -800 || x > Wv + 800) continue;
+        ctx.save(); ctx.translate(x, 0); if (c.w > 150) ctx.scale(-1, 1);
+        if (c.joint && c.d < 0.5) {   // la colonne entière, du plafond au sol
+          const im = voilePlan('colonne', k); if (im) { const hh = Hh * 1.06, ww = hh * im.width / im.height * (0.55 + 0.6 * c.h1) * ech * 1.4; ctx.drawImage(im, -ww / 2, cam.sy(yH - 50), ww, cam.sy(yB) - cam.sy(yH - 50)); }
+        } else {
+          const pe = voilePlan(PENDUS[Math.floor(c.d * 7) % 2], k), pi = voilePlan(PIEDS[Math.floor(c.d * 11) % 3], k);
+          if (pe) { const hh = Hh * (0.22 + 0.3 * c.h1) * ech, ww = Math.min(hh * pe.width / pe.height, 520 * ech); ctx.drawImage(pe, -ww / 2, cam.sy(yH + 40), ww, hh); }
+          if (pi) { const hh = Hh * (0.25 + 0.35 * c.h2) * ech, ww = hh * pi.width / pi.height; ctx.drawImage(pi, -ww / 2 + c.d * 60, cam.sy(yB) - hh, ww, hh); }
+        }
+        ctx.restore();
       }
-      ctx.fillStyle = Z.motif('tex roche grise', 0, 0.5, P.p); ctx.fill('nonzero'); ctx.clip();
-      ctx.globalCompositeOperation = 'multiply'; ctx.fillStyle = `rgb(${tr + 60},${tg + 60},${tb + 60})`; ctx.fillRect(0, haut - 200, W / cam.z + 400, bas - haut + 400);
-      ctx.globalCompositeOperation = 'source-over'; const g = ctx.createLinearGradient(0, haut, 0, bas); g.addColorStop(0, `rgba(${tr * 0.3},${tg * 0.3},${tb * 0.3},${0.5 + P.p * 0.4})`); g.addColorStop(0.5, `rgba(${tr},${tg},${tb},${P.clair})`); g.addColorStop(1, `rgba(${tr * 0.4},${tg * 0.4},${tb * 0.4},${0.4 + P.p * 0.4})`); ctx.fillStyle = g; ctx.fillRect(0, haut - 200, W / cam.z + 400, bas - haut + 400);
-      ctx.restore();
-    }
+    });
+    ctx.save(); ctx.globalCompositeOperation = 'multiply'; ctx.fillStyle = `rgb(${Math.min(255, tr + 120)},${Math.min(255, tg + 120)},${Math.min(255, tb + 120)})`; ctx.fillRect(0, cam.sy(-1400), Wv, cam.sy(SOL + 300) - cam.sy(-1400)); ctx.restore();
   }
   // la mine : étais tous les 640 px, rails (20 déc. : plus de blocs cubiques)
   const etais = []; for (let x = MINE.x0 + 200; x < MINE.x1; x += 640) etais.push({ x, k: etais.length });
@@ -67,7 +79,7 @@ window.ZONES_33.caverne = function (N) {
     for (let i = 0; i < N0; i++) {
       const x = GAL.x0 + 200 + i * (GAL.x1 - GAL.x0 - 400) / N0 + rc() * 120, t = rc(), k = 1 + Math.floor(rc() * 15), nom = 'cristal ' + String(k).padStart(2, '0');
       const plan = t < 0.3 ? 1 : t < 0.62 ? 0.86 : t < 0.88 ? 0.62 : 0.9;
-      const c = { x, nom, couleur: (N.INFO[nom] && N.INFO[nom].lumiere) || '#8fd0ff', plan, plafond: t >= 0.88, allume: 0, ph: rc() * 6, hh: 0, y: 0 };
+      const c = { x, nom, couleur: (N.INFO[nom] && N.INFO[nom].lumiere) || '#8fd0ff', plan, plafond: t >= 0.88, allume: 0, ph: rc() * 6, hh: 0, y: 0, socle: ['roche cave 05', 'rocher cave 01', 'roche cave 05', 'roche cave 01'][Math.floor(rc() * 4)], sm: rc() < 0.5 };
       if (c.plafond) { c.hh = 220 + rc() * 220; c.y = 40 + rc() * 120; }
       else if (plan === 1) { c.hh = 120 + rc() * 150; c.y = SOL + 14; }
       else if (plan === 0.86) { c.hh = 170 + rc() * 190; c.y = SOL - 170 - rc() * 420; }
@@ -208,7 +220,7 @@ window.ZONES_33.caverne = function (N) {
   function fond() {
     // paroi du fond (défile lentement) : roche grise, roche taillée dans la mine, bleutée dans la galerie
     const mine = cam.x > MINE.x0 - W && cam.x < MINE.x1, gal = cam.x > GAL.x0 - W && cam.x < GAL.x1;
-    ctx.fillStyle = Z.motif('tex roche sombre', 0.62, 0.6, 0.15); ctx.fillRect(cam.sx(cam.x - 100), cam.sy(cam.y - 100), W / cam.z + 200, H / cam.z + 200);
+    ctx.fillStyle = Z.motif('tex roche sombre', 0.62, 0.6, 0.15); ctx.fillRect(cam.sx(cam.x - 100), cam.sy(cam.y - 100), W / cam.z + 200, H / cam.z + 200); ctx.fillStyle = 'rgba(12,12,16,0.72)'; ctx.fillRect(cam.sx(cam.x - 100), cam.sy(cam.y - 100), W / cam.z + 200, H / cam.z + 200);
     const cx = cam.x + W / cam.z / 2, km = cl(Math.min(cx - MINE.x0, MINE.x1 - cx) / 900, 0, 1);
     if (mine && km > 0) { ctx.save(); ctx.globalAlpha = km; ctx.fillStyle = Z.motif('tex mine', 0.3, 0.5, 0.3); ctx.fillRect(cam.sx(cam.x - 100), cam.sy(cam.y - 100), W / cam.z + 200, H / cam.z + 200); ctx.restore(); }
     if (gal) { ctx.save(); ctx.globalCompositeOperation = 'multiply'; ctx.fillStyle = 'rgba(90,110,190,1)'; ctx.fillRect(cam.sx(cam.x - 100), cam.sy(cam.y - 100), W / cam.z + 200, H / cam.z + 200); ctx.restore(); }
@@ -275,6 +287,9 @@ window.ZONES_33.caverne = function (N) {
       if (plan === 'loin' ? c.plan === 1 : c.plan !== 1) continue;
       const x = c.plan === 1 ? cam.sx(c.x) : rv(c.x, c.plan), y = cam.sy(c.y); if (x < -500 || x > W / cam.z + 500) continue;
       const im = sombreDe(c.nom, 0.55 - 0.55 * c.allume), w = c.hh * im.width / im.height;
+      // 21 déc. : un cristal en hauteur pousse au sommet d'une aiguille de roche (il ne flotte plus dans le vide)
+      if (!c.plafond && c.plan !== 1) { const so = sombreDe(c.socle, c.plan < 0.7 ? 0.62 : 0.5, 'rgb(16,20,40)'); if (so) { const yb = cam.sy(SOL + 40), yt = y - c.hh * 0.1, hs = yb - yt, ws = Math.max(w * 1.25, Math.min(hs * so.width / so.height, w * 2.4));
+        ctx.save(); ctx.translate(x, yt); if (c.sm) ctx.scale(-1, 1); ctx.drawImage(so, -ws / 2, 0, ws, hs); ctx.restore(); } }
       ctx.save(); ctx.translate(x, y); if (c.plafond) ctx.scale(1, -1);
       ctx.drawImage(im, -w / 2, -c.hh, w, c.hh);
       if (c.allume > 0) {   // il s'allume : le cristal brille de l'intérieur, un halo de sa couleur
@@ -290,8 +305,12 @@ window.ZONES_33.caverne = function (N) {
   function dessinerLac() {
     const L = GAL.lac; const a = rv(L[0], 0.8), b = rv(L[1], 0.8); if (b < -100 || a > W / cam.z + 100) return;
     const y = cam.sy(SOL - 168);
-    N.EAU.surface(a, b, y, 120, N.temps, { couleur: ['#1d3a5c', '#050b18'], ciel: '#7a8cff', courant: 4, vagues: 2, transparence: 0, eclats: 1.2, eclatsForce: 0.9, fond: 0.5, refletAlpha: 0.7, ecrase: 0.6, lisere: 'rgba(170,200,255,0.5)',
+    // 21 déc. : le lac n'est plus une bande droite : rochers à demi noyés le long de la rive d'en face (posés AVANT l'eau, qui cache leur bas)
+    const L0 = rv(L[0], 0.8), L1 = rv(L[1], 0.8);
+    for (let i = 0; i < 9; i++) { const u = (i + 0.3 + 0.4 * Math.abs(Math.sin(i * 3.7))) / 9, xx = L0 + u * (L1 - L0); poserP(['roche cave 07', 'roche cave 12', 'roche cave 03', 'roche cave 09'][i % 4], xx, SOL - 168 + 50, 90 + 70 * Math.abs(Math.sin(i * 2.3)), { sombre: 0.6, teinte: 'rgb(14,18,40)', miroir: i % 2 === 0 }); }
+    N.EAU.surface(a, b, y, 120, N.temps, { couleur: ['#102440', '#03070f'], ciel: '#34449a', courant: 4, vagues: 2, transparence: 0, eclats: 1.2, eclatsForce: 0.9, fond: 0.5, refletAlpha: 0.7, ecrase: 0.6, lisere: 'rgba(170,200,255,0.5)',
       reflet: (g, kr) => { g.save(); for (const c of cristaux) { if (c.plan === 1 || c.plafond || c.allume <= 0) continue; const x = rv(c.x, c.plan), yy = cam.sy(c.y); const im = N.IMG[c.nom], w = c.hh * im.width / im.height; g.globalAlpha = c.allume; g.drawImage(im, x - w / 2, yy - c.hh, w, c.hh); } g.restore(); void kr; } });
+    for (const [xx, m] of [[L0 + 40, false], [L1 - 40, true]]) { poserP('roche cave 12', xx, SOL - 168 + 135, 230, { sombre: 0.55, teinte: 'rgb(14,18,40)', miroir: m }); poserP('roche cave 07', xx + (m ? -150 : 150), SOL - 168 + 128, 120, { sombre: 0.6, teinte: 'rgb(14,18,40)', miroir: !m }); }   // les deux rives
     LUM.ajouter(((a + b) / 2) * cam.z, y * cam.z, (b - a) * 0.8 * cam.z, 0.3 * alluMoy, 'rgba(90,120,255,0.15)');
   }
   function dessinerVegetation() {
