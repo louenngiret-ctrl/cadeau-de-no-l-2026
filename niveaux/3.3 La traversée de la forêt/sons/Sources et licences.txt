@@ -4,4 +4,4 @@ Niveau 3.3 · musiques, ambiances et bruitages
 - « Fantasy Ambience Loops Lite » de Willosuna : amb foret, amb caverne. Gratuit, sans attribution obligatoire, pas de redistribution du pack.
 - « Blip 00: Free Dialogue Voices » (Core Systems) : voix des dialogues (fae, peddler, innkeeper). Gratuit dans un jeu.
 - voix.mp3 : « Voix mystérieuse forêt », fournie par Louenn.
-- cristaux.mp3 : « Musique Caverne crystal s'allumant », fournie par Louenn ; origine et droits à confirmer : NE PAS la mettre dans le dépôt public tant que ce n'est pas confirmé.
+- cristaux.mp3 : « Musique Caverne crystal s'allumant », créée par Louenn (avec une IA), libre de droits (confirmé par Louenn le 21 déc. 2026).
