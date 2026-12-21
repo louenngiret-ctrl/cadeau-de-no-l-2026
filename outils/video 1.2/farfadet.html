@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>1.2 Le théâtre du farfadet (rendu image par image)</title>
+<script src="../../moteur/marionnette.js?v=12"></script>
+<script src="../../marionnettes/gnome-de-noel/paquet leger.js?v=12"></script>
+<style>html,body{margin:0;background:#000}</style>
+</head>
+<body>
+<canvas id="c" width="1920" height="1080"></canvas>
+<script>
+/* Vidéo 1.2 : le farfadet flotte devant le rideau puis sur la scène, façon Caine (The Amazing Digital Circus).
+   Ce fichier ne sert qu'au rendu : outils/video 1.2/rendu.py le pilote image par image (window.rendu(T)) et
+   compose le résultat avec le fond, le rideau et le son. La dernière image = la première du 1.3. */
+const W = 1920, H = 1080, V0 = 1.0;   // la voix commence 1 s après le début de la vidéo
+const cv = document.getElementById('c'), ctx = cv.getContext('2d');
+const cl = (v, a, b) => Math.max(a, Math.min(b, v)), mix = (a, b, u) => a + (b - a) * u;
+const lisse = (u) => { u = cl(u, 0, 1); return u * u * (3 - 2 * u); }, sortie = (u) => 1 - Math.pow(1 - cl(u, 0, 1), 3);
+
+// ------------------------------------------------------------ poses (degrés ; G = bras à gauche de l'écran ; + = vers l'extérieur et le haut pour G)
+const OS = ['bras haut G', 'avant bras G', 'bras haut D', 'avant bras D', 'tete', 'chapeau', 'torse', 'cuisse G', 'tibia G', 'pied G', 'cuisse D', 'tibia D', 'pied D', 'main G', 'main D'];
+const POSES = {
+  repos:     { 'bras haut G': 14, 'avant bras G': -22, 'bras haut D': -14, 'avant bras D': 22, 'cuisse G': 6, 'tibia G': 14, 'pied G': 18, 'cuisse D': -6, 'tibia D': 14, 'pied D': -10 },
+  accueil:   { 'bras haut G': 78, 'avant bras G': -24, 'bras haut D': -78, 'avant bras D': 24, tete: -2, 'cuisse G': 10, 'tibia G': 22, 'pied G': 20, 'cuisse D': -4, 'tibia D': 8, 'pied D': -8 },
+  rire:      { 'bras haut G': 30, 'avant bras G': -105, 'bras haut D': -30, 'avant bras D': 105, tete: 0, 'cuisse G': 14, 'tibia G': 30, 'pied G': 20, 'cuisse D': -14, 'tibia D': 30, 'pied D': -20 },
+  moi:       { 'bras haut G': 34, 'avant bras G': -118, 'bras haut D': 22, 'avant bras D': 112, tete: -4, 'cuisse G': 4, 'tibia G': 12, 'pied G': 14, 'cuisse D': -8, 'tibia D': 20, 'pied D': -14 },
+  index:     { 'bras haut G': 34, 'avant bras G': -118, 'bras haut D': -38, 'avant bras D': -110, tete: 5, chapeau: -6, 'cuisse G': 6, 'tibia G': 14, 'cuisse D': -6, 'tibia D': 14 },
+  bras:      { 'bras haut G': 95, 'avant bras G': -10, 'bras haut D': -95, 'avant bras D': 10, 'cuisse G': 8, 'tibia G': 18, 'cuisse D': -8, 'tibia D': 18 },
+  chut:      { 'bras haut G': 34, 'avant bras G': -118, 'bras haut D': 14, 'avant bras D': 132, tete: 6, chapeau: -8, 'cuisse G': 10, 'tibia G': 24, 'cuisse D': -2, 'tibia D': 10 },
+  theatre:   { 'bras haut G': 150, 'avant bras G': 12, 'bras haut D': -150, 'avant bras D': -12, tete: 0, chapeau: 8, 'cuisse G': 16, 'tibia G': 28, 'pied G': 26, 'cuisse D': -16, 'tibia D': 28, 'pied D': -26 },
+  magie:     { 'bras haut G': 40, 'avant bras G': 72, 'bras haut D': -40, 'avant bras D': -72, tete: 0, 'cuisse G': 6, 'tibia G': 16, 'cuisse D': -6, 'tibia D': 16 },
+  epaules:   { 'bras haut G': 26, 'avant bras G': 62, 'bras haut D': -26, 'avant bras D': -62, tete: -8, chapeau: 10, 'cuisse G': 8, 'tibia G': 18, 'cuisse D': -8, 'tibia D': 18 },
+  deux:      { 'bras haut G': 20, 'avant bras G': -40, 'bras haut D': -44, 'avant bras D': -112, tete: 4, 'cuisse G': 6, 'tibia G': 14, 'cuisse D': -6, 'tibia D': 14 },
+  presente:  { 'bras haut G': 100, 'avant bras G': -30, 'bras haut D': -40, 'avant bras D': 30, tete: 6, chapeau: -6, 'cuisse G': 6, 'tibia G': 14, 'cuisse D': -6, 'tibia D': 14 },
+  curieux:   { 'bras haut G': 34, 'avant bras G': -118, 'bras haut D': -64, 'avant bras D': -26, tete: -4, 'cuisse G': 4, 'tibia G': 12, 'cuisse D': -10, 'tibia D': 24 },
+  plonge:    { 'bras haut G': 165, 'avant bras G': -15, 'bras haut D': -165, 'avant bras D': 15, tete: 0, 'cuisse G': 22, 'tibia G': 40, 'cuisse D': -22, 'tibia D': 40 },
+  trot0:     { 'bras haut G': 8, 'avant bras G': -20, 'bras haut D': -8, 'avant bras D': 20 },   // = « f13 trot » à t = 0 (première image du 1.3)
+};
+// [temps vidéo, pose, durée de la transition]  (temps de la voix + V0)
+const a = (x) => x + V0;
+const SUITE = [
+  [0, 'repos', 0], [a(0.55), 'accueil', 0.35], [a(1.9), 'bras', 0.4], [a(3.55), 'repos', 0.4],
+  [a(4.5), 'rire', 0.2], [a(6.0), 'moi', 0.25], [a(7.5), 'index', 0.25], [a(8.6), 'repos', 0.35],
+  [a(9.0), 'accueil', 0.3], [a(10.25), 'chut', 0.3], [a(11.6), 'repos', 0.4],
+  [a(12.35), 'accueil', 0.3], [a(13.0), 'theatre', 0.3], [a(13.9), 'magie', 0.35], [a(15.4), 'epaules', 0.3], [a(16.4), 'accueil', 0.3], [a(17.5), 'repos', 0.5],
+  [a(18.7), 'accueil', 0.3], [a(20.9), 'deux', 0.25], [a(21.7), 'magie', 0.3], [a(22.7), 'presente', 0.35], [a(23.95), 'theatre', 0.3], [a(25.0), 'repos', 0.4],
+  [a(25.55), 'curieux', 0.3], [a(27.1), 'plonge', 0.35], [a(28.1), 'accueil', 0.35], [a(29.4), 'repos', 0.3], [a(29.9), 'rire', 0.2], [a(31.2), 'repos', 0.3],
+  [a(31.5), 'accueil', 0.3], [a(32.6), 'trot0', 0.5],
+];
+const EXPR = [[0, 'sourire'], [a(0.6), 'joie'], [a(2.0), 'sourire'], [a(4.6), 'joie'], [a(6.1), 'fierte'], [a(7.6), 'malice'], [a(8.1), 'clin d oeil'], [a(8.6), 'malice'],
+  [a(9.1), 'sourire'], [a(10.3), 'malice'], [a(12.4), 'joie'], [a(14.0), 'surprise'], [a(14.9), 'sourire'], [a(15.5), 'malice'], [a(17.5), 'sourire'],
+  [a(18.8), 'sourire'], [a(21.8), 'surprise'], [a(22.6), 'malice'], [a(23.95), 'joie'], [a(25.6), 'malice'], [a(27.2), 'joie'], [a(29.95), 'malice'], [a(30.6), 'clin d oeil'], [a(31.4), 'sourire']];
+const MAINS = [[0, null, null], [a(0.55), 'ouverte paume', 'ouverte paume'], [a(3.55), null, null], [a(6.0), null, 'ouverte paume'], [a(7.5), null, 'ouverte paume'], [a(8.6), null, null],
+  [a(9.0), 'ouverte paume', 'ouverte paume'], [a(10.25), null, 'ouverte paume'], [a(11.6), null, null], [a(12.35), 'ouverte paume', 'ouverte paume'], [a(17.5), null, null],
+  [a(18.7), 'ouverte paume', 'ouverte paume'], [a(20.9), null, 'ouverte paume'], [a(21.7), 'ouverte paume', 'ouverte paume'], [a(25.0), null, null], [a(25.55), null, 'ouverte paume'], [a(27.1), 'ouverte paume', 'ouverte paume'], [a(29.4), null, null]];
+// place et taille : [temps, x, y du sol (pieds), échelle relative] ; à la fin, la place exacte du 1.3 (x 120, sol 800, hauteur 470)
+const FIN = { x: 120, sol: 800, h: 470 };
+const PLACE = [[0, 960, 905, 1.45], [a(12.3), 960, 905, 1.45], [a(13.4), 1130, 860, 1.32], [a(18.5), 1130, 860, 1.32], [a(19.6), 960, 870, 1.36],
+  [a(25.5), 960, 870, 1.36], [a(26.4), 960, 930, 1.55], [a(28.9), 960, 930, 1.55], [a(29.9), 960, 880, 1.4], [a(32.15), 960, 880, 1.4]];
+const T_DEPLACE = a(32.15), D_DEPLACE = 1.35;      // il file sur le côté et atterrit à sa place du 1.3
+const T_APPARAIT = 0.35;                             // il surgit en tournant, comme Caine
+const RIRES = [[a(4.6), a(5.9)], [a(29.95), a(31.0)]], TOUR = [a(9.45), 0.75], PLONGE = a(27.25);
+
+function valeurPose(T) {
+  let i = 0; while (i + 1 < SUITE.length && SUITE[i + 1][0] <= T) i++;
+  const [t1, p1, d1] = SUITE[i], prec = i > 0 ? POSES[SUITE[i - 1][1]] : POSES[p1], cur = POSES[p1];
+  // la pose précédente elle-même, à la fin de SA transition (assez proche)
+  const u = d1 > 0 ? lisse((T - t1) / d1) : 1, P = {};
+  for (const o of OS) P[o] = mix(prec[o] || 0, cur[o] || 0, u);
+  return P;
+}
+function place(T) {
+  let i = 0; while (i + 1 < PLACE.length && PLACE[i + 1][0] <= T) i++;
+  const A = PLACE[i], B = PLACE[Math.min(i + 1, PLACE.length - 1)], u = B[0] > A[0] ? lisse((T - A[0]) / (B[0] - A[0])) : 0;
+  return { x: mix(A[1], B[1], u), y: mix(A[2], B[2], u), k: mix(A[3], B[3], u) };
+}
+let M = null, Hm = 1, echBase = 1, exprCourante = null, mainsCourantes = [undefined, undefined];
+const BOUCHE = window.BOUCHE || [];   // niveaux 0..3 toutes les 0,05 s (fichier de Louenn), rempli par rendu.py
+const MOTS = window.MOTS || [];       // [début, fin, mot]
+function voyelle(T) {   // « brillance » pour choisir la forme de bouche d'après le mot prononcé
+  const ta = T - V0; const m = MOTS.find(w => ta >= w[0] && ta < w[1]); if (!m) return 0.5;
+  const s = m[2].toLowerCase(); const u = (ta - m[0]) / (m[1] - m[0]); const vs = s.replace(/[^aeiouyéèêàâôûî]/g, ''); if (!vs) return 0.5;
+  const c = vs[Math.min(vs.length - 1, Math.floor(u * vs.length))];
+  return 'iéèêeyî'.includes(c) ? 0.8 : 'oôuû'.includes(c) ? 0.15 : 0.45;
+}
+Marionnette.CLIPS['f12'] = (t, m) => {
+  const T = window.T12 || 0, P = valeurPose(T), out = {};
+  for (const o of OS) out[o] = { rot: P[o] };
+  const vole = T < T_DEPLACE + D_DEPLACE - 0.12;
+  // lévitation : il flotte, se balance, les jambes pendent et bougent un peu
+  const f = vole ? 1 : 0;
+  out.racine = { y: f * Math.sin(T * 2 * Math.PI * 0.55) * Hm * 0.018, rot: f * Math.sin(T * 2 * Math.PI * 0.37) * 3 };
+  out['cuisse G'].rot += f * Math.sin(T * 3.1) * 5; out['cuisse D'].rot += f * Math.sin(T * 3.1 + 1.3) * 5; out['tibia G'].rot += f * Math.sin(T * 2.6 + 0.4) * 6; out['tibia D'].rot += f * Math.sin(T * 2.6 + 2) * 6;
+  out.chapeau.rot += f * Math.sin(T * 2 * Math.PI * 0.55 - 0.8) * 4;
+  // rires : il se secoue, la tête part en arrière
+  for (const [d, e] of RIRES) if (T > d && T < e) { const k = Math.sin(Math.PI * (T - d) / (e - d)); out.racine.y += Math.abs(Math.sin(T * 2 * Math.PI * 4.2)) * Hm * 0.012 * k; out.tete.rot += Math.sin(T * 2 * Math.PI * 4.2) * 5 * k - 4 * k; out.chapeau.rot += Math.sin(T * 2 * Math.PI * 4.2 + 1) * 8 * k; }
+  // « magie » : les mains frétillent
+  const nom = SUITE.filter(s => s[0] <= T).pop()[1];
+  if (nom === 'magie') { out['avant bras G'].rot += Math.sin(T * 17) * 8; out['avant bras D'].rot += Math.sin(T * 17 + 1.5) * 8; out['main G'].rot += Math.sin(T * 23) * 14; out['main D'].rot += Math.sin(T * 23 + 2) * 14; }
+  if (nom === 'accueil' || nom === 'bras' || nom === 'presente') { out['avant bras G'].rot += Math.sin(T * 4.2) * 6; out['avant bras D'].rot += Math.sin(T * 4.2 + 1) * 6; }
+  // pirouette (« entourloupes ») : il tourne sur lui-même comme une toupie (papier retourné)
+  const ut = (T - TOUR[0]) / TOUR[1]; if (ut > 0 && ut < 1) out.racine.sx = Math.cos(lisse(ut) * Math.PI * 4);
+  // « plonger » : il pique vers le bas puis remonte
+  const up = (T - PLONGE) / 0.9; if (up > 0 && up < 1) { out.racine.y += Math.sin(up * Math.PI) * Hm * 0.06; out.racine.rot += Math.sin(up * Math.PI) * 6; }
+  // il parle : petit hochement de la tête sur les syllabes
+  const b = BOUCHE[Math.round((T - V0) / 0.05)] || 0; if (b > 0) out.tete.rot += (b - 1.2) * 0.6;
+  // atterrissage final : petit écrasement puis la pose exacte du 1.3
+  const ua = (T - (T_DEPLACE + D_DEPLACE - 0.12)) / 0.3; if (ua > 0 && ua < 1) { const s = Math.sin(ua * Math.PI); out.racine.sy = 1 - 0.07 * s; out.racine.sx = 1 + 0.04 * s; }
+  return out;
+};
+
+// ------------------------------------------------------------ étincelles (déterministes : fonction du temps seul)
+function hasard(n) { const x = Math.sin(n * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); }
+const GERBES = [[T_APPARAIT, 0, 60, 1.0], [a(13.2), 1, 70, 1.3], [a(14.0), 2, 36, 0.9], [a(14.6), 3, 36, 0.9], [a(21.9), 4, 30, 0.8], [a(22.9), 5, 30, 0.8], [a(24.1), 6, 60, 1.2], [T_DEPLACE, 7, 26, 0.7]];
+function etoile(x, y, r, a2) {
+  ctx.save(); ctx.translate(x, y); ctx.rotate(a2); ctx.globalCompositeOperation = 'lighter';
+  const g = ctx.createRadialGradient(0, 0, 0, 0, 0, r * 2.4); g.addColorStop(0, 'rgba(255,240,180,0.9)'); g.addColorStop(1, 'rgba(255,200,90,0)'); ctx.fillStyle = g; ctx.fillRect(-r * 2.4, -r * 2.4, r * 4.8, r * 4.8);
+  ctx.fillStyle = 'rgba(255,250,225,1)'; ctx.beginPath(); for (let i = 0; i < 8; i++) { const rr = i % 2 ? r * 0.28 : r; const an = i * Math.PI / 4; ctx.lineTo(Math.cos(an) * rr, Math.sin(an) * rr); } ctx.fill(); ctx.restore();
+}
+function etincelles(T, centre) {
+  for (const [t0, id, n, force] of GERBES) {
+    const dt = T - t0; if (dt < 0 || dt > 1.6) continue;
+    const c = id === 1 || id === 6 ? centre.tete : (id === 2 || id === 4 ? centre.mainG : id === 3 || id === 5 ? centre.mainD : centre.corps);
+    for (let i = 0; i < n; i++) {
+      const an = hasard(id * 1000 + i) * Math.PI * 2, v = (220 + 520 * hasard(id * 1000 + i + 0.5)) * force;
+      const x = c[0] + Math.cos(an) * v * dt, y = c[1] + Math.sin(an) * v * dt + 260 * dt * dt, vie = 1 - dt / (0.9 + 0.7 * hasard(i + id));
+      if (vie > 0) etoile(x, y, (5 + 9 * hasard(i * 3 + id)) * vie * (0.7 + 0.3 * Math.sin(T * 20 + i)), T * 3 + i);
+    }
+  }
+}
+
+// ------------------------------------------------------------ une image
+window.rendu = (T) => {
+  window.T12 = T; ctx.clearRect(0, 0, W, H);
+  if (exprCourante !== (EXPR.filter(e => e[0] <= T).pop() || [0, 'sourire'])[1]) { exprCourante = EXPR.filter(e => e[0] <= T).pop()[1]; M.expression(exprCourante); }
+  const mn = MAINS.filter(e => e[0] <= T).pop(); if (mn[1] !== mainsCourantes[0]) { M.main('G', mn[1]); mainsCourantes[0] = mn[1]; } if (mn[2] !== mainsCourantes[1]) { M.main('D', mn[2]); mainsCourantes[1] = mn[2]; }
+  M.maj(1 / 25);
+  const lv = BOUCHE[Math.round((T - V0) / 0.05)] || 0; if (lv > 0) M.niveauAudio(lv / 3, voyelle(T));
+  let p = place(T), k = p.k;
+  // il file sur le côté (arc) et atterrit pile à sa place du 1.3
+  const ud = (T - T_DEPLACE) / D_DEPLACE;
+  if (ud > 0) { const u = sortie(cl(ud, 0, 1)); p = { x: mix(p.x, FIN.x, u), y: mix(p.y, FIN.sol, u) - Math.sin(Math.PI * cl(ud, 0, 1)) * 140, k: mix(p.k, 1, u) }; k = p.k; }
+  // apparition : il surgit en tournant (toupie), avec une gerbe d'étincelles
+  let s = 1, rot = 0; const ua = (T - T_APPARAIT) / 0.55;
+  if (ua < 0) return null;
+  if (ua < 1) { s = sortie(ua) * (1 + 0.18 * Math.sin(ua * Math.PI)); }
+  const ech = echBase * k * s;
+  if (ua < 1) { M._pose.racine = Object.assign({}, M._pose.racine, { sx: Math.cos(ua * Math.PI * 4) * ((M._pose.racine || {}).sx || 1) }); }
+  // ombre au sol seulement quand il est près du sol (à la fin)
+  const pres = cl(1 - (FIN.sol - p.y) / 40, 0, 1) * (ud > 0.6 ? 1 : 0);
+  if (pres > 0) { ctx.save(); ctx.fillStyle = `rgba(30,15,5,${0.35 * pres})`; ctx.beginPath(); ctx.ellipse(p.x, FIN.sol + 4, 95, 14, 0, 0, 7); ctx.fill(); ctx.restore(); }
+  M.dessiner(ctx, p.x, p.y, ech);
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  const h = Hm * ech, centre = { corps: [p.x, p.y - h * 0.55], tete: [p.x, p.y - h * 0.82], mainG: [p.x - h * 0.32, p.y - h * 0.62], mainD: [p.x + h * 0.32, p.y - h * 0.62] };
+  etincelles(T, centre);
+  return cv.toDataURL('image/png');
+};
+// la scène du 1.3, dessinée exactement comme lui (pour le fond)
+window.fond = () => new Promise(r => { const i = new Image(); i.onload = () => { ctx.clearRect(0, 0, W, H); ctx.drawImage(i, 0, 0, W, H); r(cv.toDataURL('image/png')); }; i.src = '../../assets/Théâtre du farfadet/scene sans rideau.webp?v=0.1'; });
+// atelier : une pose donnée, pour régler
+window.atelier = (nom, geste) => { const P = POSES[nom], out = {}; for (const o of OS) out[o] = { rot: P[o] || 0 }; Marionnette.CLIPS['atelier'] = () => out; M.jouer('atelier', null, 0); M.main('G', geste ? geste[0] : null); M.main('D', geste ? geste[1] : null); M.maj(0.01); ctx.clearRect(0, 0, W, H); M.dessiner(ctx, 960, 1000, echBase * 1.6); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.fillStyle = '#fff'; ctx.font = '48px sans-serif'; ctx.fillText(nom, 40, 80); return cv.toDataURL('image/png'); };
+Marionnette.charger(MARIONNETTES['Gnome de Noel']).then((modele) => {
+  M = modele.creer({ vue: 'face' }); Hm = modele.hauteur; echBase = FIN.h / modele.hauteur;   // même échelle que le 1.3 (hauteur 470)
+  M.jouer('f12', null, 0); M.expression('sourire'); window.pret = true;
+});
+</script>
+</body>
+</html>
