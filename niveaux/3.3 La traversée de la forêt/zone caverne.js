@@ -220,7 +220,7 @@ window.ZONES_33.caverne = function (N) {
   function fond() {
     // paroi du fond (défile lentement) : roche grise, roche taillée dans la mine, bleutée dans la galerie
     const mine = cam.x > MINE.x0 - W && cam.x < MINE.x1, gal = cam.x > GAL.x0 - W && cam.x < GAL.x1;
-    ctx.fillStyle = Z.motif('tex roche sombre', 0.62, 0.6, 0.15); ctx.fillRect(cam.sx(cam.x - 100), cam.sy(cam.y - 100), W / cam.z + 200, H / cam.z + 200); ctx.fillStyle = 'rgba(12,12,16,0.72)'; ctx.fillRect(cam.sx(cam.x - 100), cam.sy(cam.y - 100), W / cam.z + 200, H / cam.z + 200);
+    ctx.fillStyle = Z.motif('tex roche sombre', 0.62, 0.6, 0.15); ctx.fillRect(cam.sx(cam.x - 100), cam.sy(cam.y - 100), W / cam.z + 200, H / cam.z + 200); ctx.fillStyle = 'rgba(12,12,16,0.6)'; ctx.fillRect(cam.sx(cam.x - 100), cam.sy(cam.y - 100), W / cam.z + 200, H / cam.z + 200);
     const cx = cam.x + W / cam.z / 2, km = cl(Math.min(cx - MINE.x0, MINE.x1 - cx) / 900, 0, 1);
     if (mine && km > 0) { ctx.save(); ctx.globalAlpha = km; ctx.fillStyle = Z.motif('tex mine', 0.3, 0.5, 0.3); ctx.fillRect(cam.sx(cam.x - 100), cam.sy(cam.y - 100), W / cam.z + 200, H / cam.z + 200); ctx.restore(); }
     if (gal) { ctx.save(); ctx.globalCompositeOperation = 'multiply'; ctx.fillStyle = 'rgba(90,110,190,1)'; ctx.fillRect(cam.sx(cam.x - 100), cam.sy(cam.y - 100), W / cam.z + 200, H / cam.z + 200); ctx.restore(); }
@@ -326,7 +326,7 @@ window.ZONES_33.caverne = function (N) {
   function dessinerRuisseau() {
     if (!N.vis(RU.x0, RU.x1)) return;
     const a = Math.max(RU.x0, cam.x - 60), b = Math.min(RU.x1, cam.x + W / cam.z + 60); if (b <= a) return;
-    N.EAU.ruisseau(cam.sx(a), cam.sx(b), cam.sy(SOL + 30), (xs) => largeurRuisseau(xs + cam.x - cam.ox), N.temps, { courant: 150, couleur: '#2a4f58', ciel: '#cfe8ef' });
+    N.EAU.ruisseau(cam.sx(a), cam.sx(b), cam.sy(SOL + 30), (xs) => largeurRuisseau(xs + cam.x - cam.ox), N.temps, { courant: 150, couleur: '#1e3a42', ciel: '#6d8c95' });
   }
   // 20 déc. : la salle de la fontaine, un ancien sanctuaire des fées : dallage en perspective, mosaïque, arche et anges de pierre
   function dessinerSanctuaire() {
