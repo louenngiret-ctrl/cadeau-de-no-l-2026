@@ -13,7 +13,7 @@
 /* Vidéo 1.2 : le farfadet flotte devant le rideau puis sur la scène, façon Caine (The Amazing Digital Circus).
    Ce fichier ne sert qu'au rendu : outils/video 1.2/rendu.py le pilote image par image (window.rendu(T)) et
    compose le résultat avec le fond, le rideau et le son. La dernière image = la première du 1.3. */
-const W = 1920, H = 1080, V0 = 1.0;   // la voix commence 1 s après le début de la vidéo
+const W = 1920, H = 1080, V0 = 0.5;   // la voix commence 0,5 s après le début de la vidéo (21 déc. : silences entre les phrases raccourcis)
 const cv = document.getElementById('c'), ctx = cv.getContext('2d');
 const cl = (v, a, b) => Math.max(a, Math.min(b, v)), mix = (a, b, u) => a + (b - a) * u;
 const lisse = (u) => { u = cl(u, 0, 1); return u * u * (3 - 2 * u); }, sortie = (u) => 1 - Math.pow(1 - cl(u, 0, 1), 3);
@@ -38,7 +38,14 @@ const POSES = {
   trot0:     { 'bras haut G': 8, 'avant bras G': -20, 'bras haut D': -8, 'avant bras D': 20 },   // = « f13 trot » à t = 0 (première image du 1.3)
 };
 // [temps vidéo, pose, durée de la transition]  (temps de la voix + V0)
-const a = (x) => x + V0;
+const SEGS = window.SEGS || [[0, 1e9, 0]];   // [début, fin, nouveau début] des phrases, les blancs entre elles sont raccourcis (rendu.py)
+function warp(x) {
+  for (let i = 0; i < SEGS.length; i++) { const [o0, o1, n0] = SEGS[i];
+    if (x < o0) { if (i === 0) return x - o0 + n0; const [p0, p1, q0] = SEGS[i - 1], q1 = q0 + (p1 - p0); return q1 + (x - p1) * (n0 - q1) / (o0 - p1); }
+    if (x <= o1) return n0 + (x - o0); }
+  const [o0, o1, n0] = SEGS[SEGS.length - 1]; return n0 + (x - o0);
+}
+const a = (x) => V0 + warp(x);
 const SUITE = [
   [0, 'repos', 0], [a(0.55), 'accueil', 0.35], [a(1.9), 'bras', 0.4], [a(3.55), 'repos', 0.4],
   [a(4.5), 'rire', 0.2], [a(6.0), 'moi', 0.25], [a(7.5), 'index', 0.25], [a(8.6), 'repos', 0.35],
@@ -46,21 +53,21 @@ const SUITE = [
   [a(12.35), 'accueil', 0.3], [a(13.0), 'theatre', 0.3], [a(13.9), 'magie', 0.35], [a(15.4), 'epaules', 0.3], [a(16.4), 'accueil', 0.3], [a(17.5), 'repos', 0.5],
   [a(18.7), 'accueil', 0.3], [a(20.9), 'deux', 0.25], [a(21.7), 'magie', 0.3], [a(22.7), 'presente', 0.35], [a(23.95), 'theatre', 0.3], [a(25.0), 'repos', 0.4],
   [a(25.55), 'curieux', 0.3], [a(27.1), 'plonge', 0.35], [a(28.1), 'accueil', 0.35], [a(29.4), 'repos', 0.3], [a(29.9), 'rire', 0.2], [a(31.2), 'repos', 0.3],
-  [a(31.5), 'accueil', 0.3], [a(32.6), 'trot0', 0.5],
+  [a(30.95), 'accueil', 0.25], [a(30.95) + 0.55, 'trot0', 0.45],
 ];
 const EXPR = [[0, 'sourire'], [a(0.6), 'joie'], [a(2.0), 'sourire'], [a(4.6), 'joie'], [a(6.1), 'fierte'], [a(7.6), 'malice'], [a(8.1), 'clin d oeil'], [a(8.6), 'malice'],
   [a(9.1), 'sourire'], [a(10.3), 'malice'], [a(12.4), 'joie'], [a(14.0), 'surprise'], [a(14.9), 'sourire'], [a(15.5), 'malice'], [a(17.5), 'sourire'],
-  [a(18.8), 'sourire'], [a(21.8), 'surprise'], [a(22.6), 'malice'], [a(23.95), 'joie'], [a(25.6), 'malice'], [a(27.2), 'joie'], [a(29.95), 'malice'], [a(30.6), 'clin d oeil'], [a(31.4), 'sourire']];
+  [a(18.8), 'sourire'], [a(21.8), 'surprise'], [a(22.6), 'malice'], [a(23.95), 'joie'], [a(25.6), 'malice'], [a(27.2), 'joie'], [a(29.95), 'malice'], [a(30.6), 'clin d oeil'], [a(30.95) + 0.3, 'sourire']];
 const MAINS = [[0, null, null], [a(0.55), 'ouverte paume', 'ouverte paume'], [a(3.55), null, null], [a(6.0), null, 'ouverte paume'], [a(7.5), null, 'ouverte paume'], [a(8.6), null, null],
   [a(9.0), 'ouverte paume', 'ouverte paume'], [a(10.25), null, 'ouverte paume'], [a(11.6), null, null], [a(12.35), 'ouverte paume', 'ouverte paume'], [a(17.5), null, null],
-  [a(18.7), 'ouverte paume', 'ouverte paume'], [a(20.9), null, 'ouverte paume'], [a(21.7), 'ouverte paume', 'ouverte paume'], [a(25.0), null, null], [a(25.55), null, 'ouverte paume'], [a(27.1), 'ouverte paume', 'ouverte paume'], [a(29.4), null, null]];
+  [a(18.7), 'ouverte paume', 'ouverte paume'], [a(20.9), null, 'paix'], [a(21.7), 'ouverte paume', 'ouverte paume'], [a(25.0), null, null], [a(25.55), null, 'ouverte paume'], [a(27.1), 'ouverte paume', 'ouverte paume'], [a(29.4), null, null]];
 // place et taille : [temps, x, y du sol (pieds), échelle relative] ; à la fin, la place exacte du 1.3 (x 120, sol 800, hauteur 470)
 const FIN = { x: 120, sol: 800, h: 470 };
 const PLACE = [[0, 960, 905, 1.45], [a(12.3), 960, 905, 1.45], [a(13.4), 1130, 860, 1.32], [a(18.5), 1130, 860, 1.32], [a(19.6), 960, 870, 1.36],
-  [a(25.5), 960, 870, 1.36], [a(26.4), 960, 930, 1.55], [a(28.9), 960, 930, 1.55], [a(29.9), 960, 880, 1.4], [a(32.15), 960, 880, 1.4]];
-const T_DEPLACE = a(32.15), D_DEPLACE = 1.35;      // il file sur le côté et atterrit à sa place du 1.3
+  [a(25.5), 960, 870, 1.36], [a(26.4), 960, 930, 1.55], [a(28.9), 960, 930, 1.55], [a(29.9), 960, 880, 1.4], [a(30.95), 960, 880, 1.4]];
+const T_DEPLACE = a(30.95), D_DEPLACE = 1.25;      // il file sur le côté et atterrit à sa place du 1.3
 const T_APPARAIT = 0.35;                             // il surgit en tournant, comme Caine
-const RIRES = [[a(4.6), a(5.9)], [a(29.95), a(31.0)]], TOUR = [a(9.45), 0.75], PLONGE = a(27.25);
+const RIRES = [[a(4.6), a(5.9)], [a(29.95), a(30.95)]], TOUR = [a(9.45), 0.75], PLONGE = a(27.25);
 
 function valeurPose(T) {
   let i = 0; while (i + 1 < SUITE.length && SUITE[i + 1][0] <= T) i++;
@@ -112,7 +119,7 @@ Marionnette.CLIPS['f12'] = (t, m) => {
 
 // ------------------------------------------------------------ étincelles (déterministes : fonction du temps seul)
 function hasard(n) { const x = Math.sin(n * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); }
-const GERBES = [[T_APPARAIT, 0, 60, 1.0], [a(13.2), 1, 70, 1.3], [a(14.0), 2, 36, 0.9], [a(14.6), 3, 36, 0.9], [a(21.9), 4, 30, 0.8], [a(22.9), 5, 30, 0.8], [a(24.1), 6, 60, 1.2], [T_DEPLACE, 7, 26, 0.7]];
+const GERBES = [[T_APPARAIT, 0, 26, 0.8], [a(13.2), 1, 30, 1.0], [T_DEPLACE, 7, 12, 0.6]];
 function etoile(x, y, r, a2) {
   ctx.save(); ctx.translate(x, y); ctx.rotate(a2); ctx.globalCompositeOperation = 'lighter';
   const g = ctx.createRadialGradient(0, 0, 0, 0, 0, r * 2.4); g.addColorStop(0, 'rgba(255,240,180,0.9)'); g.addColorStop(1, 'rgba(255,200,90,0)'); ctx.fillStyle = g; ctx.fillRect(-r * 2.4, -r * 2.4, r * 4.8, r * 4.8);
@@ -161,6 +168,7 @@ window.fond = () => new Promise(r => { const i = new Image(); i.onload = () => {
 // atelier : une pose donnée, pour régler
 window.atelier = (nom, geste) => { const P = POSES[nom], out = {}; for (const o of OS) out[o] = { rot: P[o] || 0 }; Marionnette.CLIPS['atelier'] = () => out; M.jouer('atelier', null, 0); M.main('G', geste ? geste[0] : null); M.main('D', geste ? geste[1] : null); M.maj(0.01); ctx.clearRect(0, 0, W, H); M.dessiner(ctx, 960, 1000, echBase * 1.6); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.fillStyle = '#fff'; ctx.font = '48px sans-serif'; ctx.fillText(nom, 40, 80); return cv.toDataURL('image/png'); };
 Marionnette.charger(MARIONNETTES['Gnome de Noel']).then((modele) => {
+  const mp = modele.rig.mains.images['paix']; mp.axe = -90; mp.echelle = 1.2;
   M = modele.creer({ vue: 'face' }); Hm = modele.hauteur; echBase = FIN.h / modele.hauteur;   // même échelle que le 1.3 (hauteur 470)
   M.jouer('f12', null, 0); M.expression('sourire'); window.pret = true;
 });

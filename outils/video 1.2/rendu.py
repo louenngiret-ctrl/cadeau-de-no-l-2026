@@ -8,19 +8,39 @@ from playwright.sync_api import sync_playwright
 
 VOIX, TC, RIDEAU, SORTIE = sys.argv[1:5]
 APERCU = [float(x) for x in sys.argv[5].split(',')] if len(sys.argv) > 5 else None
-W, H, FPS, V0 = 1920, 1080, 25, 1.0
-a = lambda x: x + V0
-T_OUVRE = a(13.18) - 0.65      # le rideau (déjà fermé à 4,25 s de sa vidéo) se met en marche : il s'ouvre pile sur « théâtre »
-VIT_RIDEAU = 0.85
-T_FIN = a(32.15) + 1.35 + 0.6  # il a atterri à sa place du 1.3, on tient un instant
+W, H, FPS, V0 = 1920, 1080, 25, 0.5
 
 # ---------------------------------------------------------------- timecodes de Louenn
 txt = open(TC, encoding='utf8').read()
-BOUCHE = []
+BOUCHE0 = []
 for l in txt.split('== BOUCHE ==')[1].splitlines():
     m = re.match(r'\s*(\d+)s\s+(\d+)', l)
-    if m: BOUCHE += [int(c) for c in m.group(2)]
-MOTS = [[float(m.group(1)), float(m.group(2)), m.group(3)] for m in re.finditer(r'^(\d+\.\d+) - (\d+\.\d+)\s+(\S+)\s*$', txt.split('== MOTS')[1].split('== BOUCHE')[0], re.M)]
+    if m: BOUCHE0 += [int(c) for c in m.group(2)]
+MOTS0 = [[float(m.group(1)), float(m.group(2)), m.group(3)] for m in re.finditer(r'^(\d+\.\d+) - (\d+\.\d+)\s+(\S+)\s*$', txt.split('== MOTS')[1].split('== BOUCHE')[0], re.M)]
+PHRASES = [(float(m.group(1)), float(m.group(2))) for m in re.finditer(r'^(\d+\.\d+) - (\d+\.\d+)  ', txt.split('== PHRASES ==')[1].split('== MOTS')[0], re.M)]
+# 21 déc. : il parle presque tout le temps : les blancs entre les phrases sont ramenés à 0,22 s (la voix est recollée phrase par phrase)
+BLANC, AV, AP = 0.22, 0.05, 0.12
+SEGS, c = [], PHRASES[0][0] - AV
+for d, f in PHRASES: SEGS.append([d - AV, f + AP, c]); c += (f + AP) - (d - AV) + BLANC
+def warp(x):
+    for i, (o0, o1, n0) in enumerate(SEGS):
+        if x < o0:
+            if i == 0: return x - o0 + n0
+            p0, p1, q0 = SEGS[i - 1]; q1 = q0 + (p1 - p0); return q1 + (x - p1) * (n0 - q1) / (o0 - p1)
+        if x <= o1: return n0 + (x - o0)
+    o0, o1, n0 = SEGS[-1]; return n0 + (x - o0)
+a = lambda x: V0 + warp(x)
+def original(t):   # temps dans l'enregistrement d'origine, ou None dans un blanc
+    for o0, o1, n0 in SEGS:
+        if n0 <= t <= n0 + (o1 - o0): return o0 + t - n0
+    return None
+BOUCHE = []
+for k in range(int((SEGS[-1][2] + SEGS[-1][1] - SEGS[-1][0]) / 0.05) + 2):
+    o = original(k * 0.05); BOUCHE.append(BOUCHE0[min(len(BOUCHE0) - 1, round(o / 0.05))] if o is not None else 0)
+MOTS = [[warp(d), warp(f), w] for d, f, w in MOTS0]
+T_OUVRE = a(13.18) - 0.65      # le rideau (déjà fermé à 4,25 s de sa vidéo) se met en marche : il s'ouvre pile sur « théâtre »
+VIT_RIDEAU = 0.85
+T_FIN = a(30.95) + 1.25 + 0.45  # il a atterri à sa place du 1.3, on tient un instant
 
 # ---------------------------------------------------------------- rideau détouré (mêmes réglages que la dernière image du 1.1)
 TMP = '/home/claude/v12/rideau'; os.makedirs(TMP, exist_ok=True)
@@ -56,7 +76,7 @@ srv = serveur()
 with sync_playwright() as pw:
     nav = pw.chromium.launch(channel='chrome'); pg = nav.new_page(viewport={'width': W, 'height': H}); err = []
     pg.on('pageerror', lambda e: err.append(str(e)))
-    pg.add_init_script(f'window.BOUCHE = {json.dumps(BOUCHE)}; window.MOTS = {json.dumps(MOTS)};')
+    pg.add_init_script(f'window.BOUCHE = {json.dumps(BOUCHE)}; window.MOTS = {json.dumps(MOTS)}; window.SEGS = {json.dumps(SEGS)};')
     pg.goto('http://127.0.0.1:8765/outils/video%201.2/farfadet.html'); pg.wait_for_function('window.pret === true', timeout=60000)
     dec = lambda d: cv2.imdecode(np.frombuffer(base64.b64decode(d.split(',')[1]), np.uint8), cv2.IMREAD_UNCHANGED).astype(np.float32) / 255
     FOND = dec(pg.evaluate('window.fond()'))[..., :3]
@@ -81,8 +101,11 @@ if APERCU: sys.exit()
 
 # ---------------------------------------------------------------- son : la voix (décalée de V0), et quelques bruitages de synthèse
 SR = 48000; L = int(T_FIN * SR); mix = np.zeros((L, 2), np.float32); rng = np.random.default_rng(3)
-v = np.frombuffer(subprocess.run(['ffmpeg', '-v', 'error', '-i', VOIX, '-ac', '2', '-ar', str(SR), '-f', 'f32le', '-'], capture_output=True).stdout, np.float32).reshape(-1, 2)
-i0 = int(V0 * SR); mix[i0:i0 + len(v)] += v[:L - i0]
+# la voix, plus forte (normalisée à -14 LUFS), recollée phrase par phrase
+v = np.frombuffer(subprocess.run(['ffmpeg', '-v', 'error', '-i', VOIX, '-af', 'loudnorm=I=-14:TP=-1.2:LRA=11', '-ac', '2', '-ar', str(SR), '-f', 'f32le', '-'], capture_output=True).stdout, np.float32).reshape(-1, 2)
+for o0, o1, n0 in SEGS:
+    seg = v[int(max(0, o0) * SR):int(o1 * SR)].copy(); g = int(0.012 * SR); seg[:g] *= np.linspace(0, 1, g)[:, None]; seg[-g:] *= np.linspace(1, 0, g)[:, None]
+    i = int((V0 + n0) * SR); mix[i:i + len(seg)] += seg[:max(0, L - i)]
 def ajouter(t, s, vol=1.0):
     i = int(t * SR); s = s[:max(0, L - i)]; mix[i:i + len(s)] += (s * vol)[:, None] if s.ndim == 1 else s * vol
 def tt(d): return np.arange(int(d * SR)) / SR
@@ -91,17 +114,17 @@ def bruit_filtre(d, lo, hi):
 # apparition : « pop » magique + carillon qui monte
 t = tt(0.5); pop = np.sin(2 * np.pi * (420 + 900 * t) * t) * np.exp(-t * 9) * 0.35
 for k, f in enumerate([1318, 1568, 1976, 2637]): pop += np.sin(2 * np.pi * f * t) * np.exp(-np.maximum(0, t - k * 0.06) * 7) * (t > k * 0.06) * 0.12
-ajouter(0.35, pop)
+ajouter(0.35, pop, 0.45)
 # le rideau s'ouvre : froissement de tissu qui enfle et retombe
-d = 3.6; t = tt(d); env = np.sin(np.pi * np.clip(t / d, 0, 1)) ** 1.5; fr = bruit_filtre(d, 300, 4200) * env * 0.22
+d = 3.6; t = tt(d); env = np.sin(np.pi * np.clip(t / d, 0, 1)) ** 1.5; fr = bruit_filtre(d, 90, 1100) * env * 0.16   # 21 déc. : plus grave et plus doux
 ajouter(T_OUVRE + 0.4, np.stack([fr, np.roll(fr, 900)], 1))
 # petites étincelles (mêmes instants que les gerbes de farfadet.html)
-for tg in [a(13.2), a(14.0), a(14.6), a(21.9), a(22.9), a(24.1)]:
-    t = tt(0.6); ch = sum(np.sin(2 * np.pi * f * t) * np.exp(-t * (9 + k)) for k, f in enumerate([2093, 2637, 3136])) * 0.06; ajouter(tg, ch)
+for tg in [a(13.2)]:
+    t = tt(0.6); ch = sum(np.sin(2 * np.pi * f * t) * np.exp(-t * (9 + k)) for k, f in enumerate([2093, 2637, 3136])) * 0.02; ajouter(tg, ch)
 # il file sur le côté (souffle) puis atterrit (petit « tap »)
-t = tt(1.2); sw = bruit_filtre(1.2, 500, 2500) * np.sin(np.pi * t / 1.2) ** 2 * 0.25; ajouter(a(32.15), sw)
-t = tt(0.2); tap = (np.sin(2 * np.pi * 180 * t) * np.exp(-t * 30) * 0.3 + bruit_filtre(0.2, 200, 1500) * np.exp(-t * 40) * 0.25); ajouter(a(32.15) + 1.35 - 0.12, tap)
-pic = np.abs(mix).max(); mix *= min(1, 0.95 / pic)
+t = tt(1.2); sw = bruit_filtre(1.2, 300, 1800) * np.sin(np.pi * t / 1.2) ** 2 * 0.12; ajouter(a(30.95), sw)
+t = tt(0.2); tap = (np.sin(2 * np.pi * 180 * t) * np.exp(-t * 30) * 0.3 + bruit_filtre(0.2, 200, 1500) * np.exp(-t * 40) * 0.25); ajouter(a(30.95) + 1.25 - 0.12, tap, 0.6)
+pic = np.abs(mix).max(); mix *= 0.97 / pic   # la voix domine : on remonte le tout jusqu'au maximum
 with wave.open('/home/claude/v12/son.wav', 'wb') as w:
     w.setnchannels(2); w.setsampwidth(2); w.setframerate(SR); w.writeframes((mix * 32767).astype(np.int16).tobytes())
 subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', '/home/claude/v12/video.mp4', '-i', '/home/claude/v12/son.wav', '-map', '0:v', '-map', '1:a', '-c:v', 'copy', '-c:a', 'aac', '-b:a', '192k', '-shortest', '-movflags', '+faststart', SORTIE], check=True)
