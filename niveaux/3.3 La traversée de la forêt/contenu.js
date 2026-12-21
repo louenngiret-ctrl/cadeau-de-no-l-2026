@@ -261,7 +261,7 @@ const CONTENU = {
         { t: 'reprise', x: 900 },
         // B · premières ruines (muret à sauter, mur à escalader, arche)
         { t: 'image', nom: 'ruine tour', x: 5200, h: 1050, plan: 'fond', p: 0.55, sombre: 0.2 },
-        { t: 'bloc', nom: 'mur pierres seches', x0: 4700, x1: 5150, haut: 150, style: 'muret' },
+        { t: 'bloc', nom: 'roche mousse 01', x0: 4700, x1: 5150, haut: 150, style: 'muret' },   // 21 déc. : un rocher moussu au lieu du muret gris qui faisait bloc posé
         { t: 'image', nom: 'ruine mur angle', x: 6800, h: 1000, plan: 'fond', p: 0.62, sombre: 0.15 },
         { t: 'plateforme', x0: 5750, x1: 6050, y: 190, style: 'dalle' }, { t: 'plateforme', x0: 6150, x1: 6550, y: 380, style: 'dalle' },
         { t: 'plateforme', x0: 6650, x1: 7150, y: 560, style: 'muraille' }, { t: 'plateforme', x0: 7250, x1: 7600, y: 330, style: 'dalle' },
