@@ -144,10 +144,15 @@ window.ZONES_33 = window.ZONES_33 || {};
         case 'tertre': if (!p.roche) {   // 21 déc. (3) : en forêt, un vrai rocher photo. Son profil (le haut de la pierre) est mesuré une fois :
           // le milieu de la pierre arrive exactement à la hauteur où elle marche ; la mousse est posée sur le vrai bord de la pierre
           const H = sol - y, r = (k) => 0.5 + 0.5 * Math.sin(p.graine * 7.1 + k * 2.3);
-          if (!p.roc) { let best = null, bd = 9; for (const n of ['roche mousse 02', 'roche mousse 01', 'rocher mousse', 'roche mousse 03', 'rocher 05', 'rocher 09']) { const im = N.IMG[n] || (F.IMG && F.IMG[n]); if (!im) continue; const pr = Z.profil(im), ww = w / 0.72, hh = (H + 26) / (1 - pr.moy), d = Math.abs(Math.log(hh / (ww * im.height / im.width))) + (n === 'rocher 05' && H < w ? 0.6 : 0); if (d < bd) { bd = d; best = n; } } p.roc = best; p.mir = r(60) > 0.5; }
+          // 21 déc. (4) : on choisit la pierre ET la part de sa largeur sous la plateforme pour que le dessus soit le plus plat possible
+          // sous les pieds : le point le plus BAS du dessus (sur la plateforme) est calé à la hauteur de marche, donc jamais de pied dans le vide
+          if (!p.roc) { let bd = 1e9; for (const n of ['roche mousse 02', 'roche mousse 01', 'rocher mousse', 'roche mousse 03', 'rocher 05', 'rocher 09']) { const im = N.IMG[n] || (F.IMG && F.IMG[n]); if (!im) continue; const pr = Z.profil(im), T = pr.t.length - 1;
+              for (let f = 0.6; f <= 0.85; f += 0.025) { let tA = 0, tB = 1; for (let k = 0; k <= 10; k++) { const u = 0.5 + (k / 10 - 0.5) * f * 0.9, v = pr.t[Math.round(u * T)]; tA = Math.max(tA, v); tB = Math.min(tB, v); }
+                if (tA > 0.6) continue; const ww = w / f, hh = (H + 26) / (1 - tA), d = Math.abs(Math.log(hh / (ww * im.height / im.width))) + (tA - tB) * hh / 70 + (n === 'rocher 05' && H < w ? 0.6 : 0);
+                if (d < bd) { bd = d; p.roc = n; p.f = f; p.tA = tA; } } } p.mir = r(60) > 0.5; }
           const im = N.IMG[p.roc] || (F.IMG && F.IMG[p.roc]);
           if (im) {
-            const pr = Z.profil(im), ww = w / 0.72, hh = (sol + 26 - y) / (1 - pr.moy), left = x0 - 0.14 * ww, top = y - pr.moy * hh;
+            const pr = Z.profil(im), f = p.f || 0.72, tA = p.tA === undefined ? pr.moy : p.tA, ww = w / f, hh = (sol + 26 - y) / (1 - tA), left = x0 - (1 - f) / 2 * ww, top = y - tA * hh;
             ctx.save(); if (p.mir) { ctx.translate(x0 + w / 2, 0); ctx.scale(-1, 1); ctx.translate(-(x0 + w / 2), 0); }
             Z.dessinerFiltre(ctx, im, 'brightness(0.82) saturate(0.9)', left, top, ww, hh); ctx.restore();
             const t = N.IMG['touffe mousse'];   // quelques touffes de mousse posées sur le vrai bord de la pierre
@@ -288,7 +293,7 @@ window.ZONES_33 = window.ZONES_33 || {};
     Z.massif = (cle, pts, o = {}) => {
       if (MASSIFS[cle]) return MASSIFS[cle];
       const R = 0.5; let xa = 1e9, xb = -1e9, ya = 1e9, yb = -1e9; for (const [x, y] of pts) { xa = Math.min(xa, x); xb = Math.max(xb, x); ya = Math.min(ya, y); yb = Math.max(yb, y); }
-      xa -= 40; xb += 40; ya -= 40; yb += 40;
+      const mg = o.bord ? (o.taille || 360) * 0.5 : 40; xa -= mg; xb += mg; ya -= mg; yb += 40;
       const c = document.createElement('canvas'); c.width = Math.ceil((xb - xa) * R); c.height = Math.ceil((yb - ya) * R); const g = c.getContext('2d');
       const X = (x) => (x - xa) * R, Y = (y) => (y - ya) * R, chemin = () => { g.beginPath(); pts.forEach(([x, y], i) => i ? g.lineTo(X(x), Y(y)) : g.moveTo(X(x), Y(y))); g.closePath(); };
       g.save(); chemin(); g.clip();
@@ -309,6 +314,16 @@ window.ZONES_33 = window.ZONES_33 || {};
       g.restore();
       // le bord : une ombre douce à l'intérieur du contour (le relief)
       g.save(); chemin(); g.clip(); g.shadowColor = 'rgba(0,0,0,0.7)'; g.shadowBlur = 18; g.lineWidth = 10; g.strokeStyle = 'rgba(0,0,0,0.5)'; chemin(); g.stroke(); g.restore();
+      // le contour : de vraies roches posées À CHEVAL sur le bord, pour que la silhouette soit cassée et non une droite
+      if (o.bord && noms.length) for (let i = 0; i < pts.length; i++) {
+        const [ax, ay] = pts[i], [bx, by] = pts[(i + 1) % pts.length], L = Math.hypot(bx - ax, by - ay), pas = (o.taille || 360) * 0.42;
+        for (let d = rs() * pas; d < L; d += pas * (0.7 + rs() * 0.5)) {
+          const x = ax + (bx - ax) * d / L, y = ay + (by - ay) * d / L; if (y > o.bord || y < (o.bordMin === undefined ? -1e9 : o.bordMin)) continue;
+          const im = N.IMG[noms[Math.floor(rs() * noms.length)]], hh = (o.taille || 360) * (0.45 + rs() * 0.4), ww = hh * im.width / im.height, v = 1 - Math.max(0, Math.min(1, (y - ya) / (yb - ya)));
+          g.save(); g.translate(X(x), Y(y)); g.rotate((rs() - 0.5) * 0.7); if (rs() < 0.5) g.scale(-1, 1); g.filter = `brightness(${(lum * (0.5 + 0.3 * v) * (0.85 + rs() * 0.25)).toFixed(2)}) sepia(0.2) saturate(0.8)`; g.drawImage(im, -ww * R / 2, -hh * R * 0.55, ww * R, hh * R); g.restore();
+        }
+      }
+      g.filter = 'none';
       return (MASSIFS[cle] = { c, xa, ya, R });
     };
     Z.dessinerMassif = (m) => ctx.drawImage(m.c, cam.sx(m.xa), cam.sy(m.ya), m.c.width / m.R, m.c.height / m.R);
@@ -318,7 +333,7 @@ window.ZONES_33 = window.ZONES_33 || {};
       const X = cote > 0 ? t.x0 : t.x1, pts = [[X - cote * 80, SOL - 4]];
       for (let y = SOL; y <= SOL + 1500; y += 40) pts.push([X + cote * (largeur * (0.22 + 0.25 * Math.abs(Math.sin(y * 0.013)) + 0.15 * Math.abs(Math.sin(y * 0.041)))), y]);
       pts.push([X - cote * 80, SOL + 1500]);
-      Z.dessinerMassif(Z.massif('paroi ' + t.x0 + ' ' + cote, pts, { graine: Math.round(t.x0) + (cote > 0 ? 1 : 2), taille: 260, mousse: 0.35, ombre: 0.85 }));
+      Z.dessinerMassif(Z.massif('paroi ' + t.x0 + ' ' + cote, pts, { graine: Math.round(t.x0) + (cote > 0 ? 1 : 2), taille: 260, mousse: 0.35, ombre: 0.85, bord: SOL + 1400 }));
     }
     function paroi(x, y0, y1, cote, largeur) {   // paroi de roche d'un ravin (cote : -1 à gauche du trou, 1 à droite)
       ctx.beginPath(); ctx.moveTo(x, y0 - 10);
@@ -331,14 +346,18 @@ window.ZONES_33 = window.ZONES_33 || {};
       const bas = cam.y + N.H / cam.z + 60;
       for (const t of Z.trous) {
         if (!N.vis(t.x0 - 300, t.x1 + 300)) continue;
-        const x0 = cam.sx(t.x0), x1 = cam.sx(t.x1), yh = cam.sy(SOL - 140), yb = cam.sy(bas);
+        const x0 = cam.sx(t.x0), x1 = cam.sx(t.x1), yh = cam.sy(SOL - 38), yb = cam.sy(bas);   // 21 déc. : le trou commence à la ligne du sol (plus de boîte qui dépasse au-dessus)
         if (t.fond === 'gouffre') {   // 20 déc. : le grand ravin s'ouvre sur le vide, le ciel et une vallée lointaine dans la brume
           // 21 déc. : le vide se fond dans la forêt du fond (plus de bord net « d'aquarium » à hauteur du sol)
-          const ybr = cam.sy(SOL + 640), yf = yh - 170; let g = ctx.createLinearGradient(0, yf, 0, ybr);
-          g.addColorStop(0, 'rgba(191,201,163,0)'); g.addColorStop(0.2, 'rgba(196,206,176,0.92)'); g.addColorStop(0.5, '#c4d2cb'); g.addColorStop(1, '#7d9590'); ctx.fillStyle = g; ctx.fillRect(x0 - 2, yf, x1 - x0 + 4, yb - yf + 2);
+          const ybr = cam.sy(SOL + 640), yf = yh - 30; let g = ctx.createLinearGradient(0, yf, 0, ybr);
+          g.addColorStop(0, 'rgba(191,201,163,0)'); g.addColorStop(0.15, 'rgba(190,200,165,0.95)'); g.addColorStop(0.5, '#b4c1a6'); g.addColorStop(1, '#6f8274'); ctx.fillStyle = g; ctx.fillRect(x0 - 2, yf, x1 - x0 + 4, yb - yf + 2);
           const lx = x0 + 40, lw = x1 - x0 - 80;   // la vallée : trois rangées d'arbres lointains, de plus en plus voilées
           for (let r = 0; r < 3; r++) { const yr2 = yh + 140 + r * 120, hh2 = 360 - r * 70; for (let i = 0; i < 14; i++) { const xx = lx + ((i + 0.37 * r) / 14) * lw + 30 * Math.sin(i * 3 + r); const n = 'arbre loin ' + String(1 + (i * 7 + r * 3) % 19).padStart(2, '0'), im = F.IMG[n]; if (!im) continue; const ww = hh2 * im.width / im.height; ctx.globalAlpha = 0.35 - r * 0.08; ctx.drawImage(im, xx - ww / 2, yr2 + 200 - hh2, ww, hh2); } }
-          ctx.globalAlpha = 1; g = ctx.createLinearGradient(0, yh, 0, ybr); g.addColorStop(0, 'rgba(200,214,205,0.55)'); g.addColorStop(0.6, 'rgba(160,184,180,0.35)'); g.addColorStop(1, 'rgba(60,80,80,0.6)'); ctx.fillStyle = g; ctx.fillRect(x0, yh, x1 - x0, yb - yh);
+          ctx.globalAlpha = 1; g = ctx.createLinearGradient(0, yh, 0, ybr); g.addColorStop(0, 'rgba(196,204,172,0.5)'); g.addColorStop(0.6, 'rgba(150,166,140,0.3)'); g.addColorStop(1, 'rgba(50,66,56,0.6)'); ctx.fillStyle = g; ctx.fillRect(x0, yh, x1 - x0, yb - yh);
+          { const P = [[t.x0 - 40, SOL - 40]]; for (let x = t.x0; x <= t.x1; x += 70) P.push([x, SOL - 40 - 10 * Math.abs(Math.sin(x * 0.013))]); P.push([t.x1 + 40, SOL - 40]);
+            for (let x = t.x1; x >= t.x0; x -= 70) P.push([x, SOL + 120 + 110 * Math.abs(Math.sin(x * 0.0071)) + 60 * Math.abs(Math.sin(x * 0.031))]);
+            Z.dessinerMassif(Z.massif('en face ' + t.x0, P, { graine: Math.round(t.x0) + 3, taille: 230, lum: 0.7, mousse: 0.7, ombre: 0.2, bord: SOL + 400, bordMin: SOL + 60 }));
+            const gv = ctx.createLinearGradient(0, yh, 0, cam.sy(SOL + 330)); gv.addColorStop(0, 'rgba(190,200,165,0.35)'); gv.addColorStop(1, 'rgba(180,192,160,0.75)'); ctx.fillStyle = gv; ctx.fillRect(x0, yh, x1 - x0, cam.sy(SOL + 330) - yh); }
           // la cascade, sortie de la paroi de gauche, et sa brume
           const xc = x0 + 230, ycb = cam.sy(SOL + 640);
           ctx.save(); ctx.globalAlpha = 0.9; ctx.fillStyle = Z.motif('eau relief', 'rgba(235,248,252,0.4)', 0.25); ctx.fillStyle.setTransform(new DOMMatrix([1, 0, 0, 1, xc, (N.temps * 460) % 256]));
@@ -356,14 +375,14 @@ window.ZONES_33 = window.ZONES_33 || {};
           N.poser('racines mortes', t.x0 + 80, SOL + 300, 340, { sombre: 0.45 }); N.poser('racines mortes', t.x1 - 80, SOL + 280, 300, { sombre: 0.45, miroir: true });
         } else if (t.fond === 'ravin' || t.fond === 'puits') {
           // la paroi d'en face : de la roche qui descend dans la brume (elle défile un peu moins vite)
-          Z.dessinerMassif(Z.massif('fond ' + t.x0, [[t.x0 - 60, SOL - 150], [t.x1 + 60, SOL - 150], [t.x1 + 60, SOL + 1500], [t.x0 - 60, SOL + 1500]], { graine: Math.round(t.x0) + 7, taille: 300, lum: 0.6, mousse: 0.45, ombre: 0.8 }));   // 21 déc. : vraie roche au lieu du gravier
+          Z.dessinerMassif(Z.massif('fond ' + t.x0, [[t.x0 - 60, SOL - 40], [t.x0 + 60, SOL - 46], [(t.x0 + t.x1) / 2, SOL - 34], [t.x1 - 50, SOL - 44], [t.x1 + 60, SOL - 40], [t.x1 + 60, SOL + 1500], [t.x0 - 60, SOL + 1500]], { graine: Math.round(t.x0) + 7, taille: 300, lum: 0.6, mousse: 0.45, ombre: 0.8 }));   // 21 déc. : vraie roche au lieu du gravier
           let g = ctx.createLinearGradient(0, yh, 0, yb); g.addColorStop(0, N.F1 ? (o.brume || '#bfc9a3') + 'cc' : '#1b241bcc'); g.addColorStop(0.18, 'rgba(40,52,40,0.55)'); g.addColorStop(0.6, 'rgba(14,20,16,0.7)'); g.addColorStop(1, t.fond === 'gouffre' ? 'rgba(30,44,40,0.75)' : 'rgba(5,8,6,0.95)');
           ctx.fillStyle = g; ctx.fillRect(x0 - 2, yh, x1 - x0 + 4, yb - yh);
           // strates et fissures
           ctx.strokeStyle = 'rgba(10,14,10,0.35)'; ctx.lineWidth = 3;
           for (let y = yh + 70; y < yb; y += 95) { ctx.beginPath(); for (let x = x0; x <= x1; x += 60) { const yy = y + 14 * Math.sin((x + cam.x * 0.86) * 0.004 + y); if (x === x0) ctx.moveTo(x, yy); else ctx.lineTo(x, yy); } ctx.stroke(); }
           // la végétation au bord d'en face
-          if (t.fond !== 'puits') for (let x = t.x0 + 120; x < t.x1 - 80; x += 340) N.poser(['fougere touffe 01', 'buisson 05', 'fougere 02', 'buisson 06'][Math.floor(x / 340) % 4], x + 60 * Math.sin(x), SOL - 120, 120 + 40 * Math.abs(Math.sin(x * 0.37)), { sombre: 0.2, teinte: (o.brume || '#bfc9a3') });
+          if (t.fond !== 'puits' && t.x1 - t.x0 > 520) for (let x = t.x0 + 120; x < t.x1 - 80; x += 340) N.poser(['fougere touffe 01', 'buisson 05', 'fougere 02', 'buisson 06'][Math.floor(x / 340) % 4], x + 60 * Math.sin(x), SOL - 30, 90 + 30 * Math.abs(Math.sin(x * 0.37)), { sombre: 0.2, teinte: (o.brume || '#bfc9a3') });
           if (t.fond === 'gouffre') {   // une cascade qui tombe le long de la paroi
             const xc = cam.sx(t.x0 + (t.x1 - t.x0) * 0.68), ycb = cam.sy(SOL + 640);
             ctx.save(); ctx.globalAlpha = 0.85; ctx.fillStyle = Z.motif('eau relief', 'rgba(230,245,250,0.35)', 0.25); const mt = ctx.fillStyle; mt.setTransform(new DOMMatrix([1, 0, 0, 1, xc, (N.temps * 420) % 256]));
@@ -382,8 +401,8 @@ window.ZONES_33 = window.ZONES_33 || {};
           } else { paroiMassif(t, 1, 110); paroiMassif(t, -1, 110); }
           // racines qui pendent sous les bords ; 20 déc. : bords lisibles, mottes d'herbe qui débordent et ombre franche
           if (t.fond !== 'puits') { N.poser('racines mortes', t.x0 + 60, SOL + 260, 300, { sombre: 0.4 }); N.poser('racines mortes', t.x1 - 60, SOL + 240, 260, { sombre: 0.4, miroir: true });
-            const gb = ctx.createLinearGradient(0, cam.sy(SOL - 10), 0, cam.sy(SOL + 160)); gb.addColorStop(0, 'rgba(0,0,0,0)'); gb.addColorStop(0.2, 'rgba(0,0,0,0.55)'); gb.addColorStop(1, 'rgba(0,0,0,0.85)'); ctx.fillStyle = gb; ctx.fillRect(x0 + 40, cam.sy(SOL - 10), x1 - x0 - 80, cam.sy(SOL + 160) - cam.sy(SOL - 10));
-            N.poser('touffe mousse', t.x0 + 10, SOL + 22, 80, { sombre: 0.1 }); N.poser('touffe mousse', t.x1 - 10, SOL + 22, 80, { sombre: 0.1, miroir: true }); }
+            const gb = ctx.createLinearGradient(0, cam.sy(SOL - 10), 0, cam.sy(SOL + 160)); gb.addColorStop(0, 'rgba(0,0,0,0)'); gb.addColorStop(0.2, 'rgba(0,0,0,0.55)'); gb.addColorStop(1, 'rgba(0,0,0,0.85)'); ctx.fillStyle = gb; ctx.fillRect(x0, cam.sy(SOL - 10), x1 - x0, cam.sy(SOL + 160) - cam.sy(SOL - 10));
+            N.poser('touffe mousse', t.x0 + 10, SOL + 22, 80, { sombre: 0.3 }); N.poser('touffe mousse', t.x1 - 10, SOL + 22, 80, { sombre: 0.3, miroir: true }); }
         } else if (t.fond === 'marais') {   // 20 déc. : une forêt inondée. L'eau s'étend jusqu'au fond, les arbres lointains y plongent ;
           // au milieu, des troncs couchés et des racines à demi noyés ; au fond, une lisière de fougères et de buissons ; berges en photos
           const yw = cam.sy(Z.niveauEau(t)), yz = cam.sy(SOL - 70), L = t.x1 - t.x0;

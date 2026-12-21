@@ -117,18 +117,20 @@ window.ZONES_33.foret = function (N) {
   // la falaise : une masse de roche moussue qui porte la corniche et où s'ouvre l'entrée de la caverne
   function dessinerFalaise() {
     const xa = CAV - 1300, xb = EB.x1 + 2200; if (!N.vis(xa - 200, xb + 200)) return;
-    const pts = []; for (let x = xa; x <= xb; x += 80) { const u = (x - xa) / (xb - xa); const hc = x < CAV + 700 ? 1250 - 300 * Math.cos((x - CAV) / 900) : 430; const bord = Math.min(1, (x - xa) / 500, (xb - x) / 400); pts.push([x, SOL - (hc * Math.min(1, bord * 1.2)) - 30 * Math.sin(x * 0.011) - 18 * Math.sin(x * 0.037)]); }
-    ctx.save(); ctx.beginPath(); ctx.moveTo(cam.sx(xa), cam.sy(SOL + 40)); for (const [x, y] of pts) ctx.lineTo(cam.sx(x), cam.sy(y)); ctx.lineTo(cam.sx(xb), cam.sy(SOL + 40)); ctx.closePath();
-    ctx.fillStyle = Z.motif('tex roche grise', 0.08, 0.5); ctx.fill(); ctx.clip();
-    ctx.globalAlpha = 0.35; ctx.fillStyle = Z.motif('tex herbe seche', 'rgba(40,60,20,0.4)', 0.4); ctx.fillRect(cam.sx(xa), cam.sy(SOL - 1600), cam.sx(xb) - cam.sx(xa), cam.sy(SOL - 900) - cam.sy(SOL - 1600)); ctx.globalAlpha = 1;
-    let g = ctx.createLinearGradient(0, cam.sy(SOL - 1500), 0, cam.sy(SOL)); g.addColorStop(0, 'rgba(190,201,163,0.35)'); g.addColorStop(0.5, 'rgba(20,26,16,0.2)'); g.addColorStop(1, 'rgba(10,14,8,0.55)'); ctx.fillStyle = g; ctx.fillRect(cam.sx(xa), cam.sy(SOL - 1600), cam.sx(xb) - cam.sx(xa), cam.sy(SOL + 60) - cam.sy(SOL - 1600));
-    ctx.strokeStyle = 'rgba(10,12,8,0.35)'; ctx.lineWidth = 4; for (let k = 0; k < 9; k++) { const x = xa + (k + 0.5) / 9 * (xb - xa); ctx.beginPath(); ctx.moveTo(cam.sx(x), cam.sy(SOL - 1400)); ctx.bezierCurveTo(cam.sx(x + 60), cam.sy(SOL - 900), cam.sx(x - 50), cam.sy(SOL - 500), cam.sx(x + 30), cam.sy(SOL)); ctx.stroke(); }
-    ctx.restore();
-    // mousse et lierre sur le haut de la falaise, fougères au pied
-    for (let x = xa + 200; x < xb - 100; x += 260) { const y = pts[Math.min(pts.length - 1, Math.round((x - xa) / 80))][1]; N.poser(['touffe mousse', 'roche herbe 01', 'branche mousse 01'][Math.floor(x / 260) % 3], x, y + 30, 90 + 40 * Math.abs(Math.sin(x)), { sombre: 0.2 }); }
+    const pts = []; for (let x = xa; x <= xb; x += 80) { const u = (x - xa) / (xb - xa); const lis = (a, b, v) => { const t = Math.max(0, Math.min(1, (v - a) / (b - a))); return t * t * (3 - 2 * t); };   // 21 déc. : plus de marche verticale ni de pente droite
+      const haut = 1250 - 300 * Math.cos((x - CAV) / 900), hc = 430 + (haut - 430) * (1 - lis(CAV + 450, CAV + 1150, x));
+      const bord = Math.min(lis(xa, xa + 620, x), lis(xb, xb - 420, x)), ressaut = 60 * Math.abs(Math.sin(x * 0.0061)) * (1 - Math.abs(2 * bord - 1));
+      pts.push([x, SOL - hc * bord + ressaut - 30 * Math.sin(x * 0.011) - 18 * Math.sin(x * 0.037)]); }
+    // 21 déc. : la falaise est un massif de vraies roches (peint une fois), au profil cassé en ressauts, pas un aplat de gravier
+    const ptsF = [[xa - 60, SOL + 60], ...pts.map(([x, y], i) => [x, y + (i % 3 === 1 ? 26 : 0) + 34 * Math.sin(x * 0.0023) * Math.sin(x * 0.019)]), [xb + 60, SOL + 60]];
+    Z.dessinerMassif(Z.massif('falaise', ptsF, { graine: 4242, taille: 420, lum: 0.85, mousse: 0.6, ombre: 0.55, bord: SOL - 60 }));
+    // le haut de la falaise : des blocs qui dépassent la ligne de crête, puis la mousse posée dessus (seulement là où c'est presque plat)
+    for (let i = 2; i < pts.length - 2; i += 3) { const [x, y] = pts[i], pente = Math.abs(pts[i + 1][1] - pts[i - 1][1]) / 160; if (pente > 0.9) continue;
+      N.poser(['roche cave 04', 'roche cave 10', 'roche cave 12', 'roche cave 07'][i % 4], x, y + 70, 150 + 70 * Math.abs(Math.sin(i * 1.7)), { sombre: 0.25, miroir: i % 2 === 0 });
+      if (pente < 0.45) N.poser(['touffe mousse', 'roche herbe 01', 'fougere touffe 01'][i % 3], x + 50, y + 22, 80 + 30 * Math.abs(Math.sin(x)), { sombre: 0.2 }); }
     // l'entrée de la caverne, creusée dans la roche (bords fondus dans la falaise)
     const im = N.IMG['caverne entree']; if (im) { const hh = 900, ww = hh * im.width / im.height; ctx.save(); ctx.globalAlpha = 1; ctx.drawImage(im, cam.sx(CAV) - ww / 2, cam.sy(SOL + 40) - hh, ww, hh); ctx.restore();
-      const gx = ctx.createRadialGradient(cam.sx(CAV), cam.sy(SOL - 260), 120, cam.sx(CAV), cam.sy(SOL - 260), ww * 0.62); gx.addColorStop(0, 'rgba(0,0,0,0)'); gx.addColorStop(0.75, 'rgba(0,0,0,0)'); gx.addColorStop(1, 'rgba(18,22,14,0.5)'); ctx.fillStyle = gx; ctx.fillRect(cam.sx(CAV) - ww, cam.sy(SOL - 1100), ww * 2, 1200); }
+      const gx = ctx.createRadialGradient(cam.sx(CAV), cam.sy(SOL - 260), 120, cam.sx(CAV), cam.sy(SOL - 260), ww * 0.62); gx.addColorStop(0, 'rgba(0,0,0,0)'); gx.addColorStop(0.6, 'rgba(0,0,0,0)'); gx.addColorStop(0.82, 'rgba(18,22,14,0.32)'); gx.addColorStop(1, 'rgba(18,22,14,0)'); /* 21 déc. : fondu jusqu'à 0, plus de rectangle sombre */ ctx.fillStyle = gx; ctx.fillRect(cam.sx(CAV) - ww, cam.sy(SOL - 1100), ww * 2, 1200); }
     for (const [dx, n, hh] of [[-380, 'fougere 03', 260], [360, 'fougere touffe 01', 220], [-520, 'buisson 05', 200], [560, 'fougere 02', 240]]) N.poser(n, CAV + dx, SOL + 18, hh, { sombre: 0.25 });
     // le tas de pierres et le tronc sur la corniche, avant qu'ils ne dévalent
     for (const r of ebou.roches) if (r.etat === 'haut') N.poser(r.nom, r.x, r.y, r.hh * 0.8, { rot: r.rot, miroir: r.miroir, sombre: 0.25 });
@@ -311,7 +313,9 @@ window.ZONES_33.foret = function (N) {
     N.foretT(); F.levre(); F.taches(); N.monde();
     bergesMarais();
     Z.dessinerSolHumide();
-    for (const p of Z.plates) { if (p.bloc) Z.dessinerBloc(p); else if (p.style) Z.dessinerPlate(p); }
+    // 21 déc. : les marches les plus hautes d'abord, les plus basses devant (un escalier de rochers se lit de face)
+    if (!Z.platesTri) Z.platesTri = Z.plates.slice().sort((a, b) => (a.bloc ? 1 : 0) - (b.bloc ? 1 : 0) || a.y - b.y);
+    for (const p of Z.platesTri) { if (p.bloc) Z.dessinerBloc(p); else if (p.style) Z.dessinerPlate(p); }
     Z.dessinerCoffres(); dessinerPont(); dessinerEboulement(); dessinerLianes();
     for (const b of Z.betes) b.dessiner();
     N.acteurs();

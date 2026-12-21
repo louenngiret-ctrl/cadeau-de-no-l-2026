@@ -292,7 +292,7 @@ const CONTENU = {
         // F · les ruines de l'ancien village : maison dans l'arbre, lanternes, colonnade, grand mur
         { t: 'image', nom: 'maison arbre', x: 27200, h: 1250, plan: 'fond', p: 0.58, sombre: 0.22 },
         { t: 'lanterne', nom: 'lanterne arbre 01', x: 26600, h: 640 }, { t: 'lanterne', nom: 'lanterne arbre 02', x: 28900, h: 600 },
-        { t: 'image', nom: 'ruine colonnade', x: 29400, h: 1100, plan: 'fond', p: 0.52, sombre: 0.2 },
+        { t: 'image', nom: 'ruine mur 02', x: 29400, h: 950, plan: 'fond', p: 0.56, sombre: 0.25 },   // 21 déc. : la colonnade (photo laiteuse, mal détourée) faisait des fantômes blancs
         { t: 'image', nom: 'abbaye ruine', x: 31000, h: 1250, plan: 'fond', p: 0.6, sombre: 0.15 },
         { t: 'plateforme', x0: 29900, x1: 30300, y: 230, style: 'dalle' }, { t: 'plateforme', x0: 30400, x1: 31000, y: 450, style: 'muraille' }, { t: 'plateforme', x0: 31100, x1: 31600, y: 260, style: 'dalle' },
         { t: 'ennemi', type: 'renard', x: 31700, zone: [31200, 32300] },   // un renard qui, pour une fois, attaque
