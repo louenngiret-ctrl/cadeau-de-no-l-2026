@@ -25,7 +25,7 @@ window.ZONES_33.barque = function (N) {
   const passeur = { m: pm, ech: 250 / pm.m.hauteur, cadreTete: null, main: null, parle: false };
   N.orateurs.P = () => { const c = passeur.cadreTete; return c ? [(c.x0 + c.x1) / 2 + 20, c.y0 - 6] : null; };
   const parties = D.parties.map(p => Object.assign({ fait: false }, p));
-  let enCours = null, fini = false, arrivee = null;
+  let enCours = null, fini = false, arrivee = null, calme = 0;
   const hh = N.IMG.barque.height * bq.k, wB = N.IMG.barque.width * bq.k, rebord = () => YE - hh * 0.72 + 30;
   Z.solA = () => rebord() + 64;
   Z.charger = async () => { await F.charger(); F.cuire(); };
@@ -36,12 +36,18 @@ window.ZONES_33.barque = function (N) {
     N.plusTard(4, () => { if (!N.etat.astuceBarque) { N.etat.astuceBarque = true; N.msg.dire('Maj : accélérer la traversée', 3.5); } });
   };
   Z.essai = () => {};
+  Z.interface = (g) => { if (calme > 0.6 && parties.some(q => !q.fait && (q.dialogue || q.pensee) && q.x > bq.x + 400)) UI.passer(g, W - 250, H - 52, 0.8 * Math.min(1, (calme - 0.6) * 2), '#ead8b6'); };
   Z.camera = () => ({ cx: bq.x + 40, z: 1, bas: H });
 
   // ------------------------------------------------------------ la traversée
   Z.maj = (dt, gel) => {
     if (gel) return;
     const h = N.h, parle = !!N.dialogue;
+    // 22 déc. : M hors dialogue : un fondu, et la barque est déjà au moment suivant de l'histoire (la traversée dure près de 4 minutes)
+    calme = parle || enCours || N.pense.active || arrivee ? 0 : calme + dt;
+    if (calme > 0.4 && N.E.appuye('passer')) { const p = parties.find(q => !q.fait && (q.dialogue || q.pensee)); if (p && p.x > bq.x + 400) N.fondre(() => {
+      const d = p.x - 90 - bq.x; for (const q of parties) if (!q.fait && q !== p && q.x < p.x) { q.fait = true; if (q.musique) N.musique(q.musique, 0.3); }
+      bq.x += d; h.x += d; if (N.fee) N.fee.x += d; cam.placer(cam.x + d, cam.y); calme = 0; }); }
     // la barque avance (plus vite avec Maj quand personne ne parle), ralentit pour accoster
     let v = D.vitesse * (!parle && (N.E.tenu('courir') || N.E.tenu('haut')) && !arrivee ? 3.2 : 1);
     if (arrivee) v = Math.max(0, D.vitesse * (1 - arrivee.t / 3)) * (bq.repart ? 0 : 1);

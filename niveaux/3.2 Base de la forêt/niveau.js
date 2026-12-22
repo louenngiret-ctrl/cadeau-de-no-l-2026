@@ -104,8 +104,7 @@
       const P = UI.IMG['fond parchemin'], w = 700, hh = 110 + TOUCHES.length * 64, x = W - w - 30, y = 24;
       ctx.globalAlpha = Math.min(1, aide * 2); ctx.drawImage(P, x, y, w, hh);
       TOUCHES.forEach((l, i) => {
-        const yy = y + 88 + i * 64; let xx = x + 92;
-        for (const k of l.touches) { const lw = UI.touche(ctx, k, xx, yy, 60) || 60; xx += lw / 2 + 36 + (lw > 60 ? lw / 2 - 30 : 0); }
+        const yy = y + 88 + i * 64; UI.touches(ctx, l.touches, x + 58, yy, 60);
         UI.texte(ctx, l.action, x + 300, yy + 13, { taille: 36, align: 'left' });
       });
       ctx.globalAlpha = 1;
@@ -121,7 +120,7 @@
     temps += dt; if (aide > 0) aide -= dt; fondu = Math.max(0, fondu - dt * 1.2);
     if (E.appuye('pause')) { menu.ouvrir(); B.enPause = true; return; }
     if (E.appuye('aide')) aide = aide > 0 ? 0 : 999;
-    if (E.appuye('son')) son.basculer();
+    if (E.appuye('son') && !E.appuye('passer')) son.basculer();
     majHeroine(dt); part.maj(dt);
     cam.maj(dt, h.x - W / 2 + h.regard * 160, 0, { x0: -1e9, x1: 1e9, y0: 0, y1: H }, 4);
   }

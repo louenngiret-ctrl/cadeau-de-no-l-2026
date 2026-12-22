@@ -83,6 +83,13 @@
     return taille;
   };
 
+  /** une rangée de touches alignée à gauche sur xg (les touches longues débordaient du parchemin et se chevauchaient) ; renvoie la largeur */
+  UI.touches = function (ctx, liste, xg, y, taille) {
+    let x = xg; ctx.save();
+    for (const k of liste) { ctx.font = f(taille * 0.42); const w = k.length > 2 ? Math.max(taille * 1.5, ctx.measureText(k).width + taille * 0.7) : taille; UI.touche(ctx, k, x + w / 2, y, taille); x += w + 10; }
+    ctx.restore(); return x - xg;
+  };
+
   // ------------------------------------------------------------ vies (lunes ou étoiles) en haut à gauche
   UI.vies = function (ctx, vie, max, type, t, coup) {
     const n = type === 'etoile' ? 'vie etoile' : 'vie lune', T = 66;
@@ -250,7 +257,7 @@
     R.maj = (dt, E) => {
       if (R.fini) return; R.t += dt;
       if (R.t === dt && o.son) o.son.jouer('page');
-      if (E && R.t > 0.8 && R.t < R.duree - 0.6 && (E.appuye('agir') || E.appuye('saut'))) R.t = R.duree - 0.6;
+      if (E && R.t > 0.8 && R.t < R.duree - 0.6 && (E.appuye('agir') || E.appuye('saut') || E.appuye('passer'))) R.t = R.duree - 0.6;
       if (Math.abs(R.t - (R.duree - 0.6)) < dt && o.son) o.son.jouer('page');
       if (R.t >= R.duree) R.fini = true;
     };
@@ -359,7 +366,7 @@
         const L = (typeof o.touches === 'function' ? o.touches() : o.touches) || []; const x0 = fx + 150, y0 = fy + 120, pasT = Math.min(74, (fh - 342) / Math.max(1, L.length - 1)), tT = Math.min(62, pasT * 0.86);
         L.forEach((l, i) => {
           const y = y0 + i * pasT; let x = x0;
-          for (const k of l.touches) { const w = UI.touche(ctx, k, x + 30, y, tT) || tT; x += Math.max(tT, w) + 12; }
+          UI.touches(ctx, l.touches, x, y, tT);
           ctx.font = f(38); ctx.textAlign = 'left'; ctx.fillStyle = ENCRE; ctx.fillText(l.action, x0 + 330, y + 13);
         });
       }

@@ -24,8 +24,8 @@ for nom, cle in cles.items():   # musique et voix off
 dsons = os.path.join(niveau, 'sons')
 if os.path.isdir(dsons):
     for f in sorted(os.listdir(dsons)):
-        if f.endswith('.mp3') and ('sons/' + f) not in P and not any(v for k, v in P.items() if k.endswith('/' + f)):
-            if not any(cle for nom, cle in cles.items()) or True: P['sons/' + f] = 'data:audio/mpeg;base64,' + base64.b64encode(open(os.path.join(dsons, f), 'rb').read()).decode()
+        if f.endswith(('.mp3', '.ogg')) and ('sons/' + f) not in P and not any(v for k, v in P.items() if k.endswith('/' + f)):
+            if not any(cle for nom, cle in cles.items()) or True: P['sons/' + f] = ('data:audio/ogg;base64,' if f.endswith('.ogg') else 'data:audio/mpeg;base64,') + base64.b64encode(open(os.path.join(dsons, f), 'rb').read()).decode()
 def colle(m):
     c = os.path.normpath(os.path.join(niveau, m.group(1).split('?')[0]))
     return '<script>/* ' + c + ' */\n' + open(c, encoding='utf8').read().replace('</script', '<\\/script') + '\n</script>'

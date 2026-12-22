@@ -31,7 +31,7 @@
   function appliquerReglages() { son.reglerVolume(REG.volume); try { localStorage.setItem('cadeau-noel-reglages', JSON.stringify(REG)); } catch (e) { /* rien */ } }
   const TOUCHES = [
     { touches: ['Q', 'D'], action: 'Marcher' }, { touches: ['Maj'], action: 'Courir' }, { touches: ['Espace'], action: 'Sauter' },
-    { touches: ['A', 'Clic'], action: 'Frapper' }, { touches: ['E'], action: 'Parler, fouiller, ramasser' }, { touches: ['Échap'], action: 'Pause et réglages' },
+    { touches: ['A', 'Clic'], action: 'Frapper' }, { touches: ['E'], action: 'Parler, fouiller, ramasser' }, { touches: ['M'], action: 'Passer toutes les bulles' }, { touches: ['Échap'], action: 'Pause et réglages' },
   ];
   const TOUCHE_BOITE = { touches: ['F'], action: 'Ouvrir la boîte du Soleil' };
 
@@ -845,7 +845,7 @@
   let derniereBulle = null;
   function dessinerBulles() {
     const L = dialogue && dialogue.ligne; if (!L) { derniereBulle = null; return; }
-    const a = Math.min(1, L.t / 0.15), inv = L.fin ? temps : 0;
+    const a = Math.min(1, L.t / 0.15), inv = L.fin ? temps : 0; UI.passer(ctx, W - 250, H - 52, 0.9 * a, '#ead8b6');
     if (L.qui === 'R') {   // au-dessus de sa tête, la queue sur le haut de son crâne
       const c = h.cadreTete, allongee = h.clip === 'allongee';
       const p = c ? [c.x0 + (c.x1 - c.x0) * 0.62, c.y0 - 8] : (h.tete || [cam.sx(h.x), cam.sy(h.y) - 300]);
@@ -901,8 +901,7 @@
       const P = UI.IMG['fond parchemin'], w = 820, hh = 120 + TOUCHES.length * 64, x = W - w - 30, y = 24;
       ctx.globalAlpha = Math.min(1, aide * 2); ctx.drawImage(P, x, y, w, hh);
       TOUCHES.forEach((l, i) => {
-        const yy = y + 92 + i * 64; let xx = x + 92;
-        for (const k of l.touches) { const lw = UI.touche(ctx, k, xx, yy, 60) || 60; xx += lw / 2 + 36 + (lw > 60 ? lw / 2 - 30 : 0); }
+        const yy = y + 92 + i * 64; UI.touches(ctx, l.touches, x + 58, yy, 60);
         UI.texte(ctx, l.action, x + 310, yy + 13, { taille: 34, align: 'left' });
       });
       ctx.globalAlpha = 1;

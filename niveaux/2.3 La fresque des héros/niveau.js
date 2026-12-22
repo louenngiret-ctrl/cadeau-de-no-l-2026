@@ -966,7 +966,7 @@
     dessinerBulles(); msg.dessiner(ctx); if (!pense.active) bandeau.dessiner(ctx);
     if (aide > 0 && !fin && !menu.ouvert && !dialogue && !panneau && !pense.active && h.etat !== 'cine' && cage.etat === 'basse' && !msg.liste.length && !bandeau.liste.length) {
       const Ls = TOUCHES.filter(l => !l.si || l.si()), w = 860, hh = 112 + Ls.length * 54, x = W - w - 30, y = 24; ctx.globalAlpha = Math.min(1, aide * 2); ctx.drawImage(UI.IMG['fond parchemin'], x, y, w, hh);
-      Ls.forEach((l, i) => { const yy = y + 80 + i * 54; let xx = x + 100; for (const k of l.touches) { const lw = UI.touche(ctx, k, xx, yy, 50) || 50; xx += lw / 2 + 32 + (lw > 50 ? lw / 2 - 25 : 0); } UI.texte(ctx, l.action, x + 310, yy + 12, { taille: 33, align: 'left' }); }); ctx.globalAlpha = 1;
+      Ls.forEach((l, i) => { const yy = y + 80 + i * 54; UI.touches(ctx, l.touches, x + 66, yy, 50); UI.texte(ctx, l.action, x + 310, yy + 12, { taille: 33, align: 'left' }); }); ctx.globalAlpha = 1;
     }
     if (choix) choix.Q.dessiner(ctx); pense.dessiner(ctx); if (intro) intro.dessiner(ctx);
     if (fondu.a > 0) { ctx.fillStyle = `rgba(0,0,0,${fondu.a})`; ctx.fillRect(0, 0, W, H); }

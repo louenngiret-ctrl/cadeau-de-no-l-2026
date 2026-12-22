@@ -343,7 +343,7 @@
     S.piste = (chemin, o) => {
       o = o || {}; const a = new Audio(), P = { a, v: 0, cible: 0, vit: 1, dispo: true, joue: false, stop: false, suspendu: false };
       a.preload = 'auto'; a.loop = !!o.boucle; a.addEventListener('error', () => { P.dispo = false; });
-      a.src = (window.PAQUET && window.PAQUET[o.cle || chemin]) || encodeURI(chemin) + (VERSION ? '?v=' + VERSION : '');
+      a.src = (window.PAQUET && (window.PAQUET[o.cle] || window.PAQUET[chemin])) || encodeURI(chemin) + (VERSION ? '?v=' + VERSION : '');
       const lancer = () => { const p = a.play(); if (p) p.catch(() => { P.refus = true; }); };
       P.volume = (v, d) => { P.vit = Math.max(0.02, Math.abs(v - P.v)) / Math.max(0.01, d === undefined ? 1 : d); P.cible = v; };
       P.jouer = (v, d, depuis) => { if (!P.dispo) return; if (depuis !== undefined) { try { a.currentTime = depuis; } catch (e) { /* pas encore chargé */ } } P.stop = false; P.joue = true; P.refus = false; P.volume(v, d); if (!d) P.v = v; a.volume = 0; lancer(); };

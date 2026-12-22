@@ -40,4 +40,4 @@ FICHIERS
 
 Sons (22 déc. 2026) :
 - sons/ambiance donjon.ogg : « Loopable Dungeon Ambience », JaggedStone, CC0 (opengameart.org).
-- sons/musique chateau abandonne.ogg : « Within The Abandoned Castle », Spring, CC0 (opengameart.org).
+- sons/chateau abandonne.ogg : « Within The Abandoned Castle », Spring, CC0 (opengameart.org).

@@ -25,7 +25,7 @@
   const TOUCHES = [
     { touches: ['Q', 'D'], action: 'Marcher' }, { touches: ['Maj'], action: 'Courir' }, { touches: ['Espace'], action: 'Sauter (lâcher une liane)' },
     { touches: ['A', 'Clic'], action: 'Frapper avec le bâton' }, { touches: ['F'], action: 'Ouvrir la boîte du Soleil' },
-    { touches: ['E'], action: 'Agir, ouvrir, parler' }, { touches: ['Échap'], action: 'Pause et réglages' },
+    { touches: ['E'], action: 'Agir, ouvrir, parler' }, { touches: ['M'], action: 'Passer toutes les bulles' }, { touches: ['Échap'], action: 'Pause et réglages' },
   ];
   const EXPRS = new Set(['neutre', 'sourire', 'joie', 'surprise', 'colere', 'malice', 'doute', 'tristesse', 'inquietude', 'peur', 'fatigue', 'clin d oeil', 'fierte']);
   const expr = (e) => (EXPRS.has(e) ? e : 'doute');
@@ -475,6 +475,8 @@
   Object.defineProperty(N, 'repl', { get: () => repl });
   const ACTIONS = {};   // actions communes (les zones ont les leurs : Z.actions)
 
+  /** petit fondu au noir pendant lequel f() change quelque chose (un saut dans le temps) */
+  N.fondre = (f, v) => { if (fondu.apres || fin) return false; fondu = { a: fondu.a, cible: 1, vitesse: v || 3, apres: () => { f(); } }; return true; };
   // ------------------------------------------------------------ zones : chargement, entrée, passage (fondu au noir ou au blanc)
   const FAB = window.ZONES_33;
   async function ouvrirZone(nom, x) {
@@ -612,7 +614,7 @@
       if (Z.maj) Z.maj(dt, gel);
       for (const e of Z.ennemis || []) if (!gel) e.maj(dt); else e.maj(dt * 0.0);
       boite.maj(dt, (o, r0, r1) => { for (const e of Z.ennemis || []) if (e.actif && e.actif() && e.onde && !o.touches.has(e)) { const b = e.boite(); if (Math.hypot((b.x0 + b.x1) / 2 - o.x, (b.y0 + b.y1) / 2 - o.y) < r1 + 60) { o.touches.add(e); e.onde(o); } } if (Z.onde) Z.onde(o, r1); });
-      if (repl) { repl.t += dt; repl.n = Math.min(repl.texte.length, repl.n + dt * 40); if (repl.t > repl.duree) repl = null; }
+      if (repl) { repl.t += dt; repl.n = Math.min(repl.texte.length, repl.n + dt * 40); if (repl.t > repl.duree || (repl.t > 0.2 && !dialogue && E.appuye('passer'))) repl = null; }
       if (!fin && !fondu.apres && Z.camera) { const c = Z.camera(dt); if (c) N.cameraSuivre(dt, c); }
     }
     // la musique s'efface un peu sous la voix
@@ -645,6 +647,7 @@
     else if (qui === 'N' && fee) { const t = fee.tete || [cam.sx(fee.x), cam.sy(fee.y) - 150]; p = [t[0] * cam.z, t[1] * cam.z - 10]; }
     else if (N.orateurs[qui]) { p = N.orateurs[qui](); }
     if (!p) p = [W / 2, H * 0.4];
+    if (L) UI.passer(ctx, W - 250, H - 52, 0.9 * a, '#ead8b6');
     UI.bulle(ctx, B2.texte, p[0], p[1], STYLE[qui] || 'papier', a * (rp ? Math.min(1, (rp.duree - rp.t) / 0.3) : 1), { n: B2.n, haut: 16, invite: inv, taille: qui === 'N' ? 32 : 34, largeur: qui === 'P' ? 470 : qui === 'N' ? 370 : 400,
       miroir: qui === 'P' && p[0] > cam.sx(h.x) * cam.z && p[0] < W - 580 });   // 22 déc. : la bulle du passeur part du côté opposé à Romane (elle lui cachait le visage)
   }
@@ -672,8 +675,7 @@
       const P = UI.IMG['fond parchemin'], w = 860, hh = 120 + TOUCHES.length * 64, x = W - w - 30, y = 24;
       ctx.globalAlpha = Math.min(1, aide * 2); ctx.drawImage(P, x, y, w, hh);
       TOUCHES.forEach((l, i) => {
-        const yy = y + 92 + i * 64; let xx = x + 92;
-        for (const k of l.touches) { const lw = UI.touche(ctx, k, xx, yy, 60) || 60; xx += lw / 2 + 36 + (lw > 60 ? lw / 2 - 30 : 0); }
+        const yy = y + 92 + i * 64; UI.touches(ctx, l.touches, x + 58, yy, 60);
         UI.texte(ctx, l.action, x + 310, yy + 13, { taille: 34, align: 'left' });
       });
       ctx.globalAlpha = 1;

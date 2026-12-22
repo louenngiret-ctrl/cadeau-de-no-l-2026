@@ -14,7 +14,7 @@
   const ctx = J2D.ecran(document.getElementById('jeu'));
   const E = J2D.entrees, cam = J2D.camera(), lum = J2D.lumieres(), part = J2D.particules(), son = J2D.sons();
   // ambiance et musique (22 déc.) : nappe de donjon (JaggedStone, CC0) et « Within The Abandoned Castle » (Spring, CC0), lancées au premier geste
-  const AMB = son.piste('sons/ambiance donjon.ogg', { boucle: true, cle: '2.2/ambiance' }), MUS = son.piste('sons/musique chateau abandonne.ogg', { boucle: true, cle: '2.2/musique' });
+  const AMB = son.piste('sons/ambiance donjon.ogg', { boucle: true, cle: '2.2/ambiance' }), MUS = son.piste('sons/chateau abandonne.ogg', { boucle: true, cle: '2.2/musique' });
   (() => { let parti = false; const go = () => { if (parti) return; parti = true; AMB.jouer(0.4, 3); MUS.jouer(0.2, 6); };
     addEventListener('keydown', go); addEventListener('pointerdown', go);
     let t = performance.now(); setInterval(() => { const n = performance.now(); son.majPistes(Math.min(0.2, (n - t) / 1000)); t = n; }, 50); })();
@@ -27,7 +27,7 @@
   function appliquerReglages() { son.reglerVolume(REG.volume); try { localStorage.setItem('cadeau-noel-reglages', JSON.stringify(REG)); } catch (e) { /* rien */ } }
   const TOUCHES = [
     { touches: ['Q', 'D'], action: 'Marcher' }, { touches: ['Maj'], action: 'Courir' }, { touches: ['Espace'], action: 'Sauter' },
-    { touches: ['A', 'Clic'], action: 'Frapper' }, { touches: ['E'], action: 'Ouvrir, examiner, continuer' },
+    { touches: ['A', 'Clic'], action: 'Frapper' }, { touches: ['E'], action: 'Ouvrir, examiner, continuer' }, { touches: ['M'], action: 'Passer toutes les bulles' },
     { touches: ['Clic droit'], action: 'Lance-pierre : maintenir, viser', lancePierre: true }, { touches: ['Échap'], action: 'Pause et réglages' },
   ];
 
@@ -488,7 +488,7 @@
   // ------------------------------------------------------------ mise à jour générale
   function maj(dt) {
     temps += dt;
-    if (E.appuye('pause') && !fin && !(intro && !intro.fini)) { menu.ouvrir(); B.enPause = true; return; }
+    if (E.appuye('pause') && !fin && !(intro && !intro.fini)) { menu.ouvrir(); B.enPause = true; son.pausePistes(true); return; }
     // une pensée à l'écran : tout se fige (on la lit, puis E, Espace ou clic pour continuer)
     gel = pense.active || !!(intro && !intro.fini);
     if (intro && !intro.fini) intro.maj(dt, E);
@@ -499,7 +499,7 @@
       for (const m of minuteries.splice(0)) { m.t -= dt; if (m.t <= 0) m.f(); else minuteries.push(m); }
     }
     if (E.appuye('aide')) { aide = aide > 0 ? 0 : 999; }
-    if (E.appuye('son')) son.basculer();
+    if (E.appuye('son') && !E.appuye('passer')) son.basculer();   // 22 déc. : M passe les bulles, il ne coupe plus le son en même temps
     if (fin) { fin.t += dt; if (E.appuye('rejouer')) location.reload(); }
     majHeroine(dt); majEnnemis(dt); if (!gel) { majCailloux(dt); majArtefact(dt); } part.maj(dt); msg.maj(dt);
     if (coupVie) { coupVie.t += dt; if (coupVie.t > 0.7) coupVie = null; }
@@ -830,8 +830,7 @@
       const w = 780, hh = 120 + L.length * 64, x = W - w - 30, y = 24 + (1 - Math.min(1, aide * 2)) * -40;
       ctx.globalAlpha = Math.min(1, aide * 2); ctx.drawImage(P, x, y, w, hh);
       L.forEach((l, i) => {
-        const yy = y + 92 + i * 64; let xx = x + 92;
-        for (const k of l.touches) { const lw = UI.touche(ctx, k, xx, yy, 60) || 60; xx += lw / 2 + 36 + (lw > 60 ? lw / 2 - 30 : 0); }
+        const yy = y + 92 + i * 64; UI.touches(ctx, l.touches, x + 58, yy, 60);
         UI.texte(ctx, l.action, x + 310, yy + 13, { taille: 36, align: 'left' });
       });
       ctx.globalAlpha = 1;
@@ -861,11 +860,11 @@
 
   // ------------------------------------------------------------ lancement
   const B = J2D.boucle(maj, dessiner);
-  B.pause = (dt) => { msg.maj(0); menu.maj(dt, E); };
+  B.pause = (dt) => { msg.maj(0); menu.maj(dt, E); son.pausePistes(B.enPause); };   // 22 déc. : la musique se tait pendant la pause et reprend après
   charger().then(() => {
     construire();
     pense = UI.pensees({ modele: MOD.Cacasouille, son });
-    menu = UI.menuPause({ son, touches: TOUCHES, reglages: REG, appliquer: appliquerReglages, recommencer: () => location.reload(), ferme: () => { B.enPause = false; } });
+    menu = UI.menuPause({ son, touches: () => TOUCHES.filter(l => !l.lancePierre || h.lancePierre), reglages: REG, appliquer: appliquerReglages, recommencer: () => location.reload(), ferme: () => { B.enPause = false; } });
     appliquerReglages();
     document.getElementById('charge').remove();
     fondu = { a: 1, cible: 0, vitesse: 1.2, apres: null };

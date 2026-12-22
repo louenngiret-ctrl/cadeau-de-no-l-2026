@@ -12,7 +12,7 @@ with sync_playwright() as pw:
         pg.evaluate(f'jeu.placer({x}); jeu.pas(30)')
         for _ in range(4):
             e=pg.evaluate('jeu.etat')
-            if e.get('pensee'): pg.evaluate('jeu.passerPensee(); jeu.pas(24)')
+            if e.get('pensee'): pg.evaluate("jeu.passerPensee ? jeu.passerPensee() : (jeu.presse('KeyE'), jeu.pas(2), jeu.relache('KeyE')); jeu.pas(24)")
             elif e.get('choix'): pg.evaluate('jeu.choisir(0); jeu.pas(10)')
             elif e.get('ligne'): pg.evaluate('jeu.passerLigne(); jeu.pas(10)')
         f=f'/home/claude/captures/z/a {x}.jpg'; capture(pg,f); F.append(f)
