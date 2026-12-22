@@ -340,9 +340,34 @@
     /** Musique ou voix enregistrée (fichier à côté du niveau). P = S.piste('sons/x.mp3', { boucle }) ; P.jouer(volume, fondu en s, départ en s), P.volume(v, fondu),
         P.arreter(fondu), P.temps (secondes) ; S.majPistes(dt) à chaque image ; S.pausePistes(true) pendant la pause. Fichier absent : le jeu continue sans. */
     const PISTES = [];
+    // lecteur de secours : la même musique, décodée par Web Audio. Même mode d'emploi que <audio> (play, pause, volume, currentTime, paused, ended).
+    // Il sert quand le navigateur refuse les <audio> intégrés à la page (aperçus sécurisés) : sans lui, plus de musique, d'ambiances ni de voix.
+    function lecteurSecours(b64, boucle) {
+      let son = null, enCours = false, n = null, g = null, pos = 0, debut = 0, vol = 0;
+      const L = { paused: true, ended: false, src: 'secours',
+        get volume() { return vol; }, set volume(v) { vol = v; if (g) g.gain.value = v; },
+        get currentTime() { if (L.paused || !n) return pos; const t = S.ac.currentTime - debut; return boucle ? t % son.duration : Math.min(t, son.duration); },
+        set currentTime(v) { pos = v; if (n) { couper(); demarrer(); } },
+        play() {
+          if (!S.ac) return Promise.reject(new Error('pas encore de geste')); if (!L.paused) return Promise.resolve();
+          L.paused = false; L.ended = false;
+          if (son) demarrer();
+          else if (!enCours) { enCours = true; const b = atob(b64), t = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) t[i] = b.charCodeAt(i); S.ac.decodeAudioData(t.buffer).then(x => { son = x; enCours = false; if (!L.paused) demarrer(); }).catch(() => { enCours = false; }); }
+          return Promise.resolve();
+        },
+        pause() { if (L.paused) return; pos = L.currentTime; L.paused = true; couper(); },
+        liberer() { son = null; pos = 0; },   // une musique décodée pèse lourd : on rend la mémoire quand elle est finie
+      };
+      function demarrer() { n = S.ac.createBufferSource(); g = S.ac.createGain(); n.buffer = son; n.loop = boucle; g.gain.value = vol; n.connect(g).connect(S.ac.destination); debut = S.ac.currentTime - pos; const moi = n; n.onended = () => { if (n === moi && !boucle) { n = null; L.paused = true; L.ended = true; pos = 0; } }; n.start(0, boucle ? pos % son.duration : Math.min(pos, son.duration)); }
+      function couper() { if (n) { const x = n; n = null; try { x.stop(); } catch (e) { /* déjà fini */ } x.disconnect(); g = null; } }
+      return L;
+    }
     S.piste = (chemin, o) => {
-      o = o || {}; const a = new Audio(), P = { a, v: 0, cible: 0, vit: 1, dispo: true, joue: false, stop: false, suspendu: false };
-      a.preload = 'auto'; a.loop = !!o.boucle; a.addEventListener('error', () => { P.dispo = false; });
+      o = o || {}; let a = new Audio(); const P = { v: 0, cible: 0, vit: 1, dispo: true, joue: false, stop: false, suspendu: false };
+      a.preload = 'auto'; a.loop = !!o.boucle; a.addEventListener('error', () => {   // 22 déc. : lecteur <audio> bloqué (aperçu sécurisé) ou fichier absent
+        const m = /^data:[^,]*;base64,/.exec(a.src || ''); if (!m) { P.dispo = false; return; }
+        a = lecteurSecours(a.src.slice(m[0].length), !!o.boucle); P.refus = false; if (P.joue && !P.suspendu) lancer();
+      });
       a.src = (window.PAQUET && (window.PAQUET[o.cle] || window.PAQUET[chemin])) || encodeURI(chemin) + (VERSION ? '?v=' + VERSION : '');
       const lancer = () => { const p = a.play(); if (p) p.catch(() => { P.refus = true; }); };
       P.volume = (v, d) => { P.vit = Math.max(0.02, Math.abs(v - P.v)) / Math.max(0.01, d === undefined ? 1 : d); P.cible = v; };
@@ -351,7 +376,7 @@
       Object.defineProperty(P, 'temps', { get: () => a.currentTime }); Object.defineProperty(P, 'active', { get: () => P.dispo && P.joue && !P.refus && !a.paused && !a.ended });
       P.maj = (dt) => {
         if (!P.joue) return; P.v += Math.sign(P.cible - P.v) * Math.min(Math.abs(P.cible - P.v), P.vit * dt); a.volume = cl(P.v * (S.muet ? 0 : S.volume), 0, 1);
-        if (P.stop && P.v <= 0.0005) { P.joue = false; P.stop = false; a.pause(); }
+        if (P.stop && P.v <= 0.0005) { P.joue = false; P.stop = false; a.pause(); if (a.liberer) a.liberer(); }
       };
       P.suspendre = (oui) => { if (oui && P.joue && !a.paused) { P.suspendu = true; a.pause(); } else if (!oui && P.suspendu) { P.suspendu = false; lancer(); } };
       PISTES.push(P); return P;
