@@ -13,6 +13,11 @@
   const KIT = RACINE + 'assets/' + C.kit + '/';
   const ctx = J2D.ecran(document.getElementById('jeu'));
   const E = J2D.entrees, cam = J2D.camera(), lum = J2D.lumieres(), part = J2D.particules(), son = J2D.sons();
+  // ambiance et musique (22 déc.) : nappe de donjon (JaggedStone, CC0) et « Within The Abandoned Castle » (Spring, CC0), lancées au premier geste
+  const AMB = son.piste('sons/ambiance donjon.ogg', { boucle: true, cle: '2.2/ambiance' }), MUS = son.piste('sons/musique chateau abandonne.ogg', { boucle: true, cle: '2.2/musique' });
+  (() => { let parti = false; const go = () => { if (parti) return; parti = true; AMB.jouer(0.4, 3); MUS.jouer(0.2, 6); };
+    addEventListener('keydown', go); addEventListener('pointerdown', go);
+    let t = performance.now(); setInterval(() => { const n = performance.now(); son.majPistes(Math.min(0.2, (n - t) / 1000)); t = n; }, 50); })();
   E.auPremierGeste(() => son.init());
   let pense = null, menu = null, intro = null;   // interface parchemin (commun/interface.js), créée après le chargement
   const msg = UI.messages();

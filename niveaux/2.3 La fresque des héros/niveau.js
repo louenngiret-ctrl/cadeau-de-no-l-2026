@@ -983,7 +983,7 @@
   const B = J2D.boucle(maj, dessiner); B.pause = (dt) => { msg.maj(0); menu.maj(dt, E); };
   charger().then(() => {
     construire(); PAN = PANNEAUX_23({ C, IMG, son, E }); PAN.graver();
-    pense = UI.pensees({ modele: MOD.Cacasouille, son, voix: R.sons.voix }); musique = son.piste(C.musique.fichier, { boucle: true, cle: '2.3/musique' }); voixOff = son.piste(C.voixOff.fichier, { cle: '2.3/legende' }); bandeau = UI.bandeau({ son });
+    pense = UI.pensees({ modele: MOD.Cacasouille, son, voix: R.sons.voix }); musique = son.piste(C.musique.fichier, { boucle: true, cle: '2.3/musique' }); voixOff = son.piste(C.voixOff.fichier, { cle: '2.3/legende' }); { const AMB = son.piste('sons/ambiance donjon.ogg', { boucle: true, cle: '2.3/ambiance' }); let parti = false; const go = () => { if (parti) return; parti = true; AMB.jouer(0.35, 3); }; addEventListener('keydown', go); addEventListener('pointerdown', go); /* ambiance de donjon (CC0), 22 déc. */ } bandeau = UI.bandeau({ son });
     menu = UI.menuPause({ son, touches: () => TOUCHES.filter(l => !l.si || l.si()), reglages: REG, appliquer: appliquerReglages, recommencer: () => location.reload(), ferme: () => { B.enPause = false; son.pausePistes(false); } });
     appliquerReglages(); if (h.lancePierre) toile.style.cursor = 'crosshair'; document.getElementById('charge').remove();
     fondu = { a: 1, cible: 0, vitesse: 1.2, apres: null }; intro = UI.rouleau('Niveau ' + C.titre.numero, C.titre.nom, { son }); B.lancer(); window.jeuPret = true;

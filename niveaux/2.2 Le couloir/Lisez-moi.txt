@@ -37,3 +37,7 @@ FICHIERS
   ../../commun/interface.js           l'interface parchemin (commune à tous les niveaux 2D)
   ../../commun/jeu2d.js et clips.js   la boîte à outils et les animations communes
   ../../assets/Interface parchemin/   le kit d'interface (images et police)
+
+Sons (22 déc. 2026) :
+- sons/ambiance donjon.ogg : « Loopable Dungeon Ambience », JaggedStone, CC0 (opengameart.org).
+- sons/musique chateau abandonne.ogg : « Within The Abandoned Castle », Spring, CC0 (opengameart.org).
