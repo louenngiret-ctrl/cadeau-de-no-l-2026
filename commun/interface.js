@@ -408,7 +408,8 @@
   // 3.3 : bulles dont la queue part du bas (pointe = place de la pointe dans l'image, corps = bas du corps, aspect = hauteur / largeur
   // la plus petite, zone = part du corps occupée par le texte) ; la bulle se pose au-dessus de la pointe, la queue sur (x, y)
   const BAS = { terre: { pointe: [0.811, 0.997], corps: 0.76, aspect: 0.55, zone: 0.62 }, beige: { pointe: [0.462, 0.995], corps: 0.843, aspect: 0.66, zone: 0.62 }, grise: { pointe: [0.79, 0.974], corps: 0.886, aspect: 0.4, zone: 0.6 },
-    blanche: { pointe: [0.488, 0.994], corps: 0.834, aspect: 0.6, zone: 0.62 }, moutarde: { pointe: [0.591, 0.976], corps: 0.699, aspect: 0.5, zone: 0.6 } };
+    blanche: { pointe: [0.488, 0.994], corps: 0.834, aspect: 0.6, zone: 0.62 }, moutarde: { pointe: [0.591, 0.976], corps: 0.699, aspect: 0.5, zone: 0.6 },
+    violetta: { pointe: [0.118, 0.99], corps: 0.87, aspect: 0.5, zone: 0.66 } };   // 2.5 : la bulle de Violetta (image du kit « Le miroir de la Lune », donnée à UI.IMG par le niveau)
   UI.bulle = function (ctx, texte, x, y, style, a, o) {
     o = o || {};
     if (BAS[style] && UI.IMG['bulle ' + style]) return bulleBas(ctx, texte, x, y, style, a, o);

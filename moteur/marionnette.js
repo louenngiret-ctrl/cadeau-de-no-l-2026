@@ -200,7 +200,7 @@
     tourner(vue, regard) {
       if (vue && !this.m.aVue(vue)) vue = this.m.vueDefaut;
       const nv = vue || this.vue, nr = regard || this.regard;
-      if (nv !== this.vue || nr !== this.regard) { this.flip = { t: 0, dur: 0.18, de: [this.vue, this.regard] }; this.vue = nv; this.regard = nr; }
+      if (nv !== this.vue || nr !== this.regard) { this.flip = { t: 0, dur: this.flipDuree || 0.18, de: [this.vue, this.regard] }; this.vue = nv; this.regard = nr; }
       return this;
     }
     /** Choisit la vue selon une direction de déplacement (dx, dz) vue par la caméra (3D). dz>0 = vers la caméra */
@@ -247,12 +247,12 @@
       if (this.flip.t < this.flip.dur) {   // retournement « papier »
         const u = this.flip.t / this.flip.dur;
         if (u < 0.5) { vue = this.flip.de[0]; regard = this.flip.de[1]; sx = Math.cos(u * Math.PI); } else sx = -Math.cos(u * Math.PI);
-        sx = Math.max(sx, 0.04);
+        sx = Math.max(sx, this.flipMin || 0.04);   // 2.5 : en 3D, la feuille ne se referme pas tout à fait
       }
       const info = this.m.vues[vue] || this.m.vues[this.m.vueDefaut]; const V = info.V;
       // seul le profil se retourne selon le regard ; face et dos restent tels quels (sauf opt.miroir)
       let flipX = 1;
-      if (vue === 'profil') flipX = (V.regard || 'gauche') === 'gauche' ? -regard : regard;
+      if (vue === 'profil' || V.regard) flipX = (V.regard || 'gauche') === 'gauche' ? -regard : regard;   // 2.5 : la vue 3-4 des armures se retourne aussi
       if (opt.miroir) flipX = -flipX;
       const pose = this._pose || {};
       const pr = pose.racine || {};
@@ -599,5 +599,5 @@
     return { x: echantillon(p['camera.x'], t, null), y: echantillon(p['camera.y'], t, null), zoom: echantillon(p['camera.zoom'], t, 1), fondu: echantillon(p['camera.fondu'], t, 0) };
   }
 
-  G.Marionnette = { charger, enregistrer, Modele, Instance, CLIPS, EXPRESSIONS, ease, echantillon, syllabes, pisteLabiale, appliquerAnimation, camera, version: '2.1' };
+  G.Marionnette = { charger, enregistrer, Modele, Instance, CLIPS, EXPRESSIONS, ease, echantillon, syllabes, pisteLabiale, appliquerAnimation, camera, version: '2.2' };
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -1,0 +1,115 @@
+{
+ "nom": "Chat fantôme",
+ "format": "marionnette v2",
+ "vues": {
+  "profil": {
+   "sol": 542,
+   "centre": 490,
+   "regard": "gauche",
+   "parties": [
+    {
+     "id": "tete",
+     "image": "pieces/profil/tete.webp",
+     "x": 45,
+     "y": 45,
+     "w": 242,
+     "h": 295,
+     "pivot": [
+      275,
+      275
+     ],
+     "parent": "corps",
+     "z": 40
+    },
+    {
+     "id": "corps",
+     "image": "pieces/profil/corps.webp",
+     "x": 255,
+     "y": 133,
+     "w": 446,
+     "h": 287,
+     "pivot": [
+      480,
+      330
+     ],
+     "parent": "racine",
+     "z": 30
+    },
+    {
+     "id": "queue",
+     "image": "pieces/profil/queue.webp",
+     "x": 607,
+     "y": 121,
+     "w": 404,
+     "h": 236,
+     "pivot": [
+      650,
+      210
+     ],
+     "parent": "corps",
+     "z": 20
+    },
+    {
+     "id": "patte avant D",
+     "image": "pieces/profil/patte avant D.webp",
+     "x": 372,
+     "y": 360,
+     "w": 112,
+     "h": 191,
+     "pivot": [
+      405,
+      390
+     ],
+     "parent": "corps",
+     "z": 24
+    },
+    {
+     "id": "patte avant G",
+     "image": "pieces/profil/patte avant G.webp",
+     "x": 205,
+     "y": 346,
+     "w": 132,
+     "h": 198,
+     "pivot": [
+      310,
+      380
+     ],
+     "parent": "corps",
+     "z": 12
+    },
+    {
+     "id": "patte arriere D",
+     "image": "pieces/profil/patte arriere D.webp",
+     "x": 638,
+     "y": 350,
+     "w": 122,
+     "h": 198,
+     "pivot": [
+      670,
+      380
+     ],
+     "parent": "corps",
+     "z": 25
+    },
+    {
+     "id": "patte arriere G",
+     "image": "pieces/profil/patte arriere G.webp",
+     "x": 513,
+     "y": 352,
+     "w": 132,
+     "h": 190,
+     "pivot": [
+      620,
+      385
+     ],
+     "parent": "corps",
+     "z": 11
+    }
+   ]
+  }
+ },
+ "mains": {
+  "echelle": 1,
+  "images": {}
+ }
+}

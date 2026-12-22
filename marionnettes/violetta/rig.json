@@ -1,0 +1,1118 @@
+{
+ "nom": "Violetta",
+ "format": "marionnette v2",
+ "vues": {
+  "face": {
+   "sol": 2358,
+   "centre": 915,
+   "parties": [
+    {
+     "id": "pied G",
+     "image": "pieces/face/pied G.webp",
+     "x": 613.0,
+     "y": 2104.0,
+     "w": 190.0,
+     "h": 252.0,
+     "pivot": [
+      735.4076834862385,
+      2175.165711009174
+     ],
+     "parent": "tibia G",
+     "z": 17
+    },
+    {
+     "id": "tibia G",
+     "image": "pieces/face/tibia G.webp",
+     "x": 655.0,
+     "y": 1693.0,
+     "w": 199.0,
+     "h": 528.0,
+     "pivot": [
+      753.2454128440367,
+      1785.0688073394497
+     ],
+     "parent": "cuisse G",
+     "z": 18
+    },
+    {
+     "id": "pied D",
+     "image": "pieces/face/pied D.webp",
+     "x": 1026.0,
+     "y": 2104.0,
+     "w": 190.0,
+     "h": 252.0,
+     "pivot": [
+      1094.5923165137615,
+      2175.165711009174
+     ],
+     "parent": "tibia D",
+     "z": 18
+    },
+    {
+     "id": "tibia D",
+     "image": "pieces/face/tibia D.webp",
+     "x": 975.0,
+     "y": 1693.0,
+     "w": 199.0,
+     "h": 528.0,
+     "pivot": [
+      1076.7545871559632,
+      1785.0688073394497
+     ],
+     "parent": "cuisse D",
+     "z": 19
+    },
+    {
+     "id": "cuisse G",
+     "image": "pieces/face/cuisse G.webp",
+     "x": 640.0,
+     "y": 1248.0,
+     "w": 270.0,
+     "h": 546.0,
+     "pivot": [
+      760.0,
+      1340.0
+     ],
+     "parent": "bassin",
+     "z": 20
+    },
+    {
+     "id": "cuisse D",
+     "image": "pieces/face/cuisse D.webp",
+     "x": 919.0,
+     "y": 1248.0,
+     "w": 270.0,
+     "h": 546.0,
+     "pivot": [
+      1070.0,
+      1340.0
+     ],
+     "parent": "bassin",
+     "z": 21
+    },
+    {
+     "id": "bassin",
+     "image": "pieces/face/bassin.webp",
+     "x": 593.0,
+     "y": 974.0,
+     "w": 644.0,
+     "h": 465.0,
+     "pivot": [
+      915.0,
+      1100.0
+     ],
+     "parent": "racine",
+     "z": 30
+    },
+    {
+     "id": "torse",
+     "image": "pieces/face/torse.webp",
+     "x": 664.0,
+     "y": 419.0,
+     "w": 502.0,
+     "h": 730.0,
+     "pivot": [
+      915.0,
+      1050.0
+     ],
+     "parent": "bassin",
+     "z": 40
+    },
+    {
+     "id": "col",
+     "image": "pieces/face/col.webp",
+     "x": 761.0,
+     "y": 330.0,
+     "w": 307.0,
+     "h": 292.0,
+     "pivot": [
+      915.0,
+      600.0
+     ],
+     "parent": "torse",
+     "z": 42
+    },
+    {
+     "id": "tete",
+     "image": "pieces/face/tete.webp",
+     "x": 760.0,
+     "y": 82.0,
+     "w": 306.0,
+     "h": 533.0,
+     "pivot": [
+      915.0,
+      490.0
+     ],
+     "parent": "torse",
+     "z": 46
+    },
+    {
+     "id": "avant bras G",
+     "image": "pieces/face/avant bras G.webp",
+     "x": 460.0,
+     "y": 925.0,
+     "w": 176.0,
+     "h": 372.0,
+     "pivot": [
+      574.3463302752293,
+      984.4954128440368
+     ],
+     "parent": "bras haut G",
+     "z": 48
+    },
+    {
+     "id": "avant bras D",
+     "image": "pieces/face/avant bras D.webp",
+     "x": 1193.0,
+     "y": 925.0,
+     "w": 176.0,
+     "h": 372.0,
+     "pivot": [
+      1255.6536697247707,
+      984.4954128440368
+     ],
+     "parent": "bras haut D",
+     "z": 49
+    },
+    {
+     "id": "bras haut G",
+     "image": "pieces/face/bras haut G.webp",
+     "x": 476.0,
+     "y": 552.0,
+     "w": 303.0,
+     "h": 587.0,
+     "pivot": [
+      682.0,
+      620.0
+     ],
+     "parent": "torse",
+     "z": 50
+    },
+    {
+     "id": "bras haut D",
+     "image": "pieces/face/bras haut D.webp",
+     "x": 1050.0,
+     "y": 552.0,
+     "w": 303.0,
+     "h": 587.0,
+     "pivot": [
+      1148.0,
+      620.0
+     ],
+     "parent": "torse",
+     "z": 51
+    },
+    {
+     "id": "main G",
+     "image": "pieces/face/main G.webp",
+     "x": 457.0,
+     "y": 1230.0,
+     "w": 148.0,
+     "h": 232.0,
+     "pivot": [
+      525.5590596330275,
+      1219.5607798165138
+     ],
+     "parent": "avant bras G",
+     "z": 52
+    },
+    {
+     "id": "poing",
+     "image": "pieces/face/poing.webp",
+     "x": 457.0,
+     "y": 1230.0,
+     "w": 148.0,
+     "h": 178.0,
+     "pivot": [
+      525.5590596330275,
+      1219.5607798165138
+     ],
+     "parent": "main G",
+     "z": 52.4
+    },
+    {
+     "id": "arme",
+     "image": "pieces/arme.webp",
+     "x": 12.889589905362755,
+     "y": 204.0,
+     "w": 1050.2208201892745,
+     "h": 1640.0,
+     "pivot": [
+      538,
+      1352
+     ],
+     "parent": "main G",
+     "z": 51.5
+    },
+    {
+     "id": "main D",
+     "image": "pieces/face/main D.webp",
+     "x": 1224.0,
+     "y": 1230.0,
+     "w": 148.0,
+     "h": 232.0,
+     "pivot": [
+      1304.4409403669724,
+      1219.5607798165138
+     ],
+     "parent": "avant bras D",
+     "z": 53
+    },
+    {
+     "id": "epaule G",
+     "image": "pieces/face/epaule G.webp",
+     "x": 546.0,
+     "y": 434.0,
+     "w": 260.0,
+     "h": 382.0,
+     "pivot": [
+      698.0,
+      600.0
+     ],
+     "parent": "torse",
+     "z": 56
+    },
+    {
+     "id": "epaule D",
+     "image": "pieces/face/epaule D.webp",
+     "x": 1023.0,
+     "y": 434.0,
+     "w": 260.0,
+     "h": 382.0,
+     "pivot": [
+      1132.0,
+      600.0
+     ],
+     "parent": "torse",
+     "z": 57
+    }
+   ],
+   "arme": "G"
+  },
+  "3-4": {
+   "sol": 2358,
+   "centre": 885,
+   "parties": [
+    {
+     "id": "pied D",
+     "image": "pieces/3-4/pied D.webp",
+     "x": 978.0,
+     "y": 2115.0,
+     "w": 259.0,
+     "h": 254.0,
+     "pivot": [
+      1048.0,
+      2168.0
+     ],
+     "parent": "tibia D",
+     "z": 16
+    },
+    {
+     "id": "pied G",
+     "image": "pieces/3-4/pied G.webp",
+     "x": 524.0,
+     "y": 2093.0,
+     "w": 258.0,
+     "h": 239.0,
+     "pivot": [
+      705.0,
+      2145.0
+     ],
+     "parent": "tibia G",
+     "z": 17
+    },
+    {
+     "id": "tibia G",
+     "image": "pieces/3-4/tibia G.webp",
+     "x": 627.0,
+     "y": 1640.0,
+     "w": 213.0,
+     "h": 543.0,
+     "pivot": [
+      722.0,
+      1714.0
+     ],
+     "parent": "cuisse G",
+     "z": 18
+    },
+    {
+     "id": "tibia D",
+     "image": "pieces/3-4/tibia D.webp",
+     "x": 918.0,
+     "y": 1638.0,
+     "w": 213.0,
+     "h": 569.0,
+     "pivot": [
+      1035.0,
+      1714.0
+     ],
+     "parent": "cuisse D",
+     "z": 19
+    },
+    {
+     "id": "cuisse G",
+     "image": "pieces/3-4/cuisse G.webp",
+     "x": 610.0,
+     "y": 1269.0,
+     "w": 279.0,
+     "h": 519.0,
+     "pivot": [
+      750.0,
+      1340.0
+     ],
+     "parent": "bassin",
+     "z": 20
+    },
+    {
+     "id": "cuisse D",
+     "image": "pieces/3-4/cuisse D.webp",
+     "x": 887.0,
+     "y": 1271.0,
+     "w": 273.0,
+     "h": 520.0,
+     "pivot": [
+      1020.0,
+      1340.0
+     ],
+     "parent": "bassin",
+     "z": 21
+    },
+    {
+     "id": "bassin",
+     "image": "pieces/3-4/bassin.webp",
+     "x": 562.0,
+     "y": 923.0,
+     "w": 655.0,
+     "h": 548.0,
+     "pivot": [
+      895.0,
+      1100.0
+     ],
+     "parent": "racine",
+     "z": 30
+    },
+    {
+     "id": "torse",
+     "image": "pieces/3-4/torse.webp",
+     "x": 634.0,
+     "y": 424.0,
+     "w": 502.0,
+     "h": 645.0,
+     "pivot": [
+      895.0,
+      1050.0
+     ],
+     "parent": "bassin",
+     "z": 40
+    },
+    {
+     "id": "tete",
+     "image": "pieces/3-4/tete.webp",
+     "x": 731.0,
+     "y": 100.0,
+     "w": 337.0,
+     "h": 522.0,
+     "pivot": [
+      870.0,
+      530.0
+     ],
+     "parent": "torse",
+     "z": 46
+    },
+    {
+     "id": "avant bras G",
+     "image": "pieces/3-4/avant bras G.webp",
+     "x": 466.0,
+     "y": 880.0,
+     "w": 190.0,
+     "h": 392.0,
+     "pivot": [
+      578.0,
+      942.0
+     ],
+     "parent": "bras haut G",
+     "z": 48
+    },
+    {
+     "id": "avant bras D",
+     "image": "pieces/3-4/avant bras D.webp",
+     "x": 1134.0,
+     "y": 880.0,
+     "w": 181.0,
+     "h": 392.0,
+     "pivot": [
+      1217.0,
+      942.0
+     ],
+     "parent": "bras haut D",
+     "z": 49
+    },
+    {
+     "id": "bras haut G",
+     "image": "pieces/3-4/bras haut G.webp",
+     "x": 479.0,
+     "y": 552.0,
+     "w": 257.0,
+     "h": 481.0,
+     "pivot": [
+      668.0,
+      620.0
+     ],
+     "parent": "torse",
+     "z": 50
+    },
+    {
+     "id": "bras haut D",
+     "image": "pieces/3-4/bras haut D.webp",
+     "x": 1047.0,
+     "y": 552.0,
+     "w": 265.0,
+     "h": 481.0,
+     "pivot": [
+      1115.0,
+      620.0
+     ],
+     "parent": "torse",
+     "z": 51
+    },
+    {
+     "id": "main G",
+     "image": "pieces/3-4/main G.webp",
+     "x": 456.0,
+     "y": 1160.0,
+     "w": 168.0,
+     "h": 335.0,
+     "pivot": [
+      542.0,
+      1240.0
+     ],
+     "parent": "avant bras G",
+     "z": 52
+    },
+    {
+     "id": "poing",
+     "image": "pieces/3-4/poing.webp",
+     "x": 456.0,
+     "y": 1160.0,
+     "w": 168.0,
+     "h": 258.0,
+     "pivot": [
+      542.0,
+      1240.0
+     ],
+     "parent": "main G",
+     "z": 52.4
+    },
+    {
+     "id": "arme",
+     "image": "pieces/arme.webp",
+     "x": 14.889589905362755,
+     "y": 197.0,
+     "w": 1050.2208201892745,
+     "h": 1640.0,
+     "pivot": [
+      540,
+      1345
+     ],
+     "parent": "main G",
+     "z": 51.5
+    },
+    {
+     "id": "main D",
+     "image": "pieces/3-4/main D.webp",
+     "x": 1160.0,
+     "y": 1160.0,
+     "w": 170.0,
+     "h": 337.0,
+     "pivot": [
+      1248.0,
+      1240.0
+     ],
+     "parent": "avant bras D",
+     "z": 53
+    },
+    {
+     "id": "epaule G",
+     "image": "pieces/3-4/epaule G.webp",
+     "x": 524.0,
+     "y": 495.0,
+     "w": 255.0,
+     "h": 309.0,
+     "pivot": [
+      685.0,
+      610.0
+     ],
+     "parent": "torse",
+     "z": 56
+    },
+    {
+     "id": "epaule D",
+     "image": "pieces/3-4/epaule D.webp",
+     "x": 982.0,
+     "y": 480.0,
+     "w": 302.0,
+     "h": 317.0,
+     "pivot": [
+      1105.0,
+      610.0
+     ],
+     "parent": "torse",
+     "z": 57
+    }
+   ],
+   "arme": "G",
+   "regard": "gauche"
+  },
+  "profil": {
+   "sol": 2358,
+   "centre": 725,
+   "parties": [
+    {
+     "id": "avant bras G",
+     "image": "pieces/profil/avant bras G.webp",
+     "x": 635.0,
+     "y": 883.0,
+     "w": 187.0,
+     "h": 341.0,
+     "pivot": [
+      760.0,
+      945.0
+     ],
+     "parent": "bras haut G",
+     "z": 1
+    },
+    {
+     "id": "main G",
+     "image": "pieces/profil/main G.webp",
+     "x": 559.0,
+     "y": 1157.0,
+     "w": 187.0,
+     "h": 275.0,
+     "pivot": [
+      700.0,
+      1200.0
+     ],
+     "parent": "avant bras G",
+     "z": 2
+    },
+    {
+     "id": "bras haut G",
+     "image": "pieces/profil/bras haut G.webp",
+     "x": 638.0,
+     "y": 534.0,
+     "w": 214.0,
+     "h": 490.0,
+     "pivot": [
+      760.0,
+      610.0
+     ],
+     "parent": "torse",
+     "z": 3
+    },
+    {
+     "id": "pied G",
+     "image": "pieces/profil/pied G.webp",
+     "x": 445.0,
+     "y": 2117.0,
+     "w": 397.0,
+     "h": 237.0,
+     "pivot": [
+      761.0,
+      2175.0
+     ],
+     "parent": "tibia G",
+     "z": 4
+    },
+    {
+     "id": "epaule G",
+     "image": "pieces/profil/epaule G.webp",
+     "x": 590.0,
+     "y": 501.0,
+     "w": 300.0,
+     "h": 274.0,
+     "pivot": [
+      760.0,
+      590.0
+     ],
+     "parent": "torse",
+     "z": 5
+    },
+    {
+     "id": "tibia G",
+     "image": "pieces/profil/tibia G.webp",
+     "x": 617.0,
+     "y": 1666.0,
+     "w": 248.0,
+     "h": 606.0,
+     "pivot": [
+      736.0,
+      1710.0
+     ],
+     "parent": "cuisse G",
+     "z": 5
+    },
+    {
+     "id": "cuisse G",
+     "image": "pieces/profil/cuisse G.webp",
+     "x": 588.0,
+     "y": 1222.0,
+     "w": 283.0,
+     "h": 598.0,
+     "pivot": [
+      730.0,
+      1340.0
+     ],
+     "parent": "bassin",
+     "z": 7
+    },
+    {
+     "id": "pied D",
+     "image": "pieces/profil/pied D.webp",
+     "x": 467.0,
+     "y": 2117.0,
+     "w": 397.0,
+     "h": 237.0,
+     "pivot": [
+      783.0,
+      2175.0
+     ],
+     "parent": "tibia D",
+     "z": 17
+    },
+    {
+     "id": "tibia D",
+     "image": "pieces/profil/tibia D.webp",
+     "x": 639.0,
+     "y": 1666.0,
+     "w": 248.0,
+     "h": 606.0,
+     "pivot": [
+      758.0,
+      1710.0
+     ],
+     "parent": "cuisse D",
+     "z": 18
+    },
+    {
+     "id": "cuisse D",
+     "image": "pieces/profil/cuisse D.webp",
+     "x": 610.0,
+     "y": 1222.0,
+     "w": 283.0,
+     "h": 598.0,
+     "pivot": [
+      752.0,
+      1340.0
+     ],
+     "parent": "bassin",
+     "z": 20
+    },
+    {
+     "id": "bassin",
+     "image": "pieces/profil/bassin.webp",
+     "x": 466.0,
+     "y": 982.0,
+     "w": 501.0,
+     "h": 504.0,
+     "pivot": [
+      715.0,
+      1100.0
+     ],
+     "parent": "racine",
+     "z": 30
+    },
+    {
+     "id": "torse",
+     "image": "pieces/profil/torse.webp",
+     "x": 474.0,
+     "y": 505.0,
+     "w": 430.0,
+     "h": 566.0,
+     "pivot": [
+      710.0,
+      1050.0
+     ],
+     "parent": "bassin",
+     "z": 40
+    },
+    {
+     "id": "col",
+     "image": "pieces/profil/col.webp",
+     "x": 536.0,
+     "y": 319.0,
+     "w": 359.0,
+     "h": 302.0,
+     "pivot": [
+      710.0,
+      560.0
+     ],
+     "parent": "torse",
+     "z": 42
+    },
+    {
+     "id": "tete",
+     "image": "pieces/profil/tete.webp",
+     "x": 460.0,
+     "y": 83.0,
+     "w": 404.0,
+     "h": 409.0,
+     "pivot": [
+      715.0,
+      450.0
+     ],
+     "parent": "torse",
+     "z": 46
+    },
+    {
+     "id": "avant bras D",
+     "image": "pieces/profil/avant bras D.webp",
+     "x": 694.0,
+     "y": 892.0,
+     "w": 180.0,
+     "h": 427.0,
+     "pivot": [
+      808.0,
+      958.0
+     ],
+     "parent": "bras haut D",
+     "z": 48
+    },
+    {
+     "id": "bras haut D",
+     "image": "pieces/profil/bras haut D.webp",
+     "x": 562.0,
+     "y": 489.0,
+     "w": 370.0,
+     "h": 545.0,
+     "pivot": [
+      782.0,
+      590.0
+     ],
+     "parent": "torse",
+     "z": 50
+    },
+    {
+     "id": "main D",
+     "image": "pieces/profil/main D.webp",
+     "x": 633.0,
+     "y": 1191.0,
+     "w": 200.0,
+     "h": 294.0,
+     "pivot": [
+      765.0,
+      1220.0
+     ],
+     "parent": "avant bras D",
+     "z": 52
+    },
+    {
+     "id": "poing",
+     "image": "pieces/profil/poing.webp",
+     "x": 633.0,
+     "y": 1191.0,
+     "w": 200.0,
+     "h": 240.0,
+     "pivot": [
+      765.0,
+      1220.0
+     ],
+     "parent": "main D",
+     "z": 52.4
+    },
+    {
+     "id": "arme",
+     "image": "pieces/arme.webp",
+     "x": 181.88958990536275,
+     "y": 227.0,
+     "w": 1050.2208201892745,
+     "h": 1640.0,
+     "pivot": [
+      707,
+      1375
+     ],
+     "parent": "main D",
+     "z": 51.5
+    }
+   ],
+   "arme": "D",
+   "regard": "gauche"
+  },
+  "dos": {
+   "sol": 2358,
+   "centre": 915,
+   "parties": [
+    {
+     "id": "pied G",
+     "image": "pieces/dos/pied G.webp",
+     "x": 608.0,
+     "y": 2106.0,
+     "w": 191.0,
+     "h": 269.0,
+     "pivot": [
+      722.0,
+      2150.0
+     ],
+     "parent": "tibia G",
+     "z": 17
+    },
+    {
+     "id": "pied D",
+     "image": "pieces/dos/pied D.webp",
+     "x": 1030.0,
+     "y": 2106.0,
+     "w": 191.0,
+     "h": 269.0,
+     "pivot": [
+      1108.0,
+      2150.0
+     ],
+     "parent": "tibia D",
+     "z": 18
+    },
+    {
+     "id": "cuisse G",
+     "image": "pieces/dos/cuisse G.webp",
+     "x": 630.0,
+     "y": 1250.0,
+     "w": 248.0,
+     "h": 627.0,
+     "pivot": [
+      760.0,
+      1340.0
+     ],
+     "parent": "bassin",
+     "z": 20
+    },
+    {
+     "id": "tibia G",
+     "image": "pieces/dos/tibia G.webp",
+     "x": 649.0,
+     "y": 1830.0,
+     "w": 177.0,
+     "h": 396.0,
+     "pivot": [
+      740.0,
+      1740.0
+     ],
+     "parent": "cuisse G",
+     "z": 21
+    },
+    {
+     "id": "cuisse D",
+     "image": "pieces/dos/cuisse D.webp",
+     "x": 951.0,
+     "y": 1250.0,
+     "w": 248.0,
+     "h": 627.0,
+     "pivot": [
+      1070.0,
+      1340.0
+     ],
+     "parent": "bassin",
+     "z": 21
+    },
+    {
+     "id": "tibia D",
+     "image": "pieces/dos/tibia D.webp",
+     "x": 1003.0,
+     "y": 1830.0,
+     "w": 177.0,
+     "h": 396.0,
+     "pivot": [
+      1090.0,
+      1740.0
+     ],
+     "parent": "cuisse D",
+     "z": 22
+    },
+    {
+     "id": "bassin",
+     "image": "pieces/dos/bassin.webp",
+     "x": 593.0,
+     "y": 942.0,
+     "w": 645.0,
+     "h": 533.0,
+     "pivot": [
+      915.0,
+      1100.0
+     ],
+     "parent": "racine",
+     "z": 30
+    },
+    {
+     "id": "torse",
+     "image": "pieces/dos/torse.webp",
+     "x": 634.0,
+     "y": 384.0,
+     "w": 562.0,
+     "h": 659.0,
+     "pivot": [
+      915.0,
+      1050.0
+     ],
+     "parent": "bassin",
+     "z": 40
+    },
+    {
+     "id": "tete",
+     "image": "pieces/dos/tete.webp",
+     "x": 755.0,
+     "y": 80.0,
+     "w": 320.0,
+     "h": 418.0,
+     "pivot": [
+      915.0,
+      490.0
+     ],
+     "parent": "torse",
+     "z": 46
+    },
+    {
+     "id": "avant bras G",
+     "image": "pieces/dos/avant bras G.webp",
+     "x": 489.0,
+     "y": 882.0,
+     "w": 170.0,
+     "h": 390.0,
+     "pivot": [
+      588.0,
+      948.0
+     ],
+     "parent": "bras haut G",
+     "z": 48
+    },
+    {
+     "id": "avant bras D",
+     "image": "pieces/dos/avant bras D.webp",
+     "x": 1170.0,
+     "y": 882.0,
+     "w": 170.0,
+     "h": 390.0,
+     "pivot": [
+      1242.0,
+      948.0
+     ],
+     "parent": "bras haut D",
+     "z": 49
+    },
+    {
+     "id": "bras haut G",
+     "image": "pieces/dos/bras haut G.webp",
+     "x": 471.0,
+     "y": 548.0,
+     "w": 283.0,
+     "h": 502.0,
+     "pivot": [
+      682.0,
+      620.0
+     ],
+     "parent": "torse",
+     "z": 50
+    },
+    {
+     "id": "bras haut D",
+     "image": "pieces/dos/bras haut D.webp",
+     "x": 1075.0,
+     "y": 548.0,
+     "w": 283.0,
+     "h": 502.0,
+     "pivot": [
+      1148.0,
+      620.0
+     ],
+     "parent": "torse",
+     "z": 51
+    },
+    {
+     "id": "main G",
+     "image": "pieces/dos/main G.webp",
+     "x": 466.0,
+     "y": 1141.0,
+     "w": 175.0,
+     "h": 365.0,
+     "pivot": [
+      544.0,
+      1240.0
+     ],
+     "parent": "avant bras G",
+     "z": 52
+    },
+    {
+     "id": "main D",
+     "image": "pieces/dos/main D.webp",
+     "x": 1188.0,
+     "y": 1141.0,
+     "w": 175.0,
+     "h": 365.0,
+     "pivot": [
+      1286.0,
+      1240.0
+     ],
+     "parent": "avant bras D",
+     "z": 53
+    },
+    {
+     "id": "poing",
+     "image": "pieces/dos/poing.webp",
+     "x": 1188.0,
+     "y": 1141.0,
+     "w": 175.0,
+     "h": 290.0,
+     "pivot": [
+      1286.0,
+      1240.0
+     ],
+     "parent": "main D",
+     "z": 53.4
+    },
+    {
+     "id": "arme",
+     "image": "pieces/arme.webp",
+     "x": 764.8895899053628,
+     "y": 212.0,
+     "w": 1050.2208201892745,
+     "h": 1640.0,
+     "pivot": [
+      1290,
+      1360
+     ],
+     "parent": "main D",
+     "z": 52.5
+    },
+    {
+     "id": "epaule G",
+     "image": "pieces/dos/epaule G.webp",
+     "x": 525.0,
+     "y": 486.0,
+     "w": 287.0,
+     "h": 310.0,
+     "pivot": [
+      698.0,
+      610.0
+     ],
+     "parent": "torse",
+     "z": 56
+    },
+    {
+     "id": "epaule D",
+     "image": "pieces/dos/epaule D.webp",
+     "x": 1017.0,
+     "y": 486.0,
+     "w": 287.0,
+     "h": 310.0,
+     "pivot": [
+      1132.0,
+      610.0
+     ],
+     "parent": "torse",
+     "z": 57
+    }
+   ],
+   "arme": "D"
+  }
+ },
+ "mains": {
+  "echelle": 1,
+  "images": {}
+ }
+}

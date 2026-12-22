@@ -1,0 +1,7 @@
+2.5 · LE MIROIR DE LA LUNE · v0.1 (22 décembre 2026)
+
+Tout ce qui se change facilement est dans contenu.js : textes, noms et couleurs des chevaliers, vies, vitesse des ennemis, volumes, place des coffres.
+Couloir : couloir.js. Combats : arene.js. Échecs : echiquier.js (l'écran) et echecs.js (les règles). Déroulé et caméra : scenario.js.
+Essayer un passage seul : ajouter à l'adresse ?scene= puis debut, rencontre, passage, defi1, combat1, defi2, echecs, histoire, boss, fin, miroir, sceau ou sortie.
+Musiques : « sons/musique… » restent sur le PC de Louenn (UNDERTALE, Toby Fox). Sans elles, le niveau se joue avec l'ambiance et les bruitages.
+Crédits à mettre dans la vidéo 4.6 : « Death Is Just Another Path », Otto Halmén (CC BY 3.0) ; pièces d'échecs « A Beautiful Game », Moeen Sayed et Mujtaba Sayed, ASWF, conversion Ed Mackey (CC BY 4.0).
