@@ -446,7 +446,7 @@
       plusTard(0.9, () => { son.jouer('serrure'); cam.secouer(0.1); });
       plusTard(1.45, () => { etat.porteCle = null; h.m.parametres({ tire: 1 }); son.jouer('enclenche'); });
       plusTard(1.75, () => { etat.porteOuverte = 0.001; son.jouer('grince'); clip('repos', {}, 0.25); h.m.expression('sourire'); });
-      plusTard(2.7, () => { marcher(MO.regions.haut.x0 + 60, () => {}); plusTard(0.75, terminer); });
+      plusTard(2.7, terminer);   // la porte est ouverte : noir. Cacasouille n'entre pas ici, elle entre dans la vidéo 2.4 (de face)
     });
   }
 
