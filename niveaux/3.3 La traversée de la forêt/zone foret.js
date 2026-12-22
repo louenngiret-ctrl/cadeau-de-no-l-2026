@@ -75,44 +75,122 @@ window.ZONES_33.foret = function (N) {
     // l'éboulement
     majEboulement(dt);
   };
-  // 20 déc. : un gros sanglier affolé passe en courant sur la corniche de la falaise ; il fait dévaler le tas de pierres et un tronc
-  const CORN = SOL - 430;   // la corniche, au-dessus du chemin
-  const NOMS_EB = ['roche mousse 01', 'roche mousse 02', 'roche mousse 03', 'roche mousse 04', 'roche plantes', 'rocher mousse', 'roche herbe 02', 'rocher 05', 'rocher 06', 'rocher 09'];
-  { const places = []; for (let i = 0; i < 14; i++) { const u = (i % 7 + 0.5) / 7, rang = Math.floor(i / 7); places.push({ x: EB.x0 + u * (EB.x1 - EB.x0) + (Math.random() - 0.5) * 60, y: SOL + 10 - rang * 210 - Math.sin(u * Math.PI) * (rang ? 140 : 40), hh: 220 + Math.random() * 110 - rang * 40 }); }
-    places.sort((a, b) => b.y - a.y);
-    ebou.roches = places.map((pl, i) => ({ nom: NOMS_EB[i % NOMS_EB.length], x0: EB.x0 + 200 + (i / 14) * (EB.x1 - EB.x0 + 500), x: 0, y: CORN - 40 - (i % 3) * 70, cy: pl.y, cx: pl.x, hh: pl.hh * 0.9, vy: 0, vx: 0, t: 0, etat: 'haut', rot: (Math.random() - 0.5) * 0.4, vr: 0, miroir: Math.random() < 0.5 }));
-    for (const r of ebou.roches) r.x = r.x0; }
-  const tronc = { x: EB.x1 + 240, y: CORN + 10, ang: -Math.PI / 2 + 0.12, va: 0, etat: 'debout', cx: (EB.x0 + EB.x1) / 2 + 80 };
+  // 22 déc. (2) : la scène est mise en scène. Un sanglier énorme arrive AU PAS sur la corniche herbeuse, au-dessus d'elle (il suit le vrai relief, ses sabots
+  // sont dans l'herbe) ; elle recule, effrayée ; il s'arrête, souffle, gratte la terre ; il charge les rochers du bord, qui dévalent sur le chemin ; puis il s'en va.
+  const COR0 = EB.x1 - 190, COR1 = EB.x1 + 2000;   // la corniche : de l'aplomb du chemin jusque dans les arbres
+  const crete = (x) => SOL - 430 + 13 * Math.sin((x - COR0) * 0.0041) + 6 * Math.sin((x - COR0) * 0.0127) - 60 * Math.pow(Math.max(0, (x - COR0 - 700) / 1400), 2);
+  const TAILLE_SANG = 455;
+  // l'éboulis final, composé à la main : un vrai tas, large au pied, chaque pierre portée par les autres (décalage depuis EB.x0, hauteur du pied, taille, image)
+  const TAS = [[400, 330, 250, 'roche mousse 01'], [225, 190, 270, 'roche mousse 03'], [575, 205, 285, 'roche mousse 04'], [80, 62, 260, 'roche cave 05'], [335, 74, 290, 'roche mousse 02'], [655, 64, 280, 'roche cave 03'],
+    [-30, -14, 200, 'roche mousse 03'], [160, -20, 240, 'roche cave 08'], [385, -24, 250, 'roche mousse 01'], [610, -20, 235, 'roche mousse 02'], [820, -18, 215, 'roche cave 11'], [270, -42, 105, 'roche cave 02'], [505, -46, 95, 'roche mousse 04'], [715, -42, 115, 'rocher mousse']];
+  { const places = TAS.map(([dx, dh, hh, nom]) => ({ x: EB.x0 + dx * (EB.x1 - EB.x0) / 800, y: SOL - dh, hh, nom }));
+    // en attente, les rochers sont empilés au bord de la corniche, posés les uns sur les autres
+    // [décalage depuis le bord, étage, taille] dans l'ordre du tas : les larges dessous, les petites dessus
+    const pile0 = [[190, 2, 118], [95, 1, 150], [270, 1, 140], [-40, 0, 150], [120, 0, 185], [290, 0, 165], [25, 0, 160], [205, 0, 150], [180, 1, 160], [370, 0, 120], [-90, 0, 110], [60, 0, 80], [230, 0, 72], [330, 0, 84]];
+    ebou.roches = places.map((pl, i) => { const [dx, et, h0] = pile0[i], x0 = COR0 + 60 + dx; return { nom: pl.nom, x0, x: x0, y: crete(x0) + 30 + (h0 < 90 ? 14 : 0) - et * 96, cy: pl.y, cx: pl.x, hh: pl.hh, h0, vy: 0, vx: 0, t: 0, etat: 'haut', rang: et, retard: 0, rot: (Math.random() - 0.5) * 0.16, vr: 0, miroir: Math.random() < 0.5 }; }); }
+  const tronc = { x: COR0 + 470, y: crete(COR0 + 470) + 14, ang: -Math.PI / 2 + 0.1, va: 0, etat: 'debout', cx: (EB.x0 + EB.x1) / 2 + 210 };
   let sang = null;
-  function majEboulement(dt) {
-    const h = N.h;
+  const E2 = { phase: 0, recul: 0, trem: 0 };
+  function eclats(x, y, n, f) { part.emettre('poussiere', x, y, n, { vitesse: 300 * (f || 1), vie: 1.3, taille: 18, couleur: '#8a836f', gravite: -20 }); }
+  function pasLourd(k) { son.jouer('lourd', 0.55 * k); N.bruit('pas feuilles ' + (1 + Math.floor(Math.random() * 2)), 0.5 * k, 0.6); cam.secouer(0.2 * k); eclats(sang.x - 90 + Math.random() * 200, crete(sang.x) - 6, 3, 0.35); }
+  function etape(e) { ebou.etat = e; ebou.t = 0; }
+  const scene = () => ['gronde', 'approche', 'face', 'charge', 'chute', 'regard', 'depart'].includes(ebou.etat);
+  function majEboulement(dt0) {
+    const h = N.h; let dt = dt0;
     if (ebou.etat === 'avant' && h.x > SC.x && h.etat === 'libre' && h.auSol) {
-      ebou.etat = 'chute'; ebou.t = 0; N.cine(); N.tourner(1); N.clip('garde', {}, 0.1); h.m.expression('surprise'); N.musique(null, 0, 2);
-      const M = N.MOD.Sanglier; if (M) { const m = M.creer({ vue: 'profil', regard: -1 }); m.tourner('profil', -1); m.jouer('qd marche', { cadence: 19, amplitude: 1, cri: 1 }, 0); sang = { m, ech: 300 / m.m.hauteur, x: EB.x1 + 1500, y: CORN, alpha: 1, ombre: false, flash: 0 }; }
-      son.jouer('sanglier', 0.8); son.jouer('buisson'); N.bruit('eboulement', 0.5);
+      etape('gronde'); N.cine(); N.bandes(true); N.tourner(1); N.clip('garde', {}, 0.2); h.m.expression('surprise'); N.musique(null, 0, 1.6); N.bruit('ours gronde long 1', 0.5, 0.8);
     }
-    if (ebou.etat === 'chute') {
-      ebou.t += dt;
-      if (sang) { sang.x -= 980 * dt; sang.m.maj(dt); if (sang.x < EB.x0 - 1400) sang = null; }
-      const xs = sang ? sang.x : -1e9;
-      for (const r of ebou.roches) {
-        if (r.etat === 'haut' && xs < r.x + 40) { r.etat = 'tombe'; r.vx = -(120 + Math.random() * 260); r.vy = -150 - Math.random() * 150; r.vr = (Math.random() - 0.5) * 6; if (Math.random() < 0.5) N.bruit('roches', 0.5); }
-        if (r.etat === 'tombe') {
-          r.t += dt; r.vy += 3600 * dt; r.x += r.vx * dt + (r.cx - r.x) * Math.min(1, dt * 2.2); r.y += r.vy * dt; r.rot += r.vr * dt;
-          if (r.y >= r.cy) { r.y = r.cy; r.x = r.cx; r.etat = 'pose'; r.rot *= 0.3; cam.secouer(0.2); part.emettre('poussiere', r.x, r.y - 30, 12, { vitesse: 300, vie: 1.2, taille: 16, couleur: '#8a836f', gravite: -30 }); }
-        }
+    if (!scene()) return;
+    ebou.t += dt; const t = ebou.t;
+    if (ebou.lent > 0) { ebou.lent -= dt; dt *= 0.22; }   // l'instant du choc, au ralenti
+    // ------------ elle : elle recule à petits pas sans le quitter des yeux
+    if (E2.recul > 0) { const v = 105 * Math.min(1, E2.recul * 3); E2.recul -= dt; h.x = Math.max(SC.x - 330, h.x - v * dt); E2.phase -= v * dt / 62; h.m.parametres({ phase: E2.phase, marche: 1, tremble: 1 }); if (Math.floor(E2.phase / Math.PI) !== E2.pp) { E2.pp = Math.floor(E2.phase / Math.PI); N.pas('terre'); } if (E2.recul <= 0) h.m.parametres({ phase: E2.phase, marche: 0, tremble: 1.6 }); }
+    // ------------ lui
+    if (sang) {
+      const s = sang, m = s.m; if (s.va) { s.x += s.va * dt; }
+      s.y = crete(s.x) + 5; s.pente = Math.atan2(crete(s.x + 120) - crete(s.x - 120), 240);
+      m.maj(dt); if (s.va && Math.abs(s.va) < 400) { const q = Math.floor(m.phase / Math.PI); if (q !== s.q) { s.q = q; pasLourd(s.x < COR0 + 1150 ? 1 : 0.6); } }
+      else if (s.va) { const q = Math.floor(m.phase / Math.PI / 2); if (q !== s.q) { s.q = q; pasLourd(0.9); } if (Math.random() < dt * 30) eclats(s.x + 120, s.y - 10, 2, 0.5); }
+    }
+    if (ebou.etat === 'gronde') {
+      if (Math.random() < dt * 5) { eclats(COR0 + 60 + Math.random() * 300, crete(COR0 + 100) + 60 + Math.random() * 200, 1, 0.2); if (Math.random() < 0.4) N.bruit('roches', 0.16, 1.5); } cam.trauma = Math.max(cam.trauma, 0.12 + 0.05 * Math.sin(t * 9));
+      if (t > 1.5) {
+        const M = N.MOD.Sanglier; const m = M.creer({ vue: 'profil', regard: -1 }); m.tourner('profil', -1); m.flip.t = 1; m.jouer('bete pas', { cadence: 1.02, cou: -5 }, 0);
+        sang = { m, ech: TAILLE_SANG / m.m.hauteur, x: COR0 + 1500, y: 0, alpha: 1, ombre: false, flash: 0, va: -205 }; etape('approche'); son.jouer('buisson'); N.bruit('ours souffle 1', 0.7, 0.85);
       }
-      if (tronc.etat === 'debout' && xs < tronc.x) { tronc.etat = 'tombe'; N.bruit('eboulement', 0.9); son.jouer('pierre'); cam.secouer(0.4); }
-      if (tronc.etat === 'tombe') { tronc.va += 7 * dt; tronc.ang = Math.min(0.08, tronc.ang + tronc.va * dt); tronc.x += (tronc.cx - tronc.x) * dt * 1.6; tronc.y += (SOL - 520 - tronc.y) * dt * 1.8; if (tronc.ang >= 0.08) { tronc.etat = 'pose'; cam.secouer(0.6); N.bruit('roches', 0.8); part.emettre('poussiere', tronc.x, SOL - 300, 30, { vitesse: 420, vie: 1.4, taille: 20, couleur: '#8a836f', gravite: -20 }); } }
-      if (ebou.t > 1.2 && !ebou.cri) { ebou.cri = true; N.clip('repos', {}, 0.4); }
-      if (ebou.t > 4.4) {
-        ebou.etat = 'fini'; pile.inactif = false;
-        N.pense.dire(N.PE.eboulement, { expression: 'surprise', apres: () => {
+    } else if (ebou.etat === 'approche') {
+      if (t > 1.1 && !E2.a) { E2.a = true; h.m.expression('peur'); E2.phase = 0; N.clip('recule peur', { phase: 0, marche: 1 }, 0.2); E2.recul = 1.5; }
+      if (sang.x < COR0 + 820) { sang.va = 0; sang.m.jouer('bete repos', { alerte: 0.7 }, 0.35); etape('face'); N.bruit('ours souffle 2', 0.9, 0.8); }
+    } else if (ebou.etat === 'face') {
+      // il la voit : il souffle, baisse la tête, gratte le sol du sabot, puis hurle
+      const m = sang.m, gr = t > 1.0 && t < 2.2 ? 1 : 0; m.parametres({ alerte: t < 0.9 ? 0.7 : 0, broute: gr * 0.34, agite: gr, cri: t > 2.2 ? 1 : 0, regarde: t > 2.2 ? 9 : 0 });
+      if (gr) { const q = Math.floor(t * 3.2); if (q !== E2.g) { E2.g = q; eclats(sang.x - 150, sang.y - 8, 6, 0.6); N.bruit('pas gravier', 0.8, 0.7); N.bruit('ours souffle 1', 0.45, 0.95); } }
+      if (t > 2.2 && !E2.c) { E2.c = true; N.bruit('ours grogne 1', 1, 0.78); son.jouer('sanglier', 1); cam.secouer(0.45); E2.recul = 0.9; }
+      if (t > 3.15) { etape('charge'); sang.va = -60; sang.m.jouer('bete galop', { cadence: 2.05, cri: 1, cou: -8 }, 0.12); sang.m.phase = 4.6; N.musique('combat', 0.4, 0.3); }
+    } else if (ebou.etat === 'charge') {
+      sang.va = Math.max(-1250, sang.va - 3400 * dt);
+      if (sang.x < COR0 + 520) {   // le choc : tout part
+        etape('chute'); ebou.lent = 0.3; sang.va = -330; cam.secouer(1); N.bruit('eboulement', 1); N.bruit('roches', 1, 0.8); son.jouer('impact'); son.jouer('pierre'); eclats(COR0 + 330, crete(COR0) - 120, 40, 1.4);
+        N.clip('protege', {}, 0.12);
+        ebou.roches.slice().sort((a, b) => b.x0 - a.x0 + (b.rang - a.rang) * 60).forEach((r, i) => { r.retard = 0.02 + i * 0.05; });
+      }
+    } else if (ebou.etat === 'chute') {
+      if (sang) { sang.va = Math.min(0, sang.va + 520 * dt); if (sang.va > -30 && !E2.stop) { E2.stop = true; sang.va = 0; sang.m.jouer('bete repos', { alerte: 0.5, agite: 0.3 }, 0.25); } if (sang.x < COR0 + 330) sang.x = COR0 + 330; }
+      if (tronc.etat === 'debout' && t > 0.75) { tronc.etat = 'tombe'; N.bruit('eboulement', 0.9); son.jouer('pierre'); cam.secouer(0.5); }
+      if (Math.random() < dt * 7) N.bruit('roches', 0.5, 0.8 + Math.random() * 0.4);
+      if (t > 3.3) { etape('regard'); }
+    } else if (ebou.etat === 'regard') {   // la poussière retombe : il domine l'éboulis, il la regarde encore une fois
+      if (t > 0.5 && !E2.r) { E2.r = true; sang.m.parametres({ alerte: 0, cri: 1, regarde: 12 }); N.bruit('ours grogne 2', 1, 0.75); son.jouer('sanglier', 0.8); cam.secouer(0.35); }
+      if (t > 1.5 && !E2.n) { E2.n = true; sang.m.parametres({ cri: 0, regarde: -4 }); N.bruit('ours souffle 2', 0.7, 0.85); }
+      if (t > 2.2) { etape('depart'); sang.m.tourner('profil', 1); sang.m.jouer('bete pas', { cadence: 1.15, cou: -3 }, 0.3); sang.va = 230; }
+    } else if (ebou.etat === 'depart') {
+      if (t > 0.9 && !E2.l) { E2.l = true; N.clip('recule peur', { phase: E2.phase, marche: 0, tremble: 0.8 }, 0.35); }
+      if (t > 2.4) {
+        etape('fini'); pile.inactif = false; N.bandes(false); N.clip('repos', {}, 0.45); h.m.expression('inquietude');
+        N.pense.dire(N.PE.eboulement, { expression: 'inquietude', apres: () => {
           N.tourner(-1); h.m.expression('doute');
           N.pense.dire(N.PE.grotte, { expression: 'doute', apres: () => { N.libre(); N.musique('recherche', 0.22); } });
         } });
       }
     }
+    // ------------ les pierres et le tronc
+    if (['chute', 'regard', 'depart'].includes(ebou.etat)) {
+      for (const r of ebou.roches) {
+        if (r.etat === 'haut') { r.retard -= dt; if (r.retard <= 0) { r.etat = 'tombe'; r.vx = -(160 + Math.random() * 300); r.vy = -260 - Math.random() * 260; r.vr = (Math.random() - 0.7) * 7; } }
+        if (r.etat === 'tombe') {
+          r.t += dt; r.vy += 2500 * dt; r.x += r.vx * dt + (r.cx - r.x) * Math.min(1, dt * 2.6); r.y += r.vy * dt; r.rot += r.vr * dt; if (Math.random() < dt * 14) eclats(r.x, r.y - 40, 1, 0.3);
+          if (r.y >= r.cy && r.vy > 0) { r.y = r.cy; r.x = r.cx; r.etat = 'pose'; r.rot *= 0.12; r.rot = Math.max(-0.35, Math.min(0.35, r.rot)); cam.secouer(0.28); son.jouer('lourd', 0.7); eclats(r.x, r.y - 30, 12); }
+        }
+      }
+      if (tronc.etat === 'tombe') { tronc.va += 5.2 * dt; tronc.ang = Math.min(0.08, tronc.ang + tronc.va * dt); tronc.x += (tronc.cx - tronc.x) * dt * 1.6; tronc.y += (SOL - 520 - tronc.y) * dt * 1.8; if (tronc.ang >= 0.08) { tronc.etat = 'pose'; cam.secouer(0.75); N.bruit('roches', 0.9); eclats(tronc.x, SOL - 300, 34, 1.3); } }
+      else if (tronc.etat === 'pose') { tronc.x += (tronc.cx - tronc.x) * Math.min(1, dt * 6); tronc.y += (SOL - 520 - tronc.y) * Math.min(1, dt * 6); }
+    }
+  }
+  // la corniche : la terre et l'herbe du chemin, peintes une fois sur le vrai relief ; derrière lui, puis devant ses sabots
+  let CORB = null;
+  function corniche() {
+    if (CORB) return CORB; const S = F.terre(), w = Math.ceil(COR1 - COR0 + 260), c = document.createElement('canvas'); c.width = w; c.height = 560; const g = c.getContext('2d'), x0 = COR0 - 130;
+    for (let x = 0; x < w; x += 6) { const y = crete(x0 + x) - (SOL - 430) + 240 - 150; g.drawImage(S, (((x0 + x) % S.width) + S.width) % S.width, 0, 6, Math.min(S.height, 330), x, y, 6.6, Math.min(S.height, 330)); }
+    g.globalCompositeOperation = 'destination-in'; let gr = g.createLinearGradient(0, 0, w, 0); gr.addColorStop(0, 'rgba(0,0,0,0)'); gr.addColorStop(0.05, 'rgba(0,0,0,1)'); gr.addColorStop(1, 'rgba(0,0,0,1)'); g.fillStyle = gr; g.fillRect(0, 0, w, 560);
+    gr = g.createLinearGradient(0, 260, 0, 380); gr.addColorStop(0, 'rgba(0,0,0,1)'); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.fillRect(0, 0, w, 560);
+    return (CORB = { c, x: x0, y: SOL - 430 - 240 });
+  }
+  const HERBES = []; { let s = 77; const rs = () => (s = (s * 16807) % 2147483647) / 2147483647; const NH = ['touffe mousse', 'fougere touffe 01', 'roche herbe 01', 'fougere 02', 'touffe mousse', 'fougere 03', 'buisson 05'];
+    for (let x = COR0 - 40; x < COR1; x += 46 + rs() * 50) { const dev = rs() < 0.5, n = NH[Math.floor(rs() * NH.length)]; HERBES.push({ x, n, dev, hh: (dev ? 46 : 78) + rs() * (dev ? 34 : 70) + (n === 'buisson 05' ? 30 : 0), m: rs() < 0.5, dy: dev ? 22 + rs() * 16 : 10 }); } }
+  function dessinerCorniche() {
+    const C2 = corniche(); ctx.drawImage(C2.c, cam.sx(C2.x), cam.sy(C2.y));
+    for (const q of HERBES) if (!q.dev) N.poser(q.n, q.x, crete(q.x) + q.dy, q.hh, { sombre: 0.18, miroir: q.m });
+    for (const [dx, n, hh, m] of [[1050, 'arbre mort 02', 900, 0], [1720, 'arbre noueux', 1100, 1]]) N.poser(n, COR0 + dx, crete(COR0 + dx) + 30, hh, { sombre: 0.3, miroir: !!m });
+    if (tronc.etat === 'debout') N.poser('tronc debout 01', tronc.x, tronc.y, 620, { sombre: 0.2, rot: ebou.etat === 'chute' ? -0.05 : 0 });
+    const haut = ebou.roches.filter(r => r.etat === 'haut'); for (const r of haut.sort((a, b) => b.rang - a.rang || b.h0 - a.h0)) N.poser(r.nom, r.x, r.y, r.h0, { rot: r.rot, miroir: r.miroir, sombre: 0.14 });
+    if (sang && N.vis(sang.x - 600, sang.x + 600)) {
+      const X = cam.sx(sang.x), Y = cam.sy(sang.y); N.ombre(X, Y, TAILLE_SANG * 1.5, 0.95);
+      const b = N.base(), co = Math.cos(sang.pente), si = Math.sin(sang.pente), z = b[0];
+      sang.m.dessiner(ctx, 0, 0, sang.ech, { base: [z * co, z * si, -z * si, z * co, X * z, Y * z] });
+      // la lumière du sous-bois sur son échine, la poussière autour de ses pattes
+      Z.brumeTache(X + 40, Y - 26, 760, 130, 0.22);
+    }
+    for (const q of HERBES) if (q.dev) N.poser(q.n, q.x, crete(q.x) + q.dy, q.hh, { sombre: 0.08, miroir: q.m });
   }
   // la falaise : une masse de roche moussue qui porte la corniche et où s'ouvre l'entrée de la caverne
   function dessinerFalaise() {
@@ -120,22 +198,20 @@ window.ZONES_33.foret = function (N) {
     const pts = []; for (let x = xa; x <= xb; x += 80) { const u = (x - xa) / (xb - xa); const lis = (a, b, v) => { const t = Math.max(0, Math.min(1, (v - a) / (b - a))); return t * t * (3 - 2 * t); };   // 21 déc. : plus de marche verticale ni de pente droite
       const haut = 1250 - 300 * Math.cos((x - CAV) / 900), hc = 430 + (haut - 430) * (1 - lis(CAV + 450, CAV + 1150, x));
       const bord = Math.min(lis(xa, xa + 620, x), lis(xb, xb - 420, x)), ressaut = 60 * Math.abs(Math.sin(x * 0.0061)) * (1 - Math.abs(2 * bord - 1));
-      pts.push([x, SOL - hc * bord + ressaut - 30 * Math.sin(x * 0.011) - 18 * Math.sin(x * 0.037)]); }
+      const y0 = SOL - hc * bord + ressaut - 30 * Math.sin(x * 0.011) - 18 * Math.sin(x * 0.037), kc = lis(COR0 - 120, COR0 + 40, x) * lis(COR1 + 60, COR1 - 200, x);   // sous la corniche, la roche suit exactement le sol où marche le sanglier
+      pts.push([x, y0 + (crete(x) + 70 - y0) * kc]); }
     // 21 déc. : la falaise est un massif de vraies roches (peint une fois), au profil cassé en ressauts, pas un aplat de gravier
     const ptsF = [[xa - 60, SOL + 60], ...pts.map(([x, y], i) => [x, y + (i % 3 === 1 ? 26 : 0) + 34 * Math.sin(x * 0.0023) * Math.sin(x * 0.019)]), [xb + 60, SOL + 60]];
     Z.dessinerMassif(Z.massif('falaise', ptsF, { graine: 4242, taille: 420, lum: 0.85, mousse: 0.6, ombre: 0.55, bord: SOL - 60 }));
     // le haut de la falaise : des blocs qui dépassent la ligne de crête, puis la mousse posée dessus (seulement là où c'est presque plat)
-    for (let i = 2; i < pts.length - 2; i += 3) { const [x, y] = pts[i], pente = Math.abs(pts[i + 1][1] - pts[i - 1][1]) / 160; if (pente > 0.9) continue;
+    for (let i = 2; i < pts.length - 2; i += 3) { const [x, y] = pts[i]; if (x > COR0 - 160 && x < COR1) continue; const pente = Math.abs(pts[i + 1][1] - pts[i - 1][1]) / 160; if (pente > 0.9) continue;
       N.poser(['roche cave 04', 'roche cave 10', 'roche cave 12', 'roche cave 07'][i % 4], x, y + 70, 150 + 70 * Math.abs(Math.sin(i * 1.7)), { sombre: 0.25, miroir: i % 2 === 0 });
       if (pente < 0.45) N.poser(['touffe mousse', 'roche herbe 01', 'fougere touffe 01'][i % 3], x + 50, y + 22, 80 + 30 * Math.abs(Math.sin(x)), { sombre: 0.2 }); }
     // l'entrée de la caverne, creusée dans la roche (bords fondus dans la falaise)
     const im = N.IMG['caverne entree']; if (im) { const hh = 900, ww = hh * im.width / im.height; ctx.save(); ctx.globalAlpha = 1; ctx.drawImage(im, cam.sx(CAV) - ww / 2, cam.sy(SOL + 40) - hh, ww, hh); ctx.restore();
       const gx = ctx.createRadialGradient(cam.sx(CAV), cam.sy(SOL - 260), 120, cam.sx(CAV), cam.sy(SOL - 260), ww * 0.62); gx.addColorStop(0, 'rgba(0,0,0,0)'); gx.addColorStop(0.6, 'rgba(0,0,0,0)'); gx.addColorStop(0.82, 'rgba(18,22,14,0.32)'); gx.addColorStop(1, 'rgba(18,22,14,0)'); /* 21 déc. : fondu jusqu'à 0, plus de rectangle sombre */ ctx.fillStyle = gx; ctx.fillRect(cam.sx(CAV) - ww, cam.sy(SOL - 1100), ww * 2, 1200); }
     for (const [dx, n, hh] of [[-380, 'fougere 03', 260], [360, 'fougere touffe 01', 220], [-520, 'buisson 05', 200], [560, 'fougere 02', 240]]) N.poser(n, CAV + dx, SOL + 18, hh, { sombre: 0.25 });
-    // le tas de pierres et le tronc sur la corniche, avant qu'ils ne dévalent
-    for (const r of ebou.roches) if (r.etat === 'haut') N.poser(r.nom, r.x, r.y, r.hh * 0.8, { rot: r.rot, miroir: r.miroir, sombre: 0.25 });
-    if (tronc.etat === 'debout') N.poser('tronc debout 01', tronc.x, tronc.y, 760, { sombre: 0.2 });
-    if (sang) { const B = Z.B; if (B) B.dessinerM(sang, { direct: true }); }
+    dessinerCorniche();
   }
   const procheCaverne = () => ebou.etat === 'fini' && Math.abs(N.h.x - CAV) < 300;
   const procheTorche = () => ebou.torche && !ebou.torche.prise && Math.abs(N.h.x - ebou.torche.x) < 160;
@@ -182,7 +258,15 @@ window.ZONES_33.foret = function (N) {
   // ------------------------------------------------------------ caméra
   Z.camera = () => {
     const v = Z.zoomVise();
-    if (ebou.etat === 'chute') return { z: 0.8, bas: N.H + 120, cx: (N.h.x + EB.x1) / 2 };
+    // 22 déc. (2) : les plans de la scène : elle, puis le large, puis lui de près, le choc au large, elle à terre, lui sur l'éboulis, le large
+    const e = ebou.etat, t = ebou.t, hx = N.h.x;
+    if (e === 'gronde') return { z: 1.12, bas: SOL + 170, cx: hx + 330, duree: 0.6, dureeZ: 0.9 };
+    if (e === 'approche') return { z: 0.86, bas: SOL + 190, cx: hx + 760, duree: 0.7, dureeZ: 0.8 };
+    if (e === 'face') return t < 2.25 ? { z: 1.42, bas: SOL - 290, cx: sang.x - 190, duree: 0.45, dureeZ: 0.5 } : { z: 1.62 + (t - 2.25) * 0.1, bas: SOL - 350, cx: sang.x - 240, duree: 0.3, dureeZ: 0.35 };
+    if (e === 'charge') return { z: 0.84, bas: SOL + 190, cx: EB.x1 - 420, duree: 0.2, dureeZ: 0.24 };
+    if (e === 'chute') return t < 2.2 ? { z: 0.84, bas: SOL + 190, cx: EB.x1 - 480, duree: 0.3, dureeZ: 0.4 } : { z: 1.3, bas: SOL + 110, cx: hx + 260, duree: 0.6, dureeZ: 0.7 };
+    if (e === 'regard') return { z: 1.12, bas: SOL - 120, cx: COR0 + 260, duree: 0.6, dureeZ: 0.7 };
+    if (e === 'depart') return { z: 0.86, bas: SOL + 190, cx: hx + 700, duree: 0.7, dureeZ: 0.9 };
     return { z: v.z, bas: v.bas };
   };
 
@@ -260,8 +344,9 @@ window.ZONES_33.foret = function (N) {
   }
   function dessinerEboulement() {
     for (const r of ebou.roches) if (r.etat !== 'haut') N.poser(r.nom, r.x, r.y, r.hh, { rot: r.rot, miroir: r.miroir, sombre: 0.1 });
-    if (tronc.etat !== 'debout') { const im = N.IMG['tronc mousse 01']; if (im) { const L = 1100, e = L * im.height / im.width; ctx.save(); ctx.translate(cam.sx(tronc.x), cam.sy(tronc.y)); ctx.rotate(tronc.ang); ctx.drawImage(im, -L / 2, -e / 2, L, e); ctx.restore(); } }
-    if (ebou.etat === 'chute') { for (let i = 0; i < 3; i++) Z.brumeTache(cam.sx(EB.x0 + (i + 0.5) * (EB.x1 - EB.x0) / 3), cam.sy(SOL - 300), 900, 600, 0.25 * Math.min(1, ebou.t)); }
+    if (tronc.etat !== 'debout') { const im0 = N.IMG['tronc mousse 01'], im = im0 && Z.filtre ? Z.filtre(im0, 'brightness(0.72) saturate(0.78)') : im0; if (im) { const L = 1040, e = L * im.height / im.width; ctx.save(); ctx.translate(cam.sx(tronc.x), cam.sy(tronc.y)); ctx.rotate(tronc.ang); ctx.drawImage(im, -L / 2, -e / 2, L, e); ctx.restore(); } }
+    { const kp = ebou.etat === 'chute' ? Math.min(1, ebou.t * 0.9) : ebou.etat === 'regard' ? 1 - ebou.t * 0.25 : ebou.etat === 'depart' ? Math.max(0, 0.45 - ebou.t * 0.2) : 0;   // le nuage de poussière monte, puis retombe
+      if (kp > 0) for (let i = 0; i < 5; i++) Z.brumeTache(cam.sx(EB.x0 - 120 + (i + 0.5) * (EB.x1 - EB.x0 + 240) / 5) + 30 * Math.sin(N.temps + i), cam.sy(SOL - 180 - (i % 2) * 190), 1000, 560, 0.34 * kp); }
     if (ebou.torche && !ebou.torche.prise) {   // la vieille torche coincée entre les rochers, qui accroche la lumière
       N.poser('torche', ebou.torche.x, SOL + 4, 150, { rot: -0.9 });
       const p = 0.5 + 0.5 * Math.sin(N.temps * 3); ctx.save(); ctx.globalCompositeOperation = 'lighter'; const X = cam.sx(ebou.torche.x - 40), Y = cam.sy(SOL - 90), g = ctx.createRadialGradient(X, Y, 0, X, Y, 90); g.addColorStop(0, `rgba(255,220,150,${0.3 + 0.3 * p})`); g.addColorStop(1, 'rgba(255,220,150,0)'); ctx.fillStyle = g; ctx.fillRect(X - 90, Y - 90, 180, 180); ctx.restore();

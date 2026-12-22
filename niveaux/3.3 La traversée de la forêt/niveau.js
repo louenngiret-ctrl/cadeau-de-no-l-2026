@@ -59,7 +59,7 @@
     // la grande forêt (les autres forêts reprennent ses images)
     F1 = Foret.creer({ contenu: N.decorForet('foret'), ctx, cam, racine: RACINE, images: { 'sol ruines': IMG['sol ruines'] } });
     await F1.charger();
-    for (const n of ['Roromanus', 'Nomene', 'Passeur', 'Squelette mineur', 'Ours', 'Cerf', 'Renard', 'Blaireau', 'Lapin', 'Loup', 'Chauve-souris', 'Sanglier', 'Biche', 'Faon', 'Roi cerf']) if (window.MARIONNETTES[n]) MOD[n] = await Marionnette.charger(MARIONNETTES[n]);
+    for (const n of ['Roromanus', 'Nomene', 'Passeur', 'Passeur debout', 'Squelette mineur', 'Ours', 'Cerf', 'Renard', 'Blaireau', 'Lapin', 'Loup', 'Chauve-souris', 'Sanglier', 'Biche', 'Faon', 'Roi cerf']) if (window.MARIONNETTES[n]) MOD[n] = await Marionnette.charger(MARIONNETTES[n]);
     await UI.charger(RACINE, J2D.VERSION);
     for (const [k, uri] of Object.entries(window.BRUITAGES || {})) son.echantillon(k, uri);
     EAU = Eau.creer(ctx, IMG);
@@ -134,6 +134,8 @@
   function clip(nom, p, f) { if (h.clip !== nom || p) { h.m.jouer(nom, p, f); h.clip = nom; } }
   N.clip = clip;
   N.libre = () => { h.etat = 'libre'; h.m.expression('neutre'); h.auto = null; clip('repos', {}, 0.2); };
+  // 22 déc. (2) : les bandes noires du cinéma, pendant les grandes scènes (N.bandes(true) puis N.bandes(false))
+  let cineB = 0, cineC = 0; N.bandes = (v) => { cineC = v ? 1 : 0; };
   N.cine = () => { h.etat = 'cine'; h.vx = 0; if (h.auSol && /marche|course|cours/.test(h.clip || '')) clip('repos', {}, 0.2); };   // 20 déc. : plus de marche sur place pendant les dialogues
   /** marche automatique jusqu'à x, puis f() */
   N.marcherVers = (x, f, o) => { h.etat = 'cine'; h.auto = { x, f, vite: o && o.vite }; };
@@ -480,7 +482,7 @@
   // ------------------------------------------------------------ zones : chargement, entrée, passage (fondu au noir ou au blanc)
   const FAB = window.ZONES_33;
   async function ouvrirZone(nom, x) {
-    if (Z && Z.sortir) Z.sortir();
+    if (Z && Z.sortir) Z.sortir(); cineC = 0;
     Z = FAB[nom](N); zoneNom = nom;
     if (Z.charger) await Z.charger();
     if (!h) creerHeroine(x);
@@ -593,7 +595,15 @@
   };
 
   // ------------------------------------------------------------ mise à jour
+  // 22 déc. (2) : M pendant une scène filmée (bandes noires) : elle se déroule en accéléré jusqu'au bout, ou jusqu'au prochain texte
+  let rapide = false; const texteLa = () => pense.active || !!choix || !!(dialogue && dialogue.ligne) || !!fondu.apres || !!fin;
   function maj(dt) {
+    if (cineC && !texteLa() && E.appuye('passer')) rapide = true;
+    majUn(dt); if (B.enPause) return;
+    for (let i = 0; i < 7 && rapide; i++) { if (!cineC || texteLa()) { rapide = false; break; } majUn(dt); }
+    if (rapide && (!cineC || texteLa())) rapide = false;
+  }
+  function majUn(dt) {
     temps += dt;
     if (E.appuye('pause') && !fin && !(intro && !intro.fini)) { menu.ouvrir(); B.enPause = true; son.pausePistes(true); return; }
     if (!B.enPause && son.ac) son.pausePistes(false);
@@ -622,6 +632,7 @@
     const duck = N.duckT > 0 ? 0.45 : 1; if (Math.abs(duck - N.duck) > 0.01) { N.duck += (duck - N.duck) * Math.min(1, dt * 1.5); if (musiqueEnCours && son.ac) piste(musiqueEnCours.ch).volume(musiqueEnCours.v * N.duck, 0.3); }
     majBoucles(dt); son.majPistes(dt);
     part.maj(dt); msg.maj(dt); bandeau.maj(dt); if (EAU) EAU.maj(dt);
+    cineB += Math.sign(cineC - cineB) * Math.min(Math.abs(cineC - cineB), dt * 1.7);
     if (coupVie) { coupVie.t += dt; if (coupVie.t > 0.7) coupVie = null; }
     if (fondu.cible !== fondu.a && !fondu.attente) {
       fondu.a = fondu.cible > fondu.a ? Math.min(1, fondu.a + dt * fondu.vitesse) : Math.max(0, fondu.a - dt * fondu.vitesse);
@@ -654,7 +665,8 @@
   function interface_() {
     ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0);
     const libreUI = !fondu.apres && !fin && !gel && !dialogue && h && h.etat === 'libre';
-    if (!fin && h) UI.vies(ctx, Math.max(0, h.vie), R.vie, 'etoile', temps, coupVie);
+    if (cineB > 0) { const hb = 96 * cineB * cineB * (3 - 2 * cineB); ctx.fillStyle = '#050504'; ctx.fillRect(0, 0, W, hb); ctx.fillRect(0, H - hb, W, hb); if (cineB > 0.95 && !rapide && !texteLa() && !(menu && menu.ouvert)) UI.passer(ctx, W - 250, H - 52, 0.55, '#ead8b6'); }
+    if (!fin && h && cineB < 0.5) UI.vies(ctx, Math.max(0, h.vie), R.vie, 'etoile', temps, coupVie);
     if (Z && Z.interface) Z.interface(ctx);
     // équipement (en bas à gauche) : bâton, boîte du Soleil, torche, Nomène
     if (h && !fin && !gel && !dialogue && h.etat !== 'cine' && !(menu && menu.ouvert) && !(Z && Z.sansEquipement)) {

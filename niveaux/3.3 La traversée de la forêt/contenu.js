@@ -12,7 +12,7 @@
    les quelques pensées ajoutées par Claude sont marquées « ajouté ».
    ===================================================================== */
 const CONTENU = {
-  id: '3.3', nom: 'La traversée de la forêt', version: 'v0.6',
+  id: '3.3', nom: 'La traversée de la forêt', version: 'v0.7',
   heroine: 'Roromanus',
   titre: { numero: 2, nom: 'La traversée de la forêt' },   // rouleau « Niveau 2 » à l'entrée
   artefact: { nom: 'Secondaire n°2' },                      // dans le coffre de la caverne (un parchemin roulé : le vrai cadeau reste secret)
@@ -249,7 +249,7 @@ const CONTENU = {
   zones: {
     // ---------------------------------------------------------- ZONE 1 · LA GRANDE FORÊT
     foret: {
-      type: 'foret', x0: 0, x1: 57400, depart: 900,
+      type: 'foret', x0: 0, x1: 59200, depart: 900,
       decor: {},   // réglages du décor en plus de commun/foret decor.js (voir le code : ambiance de matin, sol pierreux aux ruines)
       musique: 'journey', ambiance: 'foret',
       reliefs: [{ x: 2600, demi: 700, h: 90 }, { x: 21000, demi: 900, h: 110 }, { x: 24500, demi: 600, h: 70 }, { x: 38800, demi: 700, h: 90 }, { x: 52500, demi: 900, h: 100 }],

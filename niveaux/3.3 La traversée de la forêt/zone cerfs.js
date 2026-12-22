@@ -72,15 +72,18 @@ window.ZONES_33.cerfs = function (N) {
     const L = [[0.115, 0.36, 'Biche', 1, 1], [0.175, 0.35, 'Biche', -1, 0], [0.235, 0.37, 'Faon', 1, 1], [0.9, 0.36, 'Cerf', -1, 0], [0.805, 0.35, 'Biche', 1, 1],
       [0.47, 0.44, 'Biche', 1, 1], [0.415, 0.46, 'Faon', 1, 0], [0.035, 0.5, 'Cerf', 1, 0], [0.72, 0.47, 'Biche', -1, 1],
       [0.53, 0.58, 'Cerf', -1, 1], [0.95, 0.56, 'Biche', -1, 0], [0.86, 0.6, 'Faon', 1, 1],
-      [0.095, 0.72, 'Biche', 1, 0], [0.79, 0.74, 'Biche', -1, 1], [0.665, 0.8, 'Faon', -1, 0], [0.925, 0.86, 'Cerf', -1, 0]];
+      [0.095, 0.72, 'Biche', 1, 0], [0.79, 0.74, 'Biche', -1, 1], [0.665, 0.8, 'Faon', -1, 0], [0.925, 0.86, 'Cerf', -1, 0],
+      // 22 déc. (2) : la clairière est pleine jusqu'au fond de la brume
+      [0.02, 0.33, 'Biche', 1, 1], [0.075, 0.34, 'Cerf', -1, 0], [0.3, 0.32, 'Biche', 1, 0], [0.355, 0.33, 'Biche', -1, 1], [0.41, 0.34, 'Faon', -1, 0], [0.51, 0.325, 'Biche', 1, 1], [0.56, 0.34, 'Cerf', -1, 0], [0.68, 0.33, 'Biche', -1, 1], [0.745, 0.32, 'Biche', 1, 0], [0.985, 0.34, 'Biche', -1, 0]];
     for (const a of L) harde.push(cerf(...a));
+    for (const [u0, u1, plan, t] of [[0.3, 0.44, 0.62, 0], [0.33, 0.47, 0.64, 0.45]]) { const f = cerf(u0, plan, 'Faon', 1, 0); f.joue = { a: placeU(u0, plan), b: placeU(u1, plan), t: -t, dir: 1, pause: 0 }; harde.push(f); }
   }
   function majScene(dt) {
     const h = N.h; sc.t += dt;
     if (sc.etat === 'avant') {
       if (h.x > SC.x - 2600 && !harde.length) creerHarde();
       if (h.x >= SC.x && h.etat === 'libre' && h.auSol) {
-        sc.etat = 'arrivee'; sc.t = 0; N.cine(); N.marcherVers(SC.x + 120, () => {
+        sc.etat = 'arrivee'; sc.t = 0; N.cine(); N.bandes(true); N.marcherVers(SC.x + 120, () => {
           h.dos = true; h.m.tourner('dos'); N.clip('repos', {}, 0.3); sc.etat = 'dos'; sc.t = 0; h.m.expression('surprise');
           const f = N.fee; if (f) { f.etat = 'cine'; f.cible = { x: h.x - 190, y: h.y - 330, vitesse: 2 }; f.m.tourner('dos'); f.vue = 'dos'; }
         });
@@ -89,17 +92,25 @@ window.ZONES_33.cerfs = function (N) {
       h.prof = Math.max(-0.32, h.prof - dt * 0.4); if (N.fee) N.fee.prof = h.prof;
       if (sc.t > 1.4 && !sc.p1) { sc.p1 = true; N.pense.dire(N.PE.cerfs, { expression: 'joie', apres: () => {
         harde.forEach((c, i) => N.plusTard(0.08 + (i * 7 % 16) * 0.055, () => { c.alerte = true; c.veut = 0; if (c.dir < 0) { c.dir = 1; c.m.tourner('profil', 1); } }));   // les têtes se lèvent l'une après l'autre et se tournent du même côté
-        N.plusTard(1.7, () => N.pense.dire(N.PE.direction, { expression: 'surprise', apres: () => { sc.etat = 'roi'; sc.t = 0; creerRoi(); N.pense.dire(N.PE.labas, { expression: 'surprise' }); } }));
+        N.plusTard(1.7, () => N.pense.dire(N.PE.direction, { expression: 'surprise', apres: () => { sc.etat = 'roi'; sc.t = 0; creerRoi(); N.musique('sanctuaire', 0.45, 2.5); for (let i = 0; i < 3; i++) N.plusTard(0.2 + i * 0.5, () => Z.betes.push(Z.B.creer({ t: 'nuee', x: cam.x + W * 0.9 + i * 160, n: 7, espece: N.choisir(['pigeon', 'hirondelle', 'pie']) }))); N.pense.dire(N.PE.labas, { expression: 'surprise' }); } }));
       } }); }
     } else if (sc.etat === 'roi') {
-      if (roi.etat === 'arrive' && !roi.va && sc.t > 1.5 && !sc.p2) { sc.p2 = true; roi.etat = 'la'; N.plusTard(0.7, () => N.pense.dire(N.PE.immense, { expression: 'surprise', apres: () => { for (const c of harde) c.agite = true; roi.agite = true; son.jouer('hurle', 0.2); N.plusTard(2, () => N.pense.dire(N.PE.agites, { expression: 'inquietude', apres: () => { sc.etat = 'voix'; sc.t = 0; N.voix(0.2); } })); } })); }
+      if (roi.etat === 'arrive' && !roi.va && sc.t > 1.5 && !sc.p2) { sc.p2 = true; roi.etat = 'la'; N.bruit('ours souffle 1', 0.35, 0.6);
+        // la harde s'incline devant lui, de proche en proche ; il tourne la tête vers elle ; puis tous se relèvent
+        for (const c of harde) { const d = 0.35 + Math.abs(rv(c.x, c.plan) - rv(roi.x, roi.plan)) / 1500; N.plusTard(d, () => { c.salue = true; }); N.plusTard(d + 3.4, () => { c.salue = false; }); }
+        N.plusTard(3.0, () => N.pense.dire(N.PE.immense, { expression: 'surprise', apres: () => { for (const c of harde) c.agite = true; roi.agite = true; son.jouer('hurle', 0.2); N.plusTard(1.6, () => N.pense.dire(N.PE.agites, { expression: 'inquietude', apres: () => { sc.etat = 'voix'; sc.t = 0; N.voix(0.2); } })); } })); }
     } else if (sc.etat === 'voix') {
       if (sc.t > 1.2 && !sc.fuite) {
-        sc.fuite = true; roi.etat = 'regarde'; roi.tr = 0; son.jouer('pierre', 0.3); N.bruit('roches', 0.3, 0.6);
+        sc.fuite = true; roi.etat = 'regarde'; roi.tr = 0; son.jouer('pierre', 0.3); N.bruit('roches', 0.3, 0.6); N.bruit('cerfs grande fuite', 0.75); N.musique('combat', 0.3, 1.2); N.h.m.expression('peur');
+        for (const c of harde) c.salue = false;
+        for (let i = 0; i < 4; i++) N.plusTard(0.1 + i * 0.22, () => Z.betes.push(Z.B.creer({ t: 'nuee', x: cam.x + 500 + Math.random() * 1100, n: 8, espece: N.choisir(['pie', 'pigeon', 'hirondelle']) })));
+        // quelques bêtes passent tout près de nous, grandes silhouettes floues
+        for (const [t, e, p2, v] of [[0.7, 'Cerf', 1.38, 1750], [1.25, 'Biche', 1.3, 1650], [1.7, 'Cerf', 1.46, 1900], [2.5, 'Biche', 1.34, 1700], [3.2, 'Cerf', 1.4, 1800]]) N.plusTard(t, () => lancerFuyard(e, p2, { v }));
         harde.slice().sort((a, b) => a.x - b.x).forEach((c, i) => { c.fuit = true; c.retard = 0.05 + i * 0.055 + Math.random() * 0.08; c.vx = -(1250 + Math.random() * 260) * (c.espece === 'Faon' ? 0.9 : 1); });
       }
-      if (sc.t > 7.2) {
-        sc.etat = 'fini'; h.dos = false; h.prof = 0; N.tourner(1); h.m.expression('inquietude'); N.libre();
+      if (sc.fuite && sc.t > 1.3 && sc.t < 4.8) { cam.trauma = Math.max(cam.trauma, 0.3 - 0.05 * (sc.t - 1.3)); if (Math.random() < dt * 9) son.jouer('lourd', 0.35); if (Math.random() < dt * 34) part.emettre('poussiere', cam.x + Math.random() * W / cam.z, cam.y + 60 + Math.random() * 420, 1, { vitesse: 150, angle: Math.PI * 0.8, dispersion: 0.9, vie: 2.6, taille: 5, couleur: N.choisir(['#8fae5a', '#c7b45a', '#6f8d48']), gravite: 60 }); }
+      if (sc.t > 9.4) {
+        sc.etat = 'fini'; N.bandes(false); h.dos = false; h.prof = 0; N.tourner(1); h.m.expression('inquietude'); N.libre();
         const f = N.fee; if (f) { f.etat = 'suit'; f.prof = 0; f.m.tourner('profil', 1); f.vue = 'profil'; }
         N.musique('aventure', 0.32);
       }
@@ -113,25 +124,38 @@ window.ZONES_33.cerfs = function (N) {
         // la vie de la harde : on broute, on relève la tête, on écoute
         if (!c.alerte) { c.change -= dt; if (c.change < 0) { c.veut = Math.random() < 0.62 ? 1 : 0; c.change = 2.5 + Math.random() * 5; } }
         c.broute += (c.veut - c.broute) * Math.min(1, dt * (c.alerte ? 6 : 2.2)); c.al += ((c.alerte ? 1 : 0) - c.al) * Math.min(1, dt * 5); c.ag += ((c.agite ? 1 : 0) - c.ag) * Math.min(1, dt * 3);
-        c.m.parametres({ broute: c.broute, alerte: c.al, agite: c.ag });
+        if (c.joue && !c.alerte) {   // deux faons se poursuivent : une course, un arrêt, demi-tour
+          const j = c.joue; j.t += dt; if (j.pause > 0) { j.pause -= dt; if (j.pause <= 0) { j.dir = -j.dir; c.dir = j.dir; c.m.tourner('profil', j.dir); c.m.jouer('bete galop', { cadence: 2.2, amplitude: 0.9 }, 0.16); } }
+          else if (j.t > 0) { if (!j.lance) { j.lance = true; c.m.jouer('bete galop', { cadence: 2.2, amplitude: 0.9 }, 0.16); } c.x += j.dir * 520 * dt; if ((j.dir > 0 && c.x > j.b) || (j.dir < 0 && c.x < j.a)) { j.pause = 0.7 + Math.random() * 1.1; c.m.jouer('bete repos', { alerte: 0.3 }, 0.22); } }
+        } else if (c.joue && c.joue.lance) { c.joue = null; c.m.jouer('bete repos', {}, 0.25); }
+        if (!c.joue || !c.joue.lance) c.m.parametres({ broute: Math.max(c.broute, 0.62 * (c.sal || 0)), alerte: c.al * (1 - (c.sal || 0)), agite: c.ag * (1 - (c.sal || 0)) });
+        c.sal = (c.sal || 0) + ((c.salue ? 1 : 0) - (c.sal || 0)) * Math.min(1, dt * 3.2);
       }
       c.m.maj(dt);
     }
     if (roi) majRoi(dt);
-    majPoussieres(dt); cadreA += ((['dos', 'roi', 'voix'].includes(sc.etat) ? 1 : 0) - cadreA) * Math.min(1, dt * 1.6);
+    gloire += ((roi && roi.alpha > 0 && ['roi', 'voix'].includes(sc.etat) && !(roi.etat === 'fuit') ? 1 : 0) - gloire) * Math.min(1, dt * 0.9); majPoussieres(dt); cadreA += ((['dos', 'roi', 'voix'].includes(sc.etat) ? 1 : 0) - cadreA) * Math.min(1, dt * 1.6);
   }
+  // l'ombre tombe sur la clairière quand il arrive ; il reste seul dans la lumière
+  let gloire = 0;
   function creerRoi() {
     const M = N.MOD['Roi cerf'], m = variante(M, 'roi', '#cfd8b0', 0.1).creer({ vue: 'profil', regard: -1 }); m.tourner('profil', -1); m.flip.t = 1; m.jouer('bete pas', { cadence: 0.72 }, 0);
-    roi = { m, x: placeU(0.92, 0.44), plan: 0.44, taille: TAILLES['Roi cerf'], ech: TAILLES['Roi cerf'] / M.hauteur, etat: 'arrive', va: true, cible: placeU(0.635, 0.44), alpha: 0, face: 0, agite: false }; son.jouer('hurle', 0.15);
+    roi = { pas: 0, m, x: placeU(1.0, 0.44), plan: 0.44, taille: TAILLES['Roi cerf'], ech: TAILLES['Roi cerf'] / M.hauteur, etat: 'arrive', va: true, cible: placeU(0.635, 0.44), alpha: 0, face: 0, agite: false }; son.jouer('hurle', 0.15);
   }
   function majRoi(dt) {
     const r = roi, m = r.m;
-    if (r.etat === 'arrive') { r.alpha = Math.min(1, r.alpha + dt * 0.6); const dx = r.cible - r.x; if (Math.abs(dx) > 12) r.x += Math.sign(dx) * 268 * dt; else if (r.va) { r.va = false; m.jouer('bete repos', { alerte: 0.6 }, 0.45); } }
-    else if (r.etat === 'la') m.parametres({ alerte: 0.6, agite: r.agite ? 0.35 : 0 });
+    if (r.etat === 'arrive') { r.alpha = Math.min(1, r.alpha + dt * 0.6); const dx = r.cible - r.x; if (Math.abs(dx) > 12) { r.x += Math.sign(dx) * 268 * dt; r.pas += 268 * dt; if (r.pas > 210) { r.pas = 0; son.jouer('lourd', 0.4); cam.secouer(0.1); r.traces = (r.traces || []).concat([{ x: r.x - 60, t: 0 }]); } } else if (r.va) { r.va = false; m.jouer('bete repos', { alerte: 0.6 }, 0.45); } }
+    else if (r.etat === 'la') { r.tl = (r.tl || 0) + dt; r.face = sm((r.tl - 1.5) / 0.32) * (1 - sm((r.tl - 5.4) / 0.28)); m.parametres({ alerte: 0.6, agite: r.agite ? 0.35 : 0, face: r.face }); }
     else if (r.etat === 'regarde') {   // la harde file ; lui reste, tourne la tête vers elle, la regarde… puis s'en va le dernier
       r.tr += dt; r.face = sm((r.tr - 0.9) / 0.32) * (1 - sm((r.tr - 4.1) / 0.28)); m.parametres({ alerte: 0.8, agite: 0, face: r.face });
-      if (r.tr > 4.6) { r.etat = 'fuit'; r.v = 0; son.jouer('hurle', 0.12); m.jouer('bete galop', { cadence: 1.45 }, 0.25); m.phase = 0; }
-    } else if (r.etat === 'fuit') { r.v = Math.min(1, r.v + dt * 1.8); r.x -= 1700 * r.v * dt; if (rv(r.x, r.plan) < -900) r.alpha = 0; }
+      if (r.tr > 5.0) { r.etat = 'fuit'; r.tb = 0; r.v = 0; son.jouer('hurle', 0.12); m.jouer('bete galop', { cadence: 1.45 }, 0.25); m.phase = 0; }
+    } else if (r.etat === 'fuit') {   // il s'élance, et franchit la clairière d'un bond immense, au ralenti
+      r.tb += dt; const saut = r.tb > 0.75 && r.tb < 2.35, k = saut ? 0.62 : 1; r.v = Math.min(1, r.v + dt * 1.8); r.x -= 1700 * r.v * k * dt;
+      if (saut) { if (!r.bond) { r.bond = true; m.jouer('bete bond', { u: 0 }, 0.12); N.bruit('voix fae', 0.12, 0.4); } const u = (r.tb - 0.75) / 1.6; m.parametres({ u }); r.haut = Math.sin(u * Math.PI) * 430; if (Math.random() < dt * 60) part.emettre('etincelle', cam.x + rv(r.x, r.plan) + (Math.random() - 0.5) * 260, solPlan(r.plan) - r.haut * r.plan - 160 + (Math.random() - 0.5) * 240, 1, { vitesse: 50, vie: 1.6, couleur: '#ffe6a0', gravite: 50 }); }
+      else if (r.bond && !r.pose) { r.pose = true; r.haut = 0; m.jouer('bete galop', { cadence: 1.45 }, 0.14); m.phase = 0.2; cam.secouer(0.4); son.jouer('lourd', 0.9); for (let i = 0; i < 8; i++) poussiere(rv(r.x, r.plan) + cam.x + (i - 4) * 30, solPlan(r.plan), 0.5); }
+      if (rv(r.x, r.plan) < -900) r.alpha = 0;
+    }
+    if (r.traces) { for (const q of r.traces) q.t += dt; r.traces = r.traces.filter(q => q.t < 5); }
     m.maj(dt);
   }
   // ---- nuages de poussière et de feuilles sous les sabots : des taches douces, jamais des ronds nets
@@ -187,12 +211,19 @@ window.ZONES_33.cerfs = function (N) {
     ombreBete(x, y, l, c.alpha); c.m.dessiner(ctx, x, y, k, { base: N.base(), opacite: c.alpha });
   }
   function dessinerRoi(r) {
-    if (r.alpha <= 0) return; const x = rv(r.x, r.plan), y = cam.sy(solPlan(r.plan)), k = r.ech * r.plan, hh = r.taille * r.plan; if (x < -800 || x > W / cam.z + 800) return;
-    // la lumière qui l'accompagne : une gloire dorée derrière lui, puis un liseré devant
-    ctx.save(); ctx.globalCompositeOperation = 'lighter'; const gy = y - hh * 0.62, R2 = hh * 1.25, g = ctx.createRadialGradient(x, gy, 0, x, gy, R2); g.addColorStop(0, `rgba(255,238,176,${(0.42 * r.alpha).toFixed(3)})`); g.addColorStop(0.45, `rgba(214,232,160,${(0.16 * r.alpha).toFixed(3)})`); g.addColorStop(1, 'rgba(214,232,160,0)'); ctx.fillStyle = g; ctx.fillRect(x - R2, gy - R2, R2 * 2, R2 * 2); ctx.restore();
-    ombreBete(x, y, hh * 0.8, r.alpha); r.m.dessiner(ctx, x, y, k, { base: N.base(), opacite: r.alpha });
+    if (r.alpha <= 0) return; const x = rv(r.x, r.plan), ySol = cam.sy(solPlan(r.plan)), haut = (r.haut || 0) * r.plan, y = ySol - haut, k = r.ech * r.plan, hh = r.taille * r.plan; if (x < -800 || x > W / cam.z + 800) return;
+    ctx.save(); ctx.globalCompositeOperation = 'lighter';
+    // là où il pose le sabot, la mousse s'allume un instant
+    for (const q of r.traces || []) { const qx = rv(q.x, r.plan), a = Math.min(1, q.t * 3) * Math.pow(1 - q.t / 5, 1.5), R = 90; ctx.save(); ctx.translate(qx, ySol + 6); ctx.scale(1, 0.26); const g = ctx.createRadialGradient(0, 0, 0, 0, 0, R); g.addColorStop(0, `rgba(255,232,150,${0.55 * a})`); g.addColorStop(1, 'rgba(200,230,140,0)'); ctx.fillStyle = g; ctx.fillRect(-R, -R, R * 2, R * 2); ctx.restore(); }
+    // la lumière qui l'accompagne : la canopée s'ouvre au-dessus de lui, de larges faisceaux doux tombent et respirent ; une gloire dorée derrière
+    const gy = y - hh * 0.66, R2 = hh * 1.7; if (gloire > 0.01) { const im = faisceau(); for (const [dx, an, w2, a] of [[-40, 0.16, 520, 0.6], [90, 0.24, 300, 0.75], [-190, 0.1, 260, 0.45], [230, 0.3, 380, 0.4]]) { ctx.save(); ctx.globalAlpha = a * gloire * r.alpha * (0.82 + 0.18 * Math.sin(N.temps * 0.6 + dx)); ctx.translate(x + dx, ySol + 20); ctx.rotate(an); ctx.drawImage(im, -w2 / 2, -hh * 3.1, w2, hh * 3.3); ctx.restore(); } }
+    const g = ctx.createRadialGradient(x, gy, 0, x, gy, R2); g.addColorStop(0, `rgba(255,238,176,${(0.46 * r.alpha).toFixed(3)})`); g.addColorStop(0.4, `rgba(222,232,160,${(0.18 * r.alpha).toFixed(3)})`); g.addColorStop(1, 'rgba(214,232,160,0)'); ctx.fillStyle = g; ctx.fillRect(x - R2, gy - R2, R2 * 2, R2 * 2); ctx.restore();
+    ombreBete(x, ySol, hh * 0.8 * (1 - 0.4 * Math.min(1, (r.haut || 0) / 430)), r.alpha); r.m.dessiner(ctx, x, y, k, { base: N.base(), opacite: r.alpha });
+    // des grains d'or qui tournent autour de ses bois
+    ctx.save(); ctx.globalCompositeOperation = 'lighter'; for (let i = 0; i < 26; i++) { const an = N.temps * (0.25 + 0.02 * (i % 5)) + i * 2.4, rr = hh * (0.3 + 0.5 * ((i * 0.618) % 1)), px = x + Math.cos(an) * rr, py = y - hh * 0.85 + Math.sin(an * 1.3 + i) * rr * 0.45, a = r.alpha * (0.4 + 0.4 * Math.sin(N.temps * 2.1 + i * 1.7)); if (a <= 0) continue; ctx.fillStyle = `rgba(255,236,160,${a.toFixed(3)})`; ctx.beginPath(); ctx.arc(px, py, 1.4 + (i % 3) * 0.7, 0, 6.28); ctx.fill(); ctx.fillStyle = `rgba(255,236,160,${(a * 0.12).toFixed(3)})`; ctx.beginPath(); ctx.arc(px, py, 9, 0, 6.28); ctx.fill(); } ctx.restore();
   }
   const SPORES = []; { const rs = hasard(1414); for (let i = 0; i < 90; i++) SPORES.push({ x: SC.x - 1800 + rs() * 5200, y: SOL - 80 - rs() * 1100, p: 0.4 + rs() * 0.6, ph: rs() * 6.28, k: 1 + rs() * 2.5 }); }
+  const H2V = () => N.H / cam.z + 160;
   function dessinerClairiere() {
     if (!N.vis(SC.x - 2800, SC.x + 4000)) return;
     const k0 = cl(1.25 - Math.abs(cam.x + W / cam.z / 2 - (SC.x + 520)) / 2600, 0, 1); if (k0 <= 0) return;
@@ -202,8 +233,8 @@ window.ZONES_33.cerfs = function (N) {
     const L = DECORC.concat(harde); if (roi) L.push(roi); L.sort((a, b) => a.plan - b.plan);
     let rayons = false;
     for (const e of L) {
-      if (!rayons && e.plan > 0.5) { rayons = true; ctx.save(); ctx.globalCompositeOperation = 'lighter'; for (let i = 0; i < 6; i++) { const x = rv(SC.x - 900 + i * 650, 0.5), top = cam.sy(-600), bas = cam.sy(SOL - 120), w2 = 120 + (i % 3) * 70, sh = (0.1 + 0.05 * Math.sin(N.temps * 0.4 + i)) * k0, g = ctx.createLinearGradient(0, top, 0, bas); g.addColorStop(0, `rgba(255,235,160,${sh})`); g.addColorStop(1, 'rgba(200,255,170,0)'); ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(x - w2 * 0.3, top); ctx.lineTo(x + w2 * 0.3, top); ctx.lineTo(x + w2 * 1.4 + 300, bas); ctx.lineTo(x - w2 * 0.6 + 300, bas); ctx.closePath(); ctx.fill(); } ctx.restore(); dessinerPoussieres(0, 0.45); }
-      if (e.nom && !e.m) dessinerDecorC(e, k0); else if (e === roi) dessinerRoi(e); else dessinerCerf(e);
+      if (!rayons && e.plan > 0.5) { rayons = true; const im = faisceau(); ctx.save(); ctx.globalCompositeOperation = 'lighter'; for (let i = 0; i < 6; i++) { const x = rv(SC.x - 900 + i * 650, 0.5), w2 = 420 + (i % 3) * 190; ctx.save(); ctx.globalAlpha = Math.max(0, (0.24 + 0.1 * Math.sin(N.temps * 0.4 + i * 1.9)) * k0 * (1 - 0.6 * gloire)); ctx.translate(x + 200, cam.sy(SOL - 90)); ctx.rotate(0.22); ctx.drawImage(im, -w2 / 2, -1500, w2, 1560); ctx.restore(); } ctx.restore(); dessinerPoussieres(0, 0.45); }
+      if (e.nom && !e.m) dessinerDecorC(e, k0); else if (e === roi) { if (gloire > 0.01) { ctx.fillStyle = `rgba(4,14,12,${(0.46 * gloire).toFixed(3)})`; ctx.fillRect(-20, cam.sy(cam.y) - 60, W / cam.z + 40, H2V()); } dessinerRoi(e); } else dessinerCerf(e);
     }
     dessinerPoussieres(0.45, 0.78);
     ctx.save(); ctx.globalAlpha = k0; ctx.globalCompositeOperation = 'lighter';
@@ -224,7 +255,9 @@ window.ZONES_33.cerfs = function (N) {
   // 22 déc. : trois couloirs. Au fond (plans 0,5 à 0,75), dans la brume ; juste derrière elle (0,92) ; devant (1,3), silhouettes floues.
   // Quelques cerfs arrivent droit sur elle et la franchissent d'un bond.
   const fuyards = []; let prochain = 0;
-  const yPlan = (p) => p <= 1 ? SOL - (1 - p) * 380 : SOL + (p - 1) * 330;
+  // 22 déc. (2) : la pente du sol dépend de l'endroit. Dans la prairie de la grande fuite, il s'enfonce loin ; ailleurs, les bêtes courent juste derrière le chemin (elles semblaient voler devant les troncs)
+  const enPrairie = () => cl(1.5 - Math.abs(cam.x + W / cam.z / 2 - (DB.x + 200)) / 1500, 0, 1);
+  const yPlan = (p) => p <= 1 ? SOL - (1 - p) * (70 + 310 * enPrairie()) : SOL + (p - 1) * 330;
   function lancerFuyard(espece, plan, o) {
     o = o || {}; const M = N.MOD[espece]; if (!M) return;
     const V = pourPlan(M, plan), m = V.creer({ vue: 'profil', regard: -1 }); m.tourner('profil', -1); m.flip.t = 1;
@@ -535,7 +568,7 @@ window.ZONES_33.cerfs = function (N) {
 
   // ============================================================ LA STATUE DE LA DÉESSE
   // 22 déc. : vue de côté, tournée VERS Roromanus (elle la regarde arriver) ; les offrandes au pied du socle sont à taille humaine
-  // (rapière 1,10 m, sceptre 1,25 m, luth 75 cm, dague 40 cm : à côté d'elle, elles pourraient tenir dans sa main).
+  // (sceptre 95 cm, rapière 80 cm, luth 56 cm, dague 32 cm : à côté d'elle, elles pourraient tenir dans sa main).
   const st = { etat: 'avant', t: 0, lueur: 0, vue: 0 };
   Z.cameras.push({ x0: ST.x - 2700, x1: ST.x + 2000, zoom: 0.56, bas: 1010 });
   function majStatue(dt) {
@@ -556,7 +589,7 @@ window.ZONES_33.cerfs = function (N) {
   const REDUITS = {};
   function offrande(nom, x, y, metres, ang, ax, ay, a, miroir) {
     const im = N.IMG[nom]; if (!im) return; const L = metres * UPM, lon = im.width > im.height, w = lon ? L : L * im.width / im.height, hh = lon ? L * im.height / im.width : L;
-    if (!REDUITS[nom]) { let q = im, k = Math.max(1, Math.floor(Math.log2(im.width / w))); for (let i = 0; i < k; i++) { const c = document.createElement('canvas'); c.width = Math.max(2, Math.round(q.width / 2)); c.height = Math.max(2, Math.round(q.height / 2)); const g = c.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(q, 0, 0, c.width, c.height); q = c; } const g = q.getContext('2d'); g.globalCompositeOperation = 'source-atop'; g.fillStyle = 'rgba(14,16,8,0.2)'; g.fillRect(0, 0, q.width, q.height); REDUITS[nom] = q; }
+    if (!REDUITS[nom]) { let q = im, k = Math.max(1, Math.floor(Math.log2(im.width / w))); for (let i = 0; i < k; i++) { const c = document.createElement('canvas'); c.width = Math.max(2, Math.round(q.width / 2)); c.height = Math.max(2, Math.round(q.height / 2)); const g = c.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(q, 0, 0, c.width, c.height); q = c; } const g = q.getContext('2d'); g.globalCompositeOperation = 'source-atop'; if (nom === 'dague ondulee') { g.fillStyle = 'rgba(214,168,104,0.42)'; g.fillRect(0, 0, q.width * 0.35, q.height); } else { g.fillStyle = 'rgba(14,16,8,0.2)'; g.fillRect(0, 0, q.width, q.height); } REDUITS[nom] = q; }
     ctx.save(); ctx.globalAlpha = a; ctx.translate(cam.sx(x), cam.sy(y)); ctx.rotate(ang * Math.PI / 180); if (miroir) ctx.scale(-1, 1); ctx.drawImage(REDUITS[nom], -w * ax, -hh * ay, w, hh); ctx.restore();
   }
   const DECORS = [];
@@ -597,11 +630,12 @@ window.ZONES_33.cerfs = function (N) {
     const pose = (nom, X, Y, h2, o) => N.poser(nom, X, Y, h2, Object.assign({ sombre: 0.2, alpha: a }, o)), om = (X, l, f) => N.ombre(cam.sx(X), cam.sy(y + 2), l, (f || 0.8) * a);
     om((P0 + P1) / 2, w * 1.25, 1); om((P0 + P1) / 2, w * 1.05, 1);
     pose('dalle schiste', P0 + 262, y + 24, 58, {}); pose('touffe mousse', P0 - 262, y + 10, 40, {});
-    om(P0 - 60, 120); offrande('sceptre', P0 - 100, y + 6, 1.3, -69, 0, 0.5, a);                    // debout, appuyé contre l'angle du socle, la tête en haut
-    om(P0 + 96, 110); offrande('luth debout', P0 + 96, y + 8, 0.8, 8, 0.5, 1, a);                    // adossé au socle
-    om(P0 - 206, 60); offrande('rapiere', P0 - 206, y + 20, 1.1, 98, 1, 0.5, a);                     // plantée dans la terre, la poignée en l'air
-    offrande('luth couche', P0 + 262, y - 24, 0.68, -2, 0.5, 1, a, true);                            // couché sur la dalle
-    offrande('dague ondulee', P0 + 6, y + 14, 0.42, 9, 0.5, 0.5, a);                                 // posée par terre, devant
+    om(P0 - 34, 90); offrande('sceptre', P0 - 52, y + 6, 0.95, -69, 0, 0.5, a);                    // debout, appuyé contre l'angle du socle, la tête en haut
+    om(P0 + 92, 80); offrande('luth debout', P0 + 92, y + 8, 0.56, 8, 0.5, 1, a);                    // adossé au socle
+    om(P0 - 188, 46); offrande('rapiere', P0 - 188, y + 16, 0.8, 98, 1, 0.5, a);                     // plantée dans la terre, la poignée en l'air
+    offrande('luth couche', P0 + 256, y - 20, 0.5, -2, 0.5, 1, a, true);                            // couché sur la dalle
+    om(P0 + 22, 40); offrande('dague ondulee', P0 + 22, y + 8, 0.32, 97, 0.97, 0.5, a);                 // la dague : toute petite, plantée dans la terre devant le socle, un éclat court sur la lame
+    { const e = (N.temps % 4.6) / 0.7; if (e < 1) { const gx = cam.sx(P0 + 24), gy = cam.sy(y - 26 + 30 * e), r = 13 * Math.sin(Math.PI * e), g = ctx.createRadialGradient(gx, gy, 0, gx, gy, r); g.addColorStop(0, `rgba(255,248,226,${(0.85 * a).toFixed(2)})`); g.addColorStop(1, 'rgba(255,248,226,0)'); ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.fillStyle = g; ctx.fillRect(gx - r, gy - r, 2 * r, 2 * r); ctx.restore(); } }
     for (const [X, n, h2, m] of [[P0 - 330, 'fougere 03', 96, 0], [P0 - 150, 'fougere touffe 01', 54, 0], [P0 + 168, 'fougere 02', 74, 1], [P0 + 372, 'fougere 03', 100, 0], [P1 - 10, 'fougere touffe 01', 130, 1], [P1 + 180, 'fougere 02', 150, 0]]) pose(n, X, y + 16, h2, { miroir: !!m });
   }
 
@@ -613,7 +647,15 @@ window.ZONES_33.cerfs = function (N) {
   };
   Z.camera = () => {
     const v = Z.zoomVise(), h = N.h;
-    if (sc.etat === 'dos' || sc.etat === 'roi' || sc.etat === 'voix') return { z: 0.9, bas: 1110, cx: SC.x + 520 };
+    // 22 déc. (2) : quatre plans. Serré sur son dos, puis la caméra s'élève et découvre la clairière ; elle va chercher le roi ; elle revient au large pour la fuite et part avec la harde.
+    if (sc.etat === 'arrivee') return { z: 1.16, bas: 1060, cx: h.x + 60, duree: 0.8, dureeZ: 1.2 };
+    if (sc.etat === 'dos') return sc.t < 0.9 ? { z: 1.22, bas: 1040, cx: h.x + 60, duree: 0.8, dureeZ: 1 } : { z: 0.84, bas: 1140, cx: SC.x + 540, duree: 1.7, dureeZ: 2.4 };
+    if (sc.etat === 'roi' || sc.etat === 'voix') {
+      const centre = (x, p, z) => { const m = W / 2 / z; return x - W / 2 - (m - W / 2) / p + m; };   // cadrer une bête d'un plan éloigné
+      if (roi && !sc.fuite && roi.etat === 'arrive') return { z: 0.96, bas: 1040, cx: SC.x + 700, duree: 1.6, dureeZ: 2 };
+      if (roi && !sc.fuite && roi.etat === 'la') return (roi.tl || 0) < 2.9 ? { z: 1.42 + 0.03 * (roi.tl || 0), bas: 872, cx: centre(roi.x - 60, roi.plan, 1.42), duree: 1.5, dureeZ: 1.7 } : { z: 1.02, bas: 1010, cx: SC.x + 720, duree: 1.4, dureeZ: 1.8 };
+      return { z: 0.86, bas: 1130, cx: SC.x + 480 - (sc.fuite ? 260 * sm(sc.t / 6) : 0), duree: 0.9, dureeZ: 1.1 };
+    }
     if (db.etat === 'grondement' || db.etat === 'fuite') return { z: 0.86, bas: 1120, cx: h.x + 200 };
     if (['surgit', 'intro', 'combat', 'apaiser', 'part'].includes(ours.etat)) return { z: 0.85, bas: 1130, cx: (h.x + ours.x) / 2 };
     if (h.x > ST.x - 2700) return Z.cameraStatue(v);
@@ -647,6 +689,6 @@ window.ZONES_33.cerfs = function (N) {
   Z.etatTest = () => ({ scene: sc.etat, debandade: db.etat, bif: bif.etat, ours: ours.etat + ':' + ours.act + ' f' + ours.fatigue + ' c' + ours.calme, statue: st.etat, reprise: N.etat.reprise.x });
   Z.ours = ours;
   /** pour les essais : les scènes d'avant x sont déjà jouées */
-  Z.passerAvant = (x) => { if (x > SC.x) sc.etat = 'fini'; if (x > DB.x) db.etat = 'fini'; if (x > BF.x) { bif.etat = 'fini'; N.etat.nomene = false; if (N.fee) N.fee.etat = 'parti'; } for (const d of Z.decl) if (d.x < x) d.fait = true; if (x > OB.arene[1]) ours.etat = 'parti'; };
+  Z.passerAvant = (x) => { N.bandes(false); if (x > SC.x) sc.etat = 'fini'; if (x > DB.x) db.etat = 'fini'; if (x > BF.x) { bif.etat = 'fini'; N.etat.nomene = false; if (N.fee) N.fee.etat = 'parti'; } for (const d of Z.decl) if (d.x < x) d.fait = true; if (x > OB.arene[1]) ours.etat = 'parti'; };
   return Z;
 };

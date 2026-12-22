@@ -56,6 +56,14 @@
       'bras haut D': { rot: 128 * k }, 'avant bras D': { rot: 74 * k }, 'main D': { geste: 'ouverte dos' }, 'bras haut G': { rot: 112 * k }, 'avant bras G': { rot: 88 * k }, 'main G': { geste: 'ouverte dos' },
       'cuisse D': { rot: 66 * k }, 'tibia D': { rot: -82 * k }, 'pied D': { rot: 14 * k }, 'cuisse G': { rot: 34 * k }, 'tibia G': { rot: -78 * k }, 'pied G': { rot: 34 * k } };
   };
+  /** Recule, effrayée : la marche à l'envers, petits pas, buste rejeté en arrière, mains devant elle. p.phase fournie par la scène (diminue quand elle recule) */
+  C['recule peur'] = (t, m, p, vue, dt) => {
+    if (vue !== 'profil') return C.repos(t, m, p, vue);
+    const k = sm(t / 0.25), tr = Math.sin(t * 31) * 0.7 * (p.tremble === undefined ? 1 : p.tremble), q = p.marche === undefined ? 1 : p.marche, P = C.marche(t, m, { phase: p.phase || 0 }, vue, dt) || {}, R = {};
+    for (const n of ['cuisse D', 'tibia D', 'pied D', 'cuisse G', 'tibia G', 'pied G']) if (P[n]) R[n] = Object.assign({}, P[n], { rot: (P[n].rot || 0) * 0.62 * q + (1 - q) * ({ 'cuisse D': 16, 'tibia D': -20, 'pied D': 4, 'cuisse G': -12, 'tibia G': -14, 'pied G': 14 }[n] || 0) });
+    const H = m.m.hauteur; return Object.assign(R, { racine: { y: H * 0.014 * k }, torse: { rot: -8 * k + tr }, tete: { rot: 7 * k - tr },
+      'bras haut D': { rot: 58 * k + tr * 2 }, 'avant bras D': { rot: 78 * k }, 'main D': { geste: 'ouverte dos' }, 'bras haut G': { rot: 38 * k - tr }, 'avant bras G': { rot: 96 * k }, 'main G': { geste: 'ouverte dos' } });
+  };
   /** De dos, elle regarde au loin (scène des cerfs, statue) : respiration lente, tête qui suit (p.tete) */
   C.contemple = (t, m, p, vue) => { const P = C.repos(t, m, p, vue); P.tete = { rot: (p.tete || 0) + Math.sin(t * 0.5) * 1.5 }; return P; };
 
@@ -176,13 +184,28 @@
     return P;
   };
 
+  // ------------------------------------------------------------ LE PASSEUR DEBOUT (22 déc.) : une longue robe qui touche le sol ; on ne voit pas ses pieds,
+  // tout se lit dans le tissu : le poids qui passe d'un côté à l'autre, le bas de la robe et la capuche qui suivent avec du retard.
+  /** Debout, immobile : il respire, la capuche dodeline. p.leve 0..1 : il se redresse (0 = encore tassé) ; p.salue 0..1 : il incline la capuche */
+  C['debout repos'] = (t, m, p, vue) => {
+    const H = m.m.hauteur, u = p.leve === undefined ? 1 : cl(p.leve, 0, 1), k = 1 - Math.pow(1 - u, 3), dep = Math.sin(u * Math.PI) * 0.035, b = Math.sin(t * 1.3), sg = p.salue || 0;
+    const P = { corps: { sy: 0.74 + 0.26 * k + dep + 0.006 * b, sx: 1.1 - 0.1 * k - dep * 0.7, rot: (vue === 'profil' ? 9 * (1 - k) + 7 * sg : 0) + 0.4 * Math.sin(t * 0.7) }, capuche: { rot: (vue === 'profil' ? 16 * (1 - k) + 20 * sg : 0) + 1.6 * Math.sin(t * 0.9 - 0.6), y: H * (0.004 * b + (vue === 'profil' ? 0 : 0.012 * sg)) } };
+    if (vue === 'profil') { P.robe = { rot: -0.6 * Math.sin(t * 0.7 - 0.5) - 4 * (1 - k) }; P.bras = { rot: 30 + 2 * Math.sin(t * 1.3 - 0.8) + 20 * (1 - k) + (p.bras || 0) }; }
+    return P;
+  };
+  /** Marche : deux temps par cycle (p.vitesse en unités du rig par seconde) ; le corps monte sur l'appui, la robe et la capuche traînent */
+  C['debout marche'] = (t, m, p, vue, dt) => {
+    const H = m.m.hauteur, fou = H * 0.52; m.phase += dt * ((p.vitesse || H * 0.6) / fou) * Math.PI * 2; const f = m.phase, s = Math.sin(f), h = Math.abs(Math.cos(f)), k = sm(t / 0.3);
+    if (vue !== 'profil') return { corps: { rot: 1.6 * s * k, y: -H * 0.014 * h * k }, capuche: { rot: -1.4 * Math.sin(f - 0.7) * k } };
+    return { corps: { rot: (4.2 + 1.1 * Math.sin(f * 2 - 0.4)) * k, y: -H * 0.017 * h * k }, robe: { rot: (-3.4 + 4.6 * Math.sin(f * 2 - 1.5)) * k, sx: 1 + 0.05 * s * k }, capuche: { rot: (3 + 2.6 * Math.sin(f * 2 - 1.1)) * k }, bras: { rot: 30 + (-6 + 13 * Math.sin(f - 0.5)) * k + (p.bras || 0) } };
+  };
   // ------------------------------------------------------------ LE PASSEUR (assis, regard à gauche) : il rame
   /** Rame : le bras tire vers lui (p.cadence) ; p.force 0..1 */
   C['passeur rame'] = (t, m, p, vue, dt) => {
     m.phase += dt * (p.cadence || 1.6); const f = m.phase, k = p.force === undefined ? 1 : p.force;
     // 20 déc. : la zone peut piloter le bras et le buste (p.bras, p.corps, en degrés) pour que la main suive vraiment la poignée de la rame
-    return { bras: { rot: p.bras !== undefined ? p.bras : (-18 + 30 * Math.sin(f)) * k }, corps: { rot: p.corps !== undefined ? p.corps : 3 * Math.sin(f) * k }, capuche: { rot: -2 * Math.sin(f) * k + Math.sin(t * 0.4) + (p.parle ? 3 * Math.sin(t * 3.4) : 0) } };
+    return { bras: { rot: p.bras !== undefined ? p.bras : (-18 + 30 * Math.sin(f)) * k }, corps: { rot: p.corps !== undefined ? p.corps : 3 * Math.sin(f) * k }, capuche: { rot: -2 * Math.sin(f) * k + Math.sin(t * 0.4) + (p.parle ? 3 * Math.sin(t * 3.4) : 0) + 20 * (p.salue || 0) } };
   };
-  C['passeur repos'] = (t, m, p) => ({ bras: { rot: -6 + Math.sin(t * 0.8) }, capuche: { rot: (p.tete || 0) + Math.sin(t * 0.5) * 2 }, corps: { rot: Math.sin(t * 0.9) * 0.6 } });
+  C['passeur repos'] = (t, m, p) => ({ bras: { rot: -6 + Math.sin(t * 0.8) }, capuche: { rot: (p.tete || 0) + Math.sin(t * 0.5) * 2 }, corps: { rot: Math.sin(t * 0.9) * 0.6 + (p.penche || 0) } });
   C['passeur parle'] = (t, m, p) => ({ bras: { rot: 4 + 12 * Math.max(0, Math.sin(t * 2.6)) }, capuche: { rot: (p.tete || 0) + 3 * Math.sin(t * 3.4) }, corps: { rot: Math.sin(t * 0.9) * 0.8 } });
 })();

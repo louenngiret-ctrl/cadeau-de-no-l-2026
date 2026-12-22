@@ -20,7 +20,7 @@ window.ZONES_33 = window.ZONES_33 || {};
     foret: { graine: 3301, exclus: ['buisson 03', 'liane 01', 'arbuste 01', 'tronc couche 10', 'arbre mort 03', 'tronc couche 08', 'tronc couche 09', 'bois mort 03', 'souche 08'] },   // 20 déc. : le tronc à grosse motte moussue flottait au-dessus du sol au dézoom
     marecages: {
       graine: 3317, exclus: ['buisson 03', 'liane 01', 'arbuste 01', 'tronc couche 10', 'buisson baies 01', 'buisson baies 02', 'buisson baies 03'],
-      ambiance: { brume: '#a3ab92', ombre: '#0f1913', soleil: '#e3e8c0', ciel: ['#c6cbb2', '#8b9784', '#4d5a4b'], canopee: 0.46, vignette: 0.62, teinteHeroine: 'rgba(16,30,22,0.3)' },
+      ambiance: { mousse: '#6c6a48', mousseOmbre: '#38341f', brume: '#a3ab92', ombre: '#0f1913', soleil: '#e3e8c0', ciel: ['#c6cbb2', '#8b9784', '#4d5a4b'], canopee: 0.46, vignette: 0.62, teinteHeroine: 'rgba(16,30,22,0.3)' },
       couches: [
         { nom: 'lointain', parallaxe: 0.10, base: 650, brume: 0.72, flou: 3, resolution: 0.5, groupes: [{ famille: 'arbre loin', nombre: 40, hauteur: [380, 560], ecart: 50 }, { famille: 'arbre mort', nombre: 8, hauteur: [400, 560], ecart: 30 }] },
         { nom: 'loin', parallaxe: 0.22, base: 720, brume: 0.58, flou: 2, resolution: 0.5, groupes: [{ famille: 'arbre mort', nombre: 10, hauteur: [620, 820], ecart: 30 }, { famille: 'arbre loin', nombre: 20, hauteur: [700, 900], ecart: 40 }] },
@@ -28,14 +28,14 @@ window.ZONES_33 = window.ZONES_33 || {};
         { nom: 'proche', parallaxe: 0.68, base: 905, brume: 0.12, sombre: 0.42, flou: 0, resolution: 1, groupes: [{ famille: 'arbre mort', nombre: 4, hauteur: [1500, 1900], ecart: 10 }, { famille: 'grand chene', noms: ['grand chene tronc'], nombre: 2, hauteur: [1650, 2050], ecart: 14, enfonce: 0.07 }, { famille: 'arbre noueux', noms: ['arbre noueux', 'arbre mort 02'], nombre: 1, hauteur: [1500, 1750], ecart: 10, enfonce: 0.03 }, { famille: 'arbre proche', noms: ['arbre proche 06'], nombre: 1, hauteur: [2700, 3100], ecart: 20 }, { famille: 'tronc couche', nombre: 4, hauteur: [110, 160], ecart: 10 }, { famille: 'fougere', nombre: 4, hauteur: [150, 200], ecart: 10 }] },
         { nom: 'canopée', parallaxe: 0.84, base: 120, brume: 0.06, sombre: 0.58, flou: 1.4, resolution: 0.75, groupes: [{ famille: 'arbre loin', nombre: 10, hauteur: [700, 1000], ecart: 140, couronne: 0.5 }] },
       ],
-      brumes: [{ parallaxe: 0.16, y: 620, hauteur: 300, opacite: 0.75, vitesse: 5 }, { parallaxe: 0.5, y: 760, hauteur: 260, opacite: 0.62, vitesse: 9 }, { parallaxe: 0.85, y: 860, hauteur: 180, opacite: 0.5, vitesse: 13 }],
+      brumes: [{ parallaxe: 0.16, y: 620, hauteur: 300, opacite: 0.45, vitesse: 5 }, { parallaxe: 0.5, y: 760, hauteur: 260, opacite: 0.37, vitesse: 9 }, { parallaxe: 0.85, y: 860, hauteur: 180, opacite: 0.3, vitesse: 13 }],
       rayons: { angle: 0.36, fond: { parallaxe: 0.55, tous: 1400, chance: 0.4, largeur: [150, 300], force: [0.12, 0.2] }, devant: { parallaxe: 1.0, tous: 1900, chance: 0.35, largeur: [140, 240], force: [0.06, 0.1] }, poussieres: 50 },
       sol: { ligne: 880, image: 'sol marais', levre: { haut: 120, fondu: 14, bosses: 8 } },
       avantPlan: { parallaxe: 1.35, tous: 1400, chance: 0.6, lianes: 0.45, lianesNoms: ['liane 02'], buissons: ['buisson 04', 'arbuste 05'], partBuissons: 0.4, flou: 6, sombre: 0.62 },
     },
     cerfs: {
       graine: 3353,
-      ambiance: { brume: '#93aaa2', ombre: '#0a1614', soleil: '#dff3e2', ciel: ['#b8ccc4', '#76918a', '#3a4f4b'], canopee: 0.56, vignette: 0.6, teinteHeroine: 'rgba(10,30,28,0.3)' },
+      ambiance: { mousse: '#56683f', mousseOmbre: '#2a3820', brume: '#93aaa2', ombre: '#0a1614', soleil: '#dff3e2', ciel: ['#b8ccc4', '#76918a', '#3a4f4b'], canopee: 0.56, vignette: 0.6, teinteHeroine: 'rgba(10,30,28,0.3)' },
       couches: [
         { nom: 'lointain', parallaxe: 0.10, base: 640, brume: 0.66, flou: 3, resolution: 0.5, groupes: [{ famille: 'arbre loin', nombre: 80, hauteur: [440, 640], ecart: 50 }] },
         { nom: 'loin', parallaxe: 0.22, base: 700, brume: 0.5, flou: 2, resolution: 0.5, groupes: [{ famille: 'arbre loin', nombre: 56, hauteur: [760, 1000], ecart: 40 }] },
@@ -43,7 +43,7 @@ window.ZONES_33 = window.ZONES_33 || {};
         { nom: 'proche', parallaxe: 0.68, base: 905, brume: 0.1, sombre: 0.44, flou: 0, resolution: 1, groupes: [{ famille: 'grand chene', noms: ['grand chene tronc'], nombre: 2, hauteur: [1650, 2050], ecart: 14, enfonce: 0.07 }, { famille: 'arbre noueux', noms: ['arbre noueux', 'arbre mort 02'], nombre: 2, hauteur: [1500, 1750], ecart: 10, enfonce: 0.03 }, { famille: 'arbre proche', noms: ['arbre proche 06'], nombre: 2, hauteur: [2700, 3100], ecart: 20 }, { famille: 'buisson', nombre: 3, hauteur: [200, 280], ecart: 15 }, { famille: 'fougere', nombre: 4, hauteur: [150, 200], ecart: 10 }, { famille: 'tronc couche', nombre: 2, hauteur: [110, 160], ecart: 10 }] },
         { nom: 'canopée', parallaxe: 0.84, base: 140, brume: 0.04, sombre: 0.62, flou: 1.4, resolution: 0.75, groupes: [{ famille: 'arbre loin', nombre: 22, hauteur: [800, 1100], ecart: 140, couronne: 0.5 }] },
       ],
-      brumes: [{ parallaxe: 0.16, y: 600, hauteur: 280, opacite: 0.62, vitesse: 4 }, { parallaxe: 0.5, y: 740, hauteur: 240, opacite: 0.5, vitesse: 8 }, { parallaxe: 0.85, y: 845, hauteur: 160, opacite: 0.36, vitesse: 11 }],
+      brumes: [{ parallaxe: 0.16, y: 600, hauteur: 280, opacite: 0.37, vitesse: 4 }, { parallaxe: 0.5, y: 740, hauteur: 240, opacite: 0.3, vitesse: 8 }, { parallaxe: 0.85, y: 845, hauteur: 160, opacite: 0.22, vitesse: 11 }],
       rayons: { angle: 0.3, fond: { parallaxe: 0.55, tous: 1100, chance: 0.6, largeur: [120, 260], force: [0.18, 0.3] }, devant: { parallaxe: 1.0, tous: 1500, chance: 0.5, largeur: [120, 220], force: [0.1, 0.15] }, poussieres: 90 },
       sol: { ligne: 880, image: 'sol foret profonde', levre: { haut: 120, fondu: 14, bosses: 8 } },
     },
@@ -146,7 +146,7 @@ window.ZONES_33 = window.ZONES_33 || {};
           const H = sol - y, r = (k) => 0.5 + 0.5 * Math.sin(p.graine * 7.1 + k * 2.3);
           // 21 déc. (4) : on choisit la pierre ET la part de sa largeur sous la plateforme pour que le dessus soit le plus plat possible
           // sous les pieds : le point le plus BAS du dessus (sur la plateforme) est calé à la hauteur de marche, donc jamais de pied dans le vide
-          if (!p.roc) { let bd = 1e9; for (const n of (p.roche ? ['roche cave 01', 'roche cave 03', 'roche cave 05', 'roche cave 06', 'roche cave 11', 'rocher cave 01', 'roche cave 12'] : ['roche mousse 02', 'roche mousse 01', 'rocher mousse', 'roche mousse 03', 'rocher 05', 'rocher 09'])) { const im = N.IMG[n] || (F.IMG && F.IMG[n]); if (!im) continue; const pr = Z.profil(im), T = pr.t.length - 1;
+          if (!p.roc) { let bd = 1e9; for (const n of (p.roche ? ['dalle cave', 'roche cave 01', 'rocher cave 01', 'dalle cave'] : ['roche mousse 02', 'roche mousse 01', 'rocher mousse', 'roche mousse 03', 'rocher 05', 'rocher 09'])) { const im = N.IMG[n] || (F.IMG && F.IMG[n]); if (!im) continue; const pr = Z.profil(im), T = pr.t.length - 1;
               for (let f = 0.6; f <= 0.85; f += 0.025) { let tA = 0, tB = 1; for (let k = 0; k <= 10; k++) { const u = 0.5 + (k / 10 - 0.5) * f * 0.9, v = pr.t[Math.round(u * T)]; tA = Math.max(tA, v); tB = Math.min(tB, v); }
                 if (tA > 0.6) continue; const ww = w / f, hh = (H + 26) / (1 - tA), d = Math.abs(Math.log(hh / (ww * im.height / im.width))) + (tA - tB) * hh / 70 + (n === 'rocher 05' && H < w ? 0.6 : 0);
                 if (d < bd) { bd = d; p.roc = n; p.f = f; p.tA = tA; } } } p.mir = r(60) > 0.5; }
@@ -234,7 +234,18 @@ window.ZONES_33 = window.ZONES_33 || {};
     };
     // ---------------------------------------------------------- images posées sur les plans
     /** plan du fond : défilement plus lent (parallaxe p), voilées par la brume de la forêt */
-    const VOILEES = new Map();
+    const VOILEES = new Map(), TALUS = new Map();
+    function talus(graine, p) {
+      const cle = graine + '|' + p; if (TALUS.has(cle)) return TALUS.get(cle);
+      let sg = 7; for (const ch of cle) sg = (sg * 31 + ch.charCodeAt(0)) >>> 0; const rs = () => { sg = (sg + 0x6D2B79F5) >>> 0; let q = Math.imul(sg ^ (sg >>> 15), 1 | sg); q = (q + Math.imul(q ^ (q >>> 7), 61 | q)) ^ q; return ((q ^ (q >>> 14)) >>> 0) / 4294967296; };
+      const c = toile(1100, 210), g = c.getContext('2d'), noms = ['roche mousse 03', 'buisson 05', 'fougere touffe 01', 'roche mousse 01', 'fougere 02', 'buisson 06', 'touffe mousse', 'roche herbe 02', 'fougere 03'];
+      const L = []; for (let i = 0; i < 26; i++) { const u = (i + rs()) / 26, k = Math.sin(Math.PI * Math.min(1, Math.max(0.04, u))); L.push({ x: 40 + u * 1020, y: 196 - rs() * 34 * k, hh: (34 + rs() * 74) * (0.45 + 0.55 * k), n: noms[Math.floor(rs() * noms.length)], m: rs() < 0.5 }); }
+      L.sort((a, b) => a.y - b.y); g.fillStyle = '#2c3520'; g.beginPath(); g.ellipse(550, 206, 520, 44, 0, 0, 7); g.fill();
+      for (const o2 of L) { const im = N.IMG[o2.n] || F.IMG[o2.n]; if (!im) continue; const ww = o2.hh * im.width / im.height; g.save(); g.translate(o2.x, o2.y); if (o2.m) g.scale(-1, 1); g.drawImage(im, -ww / 2, -o2.hh * 0.9, ww, o2.hh); g.restore(); }
+      g.globalCompositeOperation = 'source-atop'; g.fillStyle = '#16241a'; g.globalAlpha = 0.3; g.fillRect(0, 0, 1100, 210); g.fillStyle = o.brume || '#bfc9a3'; g.globalAlpha = (1 - p) * 0.75 + 0.04; g.fillRect(0, 0, 1100, 210); g.globalAlpha = 1;
+      g.globalCompositeOperation = 'destination-out'; const gb = g.createLinearGradient(0, 150, 0, 210); gb.addColorStop(0, 'rgba(0,0,0,0)'); gb.addColorStop(1, 'rgba(0,0,0,1)'); g.fillStyle = gb; g.fillRect(0, 150, 1100, 60);
+      TALUS.set(cle, c); return c;
+    }
     Z.dessinerFond = function () {
       const A = F.IMG && N.decorForet ? null : null; void A;
       for (const im0 of Z.fond) {
@@ -244,7 +255,9 @@ window.ZONES_33 = window.ZONES_33 || {};
         const cle = im0.nom + '|' + p + '|' + (im0.sombre || 0);
         if (!VOILEES.has(cle)) { const c = toile(im.width / 2, im.height / 2), g = c.getContext('2d'); g.drawImage(im, 0, 0, c.width, c.height); g.globalCompositeOperation = 'source-atop'; g.fillStyle = o.brume || '#bfc9a3'; g.globalAlpha = (1 - p) * 0.9 + 0.05; g.fillRect(0, 0, c.width, c.height); if (im0.sombre) { g.globalAlpha = im0.sombre; g.fillStyle = '#16241a'; g.fillRect(0, 0, c.width, c.height); } VOILEES.set(cle, c); }
         ctx.drawImage(VOILEES.get(cle), x - w / 2, yb - hh, w, hh);
-        Z.brumeTache(x, yb - 30, w * 1.5, 260, 0.6);   // 20 déc. : le pied de la ruine se fond dans la brume, elle ne flotte plus
+        // 22 déc. (2) : au pied, un talus de pierres, de buissons et de fougères, à la distance de la ruine : elle est posée, plus suspendue dans la brume
+        { const T = talus(im0.nom, p); const wt = w * 1.36, ht = wt * T.height / T.width; ctx.drawImage(T, x - wt / 2, yb + 34 - ht, wt, ht); }
+        Z.brumeTache(x, yb + 20, w * 1.5, 170, 0.3);   // 20 déc. : le pied de la ruine se fond dans la brume, elle ne flotte plus
       }
     };
     Z.dessinerArriere = function () {

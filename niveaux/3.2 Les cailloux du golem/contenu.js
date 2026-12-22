@@ -8,7 +8,7 @@
    commun/foret decor.js, partagé avec le niveau 3.3.
    ===================================================================== */
 const CONTENU = Object.assign({}, FORET_DECOR, {
-  id: '3.2', nom: 'Les cailloux du golem', version: 'v0.7',
+  id: '3.2', nom: 'Les cailloux du golem', version: 'v0.8',
   heroine: 'Roromanus',
   titre: { numero: 1, nom: 'Les cailloux du golem' },   // rouleau « Niveau 1 » à l'entrée
 

@@ -65,6 +65,33 @@
     F.pied = (nom) => { const i = F.INFO[nom]; const f = nom.replace(/ \d+$/, ''); return i && i.pied && AVEC_PIED.includes(f) ? cl(i.pied, 0.72, 1) : 1; };
 
     // ---------------------------------------------------------- fabrication (une fois)
+    // 22 déc. (2) : chaque plan a son propre SOL. Avant, les arbres, souches et ruines du fond n'avaient que de la brume sous le pied : ils flottaient.
+    // Un terrain de mousse légèrement vallonné, peint dans la couche, voilé selon sa distance ; tout ce qui y pousse suit son relief.
+    function terrain(L, x) {   // hauteur du sol du plan (ligne du pied) à la position x de la bande ; se raccorde à elle-même
+      const a = L.vallon === undefined ? 7 + 14 * L.parallaxe : L.vallon, u = x / BANDE * 6.2832, g = (L.parallaxe * 97) % 6.28;
+      return L.base + a * (0.55 * Math.sin(u * 3 + g) + 0.3 * Math.sin(u * 7 + g * 2) + 0.15 * Math.sin(u * 17 + g * 3));
+    }
+    function cuireTerrain(g, L, q) {
+      if (L.sol === false || !L.parallaxe || L.groupes.some(G => G.couronne)) return;
+      const r = hasard(C.graine + Math.round(L.parallaxe * 1000)), p = L.parallaxe, haut = L.base + MARGE - 60, HT = H + MARGE - haut, t = toile(BANDE * q, HT * q), gt = t.getContext('2d'), Y = (x) => terrain(L, x) + MARGE - haut; gt.scale(q, q);
+      gt.beginPath(); gt.moveTo(0, HT); for (let x = 0; x <= BANDE; x += 24) gt.lineTo(x, Y(x) - 3 + 2.5 * Math.sin(x / BANDE * 6.2832 * 128) * (0.5 + p)); gt.lineTo(BANDE, HT); gt.closePath();
+      let gr = gt.createLinearGradient(0, 50, 0, 50 + 170 * (0.6 + p)); gr.addColorStop(0, A.mousse || '#6d7a40'); gr.addColorStop(1, A.mousseOmbre || '#3e4826'); gt.fillStyle = gr; gt.fill();
+      gt.globalCompositeOperation = 'source-atop';
+      // le grain : la terre du chemin, en transparence, puis des plaques de mousse et des creux d'ombre aplatis par la distance
+      const S = F.IMG[SOLNOM]; if (S) { gt.globalAlpha = 0.3; for (let x = 0; x < BANDE; x += BANDE / 2) gt.drawImage(S, 0, S.height * 0.42, S.width, S.height * 0.5, x, 48, BANDE / 2, 210 * (0.6 + p)); gt.globalAlpha = 1; }
+      for (let i = 0; i < 420; i++) {
+        const v = Math.pow(r(), 1.5), y = 56 + v * 230 * (0.6 + p), rx = (20 + r() * 90) * (0.35 + v) * (0.6 + p), ry = rx * (0.09 + 0.12 * v), x = r() * BANDE, clair = r() < 0.55, a = (clair ? 0.34 : 0.42) * (0.4 + 0.6 * r());
+        for (const dx of [-BANDE, 0, BANDE]) { if (x + dx + rx < 0 || x + dx - rx > BANDE) continue; gt.save(); gt.translate(x + dx, y); gt.scale(1, ry / rx); const k = gt.createRadialGradient(0, 0, 0, 0, 0, rx); k.addColorStop(0, clair ? `rgba(150,168,84,${a})` : `rgba(24,32,18,${a})`); k.addColorStop(1, clair ? 'rgba(150,168,84,0)' : 'rgba(24,32,18,0)'); gt.fillStyle = k; gt.fillRect(-rx, -rx, rx * 2, rx * 2); gt.restore(); }
+      }
+      gt.globalCompositeOperation = 'source-over';
+      // petites touffes le long de la crête et dans la pente, pour une lisière d'herbe et non un bord découpé
+      const noms = [...(F.FAM.fougere || []), ...(F.FAM.buisson || []), ...(F.FAM['fougere touffe'] || [])].filter(n => F.IMG[n]), T = [];
+      if (noms.length) for (let i = 0; i < 64; i++) { const x = (i + r()) / 64 * BANDE, pente = i % 3 === 0 ? r() * 70 * (0.4 + p) : 0; T.push({ x, y: Y(x) + pente, im: F.IMG[noms[Math.floor(r() * noms.length)]], hh: (18 + r() * 36) * (0.55 + p) * (1 + pente / 120) }); }
+      T.sort((u, v) => u.y - v.y); for (const o of T) { const ww = o.hh * o.im.width / o.im.height; for (const dx of [-BANDE, 0, BANDE]) if (o.x + dx + ww > 0 && o.x + dx - ww < BANDE) gt.drawImage(o.im, o.x + dx - ww / 2, o.y - o.hh * 0.68, ww, o.hh); }
+      gt.globalCompositeOperation = 'source-atop'; gt.fillStyle = rgba(A.ombre, 0.1 + (L.sombre || 0) * 0.7); gt.fillRect(0, 0, BANDE, HT);
+      const b = L.brume; gr = gt.createLinearGradient(0, 30, 0, 200 + 160 * p); gr.addColorStop(0, rgba(A.brume, Math.min(0.9, b + 0.1))); gr.addColorStop(0.35, rgba(A.brume, b * 0.85)); gr.addColorStop(1, rgba(A.brume, b * 0.7)); gt.fillStyle = gr; gt.fillRect(0, 0, BANDE, HT);
+      g.save(); g.drawImage(t, 0, 0, t.width, t.height, 0, haut, BANDE, HT); g.restore();
+    }
     function cuireCouche(L, r) {
       const q = L.resolution, Wc = BANDE * q, Hc = (H + MARGE) * q;
       const c = toile(Wc, Hc), g = c.getContext('2d'); g.scale(q, q);
@@ -75,7 +102,7 @@
         for (let i = 0; i < G.nombre; i++) {
           const nom = noms[Math.floor(r() * noms.length)], im = F.IMG[nom];
           const hh = entre(r, G.hauteur), ww = hh * im.width / im.height, cr = G.couronne || 1;
-          items.push({ im, x: (i + 0.15 + r() * 0.7) / G.nombre * BANDE, hh: hh * cr, ww, sh: im.height * cr, base: L.base + MARGE + (r() - 0.5) * G.ecart * 2 + (1 - F.pied(nom)) * hh * 0.7 + (G.enfonce || 0) * hh, miroir: r() < 0.5, ordre: hh + r() * 200, couronne: cr < 1 });
+          { const x = (i + 0.15 + r() * 0.7) / G.nombre * BANDE, dec = (r() - 0.5) * G.ecart * 2; items.push({ im, x, hh: hh * cr, ww, sh: im.height * cr, base: (cr < 1 ? L.base + dec : terrain(L, x) + 5 + Math.abs(dec) * 0.35 * (0.4 + L.parallaxe)) + MARGE + (1 - F.pied(nom)) * hh * 0.7 + (G.enfonce || 0) * hh, miroir: r() < 0.5, ordre: hh + r() * 200, couronne: cr < 1 }); }
         }
       }
       items.sort((a, b) => a.ordre - b.ordre);
@@ -88,7 +115,7 @@
         if (L.sombre) { gt.fillStyle = A.ombre; gt.globalAlpha = L.sombre; gt.fillRect(0, 0, tw, th); }
         const gr = gt.createLinearGradient(0, 0, 0, th);
         if (it.couronne) { gr.addColorStop(0, rgba(A.ombre, 0.15)); gr.addColorStop(1, rgba(A.brume, L.brume)); }
-        else { gr.addColorStop(0, rgba(A.brume, L.brume * 0.85)); gr.addColorStop(0.7, rgba(A.brume, L.brume)); gr.addColorStop(1, rgba(A.brume, Math.min(1, L.brume + 0.35))); }
+        else { gr.addColorStop(0, rgba(A.brume, L.brume * 0.85)); gr.addColorStop(0.7, rgba(A.brume, L.brume)); gr.addColorStop(1, rgba(A.brume, Math.min(1, L.brume + (L.sol === false ? 0.35 : 0.08)))); }
         gt.globalAlpha = 1; gt.fillStyle = gr; gt.fillRect(0, 0, tw, th);
         if (it.couronne) {
           gt.globalCompositeOperation = 'destination-out'; const gf = gt.createLinearGradient(0, th * 0.55, 0, th);
@@ -100,6 +127,7 @@
           g.drawImage(tmp, 0, 0, tw, th, x, it.base - it.hh, it.ww, it.hh);
         }
       }
+      cuireTerrain(g, L, q);   // le sol passe devant le pied des arbres : ils sont plantés dedans
       if (!L.flou) return c;
       const pad = Math.ceil(L.flou * 4 * q), c2 = toile(Wc + pad * 2, Hc), g2 = c2.getContext('2d');
       g2.drawImage(c, pad, 0); g2.drawImage(c, pad - Wc, 0); g2.drawImage(c, pad + Wc, 0);
@@ -180,6 +208,7 @@
       return (PRET[cle] = c);
     }
     F.pret = pret;
+    F.couchesPeintes = () => COUCHES;
     F.cuire = function () {
       const r = hasard(C.graine);
       COUCHES = C.couches.map(def => ({ def, toile: cuireCouche(def, r) }));
@@ -340,6 +369,7 @@
       }
       if (seg) ctx.restore();
     }
+    F.terre = () => SOLR;   // la bande de sol (haut à 150 pixels du bord), pour habiller une corniche
     F.sol = () => bandeSol(F.IMG[SOLNOM], SOLR, SOL - 150);
     F.solLibre = () => { const t = F.trous; F.trous = []; F.sol(); F.levre(); F.trous = t; };   // 22 déc. : la même bande de sol, sans les trous (pour peindre une berge avec le vrai sol)
     F.levre = () => bandeSol(LEVRE, LEVRER, SOL - 150);

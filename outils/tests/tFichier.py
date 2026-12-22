@@ -2,7 +2,7 @@ import sys; sys.path.insert(0,'/home/claude/tests')
 from base import *
 import urllib.parse, base64
 with sync_playwright() as pw:
-    for f in ['3.3 La traversée de la forêt v0.6.html','3.2 Les cailloux du golem v0.7.html']:
+    for f in ['3.3 La traversée de la forêt v0.7.html','3.2 Les cailloux du golem v0.8.html']:
         b,pg,err=ouvrir(pw,'file://'+urllib.parse.quote('/home/claude/sortie/'+f)); ok=attendre(pg,'window.jeuPret === true',240); print(f,'prêt',ok)
         if f.startswith('3.3'):
             pg.evaluate('jeu.figer(true); jeu.passerIntro(); jeu.invincible(true); jeu.pas(60); jeu.aide(false)')
