@@ -25,7 +25,7 @@ window.ZONES_33.caverne = function (N) {
   // ------------------------------------------------------------ sections
   const MINE = ob('mine')[0], GAL = ob('galerie')[0], VEG = ob('vegetation')[0], FON = ob('fontaine')[0], RU0 = ob('ruisseau')[0], SORTIE = ob('sortieCaverne')[0].x;
   const RU = { x0: RU0.x0, x1: RU0.x1, l0: RU0.largeur[0], l1: RU0.largeur[1] };
-  function largeurRuisseau(x) { const u = cl((x - RU.x0) / (RU.x1 - RU.x0), 0, 1); return RU.l0 + (RU.l1 - RU.l0) * Math.pow(u, 0.7) * (1 - 0.6 * Math.exp(-(((x - FON.x) / 700) ** 2))); }
+  function largeurRuisseau(x) { const u = cl((x - RU.x0) / (RU.x1 - RU.x0), 0, 1), bout = Math.min(1, Math.max(0, Math.min(x - RU.x0, RU.x1 - x) / 420)); return bout * bout * (3 - 2 * bout) * (0.86 + 0.14 * Math.sin(x * 0.0093) + 0.1 * Math.sin(x * 0.031)) * (RU.l0 + (RU.l1 - RU.l0) * Math.pow(u, 0.7) * (1 - 0.6 * Math.exp(-(((x - FON.x) / 700) ** 2)))); }   // 22 déc. : il s'amincit à ses deux bouts et ses rives ondulent
   Z.profondeur = (x) => x > FON.profondeur[0] && x < FON.profondeur[1];
   // ------------------------------------------------------------ coffre de l'artefact (sur une corniche)
   for (const c of ob('coffre')) Z.ajouterCoffre(Object.assign({}, c, { y: c.y ? SOL - c.y : SOL }));
@@ -34,7 +34,7 @@ window.ZONES_33.caverne = function (N) {
   const ROCHES = ['roche cave 01', 'roche cave 02', 'roche cave 03', 'roche cave 04', 'roche cave 05', 'roche cave 06', 'roche cave 08', 'roche cave 09', 'roche cave 10', 'roche cave 11', 'roche cave 12', 'pic rocheux', 'rocher cave 01'];
   const milieu = [], plafond = [], avant = [];
   for (let x = 300; x < D.x1; x += 380 + r() * 420) { const n = ROCHES[Math.floor(r() * ROCHES.length)]; milieu.push({ nom: n, x, h: 260 + r() * 420, miroir: r() < 0.5 }); }
-  for (let x = 200; x < D.x1; x += 520 + r() * 700) plafond.push({ nom: r() < 0.2 ? 'colonne' : 'stalactites 0' + (1 + Math.floor(r() * 3)), x, h: 240 + r() * 260, miroir: r() < 0.5 });
+  for (let x = 200; x < D.x1; x += 520 + r() * 700) plafond.push({ nom: r() < 0.2 ? 'stalactites 01' : 'stalactites 0' + (1 + Math.floor(r() * 3)), x, h: 240 + r() * 260, miroir: r() < 0.5 });
   for (let x = 900; x < D.x1; x += 1500 + r() * 1700) if (!(x > FON.profondeur[0] - 1800 && x < FON.profondeur[1] + 1800) && x < SORTIE - 2500) avant.push({ nom: ['roche cave 02', 'roche cave 04', 'roche cave 05', 'roche cave 08', 'roche cave 03'][Math.floor(r() * 5)], x, h: 300 + r() * 240, miroir: r() < 0.5 });
   // 20 déc. : trois plans de piliers (stalactites et stalagmites qui se rejoignent), de plus en plus clairs et voilés au loin
   const PLANS_C = [{ p: 0.22, pas: 420, clair: 0.55 }, { p: 0.4, pas: 560, clair: 0.32 }, { p: 0.62, pas: 760, clair: 0.12 }].map((P, k) => {
@@ -243,17 +243,20 @@ window.ZONES_33.caverne = function (N) {
   function sombreDe(nom, s, teinte) {
     const cle = nom + '|' + s + '|' + (teinte || ''); if (SOMB.has(cle)) return SOMB.get(cle);
     const im = N.IMG[nom]; if (!s) { SOMB.set(cle, im); return im; }
-    const c = Z.toile(im.width / 2, im.height / 2), g = c.getContext('2d'); g.drawImage(im, 0, 0, c.width, c.height); g.globalCompositeOperation = 'source-atop'; g.fillStyle = teinte || `rgba(6,6,10,${s})`; g.globalAlpha = teinte ? s : 1; g.fillRect(0, 0, c.width, c.height); SOMB.set(cle, c); return c;
+    const c = Z.toile(im.width / 2, im.height / 2), g = c.getContext('2d'); if (/^(stalactites|colonne)/.test(nom)) g.filter = 'saturate(0.25) sepia(0.25) brightness(0.95)'; g.drawImage(im, 0, 0, c.width, c.height); g.filter = 'none'; g.globalCompositeOperation = 'source-atop'; g.fillStyle = teinte || `rgba(6,6,10,${s})`; g.globalAlpha = teinte ? s : 1; g.fillRect(0, 0, c.width, c.height); SOMB.set(cle, c); return c;
   }
   function plafondDessin() {
     // la voûte : ses stalactites (leur haut est caché dans la roche), puis la roche sombre au bord irrégulier
     const x0 = cam.x - 200, x1 = cam.x + W / cam.z + 200;
     const voute = (x) => 80 + 60 * Math.sin(x * 0.0021) + 40 * Math.sin(x * 0.0073) + 25 * Math.abs(Math.sin(x * 0.031)) - (Z.profondeur(x) ? 260 * Math.sin(Math.PI * cl((x - FON.profondeur[0]) / (FON.profondeur[1] - FON.profondeur[0]), 0, 1)) : 0);
     for (const s of plafond) { if (!N.vis(s.x - 600, s.x + 600)) continue; const im = sombreDe(s.nom, 0.25); const w = s.h * im.width / im.height; ctx.save(); ctx.translate(cam.sx(s.x), cam.sy(voute(s.x) - 45)); if (s.miroir) ctx.scale(-1, 1); ctx.drawImage(im, -w / 2, 0, w, s.h); ctx.restore(); }
+    // 22 déc. : de vraies roches pendues tout le long du bord (la voûte n'est plus un aplat découpé)
+    for (let k = Math.floor(x0 / 170); k * 170 < x1 + 200; k++) { const q = Math.abs(Math.sin(k * 12.9898) * 43758.5453) % 1, q2 = Math.abs(Math.sin(k * 78.233) * 12543.123) % 1, xx = k * 170 + 90 * q; if (Z.profondeur(xx)) continue; poserP(['roche cave 01', 'roche cave 11', 'roche cave 06', 'rocher cave 01', 'roche cave 09', 'roche cave 02'][Math.floor(q2 * 6)], cam.sx(xx), voute(xx) - 40, 110 + 130 * q, { sombre: 0.5, teinte: 'rgb(12,11,12)', miroir: q2 > 0.5, retourne: true }); }
     ctx.beginPath(); ctx.moveTo(cam.sx(x0), cam.sy(-1400));
     for (let x = Math.floor(x0 / 60) * 60; x <= x1; x += 60) ctx.lineTo(cam.sx(x), cam.sy(voute(x)));
     ctx.lineTo(cam.sx(x1), cam.sy(-1400)); ctx.closePath();
     ctx.fillStyle = Z.motif('tex roche sombre', 0.45); ctx.fill();
+    { const g = ctx.createLinearGradient(0, cam.sy(-260), 0, cam.sy(150)); g.addColorStop(0, 'rgba(6,6,8,0.7)'); g.addColorStop(0.7, 'rgba(6,6,8,0.3)'); g.addColorStop(1, 'rgba(6,6,8,0)'); ctx.fillStyle = g; ctx.fill(); }
   }
   function dessinerMine() {
     if (!N.vis(MINE.x0 - 800, MINE.x1 + 800)) return;
@@ -344,6 +347,11 @@ window.ZONES_33.caverne = function (N) {
       ctx.beginPath(); ctx.ellipse(xc, yB + 40, 120 * r + 80, 26 * r + 20, 0, 0, 6.28); ctx.fillStyle = r % 2 ? 'rgba(120,170,175,0.22)' : 'rgba(230,220,190,0.16)'; ctx.fill(); ctx.stroke(); }
     const g = ctx.createRadialGradient(xc, yB, 0, xc, yB, 1400); g.addColorStop(0, 'rgba(150,220,230,0.25)'); g.addColorStop(1, 'rgba(0,10,12,0.55)'); ctx.fillStyle = g; ctx.fillRect(cam.sx(a0 - 400), yB, cam.sx(a1 + 400) - cam.sx(a0 - 400), yF - yB);
     ctx.restore();
+    // 22 déc. : le devant du dallage est une marche de pierre usée (avant, le sol s'arrêtait sur un trait)
+    { const xa = cam.sx(a0 - 200), xb = cam.sx(a1 + 200); ctx.fillStyle = Z.motif('tex calcaire', 0.62, 0.35); ctx.fillRect(xa, yF - 2, xb - xa, 40);
+      let g2 = ctx.createLinearGradient(0, yF - 8, 0, yF + 60); g2.addColorStop(0, 'rgba(190,215,210,0.35)'); g2.addColorStop(0.14, 'rgba(190,215,210,0.05)'); g2.addColorStop(0.3, 'rgba(0,0,0,0.25)'); g2.addColorStop(0.62, 'rgba(0,0,0,0.8)'); g2.addColorStop(1, 'rgba(0,0,0,0)'); ctx.fillStyle = g2; ctx.fillRect(xa, yF - 8, xb - xa, 68);
+      ctx.strokeStyle = 'rgba(6,10,10,0.6)'; ctx.lineWidth = 3; for (let x = a0 - 200, k = 0; x < a1 + 200; x += 190 + 60 * Math.abs(Math.sin(k * 2.1)), k++) { ctx.beginPath(); ctx.moveTo(cam.sx(x), yF); ctx.lineTo(cam.sx(x) + 3 * Math.sin(k), yF + 38); ctx.stroke(); }
+      for (const [xe, c] of [[a0 - 210, 1], [a1 + 210, -1]]) { N.poser('roche cave 11', xe, SOL + 104, 210, { sombre: 0.45, miroir: c > 0 }); N.poser('roche herbe 02', xe + c * 130, SOL + 84, 90, { sombre: 0.45, miroir: c < 0 }); } }
   }
   function dessinerFontaine() {
     if (!N.vis(FON.profondeur[0] - 600, FON.profondeur[1] + 600)) return;
@@ -360,13 +368,13 @@ window.ZONES_33.caverne = function (N) {
     // la fontaine, au fond de la salle, avec la lumière sous l'eau
     N.ombre(x, yb, w * 1.1, 0.8);
     ctx.drawImage(im, x - w / 2, yb - hh, w, hh);
-    const p = 0.55 + 0.15 * Math.sin(N.temps * 1.3) + fontaine.lueur * 0.6 * (fontaine.etat === 'scene' ? 1 : 0.4);
+    const p = 0.42 + 0.08 * Math.sin(N.temps * 1.3) + 0.4 * fontaine.lueur * 0.6 * (fontaine.etat === 'scene' ? 1 : 0.4);
     ctx.save(); ctx.globalCompositeOperation = 'lighter'; const gy = yb - hh * 0.25, g = ctx.createRadialGradient(x, gy, 0, x, gy, w * 0.55); g.addColorStop(0, `rgba(150,220,255,${0.35 * p})`); g.addColorStop(1, 'rgba(150,220,255,0)'); ctx.fillStyle = g; ctx.fillRect(x - w * 0.6, gy - w * 0.55, w * 1.2, w * 1.1);
     // l'eau qui coule des becs, et le jet quand la fée sort
     ctx.strokeStyle = 'rgba(220,240,255,0.55)'; ctx.lineWidth = 6; for (const c of [-1, 1]) { ctx.beginPath(); ctx.moveTo(x + c * w * 0.11, yb - hh * 0.56); ctx.quadraticCurveTo(x + c * w * 0.2, yb - hh * 0.52, x + c * w * 0.22, yb - hh * 0.3); ctx.stroke(); }
     if (fontaine.jet > 0) { for (let i = 0; i < 3; i++) part.emettre('poussiere', FON.x + (Math.random() - 0.5) * 90, SOL - 220 - hh * 0.3, 1, { vitesse: 700 * fontaine.jet, angle: -Math.PI / 2, dispersion: 0.5, vie: 1, taille: 6, couleur: 'rgba(210,240,255,0.9)', gravite: 1300 }); }
     ctx.restore();
-    LUM.ajouter(x * cam.z, (yb - hh * 0.3) * cam.z, 1300 * cam.z * p, 0.7, 'rgba(120,200,255,0.25)');
+    LUM.ajouter(x * cam.z, (yb - hh * 0.3) * cam.z, 1300 * cam.z * p, 0.62, 'rgba(110,180,235,0.12)');
     // lucioles
     ctx.save(); ctx.globalCompositeOperation = 'lighter';
     for (const l of lucioles) {
@@ -393,8 +401,11 @@ window.ZONES_33.caverne = function (N) {
     ctx.restore();
   }
   Z.parchemin = parchemin;
+  const FLOUS = {};   // 22 déc. : les roches du tout premier plan sont floues (hors de la mise au point) et basses : elles cadrent, elles ne coupent plus la vue
   function avantPlan() {
-    for (const a of avant) { const x = rv(a.x, 1.25); if (x < -600 || x > W / cam.z + 600) continue; poserP(a.nom, x, SOL + 330, a.h, { sombre: 0.85, miroir: a.miroir }); }
+    for (const a of avant) { const x = rv(a.x, 1.25); if (x < -600 || x > W / cam.z + 600) continue; const im = N.IMG[a.nom]; if (!im) continue;
+      let c = FLOUS[a.nom]; if (!c) { c = FLOUS[a.nom] = Z.toile(Math.round(im.width / 4) + 24, Math.round(im.height / 4) + 24); const g = c.getContext('2d'); g.filter = 'blur(3px) brightness(0.16)'; g.drawImage(im, 12, 12, im.width / 4, im.height / 4); }
+      const hh = a.h * 0.72, k = hh / (im.height / 4); ctx.save(); ctx.translate(x, cam.sy(SOL + 300)); if (a.miroir) ctx.scale(-1, 1); ctx.drawImage(c, -c.width * k / 2, -hh - 12 * k, c.width * k, c.height * k); ctx.restore(); }
   }
   Z.dessiner = function () {
     N.ecran(); ctx.fillStyle = '#07060a'; ctx.fillRect(0, 0, W, H);
@@ -406,8 +417,8 @@ window.ZONES_33.caverne = function (N) {
     // le sol (caverne, mine, humide) et le puits
     N.monde(); Z.dessinerSousSol();
     solBande('sol caverne', 0, MINE.x0 + 30); solBande('sol mine', MINE.x0, MINE.x1); solBande('sol caverne', MINE.x1 - 30, VEG.x0 + 30); solBande('sol humide', VEG.x0, D.x1 + 400);
-    for (const xj of [MINE.x0, MINE.x1, VEG.x0]) { if (!N.vis(xj - 500, xj + 500)) continue; const g = ctx.createLinearGradient(cam.sx(xj - 420), 0, cam.sx(xj + 420), 0); g.addColorStop(0, 'rgba(8,6,6,0)'); g.addColorStop(0.5, 'rgba(8,6,6,0.75)'); g.addColorStop(1, 'rgba(8,6,6,0)'); ctx.fillStyle = g; ctx.fillRect(cam.sx(xj - 420), cam.sy(SOL - 160), 840, 400); N.poser(['roche cave 03', 'roche cave 05', 'roche cave 08'][Math.floor(xj) % 3], xj, SOL + 30, 230, { sombre: 0.5 }); }   // 20 déc. : jonctions de sol cachées
-    Z.dessinerTrous();
+    for (const xj of [MINE.x0, MINE.x1, VEG.x0]) { if (!N.vis(xj - 500, xj + 500)) continue; ctx.save(); ctx.translate(cam.sx(xj), cam.sy(SOL + 110)); ctx.scale(1, 0.38); const g = ctx.createRadialGradient(0, 0, 0, 0, 0, 460); g.addColorStop(0, 'rgba(8,6,6,0.85)'); g.addColorStop(0.5, 'rgba(8,6,6,0.6)'); g.addColorStop(1, 'rgba(8,6,6,0)'); ctx.fillStyle = g; ctx.fillRect(-460, -460, 920, 920); ctx.restore(); N.poser(['roche cave 03', 'roche cave 05', 'roche cave 08'][Math.floor(xj) % 3], xj, SOL + 30, 230, { sombre: 0.5 }); }   // 20 déc. : jonctions de sol cachées
+    Z.dessinerTrous(); Z.dessinerBordsTrous();
     dessinerRails(); Z.dessinerSolHumide(); dessinerRuisseau();
     dessinerFontaine();
     Z.dessinerArriere(); Z.dessinerLanternes();

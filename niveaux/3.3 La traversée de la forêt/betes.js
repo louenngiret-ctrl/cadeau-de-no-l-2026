@@ -43,7 +43,7 @@ window.BETES_33 = function (N) {
   function animal(espece, o) {
     const M = N.MOD[espece]; if (!M) return null;
     const m = M.creer({ vue: 'profil', regard: -1 }); m.tourner('profil', -1);
-    const taille = { Lapin: 120, Renard: 210, Sanglier: 230, Cerf: 520, Blaireau: 150 }[espece] * (o.taille || 1);
+    const taille = { Lapin: 92, Renard: 160, Sanglier: 205, Cerf: 440, Blaireau: 118 }[espece] * (o.taille || 1);
     const e = { type: espece.toLowerCase(), espece, m, ech: taille / m.m.hauteur, x: o.x, y: N.SOL, etat: 'calme', t: Math.random() * 3, alpha: 1, dir: -1, comportement: o.comportement, plan: o.plan || 1, flash: 0 };
     if (espece === 'Lapin') m.jouer('lapin repos', { flaire: 1 }, 0); else if (espece === 'Cerf') m.jouer('cerf aguets', { alerte: 0 }, 0); else m.jouer('qd repos', { flaire: 1 }, 0);
     e.maj = (dt) => {
@@ -153,7 +153,7 @@ window.BETES_33 = function (N) {
   }
   /** blaireau : il grogne, puis charge en ligne droite ; deux coups de bâton et il s'enfuit */
   function blaireau(o, espece) {   // 20 déc. : plus petit ; sert aussi au renard qui attaque (rarement)
-    const e = hostile(espece || 'Blaireau', o, espece === 'Renard' ? 205 : 122); e.type = espece === 'Renard' ? 'renard' : 'blaireau'; e.etat = 'guette'; e.vie = 2; e.m.jouer('qd repos', { flaire: 1 }, 0); commun(e);
+    const e = hostile(espece || 'Blaireau', o, espece === 'Renard' ? 165 : 112); e.type = espece === 'Renard' ? 'renard' : 'blaireau'; e.etat = 'guette'; e.vie = 2; e.m.jouer('qd repos', { flaire: 1 }, 0); commun(e);
     e.maj = (dt) => {
       if (e.etat === 'parti') return; e.t += dt; if (e.flash > 0) e.flash -= dt; if (e.cd > 0) e.cd -= dt;
       const h = N.h, dx = h.x - e.x, loin = Math.abs(dx);
@@ -178,7 +178,7 @@ window.BETES_33 = function (N) {
   }
   /** loup : il s'approche, mord, recule ; trois coups et il s'enfuit dans la forêt */
   function loup(o) {
-    const e = hostile('Loup', o, 300); e.type = 'loup'; e.etat = 'guette'; e.vie = 3; e.m.jouer('qd repos', {}, 0); commun(e);
+    const e = hostile('Loup', o, 228); e.type = 'loup'; e.etat = 'guette'; e.vie = 3; e.m.jouer('qd repos', {}, 0); commun(e);
     e.maj = (dt) => {
       if (e.etat === 'parti') return; e.t += dt; if (e.flash > 0) e.flash -= dt; if (e.cd > 0) e.cd -= dt;
       const h = N.h, dx = h.x - e.x, loin = Math.abs(dx);

@@ -32,7 +32,7 @@ window.FORET_DECOR = {
         { famille: 'souche', nombre: 4, hauteur: [120, 180], ecart: 10 }, { famille: 'rocher', nombre: 4, hauteur: [90, 150], ecart: 10 },
         { famille: 'arbuste', nombre: 5, hauteur: [150, 230], ecart: 12 }, { famille: 'buisson', nombre: 4, hauteur: [120, 180], ecart: 12 }, { famille: 'fougere', nombre: 3, hauteur: [110, 150], ecart: 10 }] },
     { nom: 'proche', parallaxe: 0.68, base: 905, brume: 0.08, sombre: 0.32, flou: 0, resolution: 1,
-      groupes: [{ famille: 'arbre proche', noms: ['arbre proche 02', 'arbre proche 03', 'arbre proche 06'], nombre: 5, hauteur: [2700, 3200], ecart: 20 },
+      groupes: [{ famille: 'grand chene', noms: ['grand chene tronc'], nombre: 2, hauteur: [1650, 2050], ecart: 14, enfonce: 0.07 }, { famille: 'arbre noueux', noms: ['arbre noueux', 'arbre mort 02'], nombre: 1, hauteur: [1500, 1750], ecart: 10, enfonce: 0.03 }, { famille: 'arbre proche', noms: ['arbre proche 06'], nombre: 2, hauteur: [2700, 3100], ecart: 20 },
         { famille: 'buisson', nombre: 3, hauteur: [200, 280], ecart: 15 }, { famille: 'arbuste', nombre: 2, hauteur: [260, 340], ecart: 15 }, { famille: 'buisson baies', nombre: 1, hauteur: [170, 220], ecart: 10 },
         { famille: 'tronc couche', nombre: 3, hauteur: [110, 160], ecart: 10 }, { famille: 'fougere', nombre: 2, hauteur: [150, 200], ecart: 10 }] },
     { nom: 'canopée', parallaxe: 0.84, base: 120, brume: 0.04, sombre: 0.5, flou: 1.4, resolution: 0.75,

@@ -25,7 +25,7 @@ window.ZONES_33 = window.ZONES_33 || {};
         { nom: 'lointain', parallaxe: 0.10, base: 650, brume: 0.72, flou: 3, resolution: 0.5, groupes: [{ famille: 'arbre loin', nombre: 40, hauteur: [380, 560], ecart: 50 }, { famille: 'arbre mort', nombre: 8, hauteur: [400, 560], ecart: 30 }] },
         { nom: 'loin', parallaxe: 0.22, base: 720, brume: 0.58, flou: 2, resolution: 0.5, groupes: [{ famille: 'arbre mort', nombre: 10, hauteur: [620, 820], ecart: 30 }, { famille: 'arbre loin', nombre: 20, hauteur: [700, 900], ecart: 40 }] },
         { nom: 'milieu', parallaxe: 0.42, base: 815, brume: 0.42, sombre: 0.15, flou: 0.8, resolution: 0.75, groupes: [{ famille: 'arbre mort', nombre: 6, hauteur: [900, 1150], ecart: 10 }, { famille: 'arbre loin', nombre: 6, hauteur: [1100, 1400], ecart: 30 }, { famille: 'souche', nombre: 6, hauteur: [120, 180], ecart: 10 }, { famille: 'bois mort', nombre: 5, hauteur: [80, 120], ecart: 10 }, { famille: 'fougere', nombre: 6, hauteur: [110, 150], ecart: 10 }] },
-        { nom: 'proche', parallaxe: 0.68, base: 905, brume: 0.12, sombre: 0.42, flou: 0, resolution: 1, groupes: [{ famille: 'arbre mort', nombre: 4, hauteur: [1500, 1900], ecart: 10 }, { famille: 'arbre proche', noms: ['arbre proche 02', 'arbre proche 06'], nombre: 2, hauteur: [2700, 3100], ecart: 20 }, { famille: 'tronc couche', nombre: 4, hauteur: [110, 160], ecart: 10 }, { famille: 'fougere', nombre: 4, hauteur: [150, 200], ecart: 10 }] },
+        { nom: 'proche', parallaxe: 0.68, base: 905, brume: 0.12, sombre: 0.42, flou: 0, resolution: 1, groupes: [{ famille: 'arbre mort', nombre: 4, hauteur: [1500, 1900], ecart: 10 }, { famille: 'grand chene', noms: ['grand chene tronc'], nombre: 2, hauteur: [1650, 2050], ecart: 14, enfonce: 0.07 }, { famille: 'arbre noueux', noms: ['arbre noueux', 'arbre mort 02'], nombre: 1, hauteur: [1500, 1750], ecart: 10, enfonce: 0.03 }, { famille: 'arbre proche', noms: ['arbre proche 06'], nombre: 1, hauteur: [2700, 3100], ecart: 20 }, { famille: 'tronc couche', nombre: 4, hauteur: [110, 160], ecart: 10 }, { famille: 'fougere', nombre: 4, hauteur: [150, 200], ecart: 10 }] },
         { nom: 'canopée', parallaxe: 0.84, base: 120, brume: 0.06, sombre: 0.58, flou: 1.4, resolution: 0.75, groupes: [{ famille: 'arbre loin', nombre: 10, hauteur: [700, 1000], ecart: 140, couronne: 0.5 }] },
       ],
       brumes: [{ parallaxe: 0.16, y: 620, hauteur: 300, opacite: 0.75, vitesse: 5 }, { parallaxe: 0.5, y: 760, hauteur: 260, opacite: 0.62, vitesse: 9 }, { parallaxe: 0.85, y: 860, hauteur: 180, opacite: 0.5, vitesse: 13 }],
@@ -40,7 +40,7 @@ window.ZONES_33 = window.ZONES_33 || {};
         { nom: 'lointain', parallaxe: 0.10, base: 640, brume: 0.66, flou: 3, resolution: 0.5, groupes: [{ famille: 'arbre loin', nombre: 80, hauteur: [440, 640], ecart: 50 }] },
         { nom: 'loin', parallaxe: 0.22, base: 700, brume: 0.5, flou: 2, resolution: 0.5, groupes: [{ famille: 'arbre loin', nombre: 56, hauteur: [760, 1000], ecart: 40 }] },
         { nom: 'milieu', parallaxe: 0.42, base: 800, brume: 0.36, sombre: 0.14, flou: 0.8, resolution: 0.75, groupes: [{ famille: 'arbre loin', nombre: 22, hauteur: [1200, 1600], ecart: 30 }, { famille: 'arbre mort', nombre: 2, hauteur: [800, 950], ecart: 10 }, { famille: 'souche', nombre: 4, hauteur: [120, 180], ecart: 10 }, { famille: 'rocher', nombre: 5, hauteur: [90, 160], ecart: 10 }, { famille: 'fougere', nombre: 6, hauteur: [110, 150], ecart: 10 }] },
-        { nom: 'proche', parallaxe: 0.68, base: 905, brume: 0.1, sombre: 0.44, flou: 0, resolution: 1, groupes: [{ famille: 'arbre proche', noms: ['arbre proche 02', 'arbre proche 03', 'arbre proche 06'], nombre: 8, hauteur: [2800, 3300], ecart: 20 }, { famille: 'buisson', nombre: 3, hauteur: [200, 280], ecart: 15 }, { famille: 'fougere', nombre: 4, hauteur: [150, 200], ecart: 10 }, { famille: 'tronc couche', nombre: 2, hauteur: [110, 160], ecart: 10 }] },
+        { nom: 'proche', parallaxe: 0.68, base: 905, brume: 0.1, sombre: 0.44, flou: 0, resolution: 1, groupes: [{ famille: 'grand chene', noms: ['grand chene tronc'], nombre: 2, hauteur: [1650, 2050], ecart: 14, enfonce: 0.07 }, { famille: 'arbre noueux', noms: ['arbre noueux', 'arbre mort 02'], nombre: 2, hauteur: [1500, 1750], ecart: 10, enfonce: 0.03 }, { famille: 'arbre proche', noms: ['arbre proche 06'], nombre: 2, hauteur: [2700, 3100], ecart: 20 }, { famille: 'buisson', nombre: 3, hauteur: [200, 280], ecart: 15 }, { famille: 'fougere', nombre: 4, hauteur: [150, 200], ecart: 10 }, { famille: 'tronc couche', nombre: 2, hauteur: [110, 160], ecart: 10 }] },
         { nom: 'canopée', parallaxe: 0.84, base: 140, brume: 0.04, sombre: 0.62, flou: 1.4, resolution: 0.75, groupes: [{ famille: 'arbre loin', nombre: 22, hauteur: [800, 1100], ecart: 140, couronne: 0.5 }] },
       ],
       brumes: [{ parallaxe: 0.16, y: 600, hauteur: 280, opacite: 0.62, vitesse: 4 }, { parallaxe: 0.5, y: 740, hauteur: 240, opacite: 0.5, vitesse: 8 }, { parallaxe: 0.85, y: 845, hauteur: 160, opacite: 0.36, vitesse: 11 }],
@@ -220,7 +220,11 @@ window.ZONES_33 = window.ZONES_33 || {};
           ctx.strokeStyle = 'rgba(40,26,14,0.8)'; ctx.lineWidth = 8; ctx.beginPath(); ctx.moveTo(x0 + 26, y + 40); ctx.lineTo(x1 - 26, sol - 40); ctx.stroke();
           break;
         }
-        case 'pierre': { N.poser(['rocher mousse', 'roche herbe 02'][(p.k || 0) % 2], (p.x0 + p.x1) / 2, p.y + 70, 120, { sombre: 0.05 }); N.EAU.rond && Math.random() < 0.01 && N.EAU.rond((p.x0 + p.x1) / 2, p.y + 40, 0.4); break; }   // 20 déc. : pierres de gué bien visibles
+        case 'pierre': {   // 22 déc. : la pierre sort vraiment de l'eau (avant, elle flottait au-dessus) ; son pied est coupé par la surface, avec son reflet et un rond
+          const nom = ['rocher mousse', 'roche mousse 03'][(p.k || 0) % 2], t = Z.trouEn((p.x0 + p.x1) / 2), yn = t ? Z.niveauEau(t) : SOL + 70, xm = (p.x0 + p.x1) / 2, yw = cam.sy(yn + 4);
+          ctx.save(); ctx.beginPath(); ctx.rect(-50, -4000, N.W / cam.z + 100, yw + 4000); ctx.clip(); N.poser(nom, xm, yn + 70, yn + 70 - p.y + 14, { sombre: 0.12, ombre: false }); ctx.restore();
+          ctx.save(); ctx.globalAlpha = 0.5; ctx.fillStyle = 'rgba(8,12,8,0.8)'; ctx.beginPath(); ctx.ellipse(cam.sx(xm), yw + 5, w * 0.62, 9, 0, 0, 7); ctx.fill(); ctx.strokeStyle = 'rgba(215,225,195,0.55)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.ellipse(cam.sx(xm), yw + 4, w * (0.62 + 0.03 * Math.sin(N.temps * 2 + xm)), 10, 0, 0.1, 3.04); ctx.stroke(); ctx.restore();
+          if (Math.random() < 0.01) N.EAU.rond(xm, yn, 0.4); break; }
       }
     };
     Z.dessinerBloc = function (p) {
@@ -251,22 +255,30 @@ window.ZONES_33 = window.ZONES_33 || {};
       for (const l of Z.lanternes) {
         if (!N.vis(l.x - 400, l.x + 400)) continue;
         const r = N.poser(l.nom, l.x, l.y ? SOL - l.y : SOL + 14, l.h, {}); if (!r) continue;
-        const f = 0.85 + 0.15 * Math.sin(N.temps * 7 + l.ph) * Math.sin(N.temps * 3.1 + l.ph), lx = r[0] + r[2] * (l.mine ? 0.5 : 0.62), ly = r[1] + r[3] * (l.mine ? 0.62 : 0.3);
-        ctx.save(); ctx.globalCompositeOperation = 'lighter'; const R2 = (l.mine ? 260 : 220) * f;
-        const g = ctx.createRadialGradient(lx, ly, 0, lx, ly, R2); g.addColorStop(0, 'rgba(255,190,90,0.55)'); g.addColorStop(0.3, 'rgba(255,150,60,0.2)'); g.addColorStop(1, 'rgba(255,150,60,0)'); ctx.fillStyle = g; ctx.fillRect(lx - R2, ly - R2, R2 * 2, R2 * 2); ctx.restore();
-        if (Z.sombre) N.LUM.ajouter(lx * cam.z, ly * cam.z, 760 * f * cam.z, 0.85, 'rgba(255,160,70,0.35)');
+        const f = 0.85 + 0.15 * Math.sin(N.temps * 7 + l.ph) * Math.sin(N.temps * 3.1 + l.ph);
+        // 22 déc. : la lueur est centrée sur chaque lanterne (elle flottait entre les deux)
+        for (const [u, v] of l.mine ? [[0.5, 0.62]] : l.nom.endsWith('01') ? [[0.21, 0.23], [0.74, 0.52]] : [[0.7, 0.46]]) {
+          const lx = r[0] + r[2] * u, ly = r[1] + r[3] * v, R2 = (l.mine ? 260 : 200) * f;
+          ctx.save(); ctx.globalCompositeOperation = 'lighter'; const g = ctx.createRadialGradient(lx, ly, 0, lx, ly, R2); g.addColorStop(0, 'rgba(255,190,90,0.5)'); g.addColorStop(0.3, 'rgba(255,150,60,0.19)'); g.addColorStop(1, 'rgba(255,150,60,0)'); ctx.fillStyle = g; ctx.fillRect(lx - R2, ly - R2, R2 * 2, R2 * 2); ctx.restore();
+          if (Z.sombre) N.LUM.ajouter(lx * cam.z, ly * cam.z, 760 * f * cam.z, 0.85, 'rgba(255,160,70,0.35)');
+        }
       }
     };
     /** boue : flaques de terre mouillée qui luisent ; flaques d'eau qui reflètent la lumière */
     Z.dessinerSolHumide = function () {
-      for (const b of Z.boues) {
-        if (!N.vis(b.x0, b.x1)) continue; const x0 = cam.sx(b.x0), x1 = cam.sx(b.x1), y = cam.sy(SOL - 6);
-        ctx.save(); ctx.beginPath(); ctx.ellipse((x0 + x1) / 2, y + 26, (x1 - x0) / 2, 46, 0, 0, 7); ctx.clip();
-        ctx.fillStyle = Z.motif('tex boue', 0.35); ctx.fillRect(x0, y - 30, x1 - x0, 110);
-        const g = ctx.createLinearGradient(0, y - 20, 0, y + 70); g.addColorStop(0, 'rgba(60,46,28,0.2)'); g.addColorStop(1, 'rgba(20,14,8,0.55)'); ctx.fillStyle = g; ctx.fillRect(x0, y - 30, x1 - x0, 110);
-        ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.18 + 0.06 * Math.sin(N.temps * 1.3);   // reflet mouillé
-        const g2 = ctx.createRadialGradient((x0 + x1) / 2 - 80, y + 10, 0, (x0 + x1) / 2 - 80, y + 10, (x1 - x0) * 0.4); g2.addColorStop(0, 'rgba(220,230,200,1)'); g2.addColorStop(1, 'rgba(220,230,200,0)'); ctx.fillStyle = g2; ctx.fillRect(x0, y - 30, x1 - x0, 110);
-        ctx.restore();
+      for (const b of Z.boues) {   // 22 déc. : la boue se fond dans le sol (l'ovale à bord net faisait une planche)
+        if (!N.vis(b.x0 - 80, b.x1 + 80)) continue; const L = b.x1 - b.x0 + 160, HB = 150;
+        if (!b.toile) {
+          b.toile = toile(Math.round(L / 2), HB / 2); const g = b.toile.getContext('2d'), tex = N.IMG['tex boue']; g.scale(0.5, 0.5);
+          if (tex) { const q = g.createPattern(tex, 'repeat'); q.setTransform(new DOMMatrix([0.4, 0, 0, 0.18, 0, 0])); g.fillStyle = q; g.fillRect(0, 0, L, HB); }
+          g.globalCompositeOperation = 'multiply'; g.fillStyle = '#6b5a42'; g.fillRect(0, 0, L, HB); g.globalCompositeOperation = 'destination-in';
+          const m = toile(Math.round(L / 4), Math.round(HB / 4)), gm = m.getContext('2d'); let sg = Math.round(b.x0); const rs = () => ((sg = (sg * 16807) % 2147483647) / 2147483647); gm.scale(0.25, 0.25);
+          for (let x = 90; x < L - 60; x += 34) { const k = Math.sin(Math.PI * Math.min(1, Math.max(0.02, (x - 40) / (L - 80)))), rx = 60 + rs() * 70, ry = (14 + rs() * 16) * (0.5 + 0.5 * Math.sqrt(k)), y = 62 + (rs() - 0.5) * 30 * k; gm.save(); gm.translate(x, y); gm.scale(1, ry / rx); const gr = gm.createRadialGradient(0, 0, 0, 0, 0, rx); gr.addColorStop(0, 'rgba(0,0,0,0.6)'); gr.addColorStop(1, 'rgba(0,0,0,0)'); gm.fillStyle = gr; gm.fillRect(-rx, -rx, rx * 2, rx * 2); gm.restore(); }
+          g.drawImage(m, 0, 0, L, HB);
+        }
+        const x0 = cam.sx(b.x0 - 80), y = cam.sy(SOL - 34); ctx.drawImage(b.toile, x0, y, L, HB);
+        ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.13 + 0.05 * Math.sin(N.temps * 1.3); ctx.translate(x0 + L / 2 - 80, y + 58); ctx.scale(1, 0.1);   // reflet mouillé
+        const R3 = L * 0.34, g2 = ctx.createRadialGradient(0, 0, 0, 0, 0, R3); g2.addColorStop(0, 'rgba(220,230,200,1)'); g2.addColorStop(1, 'rgba(220,230,200,0)'); ctx.fillStyle = g2; ctx.fillRect(-R3, -R3, R3 * 2, R3 * 2); ctx.restore();
       }
       for (const f of Z.flaques) if (N.vis(f.x - f.w, f.x + f.w)) N.EAU.flaque(cam.sx(f.x), cam.sy(SOL + 8), f.w, N.temps, { ph: f.ph, ciel: o.cielEau, couleur: o.couleurFlaque });
     };
@@ -376,7 +388,7 @@ window.ZONES_33 = window.ZONES_33 || {};
         } else if (t.fond === 'ravin' || t.fond === 'puits') {
           // la paroi d'en face : de la roche qui descend dans la brume (elle défile un peu moins vite)
           Z.dessinerMassif(Z.massif('fond ' + t.x0, [[t.x0 - 60, SOL - 40], [t.x0 + 60, SOL - 46], [(t.x0 + t.x1) / 2, SOL - 34], [t.x1 - 50, SOL - 44], [t.x1 + 60, SOL - 40], [t.x1 + 60, SOL + 1500], [t.x0 - 60, SOL + 1500]], { graine: Math.round(t.x0) + 7, taille: 300, lum: 0.6, mousse: 0.45, ombre: 0.8 }));   // 21 déc. : vraie roche au lieu du gravier
-          let g = ctx.createLinearGradient(0, yh, 0, yb); g.addColorStop(0, N.F1 ? (o.brume || '#bfc9a3') + 'cc' : '#1b241bcc'); g.addColorStop(0.18, 'rgba(40,52,40,0.55)'); g.addColorStop(0.6, 'rgba(14,20,16,0.7)'); g.addColorStop(1, t.fond === 'gouffre' ? 'rgba(30,44,40,0.75)' : 'rgba(5,8,6,0.95)');
+          let g = ctx.createLinearGradient(0, yh, 0, yb); g.addColorStop(0, F ? 'rgba(62,72,48,0.7)' : 'rgba(12,14,16,0.8)'); g.addColorStop(0.18, 'rgba(40,52,40,0.55)'); g.addColorStop(0.6, 'rgba(14,20,16,0.7)'); g.addColorStop(1, t.fond === 'gouffre' ? 'rgba(30,44,40,0.75)' : 'rgba(5,8,6,0.95)');
           ctx.fillStyle = g; ctx.fillRect(x0 - 2, yh, x1 - x0 + 4, yb - yh);
           // strates et fissures
           ctx.strokeStyle = 'rgba(10,14,10,0.35)'; ctx.lineWidth = 3;
@@ -401,8 +413,7 @@ window.ZONES_33 = window.ZONES_33 || {};
           } else { paroiMassif(t, 1, 110); paroiMassif(t, -1, 110); }
           // racines qui pendent sous les bords ; 20 déc. : bords lisibles, mottes d'herbe qui débordent et ombre franche
           if (t.fond !== 'puits') { N.poser('racines mortes', t.x0 + 60, SOL + 260, 300, { sombre: 0.4 }); N.poser('racines mortes', t.x1 - 60, SOL + 240, 260, { sombre: 0.4, miroir: true });
-            const gb = ctx.createLinearGradient(0, cam.sy(SOL - 10), 0, cam.sy(SOL + 160)); gb.addColorStop(0, 'rgba(0,0,0,0)'); gb.addColorStop(0.2, 'rgba(0,0,0,0.55)'); gb.addColorStop(1, 'rgba(0,0,0,0.85)'); ctx.fillStyle = gb; ctx.fillRect(x0, cam.sy(SOL - 10), x1 - x0, cam.sy(SOL + 160) - cam.sy(SOL - 10));
-            N.poser('touffe mousse', t.x0 + 10, SOL + 22, 80, { sombre: 0.3 }); N.poser('touffe mousse', t.x1 - 10, SOL + 22, 80, { sombre: 0.3, miroir: true }); }
+            const gb = ctx.createLinearGradient(0, cam.sy(SOL - 10), 0, cam.sy(SOL + 160)); gb.addColorStop(0, 'rgba(0,0,0,0)'); gb.addColorStop(0.2, 'rgba(0,0,0,0.55)'); gb.addColorStop(1, 'rgba(0,0,0,0.85)'); ctx.fillStyle = gb; ctx.fillRect(x0, cam.sy(SOL - 10), x1 - x0, yb - cam.sy(SOL - 10)); }
         } else if (t.fond === 'marais') {   // 20 déc. : une forêt inondée. L'eau s'étend jusqu'au fond, les arbres lointains y plongent ;
           // au milieu, des troncs couchés et des racines à demi noyés ; au fond, une lisière de fougères et de buissons ; berges en photos
           const yw = cam.sy(Z.niveauEau(t)), yz = cam.sy(SOL - 70), L = t.x1 - t.x0;
@@ -424,7 +435,7 @@ window.ZONES_33 = window.ZONES_33 || {};
           for (let x = t.x0 + 60, i = 0; x < t.x1 - 40; x += 190, i++) N.poser(LIS[i % LIS.length], x + 50 * Math.sin(i * 2.3), SOL - 52 + 6 * Math.sin(i), 70 + 50 * Math.abs(Math.sin(i * 1.7)), { sombre: 0.42, miroir: i % 2 === 1 });
           for (let i = 0; i < L / 900; i++) Z.brumeTache(cam.sx(t.x0 + (i + 0.5) * 900 + Math.sin(N.temps * 0.07 + i) * 140), yz + 18, 1100, 120, 0.55);
           // au milieu de l'eau : troncs couchés, souches et racines à demi noyés (plus petits et plus voilés au loin)
-          const MIL = ['tronc mousse 02', 'racines mortes', 'souche couchee mousse', 'roche mousse 03', 'tronc lichen', 'souche mousse', 'racines mortes', 'roche mousse 01'];
+          const MIL = ['tronc mousse 02', 'racines mortes', 'souche couchee mousse', 'roche mousse 03', 'tronc mousse 02', 'souche mousse', 'racines mortes', 'roche mousse 01'];
           for (let i = 0; i < L / 640; i++) { const d = 0.25 + 0.5 * Math.abs(Math.sin(i * 2.1)), yy = (SOL - 70) + (Z.niveauEau(t) - (SOL - 70)) * d, hh = 70 + 190 * d, nom = MIL[i % MIL.length];
             N.poser(nom, t.x0 + 320 + i * 640 + 160 * Math.sin(i * 3.7), yy + hh * 0.22, hh, { sombre: 0.5 - 0.35 * d, miroir: i % 2 === 0 }); }
           for (let i = 0; i < L / 1100; i++) Z.brumeTache(cam.sx(t.x0 + (i + 0.3) * 1100 + Math.sin(N.temps * 0.1 + i * 2) * 200), cam.sy(SOL + 140), 1300, 160, 0.3);
@@ -445,9 +456,36 @@ window.ZONES_33 = window.ZONES_33 || {};
           let g = ctx.createLinearGradient(0, yt, 0, yw); g.addColorStop(0, 'rgba(50,56,36,0.45)'); g.addColorStop(1, 'rgba(12,18,10,0.9)'); ctx.fillStyle = g; ctx.fillRect(x0, yt - 20, x1 - x0, yw - yt + 80); ctx.restore();   // 21 déc. : berge d'en face en boue sombre (plus de bande pâle)
           for (let x = t.x0 + 90; x < t.x1 - 60; x += 170) N.poser(['fougere touffe 01', 'roche herbe 02', 'touffe mousse', 'fougere 02'][Math.floor(x / 170) % 4], x + 40 * Math.sin(x), SOL - 30, 70 + 40 * Math.abs(Math.sin(x * 0.3)), { sombre: 0.35 });
           for (const [xe, c] of [[x0, 1], [x1, -1]]) { ctx.beginPath(); ctx.moveTo(xe - c * 20, yt - 6); ctx.quadraticCurveTo(xe + c * 60, yt + 10, xe + c * 120, yw + 30); ctx.lineTo(xe - c * 20, yw + 40); ctx.closePath(); ctx.fillStyle = Z.motif('tex boue', 0.35); ctx.fill(); }
+          for (const [xe, c] of [[t.x0, 1], [t.x1, -1]]) { const yn = Z.niveauEau(t); N.poser('roche mousse 03', xe + c * 190, yn + 46, 104, { sombre: 0.35, miroir: c < 0 }); N.poser('racines mortes', xe + c * 250, yn + 26, 130, { sombre: 0.45, miroir: c < 0 }); }   // 22 déc. : posées avant l'eau, qui cache leur pied
           // 21 déc. : plus de roseaux en traits (ils faisaient une règle graduée)
         }
       }
+    };
+    // 22 déc. : les bords d'un ravin, dessinés APRÈS le sol, à cheval sur la coupe : de vraies roches qui sortent de la terre, racines, mousse.
+    // Peints une fois par bord, puis recopiés (avant, la bande de sol s'arrêtait net et le ravin avait l'air d'un rectangle noir).
+    const BORDS = {};
+    function bordRavin(t, cote) {
+      const cle = t.x0 + ' ' + cote; if (BORDS[cle]) return BORDS[cle];
+      const R = 0.8, LB = 460, HB = 1100, X0 = 230, Y0 = 90, c = toile(Math.round(LB * R), Math.round(HB * R)), g = c.getContext('2d'); g.scale(R, R); g.imageSmoothingQuality = 'high';
+      let sg = (Math.round(t.x0) * 7 + (cote > 0 ? 11 : 29)) >>> 0; const rs = () => { sg = (sg + 0x6D2B79F5) >>> 0; let q = Math.imul(sg ^ (sg >>> 15), 1 | sg); q = (q + Math.imul(q ^ (q >>> 7), 61 | q)) ^ q; return ((q ^ (q >>> 14)) >>> 0) / 4294967296; };
+      const img = (n, x, y, hh, o2 = {}) => { const im = N.IMG[n]; if (!im) return; const ww = hh * im.width / im.height; g.save(); g.translate(x, y); if (o2.r) g.rotate(o2.r); if (o2.m) g.scale(-1, 1); g.filter = o2.f || 'none'; g.drawImage(im, -ww / 2, -hh * (o2.p === undefined ? 1 : o2.p), ww, hh); g.restore(); };
+      const ROC = ['roche cave 01', 'rocher cave 01', 'roche cave 02', 'roche cave 03', 'roche cave 05', 'roche cave 06', 'roche cave 11', 'roche cave 07'].filter(n => N.IMG[n]);
+      const kr = Math.max(0.5, Math.min(1, (t.x1 - t.x0) / 620));   // un petit ravin a de petites roches : il reste ouvert
+      // du bas vers le haut : la pile de roches ; plus on descend, plus c'est sombre
+      for (let y = HB + 60; y > Y0 + 60; y -= (44 + rs() * 26) * kr) { const p = 1 - Math.min(1, (y - Y0) / 700), hh = (130 + rs() * 90) * kr, lum = 0.34 + 0.75 * p * p; img(ROC[Math.floor(rs() * ROC.length)], X0 - cote * (rs() * 46 - 12), y, hh, { r: (rs() - 0.5) * 0.5, m: rs() < 0.5, f: `brightness(${lum.toFixed(2)}) sepia(0.32) saturate(0.9)`, p: 0.6 }); }
+      // en haut : pierres du sol et mottes moussues qui débordent au-dessus du vide
+      if (t.fond !== 'puits') {
+        img('touffe mousse', X0 - cote * 20, Y0 + 4, 64, { f: 'brightness(0.55) saturate(0.65)', m: cote > 0 }); img('roche mousse 03', X0 - cote * 12, Y0 + 52, 84, { f: 'brightness(0.7) saturate(0.85)', m: cote < 0 });
+        img('roche mousse 01', X0 - cote * 46, Y0 + 92, 88, { f: 'brightness(0.66) saturate(0.8)', m: cote > 0 }); img('roche herbe 02', X0 - cote * 84, Y0 + 40, 50, { f: 'brightness(0.62) saturate(0.7)', m: cote < 0 });
+      } else { img('roche cave 06', X0 - cote * 14, Y0 + 40, 90, { f: 'brightness(0.8) sepia(0.2)', m: cote < 0 }); img('roche cave 03', X0 - cote * 60, Y0 + 60, 80, { f: 'brightness(0.75) sepia(0.2)', m: cote > 0 }); }
+      g.filter = 'none'; g.globalCompositeOperation = 'source-atop'; const gr = g.createLinearGradient(0, Y0 + 60, 0, HB); gr.addColorStop(0, 'rgba(8,8,5,0)'); gr.addColorStop(0.55, 'rgba(8,8,5,0.6)'); gr.addColorStop(1, 'rgba(6,6,4,0.96)'); g.fillStyle = gr; g.fillRect(0, 0, LB, HB);
+      // côté terre, les roches se fondent dans le sol
+      g.globalCompositeOperation = 'destination-out'; const gx = g.createLinearGradient(X0 - cote * 190, 0, X0 - cote * 60, 0); gx.addColorStop(0, 'rgba(0,0,0,1)'); gx.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gx; g.fillRect(cote > 0 ? 0 : X0, 0, cote > 0 ? X0 : LB - X0, HB);
+      return (BORDS[cle] = { c, x: (cote > 0 ? t.x0 : t.x1) - X0, y: SOL - Y0, w: LB, h: HB });
+    }
+    Z.dessinerBordsTrous = function () {
+      for (const t of Z.trous) { if (t.fond !== 'ravin' && t.fond !== 'gouffre' && t.fond !== 'puits') continue;
+        for (const cote of [1, -1]) { const X = cote > 0 ? t.x0 : t.x1; if (!N.vis(X - 260, X + 260)) continue; const b = bordRavin(t, cote); ctx.drawImage(b.c, cam.sx(b.x), cam.sy(b.y), b.w, b.h); } }
     };
     /** l'eau des trous (après les décors qui y plongent) */
     Z.dessinerEauTrous = function (reflet) {
@@ -456,11 +494,13 @@ window.ZONES_33 = window.ZONES_33 || {};
         const yw = cam.sy(Z.niveauEau(t)), x0 = cam.sx(t.x0), x1 = cam.sx(t.x1);
         if (t.fond === 'marais') N.EAU.surface(x0, x1, yw, 700, N.temps, { couleur: ['#36432a', '#0b1008'], ciel: '#4f5c40', courant: 6, vagues: 2, transparence: 0.04, eclats: 0.5, fond: 0.55, reflet, refletAlpha: 0.6, lisere: 'rgba(220,230,190,0.18)', lisere2: 'rgba(0,0,0,0)' });   // 20 déc. : eau dormante, sombre et miroir
         else { N.EAU.surface(x0 - 10, x1 + 10, yw, 400, N.temps, { couleur: ['#3f4c31', '#0e150c'], ciel: '#7a8462', courant: 6, vagues: 2, transparence: 0.12, eclats: 0.6, fond: 0.5, reflet, refletAlpha: 0.5 });
-          // 21 déc. : les bords de la mare : pierres, racines et touffes posées à cheval sur la berge (plus de côtés droits)
-          { const bas = cam.y + N.H / cam.z + 80;   // les berges en pente douce, devant l'eau : la mare est une cuvette, plus une boîte
-            for (const [xe, c] of [[t.x0, 1], [t.x1, -1]]) { ctx.beginPath(); ctx.moveTo(cam.sx(xe - c * 30), cam.sy(SOL - 34)); ctx.bezierCurveTo(cam.sx(xe + c * 90), cam.sy(SOL - 20), cam.sx(xe + c * 150), cam.sy(SOL + 60), cam.sx(xe + c * 230), cam.sy(SOL + 160)); ctx.lineTo(cam.sx(xe + c * 330), cam.sy(bas)); ctx.lineTo(cam.sx(xe - c * 30), cam.sy(bas)); ctx.closePath();
-              ctx.fillStyle = Z.motif('tex boue', 0.3, 0.5); ctx.fill(); const gg = ctx.createLinearGradient(0, cam.sy(SOL - 30), 0, cam.sy(SOL + 300)); gg.addColorStop(0, 'rgba(50,56,36,0.45)'); gg.addColorStop(1, 'rgba(8,12,6,0.9)'); ctx.fillStyle = gg; ctx.fill(); } }
-          for (const [xe, c] of [[t.x0, 1], [t.x1, -1]]) { N.poser('roche mousse 02', xe + c * 140, SOL + 150, 170, { sombre: 0.3, miroir: c < 0 }); N.poser('racines mortes', xe + c * 150, SOL + 110, 160, { sombre: 0.4, miroir: c < 0 }); N.poser('roche herbe 02', xe - c * 10, SOL + 40, 90, { sombre: 0.25, miroir: c < 0 }); } }
+          // 22 déc. : les berges sont le VRAI sol qui descend dans l'eau en courbe (même matière, même alignement) : plus de coupe droite ni d'îlots flottants
+          ctx.save(); ctx.beginPath();
+          for (const [xe, c, k] of [[t.x0, 1, 0], [t.x1, -1, 1]]) { const X = (d) => cam.sx(xe + c * d), Y = (d) => cam.sy(SOL + d); ctx.moveTo(X(-12), Y(-170)); ctx.lineTo(X(-12), Y(900)); ctx.lineTo(X(300), Y(900)); ctx.bezierCurveTo(X(250), Y(420), X(190 + 30 * k), Y(170), X(120), Y(96)); ctx.bezierCurveTo(X(84 - 16 * k), Y(64), X(66), Y(20), X(40), Y(-6)); ctx.bezierCurveTo(X(26), Y(-24), X(14), Y(-40), X(10), Y(-170)); ctx.closePath(); }
+          ctx.clip(); N.foretT(); F.solLibre(); N.monde();
+          for (const [xe, c] of [[t.x0, 1], [t.x1, -1]]) { const gg = ctx.createLinearGradient(cam.sx(xe - c * 10), 0, cam.sx(xe + c * 170), 0); gg.addColorStop(0, 'rgba(14,16,8,0)'); gg.addColorStop(0.55, 'rgba(14,16,8,0.5)'); gg.addColorStop(1, 'rgba(8,12,8,0.9)'); ctx.fillStyle = gg; const a2 = cam.sx(c > 0 ? xe - 10 : xe - 320); ctx.fillRect(a2, cam.sy(SOL - 60), 330, 1000); }
+          ctx.restore();
+          for (const [xe, c] of [[t.x0, 1], [t.x1, -1]]) { N.poser('roche herbe 02', xe + c * 26, SOL + 46, 74, { sombre: 0.35, miroir: c < 0 }); N.poser('touffe mousse', xe + c * 74, SOL + 92, 62, { sombre: 0.42, miroir: c > 0 }); N.poser('fougere touffe 01', xe - c * 30, SOL + 6, 84, { sombre: 0.25, miroir: c < 0 }); } }
         for (let i = 0; i < Math.ceil((t.x1 - t.x0) / 700); i++) { const xx = x0 + ((i + 0.5) * 700 + Math.sin(N.temps * 0.2 + i) * 90) % Math.max(1, x1 - x0); Z.brumeTache(xx, yw - 30, 800, 170, 0.28); }
       }
     };

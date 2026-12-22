@@ -304,7 +304,7 @@ window.ZONES_33.foret = function (N) {
     F.fondT = z < 0.99 ? (() => { const k = 1 - (1 - z) * 0.45, ys = z * (SOL - cam.y); return [k, ys - 880 * k]; })() : null;
     F.fond();
     N.foretT(); Z.dessinerFond();
-    N.monde(); Z.dessinerSousSol(); Z.dessinerTrous();
+    N.monde(); Z.dessinerTrous();
     dessinerChampignons(); Z.dessinerEauTrous(refletMarais);
     N.foretT(); F.sol(); N.monde(); plaquesRuines();
     N.foretT(); F.decorArriere(); N.monde();
@@ -312,7 +312,7 @@ window.ZONES_33.foret = function (N) {
     dessinerFalaise(); Z.dessinerArriere(); dessinerBranche(); Z.dessinerLanternes();
     N.foretT(); F.levre(); F.taches(); N.monde();
     bergesMarais();
-    Z.dessinerSolHumide();
+    Z.dessinerBordsTrous(); Z.dessinerSolHumide();
     // 21 déc. : les marches les plus hautes d'abord, les plus basses devant (un escalier de rochers se lit de face)
     if (!Z.platesTri) Z.platesTri = Z.plates.slice().sort((a, b) => (a.bloc ? 1 : 0) - (b.bloc ? 1 : 0) || a.y - b.y);
     for (const p of Z.platesTri) { if (p.bloc) Z.dessinerBloc(p); else if (p.style) Z.dessinerPlate(p); }

@@ -3,75 +3,187 @@
  "format": "marionnette v2",
  "vues": {
   "profil": {
-   "sol": 722,
-   "centre": 537,
+   "sol": 484.8,
+   "centre": 421.6,
    "parties": [
     {
-     "id": "patte avant",
-     "image": "pieces/profil/patte avant.webp",
-     "x": 796,
-     "y": 438,
-     "w": 280,
-     "h": 250,
+     "id": "avant 1",
+     "image": "pieces/profil/avant 1.webp",
+     "x": 290.8,
+     "y": 167.4,
+     "w": 151.0,
+     "h": 223.0,
      "pivot": [
-      936,
-      473
+      365.8,
+      241.8
      ],
      "parent": "corps",
-     "z": 22
+     "z": 30
     },
     {
-     "id": "patte avant loin",
-     "image": "pieces/profil/patte avant loin.webp",
-     "x": 576,
-     "y": 476,
-     "w": 214,
-     "h": 252,
+     "id": "avant 2",
+     "image": "pieces/profil/avant 2.webp",
+     "x": 350.3,
+     "y": 311.2,
+     "w": 91.0,
+     "h": 162.0,
      "pivot": [
-      683,
-      511
+      395.6,
+      350.3
      ],
-     "parent": "corps",
-     "z": 6
+     "parent": "avant 1",
+     "z": 29
     },
     {
-     "id": "patte arriere",
-     "image": "pieces/profil/patte arriere.webp",
-     "x": 0,
-     "y": 446,
-     "w": 237,
-     "h": 274,
+     "id": "avant 3",
+     "image": "pieces/profil/avant 3.webp",
+     "x": 311.9,
+     "y": 413.5,
+     "w": 113.0,
+     "h": 73.0,
      "pivot": [
-      118,
-      484
+      396.8,
+      441.4
      ],
-     "parent": "corps",
-     "z": 23
+     "parent": "avant 2",
+     "z": 28
     },
     {
-     "id": "patte arriere loin",
-     "image": "pieces/profil/patte arriere loin.webp",
-     "x": 280,
-     "y": 464,
-     "w": 226,
-     "h": 228,
+     "id": "arriere 1",
+     "image": "pieces/profil/arriere 1.webp",
+     "x": 613.2,
+     "y": 179.8,
+     "w": 150.0,
+     "h": 218.0,
      "pivot": [
-      393,
-      495
+      691.3,
+      260.4
      ],
      "parent": "corps",
+     "z": 30
+    },
+    {
+     "id": "arriere 2",
+     "image": "pieces/profil/arriere 2.webp",
+     "x": 660.9,
+     "y": 316.8,
+     "w": 140.0,
+     "h": 140.0,
+     "pivot": [
+      706.8,
+      350.3
+     ],
+     "parent": "arriere 1",
+     "z": 29
+    },
+    {
+     "id": "arriere 3",
+     "image": "pieces/profil/arriere 3.webp",
+     "x": 699.4,
+     "y": 401.1,
+     "w": 102.0,
+     "h": 81.0,
+     "pivot": [
+      768.8,
+      427.8
+     ],
+     "parent": "arriere 2",
+     "z": 28
+    },
+    {
+     "id": "avant 1 loin",
+     "image": "pieces/profil/avant 1 loin.webp",
+     "x": 275.9,
+     "y": 199.6,
+     "w": 113.0,
+     "h": 184.0,
+     "pivot": [
+      313.7,
+      236.8
+     ],
+     "parent": "corps",
+     "z": 8
+    },
+    {
+     "id": "avant 2 loin",
+     "image": "pieces/profil/avant 2 loin.webp",
+     "x": 298.2,
+     "y": 306.2,
+     "w": 91.0,
+     "h": 162.0,
+     "pivot": [
+      343.5,
+      345.3
+     ],
+     "parent": "avant 1 loin",
+     "z": 8
+    },
+    {
+     "id": "avant 3 loin",
+     "image": "pieces/profil/avant 3 loin.webp",
+     "x": 259.8,
+     "y": 408.5,
+     "w": 113.0,
+     "h": 73.0,
+     "pivot": [
+      344.7,
+      436.4
+     ],
+     "parent": "avant 2 loin",
      "z": 7
+    },
+    {
+     "id": "arriere 1 loin",
+     "image": "pieces/profil/arriere 1 loin.webp",
+     "x": 538.8,
+     "y": 172.4,
+     "w": 150.0,
+     "h": 218.0,
+     "pivot": [
+      616.9,
+      253.0
+     ],
+     "parent": "corps",
+     "z": 8
+    },
+    {
+     "id": "arriere 2 loin",
+     "image": "pieces/profil/arriere 2 loin.webp",
+     "x": 586.5,
+     "y": 309.4,
+     "w": 140.0,
+     "h": 140.0,
+     "pivot": [
+      632.4,
+      342.9
+     ],
+     "parent": "arriere 1 loin",
+     "z": 7
+    },
+    {
+     "id": "arriere 3 loin",
+     "image": "pieces/profil/arriere 3 loin.webp",
+     "x": 625.0,
+     "y": 393.7,
+     "w": 102.0,
+     "h": 81.0,
+     "pivot": [
+      694.4,
+      420.4
+     ],
+     "parent": "arriere 2 loin",
+     "z": 6
     },
     {
      "id": "corps",
      "image": "pieces/profil/corps.webp",
-     "x": 64,
-     "y": 1,
-     "w": 947,
-     "h": 541,
+     "x": 161.2,
+     "y": 42.2,
+     "w": 603.0,
+     "h": 312.0,
      "pivot": [
-      537,
-      271
+      446.4,
+      198.4
      ],
      "parent": "racine",
      "z": 20
@@ -79,37 +191,68 @@
     {
      "id": "tete calme",
      "image": "pieces/profil/tete calme.webp",
-     "x": 909,
-     "y": 35,
-     "w": 333,
-     "h": 286,
+     "x": 36.6,
+     "y": 59.5,
+     "w": 238.0,
+     "h": 186.0,
      "pivot": [
-      968,
-      235
+      244.9,
+      148.8
      ],
      "parent": "corps",
-     "z": 30
+     "z": 26
     },
     {
      "id": "tete cri",
      "image": "pieces/profil/tete cri.webp",
-     "x": 871,
-     "y": -10,
-     "w": 371,
-     "h": 376,
+     "x": 22.3,
+     "y": 53.3,
+     "w": 249.0,
+     "h": 259.0,
      "pivot": [
-      968,
-      235
+      244.9,
+      148.8
      ],
      "parent": "corps",
-     "z": 31
+     "z": 27
     }
    ],
-   "regard": "droite"
+   "regard": "gauche"
   }
  },
  "mains": {
   "echelle": 1,
   "images": {}
+ },
+ "bete": {
+  "assiette": 0,
+  "amplitude": 0.8,
+  "haut": 0.5,
+  "debout": {
+   "avant": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "avant loin": [
+    16,
+    2,
+    -3,
+    0
+   ],
+   "arriere": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "arriere loin": [
+    14,
+    -6,
+    2,
+    0
+   ]
+  }
  }
 }

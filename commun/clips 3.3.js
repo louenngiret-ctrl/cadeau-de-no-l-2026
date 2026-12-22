@@ -48,6 +48,14 @@
     P.torse = { rot: 6 * k }; P.tete = { rot: 7 * k + r }; P['cuisse D'] = { rot: 12 * k }; P['tibia D'] = { rot: -6 * k }; P['cuisse G'] = { rot: -8 * k };
     return P;
   };
+  /** Se protège, accroupie, les bras au-dessus de la tête (un cerf bondit par-dessus elle) */
+  C.protege = (t, m, p, vue) => {
+    if (vue !== 'profil') return C.repos(t, m, p, vue);
+    const H = m.m.hauteur, k = sm(t / 0.16), tr = Math.sin(t * 27) * 0.8;
+    return { racine: { y: H * 0.115 * k }, torse: { rot: 30 * k + tr }, tete: { rot: 20 * k },
+      'bras haut D': { rot: 128 * k }, 'avant bras D': { rot: 74 * k }, 'main D': { geste: 'ouverte dos' }, 'bras haut G': { rot: 112 * k }, 'avant bras G': { rot: 88 * k }, 'main G': { geste: 'ouverte dos' },
+      'cuisse D': { rot: 66 * k }, 'tibia D': { rot: -82 * k }, 'pied D': { rot: 14 * k }, 'cuisse G': { rot: 34 * k }, 'tibia G': { rot: -78 * k }, 'pied G': { rot: 34 * k } };
+  };
   /** De dos, elle regarde au loin (scène des cerfs, statue) : respiration lente, tête qui suit (p.tete) */
   C.contemple = (t, m, p, vue) => { const P = C.repos(t, m, p, vue); P.tete = { rot: (p.tete || 0) + Math.sin(t * 0.5) * 1.5 }; return P; };
 

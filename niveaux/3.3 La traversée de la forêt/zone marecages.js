@@ -53,12 +53,12 @@ window.ZONES_33.marecages = function (N) {
   // ------------------------------------------------------------ le ponton et l'embarquement
   const procheBarque = () => scene === 'avant' && N.h.x > ponton.x1 - 420 && N.h.sur === ponton;
   Z.invite = () => (procheBarque() ? { x: passeur.x, y: SOL - 470, cle: 'passeur' } : null);
-  Z.agir = () => { if (procheBarque()) { scene = 'dialogue'; N.marcherVers(ponton.x1 - 160, () => { N.tourner(1); N.dialoguer('ponton', () => {}); }); } };
+  Z.agir = () => { if (procheBarque()) { scene = 'dialogue'; N.marcherVers(passeur.x - 300, () => { N.tourner(1); N.dialoguer('ponton', () => {}); }); } };
   Z.actions = {
     passeurLeve(fini) { passeur.leve = 1; pm.jouer('passeur parle', { tete: 0 }, 0.3); N.bruit('peddler question', 0.3, 0.9); N.plusTard(0.9, fini); },
     embarque(fini) {   // il descend d'abord dans sa barque ; puis elle saute, s'assoit face à lui ; la fée se pose au-dessus
       passeur.monte = { t: 0, x0: passeur.x, x1: BQ.x + 190 }; pm.jouer('passeur repos', { tete: 0 }, 0.2);
-      N.plusTard(1.4, () => Z.actions.embarque2(fini));
+      N.plusTard(1.4, () => N.marcherVers(ponton.x1 - 90, () => Z.actions.embarque2(fini)));   // 22 déc. : elle parle au passeur de face, puis avance au bout du ponton pour sauter (avant, elle se tenait dans son dos)
     },
     embarque2(fini) {
       const h = N.h; scene = 'embarque'; N.clip('saut', { etat: 'elan' }, 0.05); h.saute = { t: 0, x0: h.x, y0: h.y, x1: BQ.x - 160, y1: SOL - 20 };
@@ -106,7 +106,7 @@ window.ZONES_33.marecages = function (N) {
     F.fondT = z < 0.99 ? (() => { const k = 1 - (1 - z) * 0.45, ys = z * (SOL - cam.y); return [k, ys - 880 * k]; })() : null;
     F.fond();
     N.foretT(); Z.dessinerFond();
-    N.monde(); Z.dessinerSousSol(); Z.dessinerTrous();
+    N.monde(); Z.dessinerTrous();
     // l'autre rive, très loin dans la brume
     if (N.vis(RIV.x0, RIV.x1 + 4000)) { const a = cam.sx(RIV.x0), g = ctx.createLinearGradient(0, cam.sy(SOL - 260), 0, cam.sy(yEau)); g.addColorStop(0, 'rgba(163,171,146,0)'); g.addColorStop(1, 'rgba(163,171,146,0.95)'); ctx.fillStyle = g; ctx.fillRect(a, cam.sy(SOL - 260), W / z + 200, yEau - SOL + 260); }
     N.foretT(); F.sol(); F.decorArriere(); N.monde();

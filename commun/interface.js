@@ -109,7 +109,7 @@
 
   // ------------------------------------------------------------ petits messages sur un onglet de parchemin (en haut, au centre)
   UI.messages = function () {
-    const M = { liste: [] };
+    const M = { liste: [], haut: 60 };   // haut : ligne du premier message (un niveau la descend quand une barre de combat occupe le haut de l'écran)
     M.dire = (texte, duree) => { M.liste = M.liste.filter(m => m.texte !== texte); M.liste.push({ texte, t: 0, duree: duree || 2.4 }); };
     M.maj = (dt) => { for (const m of M.liste) m.t += dt; M.liste = M.liste.filter(m => m.t < m.duree); };
     M.dessiner = (ctx) => {
@@ -117,7 +117,7 @@
         const a = Math.min(1, m.t * 5, (m.duree - m.t) * 3), dy = (1 - sortie(m.t * 4)) * -40;
         ctx.save(); ctx.globalAlpha = cl(a, 0, 1);
         ctx.font = f(40); const w = Math.max(420, ctx.measureText(m.texte).width + 170), hh = w * 0.2;
-        const y = 60 + i * (hh + 10) + dy;
+        const y = M.haut + i * (Math.min(hh, 110) + 10) + dy;
         ctx.drawImage(UI.IMG.onglet, W / 2 - w / 2, y, w, Math.min(hh, 110));
         ctx.textAlign = 'center'; ctx.fillStyle = ENCRE; ctx.fillText(m.texte, W / 2, y + Math.min(hh, 110) * 0.62);
         ctx.restore();

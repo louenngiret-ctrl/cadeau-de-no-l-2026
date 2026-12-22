@@ -8,7 +8,7 @@
    commun/foret decor.js, partagé avec le niveau 3.3.
    ===================================================================== */
 const CONTENU = Object.assign({}, FORET_DECOR, {
-  id: '3.2', nom: 'Les cailloux du golem', version: 'v0.6',
+  id: '3.2', nom: 'Les cailloux du golem', version: 'v0.7',
   heroine: 'Roromanus',
   titre: { numero: 1, nom: 'Les cailloux du golem' },   // rouleau « Niveau 1 » à l'entrée
 
@@ -66,7 +66,7 @@ const CONTENU = Object.assign({}, FORET_DECOR, {
 
   // ------------------------------------------------------------ animaux
   sangliers: { buisson: 'sangliers', distance: 660, vitesse: [410, 380], arret: 1400, duree: 7, tailles: [210, 135], sortie: [270, 150] },   // sortie : où chacun s'arrête en sortant du buisson (le grand devant, il protège le petit)
-  loup: { x: 22200, zone: [21600, 22950], taille: 250, vie: 3, vitesse: 300, alerte: 650, portee: 230 },
+  loup: { x: 22200, zone: [21600, 22950], taille: 228, vie: 3, vitesse: 300, alerte: 650, portee: 230 },
 
   // ------------------------------------------------------------ jouabilité (les réglages du niveau 1 de Cassie)
   reglages: {

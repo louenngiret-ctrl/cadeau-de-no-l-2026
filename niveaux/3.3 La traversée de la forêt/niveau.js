@@ -59,7 +59,7 @@
     // la grande forêt (les autres forêts reprennent ses images)
     F1 = Foret.creer({ contenu: N.decorForet('foret'), ctx, cam, racine: RACINE, images: { 'sol ruines': IMG['sol ruines'] } });
     await F1.charger();
-    for (const n of ['Roromanus', 'Nomene', 'Passeur', 'Squelette mineur', 'Ours', 'Cerf', 'Renard', 'Blaireau', 'Lapin', 'Loup', 'Chauve-souris', 'Sanglier', 'Biche']) if (window.MARIONNETTES[n]) MOD[n] = await Marionnette.charger(MARIONNETTES[n]);
+    for (const n of ['Roromanus', 'Nomene', 'Passeur', 'Squelette mineur', 'Ours', 'Cerf', 'Renard', 'Blaireau', 'Lapin', 'Loup', 'Chauve-souris', 'Sanglier', 'Biche', 'Faon', 'Roi cerf']) if (window.MARIONNETTES[n]) MOD[n] = await Marionnette.charger(MARIONNETTES[n]);
     await UI.charger(RACINE, J2D.VERSION);
     for (const [k, uri] of Object.entries(window.BRUITAGES || {})) son.echantillon(k, uri);
     EAU = Eau.creer(ctx, IMG);
@@ -403,7 +403,7 @@
     if (Math.random() < 0.3 && f.alpha > 0.5) part.emettre('etincelle', f.x + (Math.random() - 0.5) * 40, f.y - 60 * k, 1, { vitesse: 30, angle: Math.PI / 2, dispersion: 1, vie: 0.7, couleur: '#ffe9a0', gravite: 60 });
     if (f.rayon) { const u = f.rayon.t / 0.35; ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.strokeStyle = `rgba(255,240,180,${1 - u})`; ctx.lineWidth = 10 * (1 - u) + 2; ctx.beginPath(); ctx.moveTo(cam.sx(f.rayon.x0), cam.sy(f.rayon.y0)); ctx.lineTo(cam.sx(f.rayon.x1), cam.sy(f.rayon.y1)); ctx.stroke(); ctx.restore(); }
     const t = N.pt(f.m, 'tete'); f.tete = t ? [t[0], t[1] - 40 * k] : [sx, sy - 150];
-    if (Z && Z.sombre) LUM.ajouter(sx * cam.z, sy * cam.z, 520 * cam.z, 0.55 * f.alpha * f.lueur, 'rgba(255,226,150,0.25)');
+    if (Z && Z.sombre) LUM.ajouter(sx * cam.z, sy * cam.z, 520 * cam.z, 0.5 * f.alpha * f.lueur, 'rgba(255,214,130,0.13)');
   };
 
   // ------------------------------------------------------------ dialogues : bulles au-dessus des têtes, choix cliquables
@@ -645,7 +645,8 @@
     else if (qui === 'N' && fee) { const t = fee.tete || [cam.sx(fee.x), cam.sy(fee.y) - 150]; p = [t[0] * cam.z, t[1] * cam.z - 10]; }
     else if (N.orateurs[qui]) { p = N.orateurs[qui](); }
     if (!p) p = [W / 2, H * 0.4];
-    UI.bulle(ctx, B2.texte, p[0], p[1], STYLE[qui] || 'papier', a * (rp ? Math.min(1, (rp.duree - rp.t) / 0.3) : 1), { n: B2.n, haut: 16, invite: inv, taille: qui === 'N' ? 28 : 34, largeur: qui === 'P' ? 470 : qui === 'N' ? 330 : 400 });
+    UI.bulle(ctx, B2.texte, p[0], p[1], STYLE[qui] || 'papier', a * (rp ? Math.min(1, (rp.duree - rp.t) / 0.3) : 1), { n: B2.n, haut: 16, invite: inv, taille: qui === 'N' ? 32 : 34, largeur: qui === 'P' ? 470 : qui === 'N' ? 370 : 400,
+      miroir: qui === 'P' && p[0] > cam.sx(h.x) * cam.z && p[0] < W - 580 });   // 22 déc. : la bulle du passeur part du côté opposé à Romane (elle lui cachait le visage)
   }
   function interface_() {
     ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0);

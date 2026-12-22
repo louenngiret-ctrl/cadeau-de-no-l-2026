@@ -12,7 +12,7 @@
    les quelques pensées ajoutées par Claude sont marquées « ajouté ».
    ===================================================================== */
 const CONTENU = {
-  id: '3.3', nom: 'La traversée de la forêt', version: 'v0.5',
+  id: '3.3', nom: 'La traversée de la forêt', version: 'v0.6',
   heroine: 'Roromanus',
   titre: { numero: 2, nom: 'La traversée de la forêt' },   // rouleau « Niveau 2 » à l'entrée
   artefact: { nom: 'Secondaire n°2' },                      // dans le coffre de la caverne (un parchemin roulé : le vrai cadeau reste secret)

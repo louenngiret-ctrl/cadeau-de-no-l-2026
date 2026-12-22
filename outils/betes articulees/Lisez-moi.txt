@@ -1,0 +1,12 @@
+Bêtes articulées (22 décembre 2026)
+
+Ces scripts fabriquent les marionnettes d'animaux de profil (cerf, biche, faon, roi des cerfs, renard, ours, blaireau, lapin, loup, sanglier) à partir des planches d'assets de Louenn.
+
+Méthode
+1. pelage.py : lit la planche, sépare les morceaux et reconstruit une photo entière de l'animal. Les trous des articulations sont comblés avec son propre pelage (combler.c, à compiler : gcc -O3 -shared -fPIC -o combler.so combler.c).
+2. articuler.py : redécoupe l'animal entier en pièces qui se recouvrent, avec un disque caché sous chaque articulation. Aucun trou quand une patte tourne.
+3. cerf1 à cerf3, roi1 et roi2, betes4, betes2 puis betes2b, ours_gueule : un script par famille d'animaux. Ils écrivent rig.json, les pièces et « paquet leger.js » dans le dossier marionnettes.
+4. atelier.py : planche de poses, pour vérifier une animation avant de la mettre dans un niveau.
+
+Les allures (galop, trot, pas, bond, repos) sont dans commun/clips betes.js.
+Les chemins au début des scripts sont ceux de l'atelier : les adapter avant de les relancer.

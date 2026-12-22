@@ -1,0 +1,297 @@
+{
+ "nom": "Faon",
+ "format": "marionnette v2",
+ "vues": {
+  "profil": {
+   "sol": 890.2,
+   "centre": 786.0,
+   "parties": [
+    {
+     "id": "avant 1",
+     "image": "pieces/profil/avant 1.webp",
+     "x": 592.2,
+     "y": 491.4,
+     "w": 92.0,
+     "h": 142.0,
+     "pivot": [
+      638.8,
+      545.4
+     ],
+     "parent": "corps",
+     "z": 30
+    },
+    {
+     "id": "avant 2",
+     "image": "pieces/profil/avant 2.webp",
+     "x": 630.8,
+     "y": 595.6,
+     "w": 42.0,
+     "h": 138.0,
+     "pivot": [
+      658.0,
+      612.5
+     ],
+     "parent": "avant 1",
+     "z": 29
+    },
+    {
+     "id": "avant 3",
+     "image": "pieces/profil/avant 3.webp",
+     "x": 643.4,
+     "y": 704.8,
+     "w": 33.0,
+     "h": 137.0,
+     "pivot": [
+      657.4,
+      718.7
+     ],
+     "parent": "avant 2",
+     "z": 28
+    },
+    {
+     "id": "avant 4",
+     "image": "pieces/profil/avant 4.webp",
+     "x": 631.7,
+     "y": 822.4,
+     "w": 45.0,
+     "h": 68.0,
+     "pivot": [
+      665.6,
+      831.8
+     ],
+     "parent": "avant 3",
+     "z": 27
+    },
+    {
+     "id": "arriere 1",
+     "image": "pieces/profil/arriere 1.webp",
+     "x": 934.5,
+     "y": 492.7,
+     "w": 104.0,
+     "h": 137.0,
+     "pivot": [
+      995.8,
+      533.8
+     ],
+     "parent": "corps",
+     "z": 30
+    },
+    {
+     "id": "arriere 2",
+     "image": "pieces/profil/arriere 2.webp",
+     "x": 971.0,
+     "y": 569.9,
+     "w": 144.0,
+     "h": 142.0,
+     "pivot": [
+      994.0,
+      597.9
+     ],
+     "parent": "arriere 1",
+     "z": 29
+    },
+    {
+     "id": "arriere 3",
+     "image": "pieces/profil/arriere 3.webp",
+     "x": 1075.6,
+     "y": 677.9,
+     "w": 52.0,
+     "h": 159.0,
+     "pivot": [
+      1097.8,
+      694.2
+     ],
+     "parent": "arriere 2",
+     "z": 28
+    },
+    {
+     "id": "arriere 4",
+     "image": "pieces/profil/arriere 4.webp",
+     "x": 1088.2,
+     "y": 817.7,
+     "w": 44.0,
+     "h": 70.0,
+     "pivot": [
+      1117.1,
+      827.2
+     ],
+     "parent": "arriere 3",
+     "z": 27
+    },
+    {
+     "id": "avant 1 loin",
+     "image": "pieces/profil/avant 1 loin.webp",
+     "x": 572.4,
+     "y": 486.7,
+     "w": 92.0,
+     "h": 142.0,
+     "pivot": [
+      619.0,
+      540.7
+     ],
+     "parent": "corps",
+     "z": 8
+    },
+    {
+     "id": "avant 2 loin",
+     "image": "pieces/profil/avant 2 loin.webp",
+     "x": 611.0,
+     "y": 590.9,
+     "w": 42.0,
+     "h": 138.0,
+     "pivot": [
+      638.2,
+      607.8
+     ],
+     "parent": "avant 1 loin",
+     "z": 7
+    },
+    {
+     "id": "avant 3 loin",
+     "image": "pieces/profil/avant 3 loin.webp",
+     "x": 623.6,
+     "y": 700.1,
+     "w": 33.0,
+     "h": 137.0,
+     "pivot": [
+      637.6,
+      714.0
+     ],
+     "parent": "avant 2 loin",
+     "z": 6
+    },
+    {
+     "id": "avant 4 loin",
+     "image": "pieces/profil/avant 4 loin.webp",
+     "x": 611.9,
+     "y": 817.7,
+     "w": 45.0,
+     "h": 68.0,
+     "pivot": [
+      645.8,
+      827.1
+     ],
+     "parent": "avant 3 loin",
+     "z": 5
+    },
+    {
+     "id": "arriere 1 loin",
+     "image": "pieces/profil/arriere 1 loin.webp",
+     "x": 911.2,
+     "y": 488.0,
+     "w": 104.0,
+     "h": 137.0,
+     "pivot": [
+      972.5,
+      529.1
+     ],
+     "parent": "corps",
+     "z": 8
+    },
+    {
+     "id": "arriere 2 loin",
+     "image": "pieces/profil/arriere 2 loin.webp",
+     "x": 947.7,
+     "y": 565.2,
+     "w": 144.0,
+     "h": 142.0,
+     "pivot": [
+      970.7,
+      593.2
+     ],
+     "parent": "arriere 1 loin",
+     "z": 7
+    },
+    {
+     "id": "arriere 3 loin",
+     "image": "pieces/profil/arriere 3 loin.webp",
+     "x": 1052.3,
+     "y": 673.2,
+     "w": 52.0,
+     "h": 159.0,
+     "pivot": [
+      1074.5,
+      689.5
+     ],
+     "parent": "arriere 2 loin",
+     "z": 6
+    },
+    {
+     "id": "arriere 4 loin",
+     "image": "pieces/profil/arriere 4 loin.webp",
+     "x": 1064.9,
+     "y": 813.0,
+     "w": 44.0,
+     "h": 70.0,
+     "pivot": [
+      1093.8,
+      822.5
+     ],
+     "parent": "arriere 3 loin",
+     "z": 5
+    },
+    {
+     "id": "corps",
+     "image": "pieces/profil/corps.webp",
+     "x": 454.9,
+     "y": 384.7,
+     "w": 596.0,
+     "h": 231.0,
+     "pivot": [
+      796.7,
+      513.3
+     ],
+     "parent": "racine",
+     "z": 20
+    },
+    {
+     "id": "queue",
+     "image": "pieces/profil/queue.webp",
+     "x": 1038.8,
+     "y": 427.3,
+     "w": 55.0,
+     "h": 96.0,
+     "pivot": [
+      1038.3,
+      434.0
+     ],
+     "parent": "corps",
+     "z": 18
+    },
+    {
+     "id": "cou",
+     "image": "pieces/profil/cou.webp",
+     "x": 344.4,
+     "y": 308.7,
+     "w": 250.0,
+     "h": 251.0,
+     "pivot": [
+      532.0,
+      471.3
+     ],
+     "parent": "corps",
+     "z": 24
+    },
+    {
+     "id": "tete",
+     "image": "pieces/profil/tete.webp",
+     "x": 198.2,
+     "y": 230.3,
+     "w": 254.4,
+     "h": 210.0,
+     "pivot": [
+      402.5,
+      362.8
+     ],
+     "parent": "cou",
+     "z": 26
+    }
+   ],
+   "regard": "gauche"
+  }
+ },
+ "mains": {
+  "echelle": 1,
+  "images": {}
+ }
+}

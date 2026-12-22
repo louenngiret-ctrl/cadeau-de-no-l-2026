@@ -75,7 +75,7 @@
         for (let i = 0; i < G.nombre; i++) {
           const nom = noms[Math.floor(r() * noms.length)], im = F.IMG[nom];
           const hh = entre(r, G.hauteur), ww = hh * im.width / im.height, cr = G.couronne || 1;
-          items.push({ im, x: (i + 0.15 + r() * 0.7) / G.nombre * BANDE, hh: hh * cr, ww, sh: im.height * cr, base: L.base + MARGE + (r() - 0.5) * G.ecart * 2 + (1 - F.pied(nom)) * hh * 0.7, miroir: r() < 0.5, ordre: hh + r() * 200, couronne: cr < 1 });
+          items.push({ im, x: (i + 0.15 + r() * 0.7) / G.nombre * BANDE, hh: hh * cr, ww, sh: im.height * cr, base: L.base + MARGE + (r() - 0.5) * G.ecart * 2 + (1 - F.pied(nom)) * hh * 0.7 + (G.enfonce || 0) * hh, miroir: r() < 0.5, ordre: hh + r() * 200, couronne: cr < 1 });
         }
       }
       items.sort((a, b) => a.ordre - b.ordre);
@@ -307,7 +307,7 @@
       ctx.setTransform(1, 0, 0, 1, 0, 0);
       if (F.fondT) {   // caméra reculée : le haut des couches descend ; la canopée sombre ferme le ciel au-dessus
         const haut = F.fondT[1] - MARGE * F.fondT[0];
-        if (haut > -40) { const g = ctx.createLinearGradient(0, 0, 0, haut + 220); g.addColorStop(0, rgba(A.ombre, 1)); g.addColorStop(Math.max(0.01, Math.min(0.9, (haut + 30) / (haut + 220))), rgba(A.ombre, 0.92)); g.addColorStop(1, rgba(A.ombre, 0)); ctx.fillStyle = g; ctx.fillRect(0, 0, W, haut + 220); }
+        if (haut > -40) { const L = haut + 420, u = (v) => cl(v / L, 0.001, 0.999), g = ctx.createLinearGradient(0, 0, 0, L); g.addColorStop(0, rgba(A.ombre, 1)); g.addColorStop(u(haut + 24), rgba(A.ombre, 1)); g.addColorStop(u(haut + 130), rgba(A.ombre, 0.72)); g.addColorStop(u(haut + 270), rgba(A.ombre, 0.28)); g.addColorStop(1, rgba(A.ombre, 0)); ctx.fillStyle = g; ctx.fillRect(0, 0, W, L); }   // 22 déc. : opaque jusqu'au bord des couches (plus de ligne horizontale dans le ciel)
       }
     };
     F.couches = () => COUCHES.length;
@@ -318,9 +318,18 @@
       for (const [t0, t1] of F.trous) { const u0 = t0 - cam.x, u1 = t1 - cam.x; seg = seg.flatMap(([a, b]) => (u1 <= a || u0 >= b) ? [[a, b]] : [[a, Math.max(a, u0)], [Math.min(b, u1), b]].filter(([c, d]) => d - c > 1)); }
       return seg;
     }
+    // 22 déc. : la terre sous la bande de sol. Le bas de la bande se prolonge en miroir (aucune couture) et s'enfonce dans le noir.
+    let SOUSSOL = null;
+    function creerSousSol(img) {
+      const h1 = Math.min(190, img.height * 0.5), HS = 620, c = toile(img.width, HS), g = c.getContext('2d');
+      for (let y = 0, k = 0; y < HS; y += h1, k++) { g.save(); if (k % 2) { g.translate(0, y); g.drawImage(img, 0, img.height - h1, img.width, h1, 0, 0, img.width, h1); } else { g.translate(0, y + h1); g.scale(1, -1); g.drawImage(img, 0, img.height - h1, img.width, h1, 0, 0, img.width, h1); } g.restore(); }
+      const gr = g.createLinearGradient(0, 0, 0, HS); gr.addColorStop(0, 'rgba(8,7,5,0)'); gr.addColorStop(0.25, 'rgba(8,7,5,0.42)'); gr.addColorStop(0.6, 'rgba(8,7,5,0.82)'); gr.addColorStop(1, 'rgba(8,7,5,1)'); g.fillStyle = gr; g.fillRect(0, 0, img.width, HS);
+      return c;
+    }
     function bandeSol(img, imgR, y) {
       const L = img.width, off = mod(cam.x, L), seg = F.trous.length ? morceaux() : null;
       if (seg) { ctx.save(); ctx.beginPath(); for (const [a, b] of seg) ctx.rect(a, -4000, b - a, 9000); ctx.clip(); }
+      if (img === F.IMG[SOLNOM]) { if (!SOUSSOL) SOUSSOL = creerSousSol(img); for (let x = -off; x < F.vue; x += L) ctx.drawImage(SOUSSOL, x, y + img.height - 2); ctx.fillStyle = '#080705'; ctx.fillRect(-20, y + img.height - 3 + SOUSSOL.height, F.vue + 40, 900); }   // 22 déc. : sous la bande de sol, la terre continue (plus de ligne grise en bas quand la caméra recule)
       for (let x = -off; x < F.vue; x += L) ctx.drawImage(img, x, y);
       for (const b of F.reliefs) {
         const a = Math.max(b.x - b.demi, cam.x - 8), z = Math.min(b.x + b.demi, cam.x + F.vue + 8); if (z <= a) continue;
@@ -332,6 +341,7 @@
       if (seg) ctx.restore();
     }
     F.sol = () => bandeSol(F.IMG[SOLNOM], SOLR, SOL - 150);
+    F.solLibre = () => { const t = F.trous; F.trous = []; F.sol(); F.levre(); F.trous = t; };   // 22 déc. : la même bande de sol, sans les trous (pour peindre une berge avec le vrai sol)
     F.levre = () => bandeSol(LEVRE, LEVRER, SOL - 150);
     F.decorArriere = function () {
       for (const it of F.decors(C.decorSol.arriere, 3, 1)) F.poser(it, SOL - C.decorSol.arriere.recul + it.dy);
@@ -340,15 +350,18 @@
       const D = C.decorSol.avant;
       for (const it of F.decors(D, 4, D.parallaxe || 1.12)) F.poser(it, H + D.enfonce + it.dy, { ombre: 0 });
     };
+    // 22 déc. : quand la caméra recule (scènes, combat, statue), l'avant-plan flou s'efface : il cachait l'héroïne et l'action.
+    // Et les buissons du premier plan restent bas : ils bordent l'image, ils ne passent plus devant son visage.
     F.avantPlan = function () {
+      const vuAP = cl(((cam.z || 1) - 0.9) / 0.08, 0, 1); if (vuAP <= 0) return;
       const AP = C.avantPlan, p = AP.parallaxe, x0 = cam.x * p - 800, x1 = cam.x * p + F.vue + 800, t = F.temps;
       for (let k = Math.floor(x0 / AP.tous); k <= Math.floor(x1 / AP.tous); k++) {
         const r = tranche(k, 5); if (r() > AP.chance) continue;
         const haut = r() < AP.lianes, bas = haut ? null : (r() < (AP.partBuissons || 0) ? 'buisson' : 'fougere');
         const liste = AVANT[haut ? 'liane' : bas]; if (!liste || !liste.length) continue;
         const c = liste[Math.floor(r() * liste.length)], x = k * AP.tous + r() * AP.tous - cam.x * p;
-        const hh = haut ? 560 + r() * 160 : 380 + r() * 160, ww = hh * c.width / c.height, bal = Math.sin(t * 0.9 + k) * (haut ? 0.02 : 0.015);
-        ctx.save();
+        const hh = haut ? 560 + r() * 160 : bas === 'buisson' ? 250 + r() * 70 : 330 + r() * 110, ww = hh * c.width / c.height, bal = Math.sin(t * 0.9 + k) * (haut ? 0.02 : 0.015);
+        ctx.save(); ctx.globalAlpha = vuAP;
         if (haut) { ctx.translate(x, -hh * 0.42); ctx.rotate(bal); ctx.drawImage(c, -ww / 2, 0, ww, hh); }   // accrochée bien au-dessus de l'écran : on ne voit que ce qui pend
         else { ctx.translate(x, H + 90); ctx.rotate(bal); ctx.drawImage(c, -ww / 2, -hh, ww, hh); }
         ctx.restore();

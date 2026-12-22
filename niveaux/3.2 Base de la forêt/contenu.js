@@ -5,7 +5,7 @@
    (partagés avec les niveaux) ; on peut en changer une partie ici.
    ===================================================================== */
 const CONTENU = Object.assign({}, FORET_DECOR, {
-  id: '3.2 base', nom: 'Base de la forêt', version: 'v0.2 (décor et sol)',
+  id: '3.2 base', nom: 'Base de la forêt', version: 'v0.3 (décor et sol)',
   heroine: 'Roromanus',
 
   // ------------------------------------------------------------ jouabilité (les mêmes réglages que le niveau 1 de Cassie)

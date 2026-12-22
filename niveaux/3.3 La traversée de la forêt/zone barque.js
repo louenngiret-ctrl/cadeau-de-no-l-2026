@@ -157,6 +157,7 @@ window.ZONES_33.barque = function (N) {
     }
   }
   function reflet(g, k) {   // ce que l'eau reflète : la barque et ses passagers, la berge d'en face
+    g.save(); g.drawImage(ctx.canvas, 0, 120, W, 625, 0, 120, W, 625); g.restore();   // 22 déc. : la vraie forêt d'en face se reflète (avant, le reflet s'arrêtait net sous la berge)
     g.save(); autreRive(g, k); g.restore();
     const im = N.IMG.barque, x = bq.x - cam.x, y = YE; g.save(); g.translate(x, y); if (bq.repart) g.scale(-1, 1); g.drawImage(im, -wB / 2, -hh * 0.72, wB, hh); g.restore();
     N.h.m.dessiner(g, N.h.x - cam.x, N.h.y, N.h.ech, { base: [k, 0, 0, k, 0, 0] });
@@ -177,7 +178,7 @@ window.ZONES_33.barque = function (N) {
     N.monde(); autreRive(ctx, 1); brulee();
     { const t2 = Z.triste || 0; if (t2 > 0.01) { N.ecran(); ctx.save(); ctx.globalCompositeOperation = 'saturation'; ctx.fillStyle = `rgba(60,60,60,${0.6 * t2})`; ctx.fillRect(0, 0, W, H); ctx.globalCompositeOperation = 'source-over'; ctx.fillStyle = `rgba(14,18,28,${0.32 * t2})`; ctx.fillRect(0, 0, W, H); ctx.restore(); N.monde(); } }   // le récit de Drakulah : tout s'assombrit
     // brume au ras de l'eau
-    for (let i = 0; i < 5; i++) { const x = ((i * 700 - cam.x * 0.5 + N.temps * 12) % (W + 1400)) - 500; ctx.save(); ctx.globalAlpha = 0.32; const g = ctx.createRadialGradient(x, 790, 0, x, 790, 600); g.addColorStop(0, 'rgba(220,226,210,0.9)'); g.addColorStop(1, 'rgba(220,226,210,0)'); ctx.fillStyle = g; ctx.fillRect(x - 600, 690, 1200, 200); ctx.restore(); }
+    for (let i = 0; i < 5; i++) { const x = ((i * 700 - cam.x * 0.5 + N.temps * 12) % (W + 1400)) - 500; ctx.save(); ctx.globalAlpha = 0.32; ctx.translate(x, 780); ctx.scale(1, 0.17); const g = ctx.createRadialGradient(0, 0, 0, 0, 0, 640); g.addColorStop(0, 'rgba(220,226,210,0.9)'); g.addColorStop(1, 'rgba(220,226,210,0)'); ctx.fillStyle = g; ctx.fillRect(-640, -640, 1280, 1280); ctx.restore(); }   // 22 déc. : nappe ovale (le haut faisait une ligne droite)
     pontons();
     N.EAU.surface(-20, W / cam.z + 20, YE, H - YE + 40, N.temps, { couleur: ['#5e7468', '#16231f'], ciel: '#d0d6c2', courant: -40 - (bq.repart ? -50 : 60), vagues: 3.5, transparence: 0.1, eclats: 1, reflet, refletAlpha: 0.5, ecrase: 0.85, fond: 0.45, lisere: 'rgba(235,240,225,0.5)' });
     N.dessinerHeroine();
