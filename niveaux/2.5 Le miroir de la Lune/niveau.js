@@ -23,10 +23,8 @@
   const VAR = { maille: 4, 'maille course': 4, epee: 3, clash: 4, touche: 3, 'maille piece': 3 };
   /** Bruitage : N.bruit('clash', volume, vitesse) ; les familles (épée, clash…) varient toutes seules */
   N.bruit = (nom, volume, vitesse) => { const n = VAR[nom] ? nom + ' ' + (1 + Math.floor(Math.random() * VAR[nom])) : nom; son.jouerEchantillon(n, { volume: volume === undefined ? 0.8 : volume, vitesse: (vitesse || 1) * (0.95 + Math.random() * 0.1) }); };
-  const PISTES = {}; let courante = null, goutte = null, gouttes = false;
+  const PISTES = {}; let courante = null;
   N.miaou = (v) => N.bruit('miaou ' + (1 + Math.floor(Math.random() * 2)), v === undefined ? 0.7 : v);
-  /** L'eau qui goutte dans les galeries, sous la musique */
-  function ambiance() { const oui = N.A && N.A.h.p.visible && (N.A.h.pos.x < -20 || N.A.h.pos.z < -18); if (goutte && oui !== gouttes) { gouttes = oui; if (oui) goutte.jouer(0.30, 2, 0); else goutte.arreter(2.5); } }
   /** Musique : fondu enchaîné vers une autre piste (null = silence) */
   N.musique = (nom, volume, fondu, depuis) => { if (courante && courante !== nom) PISTES[courante].arreter(fondu === undefined ? 1.6 : fondu); if (nom && courante !== nom) PISTES[nom].jouer(volume, fondu === undefined ? 1.6 : fondu, depuis === undefined ? 0 : depuis); else if (nom) PISTES[nom].volume(volume, fondu || 1); courante = nom; N.piste = nom; };
   N.volume = (v, d) => { if (courante) PISTES[courante].volume(v, d); };
@@ -169,7 +167,9 @@
     { const I = N.IMG; N.ATL.Cacasouille = SQUELETTE.atlas(N.MOD.Cacasouille, { extra: { epee: I['epee rouillee'], miroir: I['miroir de la lune'], boite: I.boite, ouverte: I['boite ouverte'], fronde: I['lance pierre bois'], caillou: I.caillou } }); N.ATL.Violetta = SQUELETTE.atlas(N.MOD.Violetta, { extra: { hache: I.hache } }); N.ATL.Chevalier = SQUELETTE.atlas(N.MOD.Chevalier, { extra: { epee: I['epee chevalier'] } }); }
     N.S = SCENE25.creer(monde, N.IMG); N.S.qualite = window.TEST25 ? TEST25.qualite || 0.5 : 1; N.S.dim(W, H);
     for (const [k, uri] of Object.entries(window.BRUITS25 || {})) son.echantillon(k, uri); 
-    for (const [n, f] of [['donjon', 'donjon'], ['chevaliers', 'defi des chevaliers'], ['echecs', 'musique echecs'], ['Violetta', 'combat de la gardienne'], ['adieu', 'adieu']]) PISTES[n] = son.piste(`sons/${f}.mp3`, { boucle: true }); goutte = son.piste('sons/gouttes.mp3', { boucle: true });
+    for (const [n, f] of // une musique pour chaque moment, jamais de silence : le conte du barde (couloirs), le thème de la guerrière (ossuaire, rencontre, son histoire),
+      // la vieille tour (la grande salle), la veillée d'armes (la galerie des armures), les trois défis de Louenn, l'adieu
+      [['couloir', 'conte du barde.ogg'], ['guerriere', 'theme de Violetta.ogg'], ['salle', 'vieille tour.ogg'], ['veillee', 'veillee d armes.ogg'], ['chevaliers', 'defi des chevaliers.mp3'], ['echecs', 'partie d echecs.mp3'], ['Violetta', 'combat de la gardienne.mp3'], ['adieu', 'adieu.mp3']]) PISTES[n] = son.piste(`sons/${f}`, { boucle: true });
     await J2D.prechauffer(ctx, [...Object.values(N.IMG), ...Object.values(UI.IMG)].filter(im => im instanceof HTMLImageElement && im.width < 1600));
     if (document.readyState === 'loading') await new Promise(r => addEventListener('DOMContentLoaded', r));
     N.creerEffets(); N.creerArene(); N.creerGaleries(); N.creerEchiquier(); N.creerScenario();
@@ -195,7 +195,7 @@
     N.voile += Math.sign(N.voileC - N.voile) * Math.min(Math.abs(N.voileC - N.voile), N.voileV * dt); N.bandes = lerp(N.bandes, N.bandesC, cl(dt * 5, 0, 1)); N.hud = lerp(N.hud, N.hudC, cl(dt * 7, 0, 1)); if (N.aide > 0) N.aide -= dt;
     if (N.rouleau) { N.rouleau.maj(dt, E); if (N.rouleau.fini) N.rouleau = null; }
     N.pense.maj(dt, N.rouleau ? null : E); N.bandeau.maj(dt); msg.maj(dt); majPanneaux(dt); majDialogue(dt); majFils(dt);
-    N.A.maj(dt); K.maj(dt); N.GA.maj(dt); K.poser(N.S.cam); N.EC.maj(dt); N.FX.maj(dt); N.S.maj(dt); if (K.coupe > 0) K.coupe--; N.S.dtR = dt; ambiance();
+    N.A.maj(dt); K.maj(dt); N.GA.maj(dt); K.poser(N.S.cam); N.EC.maj(dt); N.FX.maj(dt); N.S.maj(dt); if (K.coupe > 0) K.coupe--; N.S.dtR = dt; 
     N.dx = N.dy = 0;
   }
   N.melange = 0;   // 1 = la vue de côté recouvre tout, 0 = la 3D seule (pendant le passage de l'une à l'autre)

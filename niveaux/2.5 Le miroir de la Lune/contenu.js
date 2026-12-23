@@ -8,7 +8,7 @@
    Les autres sont écrites par Claude, à valider.
    ===================================================================== */
 const CONTENU = {
-  id: '2.5', nom: 'Le miroir de la Lune', version: 'v0.2',
+  id: '2.5', nom: 'Le miroir de la Lune', version: 'v0.3',
   titre: { numero: 3, nom: 'Le miroir de la Lune' },
   artefact: 'Principal n°2',                       // message envoyé à « Cadeau Noël »
 
@@ -23,7 +23,7 @@ const CONTENU = {
     esquive: { vitesse: 11.5, duree: 0.40, invincible: 0.30, recharge: 0.55 },   // une pression brève sur Maj
     chevalier: { vitesse: 2.1, annonce: 0.7, recharge: [2.3, 3.9], ensemble: 2, charge: 7.6, pv: 12 },   // ensemble : combien attaquent en même temps
     violetta: { pv: 99, vitesse: 2.2, annonce: 0.66, paliers: [66, 33] },     // paliers : à ces points de vie, elle appelle ses chevaliers
-    sons: { voix: 3.4, violetta: 0.62, donjon: 0.42, arene: 0.5, echecs: 0.42, boss: 0.55, adieu: 0.7 },
+    sons: { voix: 3.4, violetta: 0.62, couloir: 0.55, guerriere: 0.50, salle: 0.50, veillee: 0.46, arene: 0.5, echecs: 0.42, boss: 0.55, adieu: 0.7 },
   },
 
   // ------------------------------------------------------------ les cinq chevaliers, dans l'ordre où Violetta les nomme

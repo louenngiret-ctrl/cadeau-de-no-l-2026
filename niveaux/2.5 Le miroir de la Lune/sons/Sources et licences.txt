@@ -1,7 +1,6 @@
 SONS DU NIVEAU 2.5 « LE MIROIR DE LA LUNE »
 
 Dans le dépôt public
-  donjon.mp3 : « Loopable Dungeon Ambience », JaggedStone (opengameart.org), CC0.
   adieu.mp3 : « Death Is Just Another Path », Otto Halmén (opengameart.org), CC BY 3.0 / OGA-BY 3.0 : CRÉDIT OBLIGATOIRE.
   Bruitages (bruitages.js) :
     épées : StarNinjas (opengameart.org), CC0 ;
@@ -12,10 +11,14 @@ Dans le dépôt public
 Ajoutés en v0.2 (23 décembre 2026)
   defi des chevaliers.mp3 et combat de la gardienne.mp3 : musiques de Louenn, faites avec une IA, libres d'utilisation (dit par Louenn le 23 décembre 2026).
     Elles remplacent les deux morceaux d'UNDERTALE de la v0.1, qui ne sont plus dans le niveau.
-  gouttes.mp3 et bruits d'os (bruitages 2.js) : repris du niveau 3.3, CC0 : « Dripping water loop », qubodup, et « Bones rattle », congusbongus (opengameart.org).
+  Bruits d'os (bruitages 2.js) : repris du niveau 3.3, CC0 : « Bones rattle », congusbongus (opengameart.org).
   Miaulements du chat fantôme : dossier « Bruitage chat » de Louenn, Pixabay (licence Pixabay, libre dans un jeu).
   Voix de Violetta : le même pack de voix que ci-dessus, passé dans un heaume (hauteur, résonance de métal, souffle).
 
-Jamais dans le dépôt public (règle « niveaux/*/sons/musique* » du .gitignore)
-  musique echecs.mp3 : fichier « Musique défie echec » fourni par Louenn, origine à confirmer.
-  Le niveau fonctionne sans ce fichier : il reste alors l'ambiance et les bruitages.
+Ajoutés en v0.3 (23 décembre 2026) : une musique à chaque moment du niveau
+  partie d echecs.mp3 : musique de Louenn, faite avec une IA, libre d'utilisation (dit par Louenn le 23 décembre 2026).
+  conte du barde.ogg : « Medieval: The Bard's Tale », RandomMind (opengameart.org), CC0. Couloir de départ et couloir de sortie.
+  vieille tour.ogg : « Medieval: The Old Tower Inn », RandomMind (opengameart.org), CC0. Découverte de la grande salle.
+  veillee d armes.ogg : « Medieval: Battle », RandomMind (opengameart.org), CC0. Galerie des armures.
+  theme de Violetta.ogg : « terminus », TomMusic (tommusic.itch.io), même pack que les bruitages, libre dans un jeu, crédit apprécié. Ossuaire, rencontre, histoire de Violetta.
+  Les gouttes d'eau et l'ambiance de donjon de la v0.2 sont retirées.
