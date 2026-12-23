@@ -1,0 +1,8 @@
+FILMS DU FARFADET (1.4, transitions, 4.1) · comment les refaire
+Les fichiers lourds (voix, images 4K, rideau) ne sont pas dans le dépôt : ils sont sur le PC, « Sources des films du farfadet v0.1 pour Claude.zip ».
+1. Dézipper dans /home/claude/w ; lancer un serveur sur /home/claude (port 8765).
+2. voix.py : découpe de l'audio et formes de bouche (labial.json). pieces.py, assets.py, rideau.py : images.
+3. films.js : la mise en scène, tout est fonction du temps. rendu.py "1.4 A" sortie.mp4 : film muet. rendu.py "1.4 A" dossier 0.5,1.2 : images de contrôle.
+4. son.py : mixages, pistes séparées, sons des jeux et reprise de la musique (reglages son.js).
+5. un seul fichier.py : jeux 1.5 et 4.2 à ouvrir en double-cliquant.
+Moteur commun aux films et aux jeux : commun/theatre.js (les raccords sont donc exacts).

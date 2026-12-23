@@ -1,0 +1,21 @@
+THÉÂTRE DU FARFADET · vidéos 1.4, transitions, 4.1 et jeux 1.5, 4.2 · sources et licences
+23 décembre 2026. Uniquement des enregistrements existants : rien de synthétisé, rien fait par IA dans la bande son.
+
+VOIX : Louenn (audio du 23 décembre), découpée en 13 répliques.
+
+MUSIQUE : la musique qui suit l'image dans la vidéo 1.1 montée par Louenn (celle du bouton Lancer),
+  « theme du theatre.mp3 ». Origine et droits à confirmer par Louenn : elle n'est pas reconnue comme libre.
+
+IMAGES : portes du Soleil et de la Lune, porte des souvenirs et anneau de la roue fournis par Louenn le 23 décembre ;
+  scène du théâtre, rideau et marionnette « Gnome de Noel » déjà dans le projet. Roue (pied, aiguille), corde et livre
+  assemblés par Claude à partir de ces images.
+
+BRUITAGES (aucun crédit obligatoire)
+- TomMusic, « Fantasy RPG Music & SFX » : pas sur bois, sauts, coups de bois, portes, serrure, herse, planches, encre
+- Kenney, « RPG Audio » (CC0) : livre, grincements, loquet, déclic
+- VCSL, Versilian Community Sample Library (CC0) : clochettes, carillons
+- Sonniss GameAudioGDC (libre de droits) : 3maze, SoundBits, Bottle Rocket Fx (tissus, souffles, projecteur, impacts)
+- Willosuna, « Fantasy Ambience Loops Lite » : grelots du bonnet
+- sound_garage, Pixabay : le chat, quand le livre tombe dans les coulisses (vidéo 1.4 seulement)
+
+POLICE : « Parchemin » (Andiamo a bruciargli la casa, Michele Casanova, SIL OFL 1.1), complétée.

@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>1.5 La roue et les deux portes</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  @font-face { font-family: Parchemin; src: url('../../assets/Interface parchemin/police parchemin.ttf'); }
+  html, body { margin: 0; height: 100%; background: #000; overflow: hidden; }
+  canvas { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); touch-action: none; }
+</style>
+<script src="../../moteur/marionnette.js?v=1.5-0.1"></script>
+<script src="../../marionnettes/gnome-de-noel/paquet theatre.js?v=1.5-0.1"></script>
+<script src="../../commun/theatre.js?v=1.5-0.1"></script>
+<script src="../../commun/labial farfadet.js?v=1.5-0.1"></script>
+<script src="../../commun/theatre jeu.js?v=1.5-0.1"></script>
+</head>
+<body>
+<canvas id="c" width="1920" height="1080"></canvas>
+<script>
+/* 1.5 · La roue et les deux portes (v0.1, 23 déc.)
+   Suite de la vidéo 1.4 (sa première image est la dernière de la vidéo). On clique sur la roue, ou on la lance à la souris ;
+   l'aiguille s'arrête du côté du Soleil ou de la Lune, le farfadet annonce la porte (voix de Louenn, lèvres au phonème près),
+   elle s'ouvre, on y entre, fondu au noir. Messages : « porte » (cacasouille ou roromanus) puis « fin ». */
+const CONTENU = {
+  aide: 'Fais tourner la roue', aideApres: 2.6,           // onglet du bas, après tant de secondes sans clic
+  tours: [5, 7], duree: 6.0, marge: 27,                   // nombre de tours, durée du lancer (s), écart possible autour de la porte (degrés)
+  porte: null,                                            // null = au hasard ; 'soleil' ou 'lune' pour forcer (ou ?porte=soleil dans l'adresse)
+  musique: { fichier: 'theme du theatre', debut: 0, boucle: [0, 0], vol: 0.5, sousVoix: 0.5 },   // debut : là où en est la musique à la fin de la vidéo 1.4 (rempli par outils/videos farfadet/son.py)
+  voix: { lune: '04', soleil: '05' }, volVoix: 1.0,
+};
+</script>
+<script src="reglages son.js?v=1.5-0.1"></script>
+<script>
+TheatreJeu.lancer({ version: '1.5-0.1', sons: ['theme du theatre.mp3', 'voix 04.mp3', 'voix 05.mp3', 'tic.mp3', 'lance roue.mp3', 'arret roue.mp3', 'projecteur.mp3', 'serrure.mp3', 'porte ouvre.mp3', 'entree soleil.mp3', 'entree lune.mp3', 'saut.mp3', 'retombe.mp3', 'pas 1.mp3', 'pas 2.mp3', 'grelots.mp3', 'survol.mp3'], creer: ({ modele, lab, Son, ouverture, message }) => {
+  const Th = Theatre, C = CONTENU, { cl, mix, lisse, entre, ressort, hasard } = Th.f, L = Th.LIEU, F = L.farfadet;
+  const E = { phase: 'attente', ang: 0, survol: 0, vise: false, tire: null, t0: 0, cible: null, lang: 0, vl: 0, tr: 0, ouv: 0, dernier: 0, bouge: 0 };
+  const force = (new URLSearchParams(location.search).get('porte') || C.porte || '').replace('roromanus', 'soleil').replace('cacasouille', 'lune');
+  const jeu = { vie: (T) => T, voix: [], poses: [[-9, 'attente']], expressions: [[-9, 'sourire']], mains: [[-9, null, null]], clignes: [1.7, 4.4, 7.6, 7.9, 11.2], place: () => ({ x: F.x, sol: F.sol, h: F.h, plan: 'devant', ombre: 0.42 }),
+    plus: (T, P) => { if (E.phase === 'tourne') { const u = entre(T, E.t0, E.t0 + C.duree), k = lisse(entre(T, E.t0 + 0.7, E.t0 + 1.3)); P.tete.rot += -4 * k + 6 * k * (1 - u) * Math.sin(E.ang * Math.PI / 180); P.torse.rot += -3 * k * u; if (u > 0.55) { P.racine.y = (P.racine.y || 0) - Math.abs(Math.sin(T * 9)) * 22 * (u - 0.55); } }
+      if (E.phase === 'attente') { const s = Math.max(0, Math.sin(T * 2 * Math.PI * 1.35)) * (T % 7 > 3 && T % 7 < 5.4 ? 1 : 0); P['pied D'].rot -= 11 * s; } } };   // il tape du pied quand on tarde
+  const act = new Th.Acteur(modele, jeu, lab); let prochain = 8;
+  function lancerRoue(T, sens) {
+    if (E.phase !== 'attente') return; E.phase = 'tourne'; E.t0 = T; E.cible = force === 'soleil' || force === 'lune' ? force : Math.random() < 0.5 ? 'soleil' : 'lune'; const s = sens || 1, tours = C.tours[0] + Math.floor(Math.random() * (C.tours[1] - C.tours[0] + 1));
+    let but = (E.cible === 'soleil' ? -90 : 90) + (Math.random() * 2 - 1) * C.marge; E.a0 = E.ang; let d = but - E.ang; d = ((d % 360) + 360) % 360; if (s < 0) d -= 360; E.a1 = E.ang + d + s * 360 * tours; E.sens = s;
+    Son.jouer('lance roue', { vol: 0.8 }); Son.jouer('saut', { vol: 0.5, pan: 0.3 }); Son.jouer('grelots', { vol: 0.35, pan: 0.3 }); act.jouer(T, 'accroupi', 0.12).jouer(T + 0.12, 'saut', 0.26).jouer(T + 0.62, 'regarde', 0.4).mine(T, 'joie').mine(T + 0.7, 'etonne').gestes(T, 'ouverte paume', 'ouverte paume').gestes(T + 0.66, null, null); jeu.saut = T + 0.12; Son.jouer('retombe', { vol: 0.5, retard: 0.56, pan: 0.3 });
+    jeu.mi = T + C.duree * 0.62;
+  }
+  function resultat(T) {
+    E.phase = 'resultat'; E.tr = T + 0.22; const n = C.voix[E.cible], LB = lab[n], sol = E.cible === 'soleil', V = E.tr; Son.jouer('arret roue', { vol: 0.8 }); Son.baisser(C.musique.sousVoix, 0.25); Son.jouer('voix ' + n, { vol: C.volVoix, retard: 0.22 });
+    jeu.voix = [[V + (Son.ac && Son.ac.outputLatency ? Math.min(0.12, Son.ac.outputLatency) : 0.02), n]];
+    act.jouer(T, { racine: 0, torse: -3, tete: -7, chapeau: 8, 'bras haut G': 30, 'avant bras G': -60, 'bras haut D': -34, 'avant bras D': 40 }, 0.2).jouer(V + 0.28, 'poing', 0.26, { ant: 0.12 }).jouer(V + 1.04, 'commence', 0.3).jouer(V + 1.82, sol ? 'pointeG' : 'pointeD', 0.3, { ant: 0.14 }).jouer(V + 2.5, sol ? 'montreG' : 'montreD', 0.36).jouer(V + LB.duree + 0.5, 'salue', 0.36);
+    act.mine(T, 'etonne').mine(V + 0.26, 'joie').mine(V + 1.04, 'vif').mine(V + 1.84, 'conte').mine(V + 2.5, 'joie'); act.gestes(V + 0.26, null, 'poing face').gestes(V + 1.04, 'ouverte paume', 'index').gestes(V + 1.82, sol ? 'index' : null, sol ? null : 'index').gestes(V + 2.5, sol ? 'ouverte paume' : null, sol ? null : 'ouverte paume').gestes(V + LB.duree + 0.5, null, 'ouverte paume');
+    jeu.clignes.push(V + 0.22, V + 1.0, V + 1.8, V + LB.duree + 0.2); jeu.saut = V + 0.34; E.spot = V + 1.8; E.ouv = V + LB.duree - 0.42; const p = sol ? -0.5 : 0.5;
+    Son.jouer('projecteur', { vol: 0.55, retard: E.spot - T, pan: p }); Son.jouer('serrure', { vol: 0.6, retard: E.ouv - 0.12 - T, pan: p }); Son.jouer('porte ouvre', { vol: 0.8, retard: E.ouv - T, pan: p }); Son.jouer(sol ? 'entree soleil' : 'entree lune', { vol: 0.75, retard: E.ouv + 0.1 - T });
+    message({ cadeau: 'porte', nom: sol ? 'roromanus' : 'cacasouille' });
+  }
+  const dansRoue = (p) => Math.hypot(p.x - L.roue.x, p.y - L.roue.y) < L.roue.r + 26, angle = (p) => Math.atan2(p.y - L.roue.y, p.x - L.roue.x) * 180 / Math.PI;
+  const place0 = jeu.place; jeu.place = (T) => { const p = place0(T); if (jeu.saut !== undefined && T > jeu.saut && T < jeu.saut + 0.44) { const u = (T - jeu.saut) / 0.44; p.solOmbre = p.sol; p.sol -= Math.sin(Math.PI * u) * 58; p.pied = 1 - 0.4 * Math.sin(Math.PI * u); } return p; };
+  return { etat: E, act, lancerRoue,
+    debut: (reste) => { const M = C.musique; Son.jouer(M.fichier, { vol: M.vol, debut: Math.max(0, M.debut - reste), boucle: M.boucle, fondu: 0.12, musique: true }); },
+    zone: (p) => { E.vise = E.phase === 'attente' && dansRoue(p); return E.vise || !!E.tire; },
+    appui: (p, T) => { if (E.phase === 'attente' && dansRoue(p)) { E.tire = { a: angle(p), base: E.ang, h: [[T, 0]], tot: 0 }; } },
+    bouge: (p, T) => { if (!E.tire) return; let d = angle(p) - E.tire.a; while (d > 180) d -= 360; while (d < -180) d += 360; E.tire.a = angle(p); E.tire.tot += d; E.ang += d; E.tire.h.push([T, E.tire.tot]); if (E.tire.h.length > 8) E.tire.h.shift(); },
+    lache: (p, T) => { if (!E.tire) return; const q = E.tire, a = q.h[0], b = q.h[q.h.length - 1]; E.tire = null; const v = b[0] > a[0] ? (b[1] - a[1]) / Math.max(0.016, b[0] - a[0]) : 0; lancerRoue(T, Math.abs(v) > 60 ? Math.sign(v) : Math.abs(q.tot) < 6 ? 1 : Math.sign(q.tot)); },   // simple clic, ou lancer dans le sens du geste
+    touche: (T) => lancerRoue(T, 1),
+    aide: (T) => [C.aide, E.phase === 'attente' ? entre(T, C.aideApres, C.aideApres + 0.5) : 1 - entre(T, E.t0, E.t0 + 0.3)],
+    S: (T, dt) => {
+      if (E.phase === 'attente' && T > prochain && !E.tire) { prochain = T + 7; act.jouer(T, 'montreG', 0.36, { ant: 0.1 }).jouer(T + 1.5, 'attente', 0.45).mine(T, 'vif').mine(T + 1.6, 'sourire').gestes(T, 'ouverte paume', null).gestes(T + 1.5, null, null); }     // il montre la roue
+      if (T > (jeu.clignes[jeu.clignes.length - 1] || 0) + 1) jeu.clignes.push(T + 1.6 + 2.6 * Math.random()); if (jeu.clignes.length > 14) jeu.clignes.splice(0, 5);
+      const avantA = E.ang; if (E.phase === 'tourne') { const u = entre(T, E.t0, E.t0 + C.duree); E.ang = mix(E.a0, E.a1, 1 - Math.pow(1 - u, 3.2)); if (jeu.mi && T > jeu.mi) { jeu.mi = 0; act.jouer(T, { racine: -4, torse: -7, tete: -8, chapeau: 6, 'bras haut G': 30, 'avant bras G': -112, 'main G': -20, 'bras haut D': -30, 'avant bras D': 118, 'main D': 20, 'cuisse G': 8, 'cuisse D': -4 }, 0.6).mine(T, 'faux'); } if (u >= 1) resultat(T); }
+      // l'aiguille passe un fleuron : tic, et la languette claque
+      const c0 = Math.floor(avantA / 15), c1 = Math.floor(E.ang / 15), vit = dt > 0 ? (E.ang - avantA) / dt : 0; if (c0 !== c1 && E.phase !== 'resultat') { if (T - E.dernier > 0.045) { E.dernier = T; Son.jouer('tic', { vol: cl(0.28 + Math.abs(vit) / 2600, 0.28, 0.6), vitesse: 0.94 + 0.12 * Math.random() }); } E.vl += -Math.sign(vit) * Math.min(620, 160 + Math.abs(vit) * 0.5); }
+      E.vl += (-900 * E.lang - 22 * E.vl) * Math.min(0.02, dt); E.lang = cl(E.lang + E.vl * Math.min(0.02, dt), -34, 34);
+      act.maj(T); E.survol += ((E.vise ? 1 : 0) - E.survol) * Math.min(1, dt * 9);
+      const S = Th.scene15(); S.acteurs = [act]; S.t = T; const r = E.phase === 'resultat', dt1 = r ? T - (E.tr - 0.22) : 0; S.roue.ang = E.ang + (r ? E.sens * -4 * Math.exp(-dt1 * 6) * Math.sin(dt1 * 14) : 0); S.roue.languette = E.lang;
+      const att = E.phase === 'attente' ? lisse(entre(T, 0.8, 1.8)) * (0.10 + 0.08 * Math.sin(T * 2.6)) + 0.30 * E.survol : 0; S.roue.eclaire = { soleil: att, lune: att };
+      if (E.phase === 'tourne') { const k = lisse(entre(T, E.t0 + 0.2, E.t0 + 1.2)), b = 1 - 0.46 * k; S.ambiance = [b, b * 0.96, b * 0.98]; S.spots = [{ x: 960, y: 480, rx: 420, ry: 430, f: 0.55 * k, cone: 0.8 }, { x: F.x, y: 660, rx: 180, ry: 320, f: 0.26 * k }]; const a = ((E.ang % 360) + 360) % 360, cote = a > 180 ? 'soleil' : 'lune'; S.roue.eclaire[cote] = 0.35 * k; }
+      if (r) { const X = L.porte[E.cible], k = lisse(entre(T, E.spot, E.spot + 0.3)), b = 0.54 - 0.06 * k; S.roue.eclaire = { [E.cible]: 0.75 }; S.ambiance = [b, b * 0.97, b]; S.spots = [{ x: 960, y: 480, rx: 420, ry: 430, f: 0.55 * (1 - 0.7 * k), cone: 0.8 * (1 - k) }, { x: F.x, y: 660, rx: 190, ry: 330, f: 0.34 }, { x: X, y: 540, rx: 330, ry: 470, f: 0.62 * k, c: E.cible === 'soleil' ? [1, 0.88, 0.6] : [0.72, 0.84, 1], cone: 0.8 }];
+        const ts = E.tr - 0.22; S.particules = [{ type: 'etoiles', t0: ts, x: 960 + (E.cible === 'soleil' ? -200 : 200), y: 452, n: 24, f: 0.9, g: 6, vie: 1.3 }, { type: 'etoiles', t0: E.ouv + 0.25, x: X, y: 560, l: 60, lv: 420, n: 42, f: 1.0, g: 11, vie: 2.2, c: E.cible === 'soleil' ? [255, 206, 104] : [176, 206, 255] }, { type: 'poussiere', t0: E.ouv + 0.02, x: X, y: 815, l: 300, lv: 20, n: 9, f: 0.45, g: 15, an: -1.57, ouv: 2.4, r: 0.6, vie: 1.4 }];
+        if (T > E.ouv) { ouverture(S, E.cible, T - E.ouv); if (T > E.ouv + 1.2 && !E.coupe) { E.coupe = true; Son.baisser(0, 1.3); } if (T > E.ouv + 2.7 && !E.fini) { E.fini = true; message({ cadeau: 'fin' }); } } }
+      return S;
+    } };
+} });
+</script>
+</body>
+</html>

@@ -8,23 +8,28 @@
   html, body { margin: 0; height: 100%; background: #000; overflow: hidden; }
   canvas { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); }
 </style>
-<script src="../../moteur/marionnette.js?v=1.3-0.2"></script>
-<script src="../../marionnettes/gnome-de-noel/paquet leger.js?v=1.3-0.2"></script>
+<script src="../../moteur/marionnette.js?v=1.3-0.3"></script>
+<script src="../../marionnettes/gnome-de-noel/paquet leger.js?v=1.3-0.3"></script>
+<script>/* 23 déc. : la marionnette aux bras refaits (celle de la vidéo 1.4) prend le relais pendant qu'il trotte ; la première image reste celle de la vidéo 1.1 */ window.GNOME_1 = MARIONNETTES['Gnome de Noel'];</script>
+<script src="../../marionnettes/gnome-de-noel/paquet theatre.js?v=1.3-0.3"></script>
+<script src="../../commun/theatre.js?v=1.3-0.3"></script>
 </head>
 <body>
 <canvas id="c" width="1920" height="1080"></canvas>
 <script>
-/* 1.3 · Le bouton « Lancer » (v0.1, 14 déc.)
+/* 1.3 · Le bouton « Lancer » (v0.3, 23 déc. : la sortie finit sur la première image de la vidéo 1.4, sans noir)
    Suite directe de la vidéo du théâtre : la scène sans rideaux. Le papier du bouton play et le bouton éclairage
    apparaissent, le farfadet arrive du bord de l'écran et s'adosse au papier ; tout va très vite.
    Bouton éclairage (en bas à droite) : 3 clics = de plus en plus de lumière en haut ; 4e clic = la lampe casse,
-   le farfadet réagit (expression seulement, pas de bulle). Clic sur play : message « fin » vers « Cadeau Noël ».
+   le farfadet réagit (expression seulement, pas de bulle). Clic sur play : le papier et les boutons
+   disparaissent, le farfadet perd son appui, se rattrape dans la pose « lancer » (Theatre.POSES.lancer), message « fin ».
    Tout ce qui se règle est dans CONTENU. */
 const CONTENU = {
   papier: { x: 1010, y: 790, largeur: 760 },          // bas du papier posé sur la scène (centre x, y du bas)
   play: { taille: 300, dy: -250 },                     // bouton play (GIF de Louenn), par-dessus le papier
   eclairage: { x: 1745, y: 905, largeur: 190 },        // bouton éclairage, en bas à droite (centre)
   farfadet: { hauteur: 470, depart: 120, adosse: 545, sol: 800 },   // il part du bord gauche et s'adosse au bord du papier
+  sortie: 0.98,                                        // durée de la sortie après le clic (s)
   lumiere: [0, 0.32, 0.62, 1],                         // force de la lumière en haut selon le nombre de clics
 };
 (() => {
@@ -78,6 +83,13 @@ const CONTENU = {
     return { racine: { rot: 5, x: Hh * 0.01 }, 'bras haut D': { rot: -60 * k }, 'avant bras D': { rot: -50 * k }, 'bras haut G': { rot: 34 }, 'avant bras G': { rot: -118 }, tete: { rot: -4 }, 'cuisse G': { rot: -16, x: Hh * 0.03 } };
   };
 
+  CL['f13 perd'] = (t, m) => {   // le papier disparaît : il bascule, moulinets, puis se rattrape dans la pose de départ de la vidéo 1.4
+    const L = Theatre.POSES.lancer, out = {}, b = ease(cl(t / 0.16, 0, 1)) * (1 - Theatre.f.ressort(cl((t - 0.16) / 0.42, 0, 1) * 1.35, 5, 4.4)), fin = Theatre.f.lisse((t - 0.30) / 0.24), Hh = m.m.hauteur, w = Math.sin(t * 34) * (1 - fin);
+    const deb = { racine: 5, 'bras haut D': -60, 'avant bras D': -50, 'bras haut G': 34, 'avant bras G': -118, tete: -4, 'cuisse G': -16 }, k0 = Theatre.f.lisse(t / 0.18);
+    for (const o of Theatre.OS) { const a = (deb[o] || 0) * (1 - k0) + (L[o] || 0) * k0; out[o] = { rot: a }; }
+    out.racine.rot += 21 * b; out.racine.x = Hh * 0.05 * b; out.tete.rot -= 14 * b; out.chapeau.rot += 14 * b; out['bras haut G'].rot += 70 * b + 26 * w * b; out['bras haut D'].rot -= 80 * b - 26 * w * b; out['cuisse G'].rot += 26 * b; out['pied G'].rot += 18 * b;
+    return out;
+  };
   // ------------------------------------------------------------ état
   const E = { t: 0, phase: 'entree', clics: 0, lum: 0, lumCible: 0, casse: -1, flash: 0, eclats: [], survol: null, fin: -1, pret: false };
   const f = { x: C.farfadet.depart, m: null, ech: 1 };
@@ -87,7 +99,8 @@ const CONTENU = {
   // zones cliquables (en pixels 1920 × 1080)
   function rectPlay() { const s = C.play.taille * echPapier(); return { x: C.papier.x - s / 2, y: C.papier.y + C.play.dy - s / 2, w: s, h: s }; }
   function rectEcl() { const im = IMG['bouton eclairage'], w = C.eclairage.largeur * echEcl(), h = w * im.height / im.width; return { x: C.eclairage.x - w / 2, y: C.eclairage.y - h / 2, w, h }; }
-  const echPapier = () => rebond((E.t - 0.05) / 0.38), echEcl = () => rebond((E.t - 0.12) / 0.38);
+  const range = (d) => { if (E.fin < 0) return 1; const u = cl((E.t - E.fin - 0.18 - d) / 0.24, 0, 1); return u < 0.3 ? 1 + 0.09 * Math.sin(u / 0.3 * Math.PI) : 1 - Math.pow((u - 0.3) / 0.7, 2); };   // tout disparaît quand on lance
+  const echPapier = () => rebond((E.t - 0.05) / 0.38) * range(0), echEcl = () => rebond((E.t - 0.12) / 0.38) * range(0.05);
   const dans = (p, r) => p && p.x > r.x && p.x < r.x + r.w && p.y > r.y && p.y < r.y + r.h;
   function point(ev) { const b = cv.getBoundingClientRect(); return { x: (ev.clientX - b.left) * W / b.width, y: (ev.clientY - b.top) * H / b.height }; }
   cv.addEventListener('pointermove', (ev) => { const p = point(ev); E.survol = E.pret && dans(p, rectPlay()) ? 'play' : E.pret && E.casse < 0 && dans(p, rectEcl()) ? 'ecl' : null; cv.style.cursor = E.survol ? 'pointer' : 'default'; });
@@ -108,16 +121,21 @@ const CONTENU = {
     apres(4.1, () => { f.m.jouer('f13 adosse', { k0: 1 }, 0.3); f.m.expression('sourire'); E.phase = 'attente'; });
   }
   function lancer() {
-    E.fin = E.t; SON.lance(); E.appuiPlay = E.t;
-    f.m.jouer('f13 pouce', null, 0.12); f.m.main('D', 'pouce haut'); f.m.expression('joie');
-    apres(1.1, () => { try { if (parent && parent !== window) parent.postMessage({ cadeau: 'fin' }, '*'); } catch (e) { } });
+    E.fin = E.t; SON.lance(); E.appuiPlay = E.t; E.lumCible = 0; E.lum0 = E.lum; plusTard = []; f.m.clignAuto = false;
+    f.m.jouer('f13 pouce', null, 0.1); f.m.main('D', 'pouce haut'); f.m.expression('joie');
+    apres(0.2, () => { SON.pop(); });
+    apres(0.30, () => { f.m.jouer('f13 perd', null, 0); f.m.main('D', null); f.m.expression('etonne'); });
+    apres(0.66, () => { f.m.expression('sourire'); });
+    try { if (parent && parent !== window) parent.postMessage({ cadeau: 'depart', dans: C.sortie }, '*'); } catch (e) { }     // « Cadeau Noël » répond par la durée qui tombe sur un temps de la musique
+    apres(C.sortie, () => { E.finie = true; try { if (parent && parent !== window) parent.postMessage({ cadeau: 'fin' }, '*'); } catch (e) { } });
   }
 
   // ------------------------------------------------------------ boucle
   function maj(dt) {
     E.t += dt;
     plusTard = plusTard.filter(p => (E.t >= p.t ? (p.fn(), false) : true));
-    E.lum += (E.lumCible - E.lum) * Math.min(1, dt * 5); E.flash = Math.max(0, E.flash - dt * 2.2);
+    E.lum += (E.lumCible - E.lum) * Math.min(1, dt * 5); if (E.fin >= 0) { E.lum = Math.min(E.lum, E.lum0 * (1 - cl((E.t - E.fin) / 0.7, 0, 1))); f.m.vie = 1 - cl((E.t - E.fin) / 0.6, 0, 1); } E.flash = Math.max(0, E.flash - dt * 2.2);
+    if (E.t > 0.2 && f.m2) { const n = f.m2; n.jouer('f13 trot', null, 0); n.clip.t = f.m.clip.t; n.t = f.m.t; n.expression('sourire'); n.joues = f.m.joues; f.m = n; f.m2 = null; }   // relais des deux marionnettes, en plein mouvement
     if (E.phase === 'entree') {   // il trotte du bord jusqu'au papier, puis s'adosse
       const u = cl((E.t - 0.15) / 0.75, 0, 1); const x = C.farfadet.depart + (C.farfadet.adosse - C.farfadet.depart) * ease(u);
       if (Math.floor(u * 8) !== Math.floor(((f.x - C.farfadet.depart) / (C.farfadet.adosse - C.farfadet.depart)) * 8) && u < 1) SON.pas();
@@ -140,7 +158,7 @@ const CONTENU = {
       ctx.restore();
     }
     // après la casse : la scène un peu plus sombre
-    if (E.casse >= 0) { ctx.fillStyle = `rgba(10,6,2,${0.22 * cl((E.t - E.casse) / 0.4, 0, 1)})`; ctx.fillRect(0, 0, W, H); }
+    if (E.casse >= 0) { ctx.fillStyle = `rgba(10,6,2,${0.22 * cl((E.t - E.casse) / 0.4, 0, 1) * (E.fin >= 0 ? 1 - cl((E.t - E.fin) / 0.7, 0, 1) : 1)})`; ctx.fillRect(0, 0, W, H); }
     // papier du play, posé sur la scène, avec son ombre
     const kp = echPapier();
     if (kp > 0.01) {
@@ -157,7 +175,7 @@ const CONTENU = {
     ctx.save(); ctx.fillStyle = 'rgba(30,15,5,0.35)'; ctx.beginPath(); ctx.ellipse(f.x, C.farfadet.sol + 4, 95, 14, 0, 0, 7); ctx.fill(); ctx.restore();
     f.m.dessiner(ctx, f.x, C.farfadet.sol, f.ech);
     // éclats de la lampe
-    for (const e of E.eclats) { ctx.save(); ctx.translate(e.x, e.y); ctx.rotate(e.r); ctx.fillStyle = 'rgba(235,245,255,0.85)'; ctx.strokeStyle = 'rgba(120,140,160,0.9)'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(-e.t, 0); ctx.lineTo(0, -e.t * 0.6); ctx.lineTo(e.t * 0.8, e.t * 0.4); ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.restore(); }
+    if (E.fin < 0 || E.t - E.fin < 0.6) for (const e of E.eclats) { ctx.save(); if (E.fin >= 0) ctx.globalAlpha = 1 - (E.t - E.fin) / 0.6; ctx.translate(e.x, e.y); ctx.rotate(e.r); ctx.fillStyle = 'rgba(235,245,255,0.85)'; ctx.strokeStyle = 'rgba(120,140,160,0.9)'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(-e.t, 0); ctx.lineTo(0, -e.t * 0.6); ctx.lineTo(e.t * 0.8, e.t * 0.4); ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.restore(); }
     // bouton éclairage
     const ke = echEcl();
     if (ke > 0.01) {
@@ -171,18 +189,20 @@ const CONTENU = {
     }
     // éclair de la lampe qui casse, puis fondu au noir quand on lance
     if (E.flash > 0) { ctx.fillStyle = `rgba(255,250,235,${E.flash * 0.85})`; ctx.fillRect(0, 0, W, H); }
-    if (E.fin >= 0) { ctx.fillStyle = `rgba(0,0,0,${cl((E.t - E.fin - 0.45) / 0.6, 0, 1)})`; ctx.fillRect(0, 0, W, H); }
+    if (E.fin >= 0) { const t = E.t - E.fin - 0.24; if (t > 0 && t < 0.7) for (let i = 0; i < 16; i++) { const a = Theatre.f.hasard(i) * 6.283, v = 260 + 420 * Theatre.f.hasard(i + 40), c = i < 12 ? [C.papier.x, C.papier.y + C.play.dy] : [C.eclairage.x, C.eclairage.y]; Theatre.etoile(ctx, c[0] + Math.cos(a) * v * t, c[1] + Math.sin(a) * v * t + 300 * t * t, (6 + 9 * Theatre.f.hasard(i + 9)) * (1 - t / 0.7), t * 5 + i); }   // petites étoiles à la place des boutons
+      if (E.finie && parent === window) { ctx.fillStyle = `rgba(0,0,0,${cl((E.t - E.fin - C.sortie) / 0.6, 0, 1)})`; ctx.fillRect(0, 0, W, H); } }       // joué seul : fondu ; dans « Cadeau Noël », la vidéo 1.4 enchaîne sur cette image
   }
   // 21 déc. : dans « Cadeau Noël », l'écran est chargé pendant la vidéo d'avant et attend son signal (?attendre=1) :
   // il montre sa première image, identique à la dernière de la vidéo, puis démarre pile au « go » (aucun fondu).
   const attendre = /[?&]attendre=1/.test(location.search);
   let avant = 0, fige = attendre;
-  addEventListener('message', (ev) => { if (ev.data && ev.data.cadeau === 'go' && attendre && fige) { fige = false; avant = 0; } });
-  function boucle(ts) { const dt = Math.min(0.05, (ts - (avant || ts)) / 1000); avant = ts; if (!fige) maj(dt); dessiner(); requestAnimationFrame(boucle); }
+  addEventListener('message', (ev) => { if (ev.data && ev.data.cadeau === 'go' && attendre && fige) { fige = false; avant = 0; } if (ev.data && ev.data.cadeau === 'sortie' && E.fin >= 0 && !E.finie) E.vite = cl(C.sortie / ev.data.duree, 0.7, 1.35); });
+  function boucle(ts) { const dt = Math.min(0.05, (ts - (avant || ts)) / 1000); avant = ts; if (!fige) maj(dt * (E.vite || 1)); dessiner(); requestAnimationFrame(boucle); }
 
   Promise.all(['scene sans rideau', 'papier bouton play', 'bouton play', 'bouton eclairage'].map(charger))
-    .then(() => Marionnette.charger(MARIONNETTES['Gnome de Noel']))
-    .then((modele) => {
+    .then(() => Promise.all([Marionnette.charger(window.GNOME_1), Marionnette.charger(MARIONNETTES['Gnome de Noel'])]))
+    .then(([modele, neuf]) => {
+      neuf.rig.expressions = Object.assign({}, neuf.rig.expressions, { etonne: { oeilG: 'grand', sourcilG: 'haut', oeilD: 'grand', sourcilD: 'haut', humeur: 'neutre', joues: 0 } }); f.m2 = neuf.creer({ vue: 'face' });
       f.m = modele.creer({ vue: 'face' }); f.m.jouer('f13 trot', null, 0); f.m.expression('sourire'); f.ech = C.farfadet.hauteur / modele.hauteur;
       requestAnimationFrame(boucle); window.ecranPret = true;
     });

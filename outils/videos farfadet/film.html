@@ -1,0 +1,12 @@
+<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><title>Films du farfadet (rendu image par image)</title><style>@font-face{font-family:Parchemin;src:url('/cadeau-de-no-l-2026/assets/Interface parchemin/police parchemin.ttf')}html,body{margin:0;background:#000}</style></head><body>
+<canvas id="c" width="1920" height="1080"></canvas>
+<script src="/cadeau-de-no-l-2026/moteur/marionnette.js"></script><script src="/w/banc/paquet film.js"></script><script src="/cadeau-de-no-l-2026/commun/theatre.js"></script><script src="films.js"></script>
+<script>
+/* Ne sert qu'au rendu : rendu.py ouvre film.html?film=1.4 A et demande chaque image (window.image(n)). */
+const g = document.getElementById('c').getContext('2d'), nom = new URLSearchParams(location.search).get('film'), RID = {}; let film, der = -1;
+const rideau = (s) => { const i = Math.max(0, Math.min(98, s)), a = Math.floor(i); return RID[a + (i - a > 0.5 ? 1 : 0)] || RID[a]; };
+async function charge(i) { i = Math.max(0, Math.min(98, i)); if (RID[i]) return; const im = new Image(); im.src = '/w/rideau/' + String(i).padStart(3, '0') + '.webp'; await im.decode(); RID[i] = im; const k = Object.keys(RID); if (k.length > 8) for (const j of k) if (Math.abs(j - i) > 3) delete RID[j]; }
+window.image = async (n, fmt, voir) => { if (n <= der) { film = FILMS[nom](window.modele, window.LAB); der = -1; } let S; for (let k = der + 1; k <= n; k++) S = film.S(k / 25); if (!S.acteurs.length) S.acteurs = [film.acteur]; der = n; if (voir === false) return null;
+  if (S.rideau !== null && S.rideau !== undefined) { await charge(Math.floor(S.rideau)); await charge(Math.ceil(S.rideau)); } Theatre.dessiner(g, S, { rideau }); return g.canvas.toDataURL('image/' + (fmt || 'jpeg'), 0.97); };
+Promise.all([Theatre.charger('/w/kit/', '.png'), Marionnette.charger(MARIONNETTES['Gnome de Noel']), fetch('/w/voix/labial.json').then(r => r.json())]).then(async ([, m, l]) => { await document.fonts.load('40px Parchemin', 'Fin'); window.modele = m; window.LAB = {}; for (const x of l) LAB[x.n] = x; film = FILMS[nom](m, LAB); window.duree = film.duree; window.pret = true; });
+</script></body></html>

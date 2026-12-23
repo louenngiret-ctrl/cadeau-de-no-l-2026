@@ -79,16 +79,20 @@ html,body{height:100%;background:#000;color:#fff;font:15px/1.5 "Helvetica Neue",
      {id, type:'video',  titre, youtube:'ID_DE_LA_VIDEO'}          vidéo YouTube (si trop lourde pour GitHub)
      {id, type:'niveau', titre, src:'niveaux/2.2 couloir/index.html'}  niveau HTML autonome
      {id, type:'roue',   titre}                                    roue intégrée provisoire (le vrai niveau 1.5 la remplacera)
+   Le niveau 1.5 est un vrai niveau depuis le 23 déc. ; « direct: true » sur une vidéo : elle suit le niveau d'avant sans fondu.
    Une étape sans src est jouée comme un carton provisoire (numéro, titre, « à venir »).
    ========================================================================== */
+const THEME14 = 0.408;   // où en est la musique (secondes dans le thème) à la première image de la 1.4
 const HISTOIRE = {
   ouverture: { titre: '1 · Ouverture', etapes: [
     // 1.1 et 1.2 montées ensemble par Louenn (21 déc.). La vidéo enchaîne sans fondu sur le 1.3, chargé pendant qu'elle passe ;
     // sa musique continue (plus bas) sous le bouton : elle est dans la vidéo après l'image, qui s'arrête à 43,90 s.
-    { id: '1.1', type: 'video',  titre: 'Écran titre et théâtre du farfadet (1.1 et 1.2)', src: 'videos/1.1 Ecran titre et theatre du farfadet.mp4?v=1', enchaine: { fin: 43.86, volume: 0.6 } },
-    { id: '1.3', type: 'niveau', titre: 'Le bouton « Lancer »', src: 'niveaux/1.3 Le bouton Lancer/index.html?v=1.3-0.2' },   // v0.2 à tester
-    { id: '1.4', type: 'video',  titre: 'Le livre de la légende' },
-    { id: '1.5', type: 'roue',   titre: 'La roue et les deux portes' },
+    { id: '1.1', type: 'video',  titre: 'Écran titre et théâtre du farfadet (1.1 et 1.2)', src: 'videos/1.1 Ecran titre et theatre du farfadet.mp4?v=1.1-2', enchaine: { fin: 43.86, volume: 0.8, musique: { debut: 43.95, temps: 60 / 115 } } },
+    { id: '1.3', type: 'niveau', titre: 'Le bouton « Lancer »', src: 'niveaux/1.3 Le bouton Lancer/index.html?v=1.3-0.3' },   // v0.3 : raccord avec la 1.4
+    // 1.4 : version provisoire de Claude (23 déc.), un noir à la place de la légende que Louenn monte. « direct » : elle part sans fondu,
+    // en mesure, sur la dernière image du 1.3 ; elle finit sur la première image du 1.5, qui reprend sa musique au même endroit.
+    { id: '1.4', type: 'video',  titre: 'Le livre de la légende', src: 'videos/1.4 Le livre de la legende.mp4?v=1.4-0.1', direct: true, theme: THEME14, enchaine: { fin: -0.08, volume: 0 } },
+    { id: '1.5', type: 'niveau', titre: 'La roue et les deux portes', src: 'niveaux/1.5 La roue et les deux portes/index.html?v=1.5-0.1', roue: true },   // v0.1 à tester
   ]},
   portes: {
     cacasouille: { titre: '2 · Porte de la Lune · Cacasouille', etapes: [
@@ -110,11 +114,16 @@ const HISTOIRE = {
       { id: '3.7', type: 'video',  titre: 'Le portail de la coiffeuse' },
     ]},
   },
+  // entre les deux chapitres : le farfadet annonce la porte qui n'est pas tombée à la roue
+  passages: {
+    cacasouille: { titre: 'Le farfadet annonce la suite', etapes: [{ id: '1.6', type: 'video', titre: 'Vers la porte de la Lune', src: 'videos/1.6 Vers la porte de la Lune.mp4?v=1.6-0.1' }] },
+    roromanus: { titre: 'Le farfadet annonce la suite', etapes: [{ id: '1.6', type: 'video', titre: 'Vers la porte du Soleil', src: 'videos/1.6 Vers la porte du Soleil.mp4?v=1.6-0.1' }] },
+  },
   entracte: { titre: '4 · Le retour du farfadet', etapes: [
-    { id: '4.1', type: 'video',  titre: 'Le retour du farfadet' },
+    { id: '4.1', type: 'video',  titre: 'Le retour du farfadet', src: 'videos/4.1 Le retour du farfadet.mp4?v=4.1-0.1', enchaine: { fin: -0.08, volume: 0 } },
   ]},
   troisieme: { titre: '4 · La troisième porte', etapes: [
-    { id: '4.2', type: 'niveau', titre: 'Ouvrir la troisième porte' },
+    { id: '4.2', type: 'niveau', titre: 'Ouvrir la troisième porte', src: 'niveaux/4.2 La troisième porte/index.html?v=4.2-0.1' },   // v0.1 à tester
     { id: '4.3', type: 'video',  titre: 'Les retrouvailles' },
     { id: '4.4', type: 'niveau', titre: 'Le médaillon des merveilles' },
   ]},
@@ -146,7 +155,7 @@ function sequence(premiere) {
   const seq = []; const add = (chap, id) => chap.etapes.forEach((e, k) => seq.push(Object.assign({ chapitre: chap.titre, cid: id, k }, e)));
   add(HISTOIRE.ouverture, 'ouverture');
   const ordre = premiere ? [premiere, premiere === 'roromanus' ? 'cacasouille' : 'roromanus'] : ['cacasouille', 'roromanus'];
-  ordre.forEach(p => add(HISTOIRE.portes[p], p));
+  ordre.forEach((p, k) => { if (k) add(HISTOIRE.passages[p], 'passage'); add(HISTOIRE.portes[p], p); });
   add(HISTOIRE.entracte, 'entracte'); add(HISTOIRE.troisieme, 'troisieme'); add(HISTOIRE.fin, 'fin');
   return seq;
 }
@@ -180,7 +189,7 @@ function attente() {
 }
 function rendre(e, suite, i) {
   if (e.type === 'roue' && !e.src) return roue(suite);
-  if (e.type === 'video' && e.src && e.enchaine) return enchainer(e, i);
+  if (e.type === 'video' && e.src && e.enchaine) return enchainer(e, i, null);
   if (e.type === 'video' && e.src) {
     const v = document.createElement('video'); v.src = e.src; v.autoplay = true; v.playsInline = true;
     v.onended = suite; v.onerror = () => { log('vidéo introuvable : ' + e.src); carton(e, suite); };
@@ -188,32 +197,58 @@ function rendre(e, suite, i) {
   }
   if (e.type === 'video' && e.youtube) return youtube(e.youtube, suite);
   if ((e.type === 'niveau' || e.type === 'roue') && e.src) {
-    const f = document.createElement('iframe'); f.src = e.src; f.allow = 'autoplay; fullscreen; gamepad';
-    scene.appendChild(f); f.onload = () => { try { f.focus(); } catch (x) {} }; enCours.suite = suite; return;
+    const f = cadre(e, false); scene.appendChild(f); f.onload = () => { try { f.focus(); } catch (x) {} };
+    const v2 = preparer(i + 1); enCours.suite = v2 ? () => direct(i + 1, v2, f, null) : suite; return;
   }
   carton(e, suite);
 }
-// une vidéo qui enchaîne sans fondu sur le niveau suivant (chargé derrière elle, figé sur sa première image),
-// et dont la musique continue sous ce niveau, plus bas, en boucle, jusqu'à ce qu'il se termine
-function enchainer(e, i) {
-  const seq = sequence(P.premiere), nx = seq[i + 1], E = e.enchaine;
-  let f = null;
-  if (nx && nx.type === 'niveau' && nx.src) { f = document.createElement('iframe'); f.src = nx.src + (nx.src.includes('?') ? '&' : '?') + 'attendre=1'; f.allow = 'autoplay; fullscreen; gamepad'; scene.appendChild(f); }
-  const v = document.createElement('video'); v.src = e.src; v.autoplay = true; v.playsInline = true; scene.appendChild(v);
-  v.onerror = () => { log('vidéo introuvable : ' + e.src); carton(e, () => jouer(i + 1)); };
-  let passe = false;
-  const fondre = (cible, duree) => { const d0 = v.volume, t0 = performance.now(); const pas = () => { const u = Math.min(1, (performance.now() - t0) / (duree * 1000)); v.volume = d0 + (cible - d0) * u; if (u < 1) requestAnimationFrame(pas); }; pas(); };
+function cadre(e, attendre) {   // le niveau dans son cadre ; la roue reçoit la porte choisie dans l'administration
+  const f = document.createElement('iframe'), plus = []; if (attendre) plus.push('attendre=1'); if (e.roue && P.forcer) plus.push('porte=' + P.forcer);
+  f.src = e.src + (plus.length ? (e.src.includes('?') ? '&' : '?') + plus.join('&') : ''); f.allow = 'autoplay; fullscreen; gamepad'; return f;
+}
+// une vidéo « direct » est chargée d'avance, arrêtée sur sa première image, sous le niveau qui la précède
+function preparer(j) {
+  const e = sequence(P.premiere)[j]; if (!e || !e.direct || e.type !== 'video' || !e.src) return null;
+  const v = document.createElement('video'); v.preload = 'auto'; v.playsInline = true; v.src = e.src; v.onerror = () => { v.rate = true; }; scene.insertBefore(v, scene.firstChild); return v;
+}
+const fondre = (v, cible, duree) => { const d0 = v.volume, t0 = performance.now(); const pas = () => { const u = Math.min(1, (performance.now() - t0) / (duree * 1000)); v.volume = Math.max(0, Math.min(1, d0 + (cible - d0) * u)); if (u < 1) requestAnimationFrame(pas); else if (cible === 0) v.pause(); }; pas(); };
+// du niveau à la vidéo sans fondu : le niveau reste figé sur sa dernière image jusqu'à ce que la première de la vidéo soit affichée
+function direct(j, v, f, ancienne) {
+  if (v.rate) return jouer(j); clearTimeout(minuteur); const seq = sequence(P.premiere), e = seq[j]; P.i = j; sauver(); enCours = e; lien = null;
+  log(`étape ${j + 1}/${seq.length} · ${e.chapitre} · ${e.titre} (sans fondu)`); majAdmin();
+  let vu = false; const montrer = () => { if (vu) return; vu = true; f.style.visibility = 'hidden'; setTimeout(() => f.remove(), 1500); if (ancienne) { fondre(ancienne, 0, 0.2); setTimeout(() => ancienne.remove(), 900); } };
+  if (v.requestVideoFrameCallback) v.requestVideoFrameCallback(montrer); v.addEventListener('playing', () => setTimeout(montrer, 160), { once: true });
+  v.play().catch(() => {}); if (e.enchaine) enchainer(e, j, v); else v.onended = () => jouer(j + 1);
+}
+// une vidéo qui enchaîne sans fondu sur le niveau suivant (chargé derrière elle, figé sur sa première image).
+// enchaine.fin : secondes (négatif = avant la fin) ; enchaine.volume : la musique de la vidéo continue sous le niveau, en boucle
+// (0 = le niveau a sa propre musique et la reprend au même endroit)
+let lien = null;
+function enchainer(e, i, v) {
+  const seq = sequence(P.premiere), nx = seq[i + 1], E = e.enchaine, deja = !!v; let f = null;
+  if (!deja) { v = document.createElement('video'); v.src = e.src; v.autoplay = true; v.playsInline = true; scene.appendChild(v); }
+  const derriere = () => { if (nx && nx.type === 'niveau' && nx.src && !verrouille(nx) && v.isConnected) { f = cadre(nx, true); scene.insertBefore(f, v); } };
+  if (deja) setTimeout(derriere, 1200); else derriere();
+  v.onerror = () => { log('vidéo introuvable : ' + e.src); if (f) f.remove(); v.remove(); carton(e, () => jouer(i + 1)); };
+  let passe = false; const fin = () => E.fin < 0 ? (v.duration || 1e9) + E.fin : E.fin;
+  const go = () => { try { f.focus(); f.contentWindow.postMessage({ cadeau: 'go', reste: E.volume ? 0 : Math.max(0, v.duration - v.currentTime) }, '*'); } catch (x) {} };
   const passer = () => {
     if (passe) return; passe = true;
     if (!f) { v.onended = null; return jouer(i + 1); }
-    v.style.visibility = 'hidden'; try { f.focus(); f.contentWindow.postMessage({ cadeau: 'go' }, '*'); } catch (x) {}
+    v.style.visibility = 'hidden'; go();
     P.i = i + 1; sauver(); log(`étape ${i + 2}/${seq.length} · ${nx.chapitre} · ${nx.titre} (enchaînée)`);
-    enCours = nx; enCours.suite = () => { fondre(0, 0.5); jouer(i + 2); }; majAdmin();
-    fondre(E.volume, 2.5);
-    v.onended = () => { v.currentTime = E.fin + 0.1; v.play().catch(() => {}); };   // la musique repart en boucle
+    const v2 = preparer(i + 2); enCours = nx; enCours.cadre = f; enCours.go = go;
+    enCours.suite = () => { if (v2) return direct(i + 2, v2, f, v); if (E.volume) fondre(v, 0, 0.5); jouer(i + 2); }; majAdmin();
+    if (E.volume) { fondre(v, E.volume, 2.5); v.onended = () => { v.currentTime = E.fin + 0.1; v.play().catch(() => {}); }; lien = v2 && E.musique && seq[i + 2].theme !== undefined ? { v, M: E.musique, theme: seq[i + 2].theme } : null; }   // la musique repart en boucle
+    else v.onended = null;
   };
-  const guetter = () => { if (passe) return; if (v.currentTime >= E.fin) passer(); else if (v.requestVideoFrameCallback) v.requestVideoFrameCallback(guetter); else requestAnimationFrame(guetter); };
-  v.onended = passer; v.play().catch(() => {}); guetter();
+  const guetter = () => { if (passe || !v.isConnected) return; if (v.currentTime >= fin()) passer(); else if (v.requestVideoFrameCallback) v.requestVideoFrameCallback(guetter); else requestAnimationFrame(guetter); };
+  v.onended = passer; if (!deja) v.play().catch(() => {}); guetter();
+}
+// le niveau prévient qu'il finit dans « dans » secondes : on lui répond combien prendre pour que la vidéo suivante parte pile sur un temps de la musique
+function mesure(dans, source) {
+  if (!lien) return; const M = lien.M, p = lien.v.currentTime + dans + 0.05 - M.debut; let d = (lien.theme - p) % M.temps; if (d < 0) d += M.temps; if (d > 0.62 * M.temps) d -= M.temps;
+  source.postMessage({ cadeau: 'sortie', duree: dans + d }, '*');
 }
 function carton(e, suite) {
   scene.innerHTML = `<div class="carton"><p class="num">${e.id || ''}</p><h1>${e.titre}</h1><p>${e.type === 'niveau' ? 'niveau' : 'vidéo'} à venir</p></div>`;
@@ -239,6 +274,8 @@ function roue(suite) {
 addEventListener('message', (ev) => {
   const d = ev.data || {}; if (!d.cadeau) return;
   if (d.cadeau === 'artefact') { if (!modeTest) { P.artefacts.push(d.nom || '?'); sauver(); } log('artefact : ' + (d.nom || '?')); majAdmin(); }
+  if (d.cadeau === 'depart') mesure(+d.dans || 1, ev.source);
+  if (d.cadeau === 'pret' && enCours && enCours.cadre && ev.source === enCours.cadre.contentWindow && enCours.go) enCours.go();   // niveau prêt après la fin de la vidéo
   if (d.cadeau === 'porte' && HISTOIRE.portes[d.nom]) { if (!modeTest) { P.premiere = d.nom; sauver(); } log('porte choisie : ' + d.nom); }
   if (d.cadeau === 'fin') { log('niveau terminé'); if (modeTest) { modeTest = false; vider(); ouvrirAdmin(true); } else if (enCours && enCours.suite) enCours.suite(); }
 });

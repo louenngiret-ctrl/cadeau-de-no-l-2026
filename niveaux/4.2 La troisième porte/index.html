@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>4.2 Ouvrir la troisième porte</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  @font-face { font-family: Parchemin; src: url('../../assets/Interface parchemin/police parchemin.ttf'); }
+  html, body { margin: 0; height: 100%; background: #000; overflow: hidden; }
+  canvas { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); touch-action: none; }
+</style>
+<script src="../../moteur/marionnette.js?v=4.2-0.1"></script>
+<script src="../../marionnettes/gnome-de-noel/paquet theatre.js?v=4.2-0.1"></script>
+<script src="../../commun/theatre.js?v=4.2-0.1"></script>
+<script src="../../commun/labial farfadet.js?v=4.2-0.1"></script>
+<script src="../../commun/theatre jeu.js?v=4.2-0.1"></script>
+</head>
+<body>
+<canvas id="c" width="1920" height="1080"></canvas>
+<script>
+/* 4.2 · Ouvrir la troisième porte (v0.1, 23 déc.)
+   Suite de la vidéo 4.1 (sa première image est la dernière de la vidéo). On clique sur la porte des souvenirs :
+   « Et c'est parti ! », elle s'ouvre, zoom, fondu au noir, message « fin ». */
+const CONTENU = {
+  aide: 'Ouvre la porte', aideApres: 2.4,
+  musique: { fichier: 'theme du theatre', debut: 0, boucle: [0, 0], vol: 0.5, sousVoix: 0.5 },
+  voix: '13', volVoix: 1.0,
+};
+</script>
+<script src="reglages son.js?v=4.2-0.1"></script>
+<script>
+TheatreJeu.lancer({ version: '4.2-0.1', sons: ['theme du theatre.mp3', 'voix 13.mp3', 'serrure.mp3', 'grande porte.mp3', 'entree souvenirs.mp3', 'saut.mp3', 'retombe.mp3', 'grelots.mp3', 'survol.mp3'], creer: ({ modele, lab, Son, ouverture, message }) => {
+  const Th = Theatre, C = CONTENU, { cl, mix, lisse, entre } = Th.f, L = Th.LIEU, F = L.farfadet, Q = L.souvenirs, E = { phase: 'attente', vise: false, survol: 0, ouv: 0 };
+  const jeu = { vie: (T) => T, voix: [], poses: [[-9, 'attente']], expressions: [[-9, 'sourire']], mains: [[-9, null, null]], clignes: [1.5, 4.2, 6.9, 7.2, 10.4], place: (T) => { const p = { x: F.x, sol: F.sol, h: F.h, plan: 'devant', ombre: 0.42 }; if (jeu.saut !== undefined && T > jeu.saut && T < jeu.saut + 0.46) { const u = (T - jeu.saut) / 0.46; p.solOmbre = p.sol; p.sol -= Math.sin(Math.PI * u) * 70; p.pied = 1 - 0.4 * Math.sin(Math.PI * u); } return p; },
+    plus: (T, P) => { if (E.phase === 'attente') { const s = Math.max(0, Math.sin(T * 2 * Math.PI * 1.35)) * (T % 7 > 3 && T % 7 < 5.4 ? 1 : 0); P['pied D'].rot -= 11 * s; } else if (T > E.ouv + 0.95) { P['avant bras D'].rot += 20 * Math.sin((T - E.ouv) * 13); P['main D'].rot += 12 * Math.sin((T - E.ouv) * 13 - 1); } } };
+  const act = new Th.Acteur(modele, jeu, lab); let prochain = 7;
+  const dans = (p) => { const w = Q.h * 1000 / 1273; return Math.abs(p.x - Q.x) < w * 0.47 && p.y > L.sol - Q.h && p.y < L.sol + 8; };
+  function ouvrir(T) {
+    if (E.phase !== 'attente') return; E.phase = 'ouvre'; const V = T + 0.10; E.ouv = V + 0.52; E.clic = T;
+    Son.baisser(C.musique.sousVoix, 0.2); Son.jouer('voix ' + C.voix, { vol: C.volVoix, retard: 0.10 }); jeu.voix = [[V + (Son.ac && Son.ac.outputLatency ? Math.min(0.12, Son.ac.outputLatency) : 0.02), C.voix]];
+    act.jouer(T, 'accroupi', 0.14).jouer(V + 0.40, 'poing', 0.24, { ant: 0.1 }).jouer(V + 1.12, 'montreG', 0.36).jouer(V + 1.5, 'salue', 0.34).mine(T, 'malice').mine(V + 0.3, 'joie').mine(V + 1.1, 'vif').gestes(T, 'poing', 'poing').gestes(V + 0.4, null, 'poing face').gestes(V + 1.12, 'ouverte paume', null).gestes(V + 1.5, null, 'ouverte paume'); jeu.saut = V + 0.42; jeu.clignes.push(T + 0.05, V + 1.1);
+    Son.jouer('saut', { vol: 0.45, retard: 0.5, pan: 0.3 }); Son.jouer('grelots', { vol: 0.35, retard: 0.5, pan: 0.3 }); Son.jouer('retombe', { vol: 0.45, retard: 0.96, pan: 0.3 });
+    Son.jouer('serrure', { vol: 0.7, retard: 0.44 }); Son.jouer('grande porte', { vol: 0.9, retard: 0.62 }); Son.jouer('entree souvenirs', { vol: 0.8, retard: 0.70 });
+  }
+  return { etat: E, act, ouvrir,
+    debut: (reste) => { const M = C.musique; Son.jouer(M.fichier, { vol: M.vol, debut: Math.max(0, M.debut - reste), boucle: M.boucle, fondu: 0.12, musique: true }); },
+    zone: (p) => { const v = E.phase === 'attente' && dans(p); if (v && !E.vise) Son.jouer('survol', { vol: 0.25 }); E.vise = v; return v; },
+    appui: (p, T) => { if (dans(p)) ouvrir(T); }, touche: (T) => ouvrir(T),
+    aide: (T) => [C.aide, E.phase === 'attente' ? entre(T, C.aideApres, C.aideApres + 0.5) : 1 - entre(T, E.clic, E.clic + 0.3)],
+    S: (T, dt) => {
+      if (E.phase === 'attente' && T > prochain) { prochain = T + 7; act.jouer(T, 'montreG', 0.36, { ant: 0.1 }).jouer(T + 1.5, 'attente', 0.45).mine(T, 'vif').mine(T + 1.6, 'sourire').gestes(T, 'ouverte paume', null).gestes(T + 1.5, null, null); }
+      if (T > (jeu.clignes[jeu.clignes.length - 1] || 0) + 1) jeu.clignes.push(T + 1.6 + 2.6 * Math.random()); if (jeu.clignes.length > 14) jeu.clignes.splice(0, 5);
+      act.maj(T); E.survol += ((E.vise ? 1 : 0) - E.survol) * Math.min(1, dt * 7); const S = Th.scene42(); S.acteurs = [act]; S.t = T;
+      // la porte respire : un filet de lumière à la jointure, plus fort quand on la vise
+      const f = E.phase === 'attente' ? lisse(entre(T, 0.4, 1.8)) * (0.30 + 0.16 * Math.sin(T * 2.3)) + 0.65 * E.survol : 1; const k = T < E.ouv || !E.ouv ? f : f * (1 - entre(T, E.ouv, E.ouv + 0.3));
+      if (k > 0.01) S.devant = (g, base) => { g.save(); Th.mat.poserMat(g, base); g.globalCompositeOperation = 'lighter'; const x = Q.x - Q.h / 1273 * 2, y0 = L.sol + 8 - Q.h * 0.845, y1 = L.sol - 26; for (const [l, a] of [[2.2, 0.9], [9, 0.30], [34, 0.13], [90, 0.06]]) { const q = g.createLinearGradient(x - l, 0, x + l, 0); q.addColorStop(0, 'rgba(255,206,128,0)'); q.addColorStop(0.5, `rgba(255,222,160,${a * k})`); q.addColorStop(1, 'rgba(255,206,128,0)'); g.fillStyle = q; g.fillRect(x - l, y0, 2 * l, y1 - y0); } const q = g.createRadialGradient(x, L.sol + 6, 0, x, L.sol + 6, 250); q.addColorStop(0, `rgba(255,214,140,${0.34 * k})`); q.addColorStop(1, 'rgba(255,214,140,0)'); g.fillStyle = q; g.save(); g.translate(0, (L.sol + 6) * 0.86); g.scale(1, 0.14); g.fillRect(x - 260, L.sol - 260, 520, 520); g.restore(); g.restore(); };
+      S.particules = [];
+      for (let i = 0; i < 4; i++) { const d = 1.7, t0 = Math.floor((T - i * d / 4) / d) * d + i * d / 4; if (t0 > 0.6 && (E.phase === 'attente' || t0 < E.ouv)) S.particules.push({ type: 'etoiles', t0, x: Q.x, y: L.sol - 330, l: 26, lv: 460, n: 4, f: 0.22, g: Math.round(t0 * 7) % 97 + 3, vie: 1.7, r: 0.75 }); }     // poussière de souvenirs
+      if (E.phase === 'ouvre') { const b = 1 - 0.25 * lisse(entre(T, E.clic, E.clic + 0.5)); S.ambiance = S.ambiance.map(v => v * b); S.particules.push({ type: 'etoiles', t0: E.ouv + 0.25, x: Q.x, y: 560, l: 90, lv: 460, n: 70, f: 1.15, g: 11, vie: 2.3 }, { type: 'poussiere', t0: E.ouv + 0.02, x: Q.x, y: 826, l: 380, lv: 20, n: 12, f: 0.5, g: 15, an: -1.57, ouv: 2.4, r: 0.7, vie: 1.4 });
+        if (T > E.ouv) { ouverture(S, 'souvenirs', T - E.ouv); if (T > E.ouv + 1.2 && !E.coupe) { E.coupe = true; Son.baisser(0, 1.3); } if (T > E.ouv + 2.75 && !E.fini) { E.fini = true; message({ cadeau: 'fin' }); } } }
+      return S;
+    } };
+} });
+</script>
+</body>
+</html>
