@@ -214,11 +214,14 @@
       for (const p of P.liste) { p.t += dt; p.vy += p.g * dt; p.vx *= Math.max(0, 1 - p.frein * dt); p.vy *= Math.max(0, 1 - p.frein * dt * 0.5); p.x += p.vx * dt; p.y += p.vy * dt; }
       P.liste = P.liste.filter(p => p.t < p.vie);
     };
+    // 22 déc. : la poussière est une bouffée douce (image fabriquée une fois par couleur), plus un rond aux bords nets
+    const DOUX = {}; const bouffee = (coul) => { if (DOUX[coul]) return DOUX[coul]; const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'); g.fillStyle = coul; g.fillRect(0, 0, 64, 64); g.globalCompositeOperation = 'destination-in'; const r = g.createRadialGradient(32, 32, 0, 32, 32, 32); r.addColorStop(0, 'rgba(0,0,0,0.9)'); r.addColorStop(0.45, 'rgba(0,0,0,0.42)'); r.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = r; g.fillRect(0, 0, 64, 64); return (DOUX[coul] = c); };
     P.dessiner = (ctx, cam) => {
       ctx.save();
       for (const p of P.liste) {
         const u = p.t / p.vie, x = cam.sx(p.x), y = cam.sy(p.y);
         if (p.type === 'etincelle') { ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 1 - u; ctx.strokeStyle = p.couleur; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x - p.vx * 0.03, y - p.vy * 0.03); ctx.stroke(); }
+        else if (p.type === 'poussiere') { const r = p.taille * (1.5 + u * 3.4); ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = (1 - u) * 0.62; ctx.drawImage(bouffee(p.couleur), x - r, y - r, r * 2, r * 2); }
         else { ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = (1 - u) * 0.55; ctx.fillStyle = p.couleur; ctx.beginPath(); ctx.arc(x, y, p.taille * (1 + u * 1.5), 0, 7); ctx.fill(); }
       }
       ctx.restore();

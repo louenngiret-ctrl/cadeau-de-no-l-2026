@@ -1,0 +1,107 @@
+{
+ "nom": "Passeur debout",
+ "format": "marionnette v2",
+ "vues": {
+  "face": {
+   "sol": 1379,
+   "centre": 488,
+   "parties": [
+    {
+     "id": "corps",
+     "image": "pieces/face/corps.webp",
+     "x": 186,
+     "y": 342,
+     "w": 625,
+     "h": 1057,
+     "pivot": [
+      488,
+      1367
+     ],
+     "parent": "racine",
+     "z": 20
+    },
+    {
+     "id": "capuche",
+     "image": "pieces/face/capuche.webp",
+     "x": 326,
+     "y": 342,
+     "w": 313,
+     "h": 267,
+     "pivot": [
+      485,
+      597
+     ],
+     "parent": "corps",
+     "z": 30
+    }
+   ]
+  },
+  "profil": {
+   "sol": 1374,
+   "centre": 1128,
+   "parties": [
+    {
+     "id": "robe",
+     "image": "pieces/profil/robe.webp",
+     "x": 884,
+     "y": 865,
+     "w": 473,
+     "h": 516,
+     "pivot": [
+      1133,
+      874
+     ],
+     "parent": "corps",
+     "z": 18
+    },
+    {
+     "id": "corps",
+     "image": "pieces/profil/corps.webp",
+     "x": 971,
+     "y": 545,
+     "w": 332,
+     "h": 424,
+     "pivot": [
+      1133,
+      1367
+     ],
+     "parent": "racine",
+     "z": 20
+    },
+    {
+     "id": "capuche",
+     "image": "pieces/profil/capuche.webp",
+     "x": 1054,
+     "y": 398,
+     "w": 211,
+     "h": 258,
+     "pivot": [
+      1170,
+      633
+     ],
+     "parent": "corps",
+     "z": 30
+    },
+    {
+     "id": "bras",
+     "image": "pieces/profil/bras.webp",
+     "x": 1035,
+     "y": 602,
+     "w": 315,
+     "h": 439,
+     "pivot": [
+      1087,
+      644
+     ],
+     "parent": "corps",
+     "z": 40
+    }
+   ],
+   "regard": "droite"
+  }
+ },
+ "mains": {
+  "echelle": 1,
+  "images": {}
+ }
+}

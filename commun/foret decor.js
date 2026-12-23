@@ -44,9 +44,9 @@ window.FORET_DECOR = {
 
   // ------------------------------------------------------------ brume qui dérive entre les couches
   brumes: [
-    { parallaxe: 0.16, y: 600, hauteur: 260, opacite: 0.55, vitesse: 6 },
-    { parallaxe: 0.50, y: 740, hauteur: 220, opacite: 0.42, vitesse: 10 },
-    { parallaxe: 0.85, y: 845, hauteur: 140, opacite: 0.30, vitesse: 14 },
+    { parallaxe: 0.16, y: 600, hauteur: 260, opacite: 0.33, vitesse: 6 },
+    { parallaxe: 0.50, y: 740, hauteur: 220, opacite: 0.25, vitesse: 10 },
+    { parallaxe: 0.85, y: 845, hauteur: 140, opacite: 0.18, vitesse: 14 },
   ],
 
   // ------------------------------------------------------------ rayons de soleil (le soleil est en haut à droite)
