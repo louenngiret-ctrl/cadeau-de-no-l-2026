@@ -5,3 +5,4 @@ secret*
 # musiques du commerce : jamais dans le dépôt public (les musiques libres ont leur propre nom et sont créditées)
 niveaux/*/sons/musique*
 !videos/*.mp4
+__pycache__/

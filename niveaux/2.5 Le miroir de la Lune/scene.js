@@ -12,7 +12,8 @@
 
   // ------------------------------------------------------------ nuanceurs communs
   const COMMUN = `
-  uniform vec3 cLune, cTorche, cAmb, cBrume; uniform float uT, uFeux, uLune, uExpo, uBrume, uOmbreK, uCoupe, uBas, uFeuxDirect; uniform sampler2D tOmbre; uniform mat4 mOmbre;
+  uniform vec3 cLune, cTorche, cAmb, cBrume; uniform float uT, uFeux, uLune, uExpo, uBrume, uOmbreK, uCoupe, uBas, uFeuxDirect; uniform sampler2D tOmbre; uniform mat4 mOmbre; uniform vec4 uVifP[4]; uniform vec3 uVifC[4]; uniform vec2 uCote;
+  vec3 vifs(vec3 p, vec3 n){ vec3 s=vec3(0.); for(int i=0;i<4;i++){ float k=uVifP[i].w; if(k<=0.) continue; vec3 d=uVifP[i].xyz-p; float r2=dot(d,d); s+=uVifC[i]*k*(max(dot(n,d)/sqrt(r2+1e-4),0.)*.85+.15)/(1.+r2*.55); } return s; }
   float h2(vec2 p){ return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453); }
   float br(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); return mix(mix(h2(i),h2(i+vec2(1,0)),f.x),mix(h2(i+vec2(0,1)),h2(i+vec2(1,1)),f.x),f.y); }
   vec3 filmique(vec3 x){ x*=uExpo; return clamp((x*(2.51*x+.03))/(x*(2.43*x+.59)+.14),0.,1.); }
@@ -27,7 +28,12 @@
   float part(vec3 n, vec3 g, vec3 d){ float l=length(d); if(l<.02) return 1.; vec3 u=d/l; return mix(1., clamp(dot(n,u)/max(dot(g,u),.3),0.,2.1), min(1.,l*1.15)*.9); }
   vec3 allumer(vec3 al, vec3 n, vec3 g, float rug, float L, float F, float ao, vec3 dL, vec3 dF){
     float fr=front(vP.xz), f=F*fr*vacille(vP.xz)*uFeuxDirect; vec3 v=normalize(cameraPosition-vP); vec3 c=al*(cAmb*ao+cLune*(L/(1.+.42*L))*uLune*part(n,g,dL)+cTorche*f*part(n,g,dF));
-    float s=mix(70.,8.,rug), k=(1.-rug)*uLisse; if(k>.01){ vec3 h=normalize(v+normalize(dF+g*.001)); c+=cTorche*f*pow(max(dot(n,h),0.),s)*k*min(1.,length(dF)*1.4); h=normalize(v+normalize(dL+g*.001)); c+=cLune*L*uLune*pow(max(dot(n,h),0.),s)*k*min(1.,length(dL)*1.4); float fre=pow(1.-max(dot(n,v),0.),4.); c+=(cAmb*1.6+cLune*L*.25*uLune+cTorche*f*.10)*fre*k*1.3; } return c; }`;
+    float s=mix(70.,8.,rug), k=(1.-rug)*uLisse; if(k>.01){ vec3 h=normalize(v+normalize(dF+g*.001)); c+=cTorche*f*pow(max(dot(n,h),0.),s)*k*min(1.,length(dF)*1.4); h=normalize(v+normalize(dL+g*.001)); c+=cLune*L*uLune*pow(max(dot(n,h),0.),s)*k*min(1.,length(dL)*1.4); float fre=pow(1.-max(dot(n,v),0.),4.); c+=(cAmb*1.6+cLune*L*.25*uLune+cTorche*f*.10)*fre*k*1.3; } return c+al*vifs(vP,n); }
+  #ifdef GALERIE
+  uniform vec4 uTC[8]; uniform float uFC[8];
+  vec3 galerie(vec3 al, vec3 n, vec3 g, float rug, float ao, float lisse){ vec3 v=normalize(cameraPosition-vP); vec3 cT=cTorche*vec3(.88,1.02,1.18); vec3 c=al*cAmb*vec3(1.35,1.15,1.0)*ao; for(int i=0;i<8;i++){ float k=uFC[i]*uTC[i].w; if(k<=0.) continue; vec3 d=uTC[i].xyz-vP; d.y+=.3; float r2=dot(d,d); if(r2>210.) continue; vec3 l=d*inversesqrt(r2); float j=float(i), f=k*3.9*(.92+.05*sin(uT*9.+j*2.)*sin(uT*5.3+j)+.03*sin(uT*17.+j*4.))/(r2*(.70+.045*r2)+1.3); float nl=max(dot(n,l)*.86+.14,0.)*smoothstep(-.35,.2,dot(g,l)); c+=al*cT*f*nl*mix(.35,1.,ao); if(lisse>.01){ vec3 h=normalize(v+l); c+=cT*f*pow(max(dot(n,h),0.),mix(60.,9.,rug))*(1.-rug)*lisse*step(0.,dot(g,l))*ao; } } return c+al*vifs(vP,n)*mix(.5,1.,ao); }
+  #endif
+  `;
   const FSB = `
   void main(){ if(uCoupe>0.){ float h=mix(26.,uBas,uCoupe); if((vP.z>14.7&&vP.y>h)||(vP.y>mix(26.,15.2,uCoupe))) discard; }
     vec2 uv=vU; float rug; vec3 g=normalize(gl_FrontFacing?vN:-vN); vec3 n=normale(g,uv,rug); vec3 a=texture2D(tC,uv).rgb*uCouleur;
@@ -38,7 +44,7 @@
     vec3 c=allumer(a,n,g,rug,vL.x,vL.y,vL.z,vDL,vDT); gl_FragColor=vec4(finir(c*uGain,vP),1.); }`;
   // objets posés dans la salle : ils lisent la lumière dans une carte du sol
   const GRILLE = `varying vec3 vI; uniform sampler2D tG, tGD; uniform float ML, MT;
-  void lumiere(vec3 p, vec3 n, out float L, out float F, out float ao, out vec3 dL, out vec3 dF){ vec2 q=clamp(p.xz/40.+.5,.004,.996); vec4 a=texture2D(tG,q), d=texture2D(tGD,q); L=a.x*a.x*ML; F=a.y*a.y*MT; ao=a.z; dF=(d.xyz*2.-1.); dL=vec3(-.08,.97,-.14); float hf=clamp(1.-p.y*.03,.6,1.); F*=hf; float nl=dot(n,normalize(dL)), nf=dot(n,normalize(dF+vec3(0.,.15,0.)));
+  void lumiere(vec3 p, vec3 n, out float L, out float F, out float ao, out vec3 dL, out vec3 dF){ vec2 q=clamp(p.xz/40.+.5,.004,.996); vec4 a=texture2D(tG,q), d=texture2D(tGD,q); L=a.x*a.x*ML; F=a.y*a.y*MT; ao=a.z; dF=(d.xyz*2.-1.); dL=vec3(-.05,.98,-.10); float hf=clamp(1.-p.y*.03,.6,1.); F*=hf; float nl=dot(n,normalize(dL)), nf=dot(n,normalize(dF+vec3(0.,.15,0.)));
     L*=mix(.42,1.,clamp(nl,0.,1.)); F=F*(.38+.95*clamp(nf*.6+.4,0.,1.)); }`;
   const VSG = `varying vec3 vP, vN; varying vec2 vU; varying vec3 vI; uniform float uSable; uniform vec4 uCarte;
   float h2(vec2 p){ return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453); } float br(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); return mix(mix(h2(i),h2(i+vec2(1,0)),f.x),mix(h2(i+vec2(0,1)),h2(i+vec2(1,1)),f.x),f.y); }
@@ -71,9 +77,14 @@
     #ifdef GRANDES
     vec2 q=(vP.xz-vI.xz)/3.5+.5; float bj=min(min(q.x,1.-q.x),min(q.y,1.-q.y)); if(g.y>.5) a*=smoothstep(0.,.014,bj)*.72+.28; a*=mix(.8,1.12,h2(floor((vI.xz+14.)/3.5)));
     #endif
+    #ifdef GALERIE
+    float bas=mix(.62,1.,smoothstep(-.45,.4,vP.y)); vec3 c=galerie(a,n,g,max(rug,uRugo),bas*(1.-.5*ombre(vP+g*.05)*uOmbreK),uLisse);
+    #else
     float L,F,ao; vec3 dL,dF; lumiere(vP,n,L,F,ao,dL,dF);
     float o=ombre(vP+g*.05)*uOmbreK; L*=1.-.72*o; F*=1.-.5*o; ao*=1.-.5*o; if(vP.y<-.02) ao*=mix(1.,.35,clamp(-vP.y*1.4,0.,1.));
-    vec3 c=allumer(a,n,g,max(rug,uRugo),L,F,ao,dL,dF); c+=a*uEmis; c=mix(c,uTeinteF,uForceF);
+    vec3 c=allumer(a,n,g,max(rug,uRugo),L,F,ao,dL,dF);
+    #endif
+    c+=a*uEmis; c=mix(c,uTeinteF,uForceF);
     #ifdef BORD
     float m=max(abs(vP.x),abs(vP.z)); float lig=smoothstep(.055,.02,abs(m-14.22))*step(.5,g.y); c+=vec3(.45,.62,1.25)*lig*uEmis*(.75+.25*sin(uT*2.+vP.x*.6+vP.z*.6));
     #endif
@@ -89,8 +100,8 @@
     S.tex = tex;
     const plat = new T.DataTexture(new Uint8Array([128, 128, 220, 255]), 1, 1); plat.needsUpdate = true;
     const G = (S.G = {   // réglages partagés par tous les matériaux
-      cLune: { value: new T.Vector3(0.52, 0.77, 1.18) }, cTorche: { value: new T.Vector3(1.95, 0.92, 0.34) }, cAmb: { value: new T.Vector3(0.030, 0.043, 0.064) }, cBrume: { value: new T.Vector3(0.022, 0.036, 0.060) },
-      uT: { value: 0 }, uFeux: { value: 0 }, uLune: { value: 1 }, uExpo: { value: 1.5 }, uBrume: { value: 0.010 }, uOmbreK: { value: 1 }, uCoupe: { value: 0 }, uBas: { value: 1.6 }, uFeuxDirect: { value: 1 }, tOmbre: { value: null }, mOmbre: { value: new T.Matrix4() },
+      cLune: { value: new T.Vector3(0.66, 0.82, 1.08) }, cTorche: { value: new T.Vector3(1.95, 0.92, 0.34) }, cAmb: { value: new T.Vector3(0.030, 0.043, 0.064) }, cBrume: { value: new T.Vector3(0.022, 0.036, 0.060) },
+      uT: { value: 0 }, uFeux: { value: 0 }, uLune: { value: 1 }, uExpo: { value: 1.5 }, uBrume: { value: 0.010 }, uOmbreK: { value: 1 }, uVifP: { value: [0, 1, 2, 3].map(() => new T.Vector4(0, -50, 0, 0)) }, uVifC: { value: [0, 1, 2, 3].map(() => new T.Vector3()) }, uCote: { value: new T.Vector2() }, uCoupe: { value: 0 }, uBas: { value: 1.6 }, uFeuxDirect: { value: 1 }, tOmbre: { value: null }, mOmbre: { value: new T.Matrix4() },
     });
     const gT = new T.DataTexture(new Uint8Array(D, H.g, H.G * H.G * 4), H.G, H.G), gD = new T.DataTexture(new Uint8Array(D, H.gd, H.G * H.G * 4), H.G, H.G); for (const t of [gT, gD]) { t.minFilter = t.magFilter = T.LinearFilter; t.needsUpdate = true; }
     const gA = new Uint8Array(D, H.g, H.G * H.G * 4), gB = new Uint8Array(D, H.gd, H.G * H.G * 4);
@@ -107,19 +118,13 @@
     const I4 = (o) => new T.BufferAttribute(new Int8Array(D, o, n * 4), 4, true); base.setAttribute('position', new T.BufferAttribute(pos, 3)); base.setAttribute('uv', new T.BufferAttribute(uvs, 2)); base.setAttribute('normal', I4(H.nn)); base.setAttribute('aDL', I4(H.dl)); base.setAttribute('aDT', I4(H.dt)); base.setAttribute('aL', new T.BufferAttribute(new Uint8Array(D, H.l, n * 4), 4, true));
     const groupe = (nom) => { const [o, k] = H.groupes[nom], g = new T.BufferGeometry(); for (const a in base.attributes) g.setAttribute(a, base.attributes[a]); g.setIndex(new T.BufferAttribute(H.i32 ? new Uint32Array(D, o, k) : new Uint16Array(D, o, k), 1)); return g; };
     const ajoute = (nom, m) => { const x = new T.Mesh(groupe(nom), m); x.frustumCulled = false; x.matrixAutoUpdate = false; sc.add(x); return x; };
-    S.salle = [ajoute('mur', matB({ tC: tex('mur'), tR: tex('mur relief', { brut: 1 }), relief: 1.1 })), ajoute('pierre', matB({ tC: tex('mur'), tR: tex('mur relief', { brut: 1 }), relief: 0.8, couleur: [1.12, 1.12, 1.16], lisse: 0.12 })), ajoute('voute', matB({ tC: tex('pierre'), tR: tex('pierre relief', { brut: 1 }), relief: 0.8, couleur: [0.62, 0.68, 0.8] })), ajoute('dalles', matB({ tC: tex('dalles'), tR: tex('dalles relief', { brut: 1 }), relief: 1, lisse: 0.55, couleur: [0.8, 0.84, 0.95], def: { SOL: 1 } })), ajoute('noir', matB({ tC: tex('pierre'), couleur: [0.02, 0.02, 0.03] }))];
+    S.salle = [ajoute('mur', matB({ tC: tex('mur'), tR: tex('mur relief', { brut: 1 }), relief: 1.1 })), ajoute('pierre', matB({ tC: tex('mur'), tR: tex('mur relief', { brut: 1 }), relief: 0.8, couleur: [1.12, 1.12, 1.16], lisse: 0.12 })), ajoute('voute', matB({ tC: tex('pierre'), tR: tex('pierre relief', { brut: 1 }), relief: 0.8, couleur: [0.62, 0.68, 0.8] })), ajoute('dalles', matB({ tC: tex('dalles'), tR: tex('dalles relief', { brut: 1 }), relief: 1, lisse: 0.55, couleur: [0.8, 0.84, 0.95], def: { SOL: 1 } }))];
     // vitraux : verre de lune, résille de plomb
     const verre = `void main(){ if(uCoupe>0.&&((vP.z>14.7&&vP.y>mix(26.,uBas,uCoupe)))) discard; vec2 p=vec2(vU.x*2.-1.,vU.y*3.4); vec2 d=vec2(p.x*2.6+p.y*2.6,p.x*2.6-p.y*2.6); vec2 q=abs(fract(d)-.5); float pl=smoothstep(.43,.47,max(q.x,q.y)); float mo=smoothstep(.02,.05,abs(p.x)); float id=h2(floor(d)); vec3 t=mix(vec3(.55,.75,1.25),mix(vec3(.42,.55,1.3),vec3(.8,.9,1.2),fract(id*7.)),.6); if(id>.93) t=vec3(1.05,.42,.38); if(id<.06) t=vec3(1.1,.95,.55); float a=.55+.45*br(d*2.+3.); float cote=.45+.55*step(vP.z,-1.)*1.+.2*step(vP.x,-1.); vec3 c=t*a*cote*uLune*.95; c*=mix(1.,.05,pl)*mix(.08,1.,mo); gl_FragColor=vec4(finir(c,vP),1.); }`;
     S.salle.push(ajoute('verre', matB({ tC: tex('pierre'), fs: verre })));
-    // couloir : les murs et le sol du sous-sol des autres niveaux
-    const couloirFS = (sol) => `uniform float uPx; void main(){ vec2 uv; ${sol ? 'uv=vec2(vP.x,vP.z)*uPx;' : 'uv=vec2(vP.x+50.87,-(vP.y+.45))*uPx;'} vec3 a=texture2D(tC,uv).rgb; vec3 g=normalize(vN); vec3 c=a*uCouleur*(cAmb*1.9*vL.z+mix(cTorche,vec3(1.,.80,.60),.75)*vL.y*.27*vacille(vP.xz)*part(g,g,vDT)+cLune*vL.x*uLune); ${sol ? 'c*=1.-.6*ombre(vP);' : 'c*=mix(.35,1.,smoothstep(4.0,2.6,vP.y))*mix(.5,1.,smoothstep(-.45,.5,vP.y));'} gl_FragColor=vec4(finir(c,vP),1.); }`;
-    const mc = matB({ tC: tex('mur parement'), fs: couloirFS(false) }), ms = matB({ tC: tex('dalles'), fs: couloirFS(true) }); mc.uniforms.uPx = { value: 1 / 4.57 }; ms.uniforms.uPx = { value: 0.3 }; ms.uniforms.uCouleur.value.set(0.7, 0.85, 1.15); S.couloir = [ajoute('couloir', mc), ajoute('sol couloir', ms)]; S.matCouloir = mc;
-    // cache noir : en vue de côté, on ne voit pas la salle à travers le mur
-    S.cache = new T.Mesh(new T.PlaneGeometry(60, 40), new T.MeshBasicMaterial({ color: 0x010103, side: T.DoubleSide, transparent: true })); S.cache.position.set(-20 + 30.35, 8, 2.4); S.cache.visible = false; S.cache.renderOrder = 20; sc.add(S.cache);
-
     // --- modèles
-    const MH = MODELES25.tete, MD = octets(MODELES25.donnees), GE = {};
-    S.geo = (nom) => { if (GE[nom]) return GE[nom]; const h = MH[nom], g = new T.BufferGeometry(), q = new Uint16Array(MD, h.p, h.n * 3), p = new Float32Array(h.n * 3); for (let i = 0; i < h.n; i++) for (let k = 0; k < 3; k++) p[3 * i + k] = h.mn[k] + (h.mx[k] - h.mn[k]) * q[3 * i + k] / 65535; g.setAttribute('position', new T.BufferAttribute(p, 3)); g.setAttribute('normal', new T.BufferAttribute(new Int8Array(MD, h.nn, h.n * 4), 4, true)); g.setAttribute('uv', new T.BufferAttribute(new Float32Array(MD, h.u, h.n * 2), 2)); g.setIndex(new T.BufferAttribute(h.i32 ? new Uint32Array(MD, h.i, h.ni) : new Uint16Array(MD, h.i, h.ni), 1)); g.computeBoundingSphere(); return (GE[nom] = g); };
+    const PK = [MODELES25, DECOR25].map(P => ({ H: P.tete, D: octets(P.donnees) })), GE = {};
+    S.geo = (nom) => { if (GE[nom]) return GE[nom]; const { H: MH, D: MD } = PK.find(P => P.H[nom]), h = MH[nom], g = new T.BufferGeometry(), q = new Uint16Array(MD, h.p, h.n * 3), p = new Float32Array(h.n * 3); for (let i = 0; i < h.n; i++) for (let k = 0; k < 3; k++) p[3 * i + k] = h.mn[k] + (h.mx[k] - h.mn[k]) * q[3 * i + k] / 65535; g.setAttribute('position', new T.BufferAttribute(p, 3)); g.setAttribute('normal', new T.BufferAttribute(new Int8Array(MD, h.nn, h.n * 4), 4, true)); g.setAttribute('uv', new T.BufferAttribute(new Float32Array(MD, h.u, h.n * 2), 2)); g.setIndex(new T.BufferAttribute(h.i32 ? new Uint32Array(MD, h.i, h.ni) : new Uint16Array(MD, h.i, h.ni), 1)); g.computeBoundingSphere(); return (GE[nom] = g); };
     const matO = new T.ShaderMaterial({ vertexShader: `void main(){ vec4 w=vec4(position,1.);\n#ifdef USE_INSTANCING\nw=instanceMatrix*w;\n#endif\ngl_Position=projectionMatrix*viewMatrix*modelMatrix*w; }`, fragmentShader: `void main(){ gl_FragColor=vec4(1.); }`, side: T.DoubleSide });
     /** Double invisible d'un objet, qui ne sert qu'à porter une ombre */
     S.porteOmbre = (m) => { const o = m.isInstancedMesh ? new T.InstancedMesh(m.geometry, matO, m.count) : new T.Mesh(m.geometry, matO); if (m.isInstancedMesh) o.instanceMatrix = m.instanceMatrix; o.matrixAutoUpdate = false; o.frustumCulled = false; scO.add(o); (S.liens = S.liens || []).push([m, o]); return o; };
@@ -128,11 +133,8 @@
 
     // --- portes (nord : la sortie ; est : les chevaliers), deux vantaux qui pivotent
     const mPorte = paire('porte', { lisse: 0.3, gain: 1.15 }), eP = [1.27, 1.22, 1.27];
-    const porte = (cx, cz, ry) => { const g = new T.Group(); g.position.set(cx, SOL, cz); g.rotation.y = ry; sc.add(g); const V = []; for (const [nom, sg] of [['porte G', -1], ['porte D', 1]]) { const pv = new T.Group(); pv.position.set(sg * 1.27, 0, 0); g.add(pv); const m = new T.Mesh(S.geo(nom), mPorte); m.scale.set(...eP); m.position.set(-sg * 1.27 + 0.055, 0, 0); pv.add(m); V.push([pv, sg]); } const c = new T.Mesh(S.geo('porte cadre'), mPorte); c.scale.set(...eP); c.position.x = 0.055; g.add(c); const P = { ouverture: 0, groupe: g, regler(k) { P.ouverture = k; for (const [pv, sg] of V) pv.rotation.y = -sg * k * 1.75; } }; return P; };
+    const porte = (S.creerPorte = (cx, cz, ry, mP) => { mP = mP || mPorte; const g = new T.Group(); g.position.set(cx, SOL, cz); g.rotation.y = ry; sc.add(g); const V = []; for (const [nom, sg] of [['porte G', -1], ['porte D', 1]]) { const pv = new T.Group(); pv.position.set(sg * 1.27, 0, 0); g.add(pv); const m = new T.Mesh(S.geo(nom), mP); m.scale.set(...eP); m.position.set(-sg * 1.27 + 0.055, 0, 0); pv.add(m); V.push([pv, sg]); } const c = new T.Mesh(S.geo('porte cadre'), mP); c.scale.set(...eP); c.position.x = 0.055; g.add(c); const P = { ouverture: 0, groupe: g, regler(k) { P.ouverture = k; for (const [pv, sg] of V) pv.rotation.y = -sg * k * 1.75; } }; return P; });
     S.porteN = porte(0, -(16.6 + 0.45), 0); S.porteE = porte(16.6 + 0.45, 0, -Math.PI / 2);
-    // derrière la porte nord : une lueur de lune
-    S.lueurN = new T.Mesh(new T.PlaneGeometry(2.64, 3.7), new T.ShaderMaterial({ uniforms: { uK: { value: 0 } }, vertexShader: 'varying vec2 vU; void main(){ vU=uv; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }', fragmentShader: 'varying vec2 vU; uniform float uK; void main(){ float d=length((vU-vec2(.5,.42))*vec2(1.5,1.)); gl_FragColor=vec4(vec3(.42,.6,1.)*smoothstep(.75,0.,d)*uK*.9,1.); }' })); S.lueurN.position.set(0, 1.4, -21.7); sc.add(S.lueurN);
-
     // --- statues de part et d'autre du portail nord, lanternes aux coins
     const mStatue = paire('statue', { lisse: 0.2, couleur: [0.82, 0.86, 0.98] }); S.statues = [S.modele('statue', mStatue, -4.7, SOL, -16.0, 0.35, 1.5), S.modele('statue', mStatue, 4.7, SOL, -16.0, -0.35, [-1.5, 1.5, 1.5])]; S.statues[1].material = paire('statue', { lisse: 0.2, couleur: [0.82, 0.86, 0.98], side: T.DoubleSide });
     // --- le miroir de la Lune : l'image de Louenn, vue de face, dans une niche au-dessus de la porte
@@ -162,9 +164,8 @@
     const mT = new T.Matrix4(); H.torches.forEach(([x, y, z], i) => { mT.makeTranslation(x, y + 0.12, z); feu.setMatrixAt(i, mT); haT.setMatrixAt(i, mT); }); feu.frustumCulled = haT.frustumCulled = false; feu.renderOrder = 5; haT.renderOrder = 6; sc.add(feu, haT);
     const gB1 = new T.CylinderGeometry(0.075, 0.045, 0.75, 8); gB1.translate(0, -0.32, 0); const gB2 = new T.CylinderGeometry(0.19, 0.09, 0.2, 10); const mBois = matG({ tC: tex('planches'), couleur: [0.5, 0.42, 0.36] }); const bras = new T.InstancedMesh(gB1, mBois, nT), coupe = new T.InstancedMesh(gB2, mFer, nT); H.torches.forEach(([x, y, z], i) => { const m = Math.max(Math.abs(x), Math.abs(z)), dx = x < -21 ? 0 : Math.abs(x) === m ? Math.sign(x) : 0, dz = x < -21 ? -1 : dx ? 0 : Math.sign(z); mT.makeRotationFromEuler(new T.Euler(dz * -0.42, 0, dx * 0.42)); mT.setPosition(x + dx * 0.0, y - 0.05, z + dz * 0.0); bras.setMatrixAt(i, mT); mT.makeTranslation(x, y + 0.02, z); coupe.setMatrixAt(i, mT); }); bras.frustumCulled = coupe.frustumCulled = false; sc.add(bras, coupe);
 
-    // --- faisceau de lune par l'oculus, et poussières
-    const gC = new T.CylinderGeometry(3.15, 3.35, 23, 40, 1, true); const fais = new T.Mesh(gC, new T.ShaderMaterial({ uniforms: Object.assign({ uK: { value: 1 } }, G), transparent: true, depthWrite: false, side: T.DoubleSide, blending: T.AdditiveBlending, vertexShader: 'varying vec3 vP, vN; varying vec2 vU; void main(){ vU=uv; vec4 w=modelMatrix*vec4(position,1.); vP=w.xyz; vN=normalize(mat3(modelMatrix)*normal); gl_Position=projectionMatrix*viewMatrix*w; }', fragmentShader: COMMUN + 'varying vec3 vP, vN; varying vec2 vU; uniform float uK; void main(){ vec3 v=normalize(cameraPosition-vP); float f=pow(abs(dot(vN,v)),1.6); float n=br(vec2(vU.x*9.+uT*.05,vP.y*.22-uT*.06))*.6+br(vec2(vU.x*23.,vP.y*.5-uT*.1))*.4; float a=f*(.35+.65*n)*smoothstep(0.,3.,vP.y+.4)*(.35+.65*vU.y); gl_FragColor=vec4(vec3(.42,.6,1.05)*a*.12*uK*uLune,1.); }' })); { const d = new T.Vector3(-0.08, 1, -0.14).normalize(); fais.quaternion.setFromUnitVectors(new T.Vector3(0, 1, 0), d); fais.position.set(0.9, 11.2, 1.6); fais.renderOrder = 8; sc.add(fais); S.faisceau = fais; }
-    const nP = 420, pp = new Float32Array(nP * 3), ps = new Float32Array(nP); for (let i = 0; i < nP; i++) { const a = Math.random() * 6.28, r = i < 230 ? Math.sqrt(Math.random()) * 3.2 : Math.random() * 15; pp[3 * i] = (i < 230 ? 0.9 : 0) + Math.cos(a) * r; pp[3 * i + 1] = Math.random() * 12; pp[3 * i + 2] = (i < 230 ? 1.6 : 0) + Math.sin(a) * r; ps[i] = Math.random(); }
+    // --- poussières en suspension
+    const nP = 420, pp = new Float32Array(nP * 3), ps = new Float32Array(nP); for (let i = 0; i < nP; i++) { const a = Math.random() * 6.28, r = Math.sqrt(Math.random()) * 17; pp[3 * i] = Math.cos(a) * r; pp[3 * i + 1] = Math.random() * 12; pp[3 * i + 2] = Math.sin(a) * r; ps[i] = Math.random(); }
     const gP = new T.BufferGeometry(); gP.setAttribute('position', new T.BufferAttribute(pp, 3)); gP.setAttribute('aS', new T.BufferAttribute(ps, 1)); const pous = new T.Points(gP, new T.ShaderMaterial({ uniforms: Object.assign({ uH: { value: 1080 } }, G), transparent: true, depthWrite: false, blending: T.AdditiveBlending, vertexShader: 'attribute float aS; uniform float uT, uH; varying float vA; void main(){ vec3 p=position; p.y=mod(p.y-uT*(.05+.1*aS),12.); p.x+=.4*sin(uT*.2+aS*40.); p.z+=.4*cos(uT*.17+aS*70.); vec4 q=viewMatrix*vec4(p,1.); vA=(.35+.65*sin(uT*(.6+aS)+aS*90.))*smoothstep(0.,.6,p.y)*smoothstep(1.,3.,-q.z); gl_Position=projectionMatrix*q; gl_PointSize=clamp((.022+.03*aS)*uH/-q.z,1.,7.); }', fragmentShader: 'varying float vA; void main(){ float d=length(gl_PointCoord-.5)*2.; gl_FragColor=vec4(vec3(.62,.75,1.)*max(0.,1.-d)*max(0.,vA)*.5,1.); }' })); pous.frustumCulled = false; sc.add(pous); S.poussieres = pous;
 
     // --- les quatre sols de l'arène : 64 dalles qui montent et descendent
@@ -185,7 +186,7 @@
     const gBo = []; const mBo = matG({ tC: tex('pierre'), tR: tex('pierre relief', { brut: 1 }), relief: 0.6, couleur: [0.8, 0.82, 0.92], lisse: 0.3, def: { MONDE: 1, BORD: 1 }, carte: 2.2 }); S.bordMat = mBo; const gMar = new T.Group(); for (const [x, z, w, d] of [[0, -14.225, 28.9, 0.45], [0, 14.225, 28.9, 0.45], [-14.225, 0, 0.45, 28], [14.225, 0, 0.45, 28]]) { const g = new T.BoxGeometry(w, 0.75, d); const m = new T.Mesh(g, mBo); m.position.set(x, -0.345, z); gMar.add(m); } sc.add(gMar); S.bordG = gMar; let bordY = -0.8;
     S.bord = (oui, d) => { const y1 = oui ? 0 : -0.478, y0 = bordY; if (!d) { bordY = y1; gMar.position.y = y1; mBo.uniforms.uEmis.value = oui ? 0.5 : 0; return; } S.anims.push({ t: 0, f(t) { const u = doux(t / d); bordY = lerp(y0, y1, u); gMar.position.y = bordY; mBo.uniforms.uEmis.value = lerp(mBo.uniforms.uEmis.value, oui ? 0.5 : 0, 0.08); return u >= 1; } }); };
     // fond de la fosse, sous les dalles
-    const fosse = new T.Mesh(new T.PlaneGeometry(29, 29), new T.ShaderMaterial({ uniforms: G, vertexShader: 'varying vec2 vU; void main(){ vU=uv; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }', fragmentShader: 'varying vec2 vU; uniform float uT; void main(){ float d=length(vU-.5); vec3 c=vec3(.02,.05,.14)*(1.2-d)*(.8+.2*sin(uT*1.5+d*20.)); gl_FragColor=vec4(pow(c,vec3(.6)),1.); }' })); fosse.rotation.x = -Math.PI / 2; fosse.position.y = -4.2; sc.add(fosse);
+    const fosse = new T.Mesh(new T.PlaneGeometry(29, 29), new T.ShaderMaterial({ uniforms: G, vertexShader: 'varying vec2 vU; void main(){ vU=uv; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }', fragmentShader: 'varying vec2 vU; uniform float uT; void main(){ float d=length(vU-.5); vec3 c=vec3(.02,.05,.14)*(1.2-d)*(.8+.2*sin(uT*1.5+d*20.)); gl_FragColor=vec4(pow(c,vec3(.6)),1.); }' })); fosse.rotation.x = -Math.PI / 2; fosse.position.y = -4.2; sc.add(fosse); S.fosse = fosse;
 
     // --- ombres douces au sol (taches) pour les personnages et les objets
     const nO = 80, taches = new T.InstancedMesh(new T.PlaneGeometry(1, 1), new T.ShaderMaterial({ transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2, vertexShader: 'varying vec2 vU; varying float vK; attribute float aK; void main(){ vU=uv; vK=aK; gl_Position=projectionMatrix*viewMatrix*instanceMatrix*vec4(position,1.); }', fragmentShader: 'varying vec2 vU; varying float vK; void main(){ float d=length(vU-.5)*2.; float a=pow(max(0.,1.-d),1.5)*vK; gl_FragColor=vec4(.01,.012,.03,a); }' }), nO); taches.frustumCulled = false; taches.renderOrder = 1; const aK = new T.InstancedBufferAttribute(new Float32Array(nO), 1); taches.geometry.setAttribute('aK', aK); sc.add(taches); let kO = 0; const rx = new T.Quaternion().setFromAxisAngle(new T.Vector3(1, 0, 0), -Math.PI / 2), vs = new T.Vector3();
@@ -221,19 +222,28 @@
     const vD = new T.Vector3(), vD2 = new T.Vector3();
     function eclairerPantins(dt) {
       kO = 0; const e = cam.matrixWorldInverse.elements; for (const p of S.pantins) {
-        if (!p.visible) continue; let l, t, dx = 0, dz = 0; if (p.pos.x < -20.2) { l = 0.45; t = 0.42; dz = -0.7; } else { const s = S.sonde(p.pos.x, p.pos.z), d = Math.hypot(p.pos.x + 17, p.pos.z), fr = doux((G.uFeux.value - d) / 7); l = s.l * G.uLune.value; t = s.t * fr * G.uFeuxDirect.value; dx = s.dx; dz = s.dz; }
-        const c = [0.20 + 0.42 * Math.min(l, 2.4) * 0.62 + t * 1.55, 0.225 + 0.42 * Math.min(l, 2.4) * 0.80 + t * 0.98, 0.31 + 0.42 * Math.min(l, 2.4) * 1.15 + t * 0.55].map((v, i) => Math.min(1.22, Math.pow(v * 1.05, 0.62) * (p.clarte || 1)));
+        if (!p.visible) continue; let l, t, dx, dz; const gal = S.eclairGalerie && S.eclairGalerie(p.pos.x, p.pos.y + 1, p.pos.z);
+        if (gal) { l = 0.16; t = gal.t; dx = gal.dx; dz = gal.dz; } else { const s = S.sonde(p.pos.x, p.pos.z), d = Math.hypot(p.pos.x + 17, p.pos.z), fr = doux((G.uFeux.value - d) / 7); l = s.l * G.uLune.value * 1.5; t = s.t * fr * G.uFeuxDirect.value; dx = s.dx; dz = s.dz; }
+        const c = [0.20 + 0.42 * Math.min(l, 2.4) * 0.70 + t * 1.55, 0.225 + 0.42 * Math.min(l, 2.4) * 0.82 + t * 0.98, 0.31 + 0.42 * Math.min(l, 2.4) * 1.08 + t * 0.55].map((v, i) => Math.min(1.22, Math.pow(v * 1.05, 0.62) * (p.clarte || 1)));
         const k = p.neuf ? 1 : cl(dt * 5, 0, 1); p.neuf = true; if (!p.eclaire0) { p.eclaire0 = true; p.U.uLum.value.set(...c); } p.U.uLum.value.lerp(vD.set(...c), k);
-        vD.set(dx, 0.35, dz); const sx = e[0] * vD.x + e[4] * vD.y + e[8] * vD.z; p.U.uDir.value.lerp(vD2.set(cl(sx * 1.1, -1, 1), 0.35, 0), k);
+        vD.set(dx, 0.35, dz); const sx = e[0] * vD.x + e[4] * vD.y + e[8] * vD.z, sz = e[2] * vD.x + e[6] * vD.y + e[10] * vD.z; p.U.uDir.value.lerp(vD2.set(cl(sx * 1.1, -1, 1), 0.35, 0), k);
+        if (p.U.uVif) { let vr = 0, vg = 0, vb = 0, vx = 0, vy = 0; for (let i = 0; i < 4; i++) { const q = G.uVifP.value[i], w = q.w; if (w <= 0) continue; const ax = q.x - p.pos.x, ay = q.y - p.pos.y - 1, az = q.z - p.pos.z, r2 = ax * ax + ay * ay + az * az, f = w / (1 + r2 * 0.55), cc = G.uVifC.value[i]; vr += cc.x * f; vg += cc.y * f; vb += cc.z * f; const d1 = Math.sqrt(r2) + 0.01; vx += (e[0] * ax + e[4] * ay + e[8] * az) / d1 * f; vy += ay / d1 * f; } const m = (v) => Math.pow(v * 0.45, 0.75); p.U.uVif.value.set(m(vr), m(vg), m(vb)); const n = Math.hypot(vx, vy) || 1; p.U.uVifD.value.set(vx / n, vy / n);
+          const der = cl(0.45 - sz, 0, 1); p.U.uLise.value.set(sx > 0 ? 2.2 : -2.2, -1.6, (p.liseK === undefined ? 1 : p.liseK) * (0.10 + 0.34 * der), 0); p.U.uLiseC.value.lerp(vD.set(0.30 + t * 1.1, 0.36 + t * 0.62, 0.52 + t * 0.30), k); }
         const y = p.solY === undefined ? 0 : p.solY; if (p.U.uEsprit.value < 0.5 && !p.sansTache) S.tache(p.pos.x, y, p.pos.z, 0.62 * p.taille / 1.8 * (1 + Math.max(0, p.pos.y - y) * 0.3), 0.62 * p.U.uOpac.value * Math.max(0, 1 - (p.pos.y - y) / 3.5)); }
       for (const f of S.tachesFixes || []) if (!f.si || f.si()) S.tache(f.x, f.y || 0, f.z, f.r, f.k); }
+    // ------------------------------------------------------------ lumières vives : quatre lampes mobiles (chat, miroir, esprit, chocs)
+    const VIFS = [];
+    /** o = { x, y, z ou suivre(v), c [r,g,b], k, vie (s, facultatif) } ; rend l'objet, à éteindre par .fin = true */
+    S.vif = (o) => { const v = Object.assign({ x: 0, y: 1, z: 0, c: [1, 1, 1], k: 1, t: 0 }, o); VIFS.push(v); return v; };
+    function majVifs(dt) { for (const v of VIFS) { v.t += dt; if (v.suivre) v.suivre(v); v.f = v.k * (v.vie ? Math.pow(Math.max(0, 1 - v.t / v.vie), 1.6) : 1); if (v.vie && v.t >= v.vie) v.fin = true; } for (let i = VIFS.length - 1; i >= 0; i--) if (VIFS[i].fin) VIFS.splice(i, 1); const L = VIFS.length > 4 ? VIFS.slice().sort((a, b) => b.f - a.f) : VIFS; for (let i = 0; i < 4; i++) { const v = L[i], P = G.uVifP.value[i]; if (v && v.f > 0.001) { P.set(v.x, v.y, v.z, v.f); G.uVifC.value[i].set(...v.c); } else P.w = 0; } }
+    S.oterVifs = () => { VIFS.length = 0; };
     // ------------------------------------------------------------ image
     S.dim = (w, h) => { S.w = w; S.h = h; R.setPixelRatio(1); R.setSize(Math.round(w * S.qualite), Math.round(h * S.qualite), false); cam.aspect = w / h; cam.updateProjectionMatrix(); pous.material.uniforms.uH.value = h * S.qualite; };
-    S.maj = (dt) => { S.temps += dt; G.uT.value += dt; for (const a of S.anims) { a.t += dt; a.fin = a.f(a.t); } S.anims = S.anims.filter(a => !a.fin); majPart(dt); majAnneaux(dt); };
+    S.maj = (dt) => { S.temps += dt; G.uT.value += dt; if (S.majGaleries) S.majGaleries(dt); majVifs(dt); for (const a of S.anims) { a.t += dt; a.fin = a.f(a.t); } S.anims = S.anims.filter(a => !a.fin); majPart(dt); majAnneaux(dt); };
     S.rendre = () => { cam.updateMatrixWorld(); eclairerPantins(S.dtR || 0.016); taches.count = kO; taches.instanceMatrix.needsUpdate = true; aK.needsUpdate = true; if (G.uOmbreK.value > 0) rendreOmbre(); R.clear(); R.render(sc, cam); };
     /** place à l'écran (1920 × 1080) d'un point du monde */
     S.ecran = (v) => { vD.copy(v).project(cam); return { x: (vD.x * 0.5 + 0.5) * 1920, y: (-vD.y * 0.5 + 0.5) * 1080, devant: vD.z < 1 }; };
-    S.poserSol('dalles'); S.paire = paire; S.mats = { mFer, mBois, mPorte }; return S;
+    S.outils = { COMMUN, ECLAIRE, FSB, VB, matB, matG, paire, ajoute, groupe, tex, plat, octets, H, gF, sc, scO, matO, halo }; S.poserSol('dalles'); S.paire = paire; if (window.GALERIES25) GALERIES25.creer(S); S.mats = { mFer, mBois, mPorte }; return S;
   }
   window.SCENE25 = { creer, SOL, ARENE, CASE };
 })();

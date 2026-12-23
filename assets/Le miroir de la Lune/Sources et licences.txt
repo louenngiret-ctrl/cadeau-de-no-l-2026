@@ -1,5 +1,5 @@
 KIT « LE MIROIR DE LA LUNE » · sources
-Niveau 2.5, v0.1 (22 décembre 2026)
+Niveau 2.5, v0.2 (23 décembre 2026)
 
 Images de Louenn : miroir de la Lune, épée rouillée, épée de chevalier, hache, panneaux des trois épreuves, bulles de Violetta,
   armures des chevaliers (marionnettes/chevalier) et Violetta de face (marionnettes/violetta). Emblème : tiré du panneau de la première épreuve.
@@ -11,5 +11,12 @@ Pièces d'échecs : « A Beautiful Game », Moeen Sayed et Mujtaba Sayed, © 202
   conversion glTF par Ed Mackey, © 2022. Licence CC BY 4.0 (creativecommons.org/licenses/by/4.0) : CRÉDIT OBLIGATOIRE.
   Modifié : maillages allégés, textures réduites, couleurs des blancs et des noirs retouchées.
 Architecture de la grande salle (salle.js) : construite et éclairée par le code (outils/niveau 2.5/salle).
+
+
+Ajoutés en v0.2
+Écu, marteau de guerre, chandelier, buste (decor.js, « marteau », « buste ») : Poly Haven (polyhaven.com), CC0. Le dessin de lune des écus est peint par le code.
+Crânes et os (os.js, « mur d os », « tas d os ») : crâne « Scattering Skull » de Vladimir Petkovic, Adobe (glTF Sample Assets), CC0 ;
+  les autres os sont modelés et photographiés par le code (outils/niveau 2.5/ossuaire).
+« salle de collection » : dernière image de la vidéo 2.4 du projet, pour le raccord. « chat lumineux » : le chat de la vidéo 2.4 (dessins de Louenn).
 
 Découpe, réduction et assemblage : outils/niveau 2.5.

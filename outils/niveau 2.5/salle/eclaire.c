@@ -1,4 +1,4 @@
-// Calcule l'éclairage de la salle (torches, lune par l'oculus, fenêtres, rebonds) en chaque sommet. gcc -O3 -march=native -ffast-math -fopenmp
+// Calcule l'éclairage de la salle (torches, fenêtres, rebonds) en chaque sommet. gcc -O3 -march=native -ffast-math -fopenmp
 #include <stdio.h>
 #include <stdlib.h>
 #include <math.h>
@@ -20,13 +20,10 @@ int main(){FILE*f=fopen("entree.bin","rb");int h[4];fread(h,4,4,f);nv=h[0];nt=h[
  for(int j=0;j<G;j++)for(int i=0;i<G;i++){float x=-20+40*(i+.5f)/G,z=-20+40*(j+.5f)/G;int in=fabsf(x)<14.45f&&fabsf(z)<14.45f;P[nv+j*G+i]=v(x,in?0.f:-.45f,z);N[nv+j*G+i]=v(0,1,0);}
  nd=malloc(sizeof(Nd)*nt*2);ord=malloc(4*nt);cen=malloc(12*nt);for(int i=0;i<nt;i++){ord[i]=i;cen[i]=mul(add(add(P[T[3*i]],P[T[3*i+1]]),P[T[3*i+2]]),1/3.f);}bat(0,nt);
  float*Lu=calloc(tot,4),*To=calloc(tot,4),*AO=calloc(tot,4),*L2=calloc(tot,4),*T2=calloc(tot,4),*Ld=calloc(tot,4),*Td=calloc(tot,4);V*DL=calloc(tot,12),*DT=calloc(tot,12);
- V lune=nor(v(-.08f,1,-.14f));
  #pragma omp parallel for schedule(dynamic,256)
  for(int i=0;i<tot;i++){unsigned s=i*7919+13;for(int k=0;k<4;k++)al(&s);V n=N[i],o=add(P[i],mul(n,.03f));V dt=v(0,0,0),dl=v(0,0,0);float t=0,l=0;
   for(int k=0;k<no;k++){V c=Tor[k];float acc=0;V dd=v(0,0,0);for(int q=0;q<6;q++){V p=add(c,v((al(&s)-.5f)*.3f,(al(&s)-.2f)*.5f,(al(&s)-.5f)*.3f));V d=sub(p,o);float r2=dot(d,d),r=sqrtf(r2);if(r>26)continue;d=mul(d,1/r);float co=dot(n,d);if(co<=0)continue;float tt,a,b;if(coup(o,d,r-.12f,1,&tt,&a,&b)>=0)continue;float e=co*7.f/(r2+.35f);acc+=e;dd=add(dd,mul(d,e));}t+=acc/6;dt=add(dt,mul(dd,1/6.f));}
-  // lune : faisceau parallèle par l'oculus
-  float e=0;for(int q=0;q<8;q++){V d=nor(add(lune,v((al(&s)-.5f)*.03f,0,(al(&s)-.5f)*.03f)));float co=dot(n,d);if(co<=0)continue;float ty=(22.5f-o.y)/d.y;float ox=o.x+d.x*ty,oz=o.z+d.z*ty;if(ox*ox+oz*oz>3.15f*3.15f)continue;float tt,a,b;if(coup(o,d,ty+1.2f,1,&tt,&a,&b)>=0)continue;e+=co;}e*=3.4f/8;l+=e;dl=add(dl,mul(lune,e));
-  for(int k=0;k<nf;k++){float*F=Fen+6*k;V fn=v(F[3],F[4],F[5]);float I=(F[5]>.5f||F[3]>.5f)?1.f:.5f;for(int q=0;q<3;q++){V lat=v(fabsf(F[5]),0,fabsf(F[3]));V p=add(add(v(F[0],F[1],F[2]),mul(lat,(al(&s)-.5f)*1.8f)),v(0,(al(&s)-.5f)*3.4f,0));V d=sub(p,o);float r2=dot(d,d),r=sqrtf(r2);d=mul(d,1/r);float co=dot(n,d),c2=-dot(fn,d);if(co<=0||c2<=0)continue;float tt,a,b;if(coup(o,d,r-.2f,1,&tt,&a,&b)>=0)continue;float g=I*co*c2*6.6f*3.2f/(r2+1)/3.14159f/3;l+=g;dl=add(dl,mul(d,g));}}
+  for(int k=0;k<nf;k++){float*F=Fen+6*k;V fn=v(F[3],F[4],F[5]);float I=(F[5]>.5f||F[3]>.5f)?2.9f:1.7f;for(int q=0;q<3;q++){V lat=v(fabsf(F[5]),0,fabsf(F[3]));V p=add(add(v(F[0],F[1],F[2]),mul(lat,(al(&s)-.5f)*1.8f)),v(0,(al(&s)-.5f)*3.4f,0));V d=sub(p,o);float r2=dot(d,d),r=sqrtf(r2);d=mul(d,1/r);float co=dot(n,d),c2=-dot(fn,d);if(co<=0||c2<=0)continue;float tt,a,b;if(coup(o,d,r-.2f,1,&tt,&a,&b)>=0)continue;float g=I*co*c2*6.6f*3.2f/(r2+1)/3.14159f/3;l+=g;dl=add(dl,mul(d,g));}}
   Lu[i]=l;To[i]=t;DL[i]=dl;DT[i]=dt;}
  memcpy(Ld,Lu,4*tot);memcpy(Td,To,4*tot);
  for(int pass=0;pass<3;pass++){

@@ -13,7 +13,7 @@
   const doux = (u) => { u = cl(u, 0, 1); return u * u * (3 - 2 * u); }, tresDoux = (u) => { u = cl(u, 0, 1); return u * u * u * (u * (6 * u - 15) + 10); }, sortie = (u) => 1 - Math.pow(1 - cl(u, 0, 1), 3);
   const RACINE = '../../', toile = document.getElementById('jeu'), monde = document.getElementById('monde');
   toile.getContext('2d', { alpha: true }); const ctx = J2D.ecran(toile), E = J2D.entrees, son = J2D.sons();
-  const N = (window.N25 = { C, R, ctx, E, son, doux, tresDoux, sortie, temps: 0, vue: '2d', IMG: {}, MOD: {}, ATL: {}, bandes: 0, bandesC: 0, voile: 1, voileC: 1, voileV: 1.2, voileCouleur: '0,0,0', hud: 0, hudC: 0, dialogue: null, choix: null, orateurs: {}, fin: null, etat: { epee: false, miroir: false, artefact: false, defis: 0, chapitre: 'debut', essais: 0 }, dieu: false });
+  const N = (window.N25 = { C, R, ctx, E, son, doux, tresDoux, sortie, temps: 0, vue: '3d', IMG: {}, MOD: {}, ATL: {}, bandes: 0, bandesC: 0, voile: 1, voileC: 1, voileV: 1.2, voileCouleur: '0,0,0', hud: 0, hudC: 0, dialogue: null, choix: null, orateurs: {}, fin: null, etat: { epee: false, miroir: false, artefact: false, defis: 0, chapitre: 'debut', essais: 0 }, dieu: false });
   E.auPremierGeste(() => { son.init(); son.preparerEchantillons(); });
   { const ajuste = () => { const k = Math.min(innerWidth / W, innerHeight / H); monde.style.width = W * k + 'px'; monde.style.height = H * k + 'px'; }; addEventListener('resize', ajuste); ajuste(); }
   const REG = { volume: 1, aide: true }; try { Object.assign(REG, JSON.parse(localStorage.getItem('cadeau-noel-reglages') || '{}')); } catch (e) { /* stockage indisponible */ }
@@ -23,7 +23,10 @@
   const VAR = { maille: 4, 'maille course': 4, epee: 3, clash: 4, touche: 3, 'maille piece': 3 };
   /** Bruitage : N.bruit('clash', volume, vitesse) ; les familles (épée, clash…) varient toutes seules */
   N.bruit = (nom, volume, vitesse) => { const n = VAR[nom] ? nom + ' ' + (1 + Math.floor(Math.random() * VAR[nom])) : nom; son.jouerEchantillon(n, { volume: volume === undefined ? 0.8 : volume, vitesse: (vitesse || 1) * (0.95 + Math.random() * 0.1) }); };
-  const PISTES = {}; let courante = null;
+  const PISTES = {}; let courante = null, goutte = null, gouttes = false;
+  N.miaou = (v) => N.bruit('miaou ' + (1 + Math.floor(Math.random() * 2)), v === undefined ? 0.7 : v);
+  /** L'eau qui goutte dans les galeries, sous la musique */
+  function ambiance() { const oui = N.A && N.A.h.p.visible && (N.A.h.pos.x < -20 || N.A.h.pos.z < -18); if (goutte && oui !== gouttes) { gouttes = oui; if (oui) goutte.jouer(0.30, 2, 0); else goutte.arreter(2.5); } }
   /** Musique : fondu enchaîné vers une autre piste (null = silence) */
   N.musique = (nom, volume, fondu, depuis) => { if (courante && courante !== nom) PISTES[courante].arreter(fondu === undefined ? 1.6 : fondu); if (nom && courante !== nom) PISTES[nom].jouer(volume, fondu === undefined ? 1.6 : fondu, depuis === undefined ? 0 : depuis); else if (nom) PISTES[nom].volume(volume, fondu || 1); courante = nom; N.piste = nom; };
   N.volume = (v, d) => { if (courante) PISTES[courante].volume(v, d); };
@@ -47,7 +50,7 @@
   const K = (N.cam = { p: new T.Vector3(0, 3, 12), c: new T.Vector3(0, 1.5, 0), fov: 50, roulis: 0, trauma: 0, souffle: 1, plan: null, t: 0 });
   const V = (a) => (a.isVector3 ? a.clone() : new T.Vector3(a[0], a[1], a[2]));
   /** Plan fixe, avec une dérive lente (mètres par seconde) pour que l'image vive */
-  K.couper = (p, c, fov, o) => { K.coupe = 2; K.p.copy(V(p)); K.c.copy(V(c)); if (fov) K.fov = fov; K.plan = { type: 'fixe', t: 0, dp: V((o && o.dp) || [0, 0, 0]), dc: V((o && o.dc) || [0, 0, 0]), df: (o && o.df) || 0 }; };
+  N.nCoupe = 0; K.couper = (p, c, fov, o) => { K.coupe = 2; N.nCoupe++; K.p.copy(V(p)); K.c.copy(V(c)); if (fov) K.fov = fov; K.plan = { type: 'fixe', t: 0, dp: V((o && o.dp) || [0, 0, 0]), dc: V((o && o.dc) || [0, 0, 0]), df: (o && o.df) || 0 }; };
   /** Mouvement jusqu'à une nouvelle place : départ et arrivée en douceur ; o.arc = hauteur ajoutée au milieu, o.dp = dérive à l'arrivée */
   K.aller = (p, c, fov, d, o) => { o = o || {}; K.plan = { type: 'aller', t: 0, d, p0: K.p.clone(), c0: K.c.clone(), f0: K.fov, p1: V(p), c1: V(c), f1: fov || K.fov, arc: o.arc || 0, courbe: o.courbe || tresDoux, dp: V(o.dp || [0, 0, 0]), dc: V(o.dc || [0, 0, 0]), df: o.df || 0 }; };
   /** Travelling le long de points : [[t, p, c, fov], …] (courbe lisse passant par tous) */
@@ -70,7 +73,7 @@
   K.poser = (cam) => {   // vers three.js, avec la respiration de la main et les secousses
     const s = K.trauma * K.trauma, t = K.t, d = K.p.distanceTo(K.c), b = 0.0016 * d * K.souffle; cam.position.copy(K.p); if (cam.fov !== K.fov) { cam.fov = K.fov; cam.updateProjectionMatrix(); }
     cam.position.x += b * Math.sin(t * 0.61) + s * 0.10 * Math.sin(t * 47); cam.position.y += b * Math.sin(t * 0.83 + 1) + s * 0.12 * Math.sin(t * 53 + 1); cam.up.set(Math.sin(K.roulis), Math.cos(K.roulis), 0); cam.lookAt(K.c.x + s * 0.12 * Math.sin(t * 39), K.c.y + s * 0.12 * Math.sin(t * 43 + 2), K.c.z); cam.updateMatrixWorld();
-    const G = N.S.G; G.uCoupe.value = cl((K.p.y - 8) / 7, 0, 1);   // vue d'en haut : la voûte et le mur du sud s'effacent
+    const G = N.S.G; G.uCoupe.value = Math.abs(K.p.x) < 20 && Math.abs(K.p.z) < 27 ? cl((K.p.y - 9) / 6, 0, 1) : 0;   // vue d'en haut : la voûte et le mur du sud s'effacent
   };
 
   // ------------------------------------------------------------ dialogues (moteur des niveaux 2.3 et 3.2)
@@ -105,16 +108,27 @@
     if (E.appuye('passer') && L.t > 0.1) { son.jouer('page'); for (let i = 0; i < 80 && N.dialogue && N.dialogue.ligne; i++) suivante(); return; }   // M : jusqu'au prochain choix
     const total = L.texte.length, avant = Math.floor(L.n), vit = L.qui === 'V' ? (D.o.lent ? 20 : 31) : 40, c0 = L.texte[Math.floor(L.n)] || '';
     if (L.t > 0.18) L.n = Math.min(total, L.n + dt * vit * (/[.…?!]/.test(c0) ? (D.o.lent ? 0.16 : 0.26) : /[,;:]/.test(c0) ? 0.4 : 1));
-    if (Math.floor(L.n) > avant) { const c = L.texte[Math.floor(L.n) - 1]; if (c && /[\p{L}\d]/u.test(c) && L.blip++ % 2 === 0) { if (L.qui === 'V') son.jouerEchantillon('voix', { vitesse: 0.98 + Math.random() * 0.2, volume: R.sons.violetta * (D.o.faible || 1) }); else son.jouer('blip', R.sons.voix); } const q = orateur(L.qui); if (q.bouche) q.bouche(); }
+    if (Math.floor(L.n) > avant) { const c = L.texte[Math.floor(L.n) - 1]; if (c && /[\p{L}\d]/u.test(c) && L.blip++ % 2 === 0) { if (L.qui === 'V') { const q = L.texte.indexOf('?', L.n) >= 0 && L.texte.indexOf('?', L.n) - L.n < 3; son.jouerEchantillon(q ? 'violetta question' : 'violetta ' + (1 + Math.floor(Math.random() * 5)), { vitesse: (D.o.lent ? 0.93 : 1) * (0.97 + Math.random() * 0.06), volume: R.sons.violetta * (D.o.faible || 1) }); } else son.jouer('blip', R.sons.voix); } const q = orateur(L.qui); if (q.bouche) q.bouche(); }
     if (L.n >= total && !L.fin) { L.fin = true; const q = orateur(L.qui); if (q.finPhrase) q.finPhrase(); }
     if (D.o.auto && L.fin) { L.tf = (L.tf || 0) + dt; if (L.tf > D.o.auto) { suivante(); return; } }   // réplique criée en plein combat : elle s'efface seule
     if (L.t > 0.25 && (E.appuye('agir') || E.appuye('saut') || E.appuye('frapper'))) { if (!L.fin) { L.n = total; L.fin = true; const q = orateur(L.qui); if (q.finPhrase) q.finPhrase(); } else { son.jouer('page'); suivante(); } }
   }
+  /* Placement des bulles : tout reste dans l'image utile (hors bandes noires), jamais sur un visage ; la queue vient
+     au-dessus de la tête, ou contre la joue si le plan est serré. Voix hors champ : bulle en bas, au centre. */
+  const brouillon = document.createElement('canvas').getContext('2d'); brouillon.canvas.width = brouillon.canvas.height = 8;
+  function placerBulle(L, style, o) {
+    const haut = 78 * N.bandesC + 16, bas = H - 78 * N.bandesC - 18, q = orateur(L.qui), tetes = N.A.tetes(), moi = q.tete && q.tete(), vu = moi && moi.devant && moi.x > -20 && moi.x < W + 20 && moi.y > -40 && moi.y < H + 40;
+    const mesure = (miroir) => { const X = W / 2, Y = H * 0.7, R0 = UI.bulle(brouillon, L.texte, X, Y, style, 0, Object.assign({}, o, { haut: -9999, n: 0, miroir })); return { dx: R0.x - X, dy: R0.y - Y, w: R0.w, h: R0.h }; };
+    const M = [mesure(false), mesure(true)]; if (!vu) { const m = M[0]; return { x: W / 2 - m.w / 2 - m.dx, y: bas - (m.h + m.dy), miroir: false, hors: true }; }
+    let mieux = null; const r = Math.max(34, moi.r); for (const mi of [false, true]) { const m = M[mi ? 1 : 0]; for (const [px, py, malus] of [[0, -1.35, 0], [mi ? -0.7 : 0.7, -1.2, 10], [mi ? -1.45 : 1.45, -0.2, 60], [mi ? -1.7 : 1.7, 0.6, 90], [mi ? -2.0 : 2.0, 1.8, 170]]) {
+      const x0 = moi.x + px * r, y0 = moi.y + py * r; let bx = x0 + m.dx, by = y0 + m.dy; const cx = cl(bx, 26, W - 26 - m.w), cy = cl(by, haut, bas - m.h), gl = Math.hypot(cx - bx, (cy - by) * 1.4); let c = malus + gl * 1.5; for (const t of tetes) { const rr = Math.max(30, t.r) * 1.12, ox = Math.min(cx + m.w, t.x + rr) - Math.max(cx, t.x - rr), oy = Math.min(cy + m.h * 0.93, t.y + rr * 1.15) - Math.max(cy, t.y - rr * 1.15); if (ox > 0 && oy > 0) c += 500 + 3 * Math.min(ox, oy); } if (!mieux || c < mieux.c - 1) mieux = { c, x: cx - m.dx, y: cy - m.dy, miroir: mi }; } }
+    return mieux;
+  }
   function dessinerBulle() {
-    const L = N.dialogue && N.dialogue.ligne; if (!L) return; const a = Math.min(1, L.t / 0.15), o = { n: L.n, haut: 26, invite: L.fin ? N.temps : 0, taille: 35, largeur: 470 }, q = orateur(L.qui), pt = q.tete && q.tete(), hors = !pt || !pt.devant || pt.x < 40 || pt.x > W - 40 || pt.y < 60 || pt.y > H - 60;
-    if (L.qui === 'V') { const cx = hors ? W / 2 - 230 : pt.x, cy = hors ? H - 40 : pt.y; UI.bulle(ctx, L.texte, cx + (hors ? 0 : 16), cy, 'violetta', a, Object.assign(o, { miroir: !hors && pt.x > W * 0.62 })); }
-    else { const cx = hors ? W / 2 - 230 : pt.x, cy = hors ? H - 60 : pt.y; UI.bulle(ctx, L.texte, cx + (hors ? 0 : pt.x > W * 0.62 ? -20 : 20), cy, 'papier', a, Object.assign(o, { miroir: !hors && pt.x > W * 0.62, largeur: 430 })); }
-    UI.passer(ctx, W - 250, H - 52, 0.9 * a, '#ead8b6');
+    const L = N.dialogue && N.dialogue.ligne; if (!L || !N.A) return; const a = Math.min(1, L.t / 0.15), v = L.qui === 'V', style = v ? 'violetta' : 'papier', o = { n: L.n, invite: L.fin ? N.temps : 0, taille: 35, largeur: v ? 480 : 440 };
+    if (!L.place || L.coupe !== N.nCoupe || N.temps - L.tPlace > 0.5) { const P = placerBulle(L, style, o); const saut = !L.place || L.coupe !== N.nCoupe; if (saut || Math.hypot(P.x - L.but.x, P.y - L.but.y) > 60 || P.miroir === L.but.miroir) L.but = P; if (saut) L.place = Object.assign({}, L.but); L.coupe = N.nCoupe; L.tPlace = N.temps; }
+    const B0 = L.place, k = 0.12; if (B0.miroir !== L.but.miroir) Object.assign(B0, L.but); B0.x += (L.but.x - B0.x) * k; B0.y += (L.but.y - B0.y) * k; UI.bulle(ctx, L.texte, B0.x, B0.y, style, a, Object.assign(o, { haut: -9999, miroir: B0.miroir }));
+    UI.passer(ctx, W - 250, H - 40, 0.9 * a, '#ead8b6');
   }
 
   // ------------------------------------------------------------ panneaux : épreuves illustrées, parchemins de victoire, noms des chevaliers
@@ -141,10 +155,9 @@
   function majPanneaux(dt) { for (const k of ['panneau', 'carton', 'nomme']) { const p = N[k]; if (p) { p.t += dt; if (p.t >= p.d) N[k] = null; } } }
 
   // ------------------------------------------------------------ chargement
-  const KIT = ['mur', 'mur relief', 'pierre', 'pierre relief', 'dalles', 'dalles relief', 'dalles sombres', 'dalles sombres relief', 'sable', 'sable relief', 'planches', 'planches relief', 'coffre', 'coffre relief', 'tonneau', 'tonneau relief', 'caisse', 'caisse relief', 'statue', 'statue relief', 'porte', 'porte relief', 'marbre', 'miroir de la lune', 'embleme', 'lanterne', 'lanterne relief', 'epee rouillee', 'epreuve 1', 'epreuve 2', 'epreuve 3', 'bulle violetta'];
+  const KIT = ['mur', 'mur relief', 'pierre', 'pierre relief', 'dalles', 'dalles relief', 'dalles sombres', 'dalles sombres relief', 'sable', 'sable relief', 'planches', 'planches relief', 'coffre', 'coffre relief', 'tonneau', 'tonneau relief', 'caisse', 'caisse relief', 'statue', 'statue relief', 'porte', 'porte relief', 'marbre', 'miroir de la lune', 'embleme', 'lanterne', 'lanterne relief', 'epee rouillee', 'epreuve 1', 'epreuve 2', 'epreuve 3', 'bulle violetta', 'hache', 'epee chevalier', 'mur d os', 'mur d os relief', 'tas d os', 'tas d os relief', 'marteau', 'marteau relief', 'buste', 'buste relief', 'salle de collection', 'chat lumineux', 'chat lumineux masque'];
   for (const p of ['roi', 'dame', 'tour', 'fou', 'cavalier', 'pion']) for (const c of ['blanc', 'noir']) KIT.push(`${p} ${c}`, `${p} ${c} relief`);
-  const SOUS = new Set(['mur parement', 'mur pierre', 'sol dalle', 'sol gravier', 'caillou', 'lance pierre', 'lance pierre bois', 'pilier sombre', 'pilier clair', 'torche', 'bougies trio', 'socle']); for (const d of C.couloir.decor) SOUS.add(d.img);
-  const FRES = ['boite', 'boite cote', 'boite cote base', 'boite cote couvercle', 'boite ouverte', 'porte cote fermee', 'porte cote ouverte', 'chaine pierre', 'seuil'];
+  const SOUS = ['caillou', 'lance pierre', 'lance pierre bois'], FRES = ['boite', 'boite ouverte'];
   async function charger() {
     const avance = (t) => { const c = document.getElementById('charge'); if (c) c.textContent = t; }, lot = (noms, kit) => { const l = {}; for (const n of noms) l[n] = n + '.webp'; return J2D.images(l, RACINE + 'assets/' + kit + '/'); };
     const [a, b, c] = await Promise.all([lot(KIT, 'Le miroir de la Lune'), lot(SOUS, 'Sous-sols de Chad City'), lot(FRES, 'La fresque des héros')]); Object.assign(N.IMG, b, c, a);
@@ -152,20 +165,19 @@
     { const I = N.IMG['epee rouillee'], t = document.createElement('canvas'); t.width = 260; t.height = 150; const g = t.getContext('2d'); g.translate(130, 75); g.rotate(1.12); g.drawImage(I, -I.width * 0.125, -I.height * 0.125, I.width * 0.25, I.height * 0.25); N.IMG['icone epee'] = t; const p = document.createElement('canvas'); p.width = 120; p.height = 120; const q = p.getContext('2d'); q.drawImage(N.IMG['miroir de la lune'], 4, 4, 112, 112); N.IMG['icone miroir'] = p; }
     avance('La grande salle s’éveille…'); await new Promise(r => setTimeout(r, 30));
     { const P = MARIONNETTES.Cacasouille; N.MOD.Portrait = await Marionnette.charger(Object.assign({}, P, { rig: JSON.parse(JSON.stringify(P.rig)) })); }   // sans arme : portrait des pensées et vue de côté
-    for (const n of ['Chevalier', 'Violetta', 'Cacasouille']) PANTIN3D.preparerDos(MARIONNETTES[n]); CLIPS25.armer(MARIONNETTES.Cacasouille, N.IMG['epee rouillee'].src, 1850, 187 / 1000, [0.62, 0.85]);
-    for (const n of ['Cacasouille', 'Violetta', 'Chevalier', 'Chat fantôme']) N.MOD[n] = await Marionnette.charger(MARIONNETTES[n]);
-    for (const n of ['Cacasouille', 'Violetta', 'Chevalier']) N.ATL[n] = PANTIN3D.atlas(N.MOD[n]);
+    for (const n of ['Cacasouille', 'Violetta', 'Chevalier']) N.MOD[n] = await Marionnette.charger(MARIONNETTES[n]);
+    { const I = N.IMG; N.ATL.Cacasouille = SQUELETTE.atlas(N.MOD.Cacasouille, { extra: { epee: I['epee rouillee'], miroir: I['miroir de la lune'], boite: I.boite, ouverte: I['boite ouverte'], fronde: I['lance pierre bois'], caillou: I.caillou } }); N.ATL.Violetta = SQUELETTE.atlas(N.MOD.Violetta, { extra: { hache: I.hache } }); N.ATL.Chevalier = SQUELETTE.atlas(N.MOD.Chevalier, { extra: { epee: I['epee chevalier'] } }); }
     N.S = SCENE25.creer(monde, N.IMG); N.S.qualite = window.TEST25 ? TEST25.qualite || 0.5 : 1; N.S.dim(W, H);
-    for (const [k, uri] of Object.entries(window.BRUITS25 || {})) son.echantillon(k, uri); if (window.VOIX && VOIX.knight) { son.echantillon('voix', VOIX.knight.lettre); son.echantillon('voix question', VOIX.knight.question); }
-    for (const [n, f] of [['donjon', 'donjon'], ['chevaliers', 'musique chevaliers'], ['echecs', 'musique echecs'], ['Violetta', 'musique Violetta'], ['adieu', 'adieu']]) PISTES[n] = son.piste(`sons/${f}.mp3`, { boucle: n !== 'adieu' });
+    for (const [k, uri] of Object.entries(window.BRUITS25 || {})) son.echantillon(k, uri); 
+    for (const [n, f] of [['donjon', 'donjon'], ['chevaliers', 'defi des chevaliers'], ['echecs', 'musique echecs'], ['Violetta', 'combat de la gardienne'], ['adieu', 'adieu']]) PISTES[n] = son.piste(`sons/${f}.mp3`, { boucle: true }); goutte = son.piste('sons/gouttes.mp3', { boucle: true });
     await J2D.prechauffer(ctx, [...Object.values(N.IMG), ...Object.values(UI.IMG)].filter(im => im instanceof HTMLImageElement && im.width < 1600));
     if (document.readyState === 'loading') await new Promise(r => addEventListener('DOMContentLoaded', r));
-    N.creerCouloir(); N.creerArene(); N.creerEchiquier(); N.creerScenario();
+    N.creerEffets(); N.creerArene(); N.creerGaleries(); N.creerEchiquier(); N.creerScenario();
   }
 
   // ------------------------------------------------------------ boucle
-  const TOUCHES = () => (N.vue === '2d' ? [{ touches: ['Q', 'D'], action: 'Marcher (Maj : courir)' }, { touches: ['Espace'], action: 'Sauter' }]
-    : [{ touches: ['Z', 'Q', 'S', 'D'], action: 'Se déplacer (Maj : courir)' }, { touches: ['Souris'], action: 'Regarder autour de soi' }, { touches: ['Espace'], action: 'Sauter' }, { touches: ['A', 'Clic'], action: N.etat.epee ? 'Épée (trois coups)' : 'Coups de poing' }, { touches: ['Clic droit'], action: N.etat.miroir ? 'Miroir : faisceau' : 'Lance-pierre : viser, lâcher' }, { touches: ['F'], action: 'Boîte de la Lune : repousser' }])
+  const TOUCHES = () => (N.A && N.A.h.etat === 'cote' ? [{ touches: ['Q'], action: 'Avancer (Maj : courir)' }, { touches: ['D'], action: 'Revenir' }, { touches: ['Espace'], action: 'Sauter' }]
+    : [{ touches: ['Z', 'Q', 'S', 'D'], action: 'Se déplacer (Maj : courir)' }, { touches: ['Souris'], action: 'Regarder autour de soi' }, { touches: ['Maj'], action: 'Pression brève : esquiver' }, { touches: ['Espace'], action: 'Sauter' }, { touches: ['A', 'Clic'], action: N.etat.epee ? 'Épée (trois coups)' : 'Coups de poing' }, { touches: ['Clic droit'], action: N.etat.miroir ? 'Miroir : faisceau' : 'Lance-pierre : viser, lâcher' }, { touches: ['F'], action: 'Boîte de la Lune : repousser' }])
     .concat([{ touches: ['E'], action: 'Ouvrir, parler, continuer' }, { touches: ['M'], action: 'Passer toutes les bulles' }, { touches: ['Échap'], action: 'Pause et réglages' }]);
   let menu = null, tRendu = 0, lent = 0, nImg = 0; N.aide = 0; N.sourisVoulue = false;
   const msg = (N.msg = UI.messages());
@@ -183,14 +195,13 @@
     N.voile += Math.sign(N.voileC - N.voile) * Math.min(Math.abs(N.voileC - N.voile), N.voileV * dt); N.bandes = lerp(N.bandes, N.bandesC, cl(dt * 5, 0, 1)); N.hud = lerp(N.hud, N.hudC, cl(dt * 7, 0, 1)); if (N.aide > 0) N.aide -= dt;
     if (N.rouleau) { N.rouleau.maj(dt, E); if (N.rouleau.fini) N.rouleau = null; }
     N.pense.maj(dt, N.rouleau ? null : E); N.bandeau.maj(dt); msg.maj(dt); majPanneaux(dt); majDialogue(dt); majFils(dt);
-    if (N.vue === '2d' || N.melange > 0) N.D2.maj(dt);
-    if (N.vue === '3d') { K.maj(dt); K.poser(N.S.cam); N.A.maj(dt); N.EC.maj(dt); N.S.maj(dt); if (K.coupe > 0) K.coupe--; N.S.dtR = dt; }
+    N.A.maj(dt); K.maj(dt); N.GA.maj(dt); K.poser(N.S.cam); N.EC.maj(dt); N.FX.maj(dt); N.S.maj(dt); if (K.coupe > 0) K.coupe--; N.S.dtR = dt; ambiance();
     N.dx = N.dy = 0;
   }
   N.melange = 0;   // 1 = la vue de côté recouvre tout, 0 = la 3D seule (pendant le passage de l'une à l'autre)
   function dessiner() {
     ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over'; ctx.clearRect(0, 0, W, H);
-    if (N.vue === '3d') { N.A.placer(N.S.cam); N.S.rendre(); adapter(); if (N.melange > 0) { N.D2.dessiner(N.melange); } } else if (N.noir) { ctx.fillStyle = '#000'; ctx.fillRect(0, 0, W, H); } else N.D2.dessiner(1);
+    if (N.noir) { ctx.fillStyle = '#000'; ctx.fillRect(0, 0, W, H); } else { N.A.placer(N.S.cam); N.S.rendre(); adapter(); }
     monde.style.visibility = N.vue === '3d' ? 'visible' : 'hidden'; interface_();
   }
   // image moins fine si la carte graphique peine (jamais en dessous de 60 %)
@@ -198,11 +209,11 @@
   function interface_() {
     ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0);
     if (N.bandes > 0.004) { const b = 78 * N.bandes; ctx.fillStyle = '#000'; ctx.fillRect(0, 0, W, b); ctx.fillRect(0, H - b, W, b); }
-    if (N.vue === '3d') N.A.interface(); if (N.vue === '3d') N.EC.interface(); if (N.vue === '2d' && !N.noir) N.D2.interface();
+    if (!N.noir) { N.A.interface(); N.EC.interface(); }
     dessinerPanneaux(); dessinerBulle(); msg.dessiner(ctx); if (!N.pense.active) N.bandeau.dessiner(ctx);
     if (N.aide > 0 && REG.aide && !N.fin && !menu.ouvert && !N.dialogue && !N.pense.active && !N.panneau && !N.carton && !N.choix) {
-      const Ls = TOUCHES(), t3 = N.vue === '3d', pl = t3 ? 47 : 54, w = t3 ? 800 : 900, hh = 112 + Ls.length * pl, x = W - w - 30, y = t3 ? 130 : 24; ctx.globalAlpha = Math.min(1, N.aide * 2); ctx.drawImage(UI.IMG['fond parchemin'], x, y, w, hh);
-      Ls.forEach((l, i) => { const yy = y + 80 + i * pl; UI.touches(ctx, l.touches, x + (t3 ? 74 : 86), yy, t3 ? 42 : 48); UI.texte(ctx, l.action, x + (t3 ? 310 : 340), yy + 12, { taille: t3 ? 28 : 32, align: 'left' }); }); ctx.globalAlpha = 1;
+      const Ls = TOUCHES(), t3 = N.A.h.etat !== 'cote', pl = t3 ? 37 : 50, w = t3 ? 610 : 800, hh = 92 + Ls.length * pl, x = W - w - 24, y = t3 ? 108 : 24; ctx.globalAlpha = Math.min(1, N.aide * 2); ctx.drawImage(UI.IMG['fond parchemin'], x, y, w, hh);
+      Ls.forEach((l, i) => { const yy = y + (t3 ? 62 : 74) + i * pl; UI.touches(ctx, l.touches, x + (t3 ? 56 : 80), yy, t3 ? 33 : 44); UI.texte(ctx, l.action, x + (t3 ? 232 : 300), yy + 10, { taille: t3 ? 23 : 30, align: 'left' }); }); ctx.globalAlpha = 1;
     }
     if (N.choix) N.choix.Q.dessiner(ctx); N.pense.dessiner(ctx); if (N.rouleau) N.rouleau.dessiner(ctx);
     if (N.voile > 0.002) { ctx.fillStyle = `rgba(${N.voileCouleur},${N.voile})`; ctx.fillRect(0, 0, W, H); }
@@ -219,5 +230,5 @@
 
   // ------------------------------------------------------------ accès pour les tests automatiques
   window.jeu = { N, pas(n) { for (let i = 0; i < (n || 1); i++) B.pas(); }, dessiner, presse: E.presse, relache: E.relache, image(q) { dessiner(); const c = document.createElement('canvas'); c.width = 1280; c.height = 720; const g = c.getContext('2d'); g.fillStyle = '#000'; g.fillRect(0, 0, 1280, 720); if (N.vue === '3d') g.drawImage(monde, 0, 0, 1280, 720); g.drawImage(toile, 0, 0, 1280, 720); return c.toDataURL('image/jpeg', q || 0.88); },
-    get etat() { const D = N.dialogue; return Object.assign({ vue: N.vue, temps: +N.temps.toFixed(2), chapitre: N.etat.chapitre, epee: N.etat.epee, miroir: N.etat.miroir, defis: N.etat.defis, dialogue: D && D.nom, ligne: D && D.ligne && [D.ligne.qui, D.ligne.texte], choix: N.choix && N.choix.liste.map(c => c[1]), pensee: N.pense.actuelle && N.pense.actuelle.texte, rouleau: !!N.rouleau, panneau: !!N.panneau, carton: N.carton && N.carton.texte, voile: +N.voile.toFixed(2), fin: !!N.fin, menu: menu.ouvert, musique: N.piste, fils: fils.map(f => f.nom) }, N.vue === '3d' ? N.A.etatTest() : N.D2.etatTest(), { echecs: N.EC.etatTest() }); } };
+    get etat() { const D = N.dialogue; return Object.assign({ vue: N.vue, temps: +N.temps.toFixed(2), chapitre: N.etat.chapitre, epee: N.etat.epee, miroir: N.etat.miroir, defis: N.etat.defis, dialogue: D && D.nom, ligne: D && D.ligne && [D.ligne.qui, D.ligne.texte], choix: N.choix && N.choix.liste.map(c => c[1]), pensee: N.pense.actuelle && N.pense.actuelle.texte, rouleau: !!N.rouleau, panneau: !!N.panneau, carton: N.carton && N.carton.texte, voile: +N.voile.toFixed(2), fin: !!N.fin, menu: menu.ouvert, musique: N.piste, fils: fils.map(f => f.nom) }, N.A.etatTest(), { echecs: N.EC.etatTest() }); } };
 })();

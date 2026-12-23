@@ -9,7 +9,13 @@ Dans le dépôt public
     portes, magie, pierre : « Fantasy RPG Music & SFX », TomMusic (tommusic.itch.io), libre dans un jeu, crédit apprécié, revente des sons interdite.
   Voix : « Blip 00: Free Dialogue Voices Sampler », Core Systems Asset Factory, libre dans un jeu, sons seuls non redistribuables.
 
+Ajoutés en v0.2 (23 décembre 2026)
+  defi des chevaliers.mp3 et combat de la gardienne.mp3 : musiques de Louenn, faites avec une IA, libres d'utilisation (dit par Louenn le 23 décembre 2026).
+    Elles remplacent les deux morceaux d'UNDERTALE de la v0.1, qui ne sont plus dans le niveau.
+  gouttes.mp3 et bruits d'os (bruitages 2.js) : repris du niveau 3.3, CC0 : « Dripping water loop », qubodup, et « Bones rattle », congusbongus (opengameart.org).
+  Miaulements du chat fantôme : dossier « Bruitage chat » de Louenn, Pixabay (licence Pixabay, libre dans un jeu).
+  Voix de Violetta : le même pack de voix que ci-dessus, passé dans un heaume (hauteur, résonance de métal, souffle).
+
 Jamais dans le dépôt public (règle « niveaux/*/sons/musique* » du .gitignore)
-  musique chevaliers.mp3 et musique Violetta.mp3 : UNDERTALE, Toby Fox (musiques du commerce), fichiers fournis par Louenn.
   musique echecs.mp3 : fichier « Musique défie echec » fourni par Louenn, origine à confirmer.
-  Le niveau fonctionne sans ces fichiers : il reste alors l'ambiance et les bruitages.
+  Le niveau fonctionne sans ce fichier : il reste alors l'ambiance et les bruitages.

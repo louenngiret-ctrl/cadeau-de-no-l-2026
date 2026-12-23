@@ -13,15 +13,17 @@ morceaux=[]; o=0
 def met(x):
     global o
     b_=x.tobytes(); r=o; morceaux.append(b_); o+=len(b_); p=(-o)%4; morceaux.append(b'\0'*p); o+=p; return r
-n=len(P); H={'n':n,'ML':ML,'MT':MT,'G':G,'pe':39/32767.,'ue':18/32767.}
+n=len(P); H={'n':n,'ML':ML,'MT':MT,'G':G,'pe':72/32767.,'ue':24/32767.}
 um=np.zeros_like(U)   # on ramène les uv près de zéro par groupes : inutile ici, l'amplitude reste sous 18
 print('uv max',np.abs(U).max())
-H['p']=met(np.hstack([np.round(P/H['pe']).astype('i2'),np.zeros((n,1),'i2')])); H['nn']=met(np.hstack([np.round(N*127).astype('i1'),np.zeros((n,1),'i1')])); H['u']=met(np.round(np.clip(U,-18,18)/H['ue']).astype('i2')); H['l']=met(lum[:n]); H['dl']=met(a[:n]); H['dt']=met(b[:n])
+H['p']=met(np.hstack([np.round(P/H['pe']).astype('i2'),np.zeros((n,1),'i2')])); H['nn']=met(np.hstack([np.round(N*127).astype('i1'),np.zeros((n,1),'i1')])); H['u']=met(np.round(np.clip(U,-24,24)/H['ue']).astype('i2')); H['l']=met(lum[:n]); H['dl']=met(a[:n]); H['dt']=met(b[:n])
 H['groupes']={}
-for nom,k in {'mur':0,'pierre':1,'dalles':2,'verre':3,'couloir':4,'sol couloir':5,'noir':6,'voute':7}.items():
-    t=T[M[T[:,0]]==k]; H['groupes'][nom]=[met(t.astype('u4' if n>65535 else 'u2')),int(t.size)]
+for nom,k in {'mur':0,'pierre':1,'dalles':2,'verre':3,'ouest':4,'sol ouest':5,'noir':6,'voute':7,'nord':8,'sol nord':9,'est':10,'sol est':11,'os mur':12,'os tas':13}.items():
+    t=T[M[T[:,0]]==k]
+    if not len(t): continue
+    H['groupes'][nom]=[met(t.astype('u4' if n>65535 else 'u2')),int(t.size)]
 H['i32']=n>65535
 g=lum[n:].reshape(G,G,4); H['g']=met(g); d1=(a[n:,:3].astype('i2')+128).clip(0,255).astype('u1'); d2=(b[n:,:3].astype('i2')+128).clip(0,255).astype('u1'); H['gd']=met(np.hstack([d2,d1[:,:1]]).reshape(G,G,4)); 
-H['torches'],H['fenetres']=[json.load(open('lumieres.json'))[k] for k in('torches','fenetres')]
+H['torches'],H['fenetres'],H['couloirs']=[json.load(open('lumieres.json'))[k] for k in('torches','fenetres','couloirs')]
 S="/home/claude/cadeau-de-no-l-2026/assets/Le miroir de la Lune/salle.js"; open(S,'w').write('/* La grande salle : géométrie et éclairage calculés d\'avance (outils/niveau 2.5/salle : salle.py, eclaire.c, emballer.py) */\nwindow.SALLE25={tete:'+json.dumps(H)+',donnees:"'+base64.b64encode(b''.join(morceaux)).decode()+'"};\n')
 import os; print(round(os.path.getsize(S)/1e6,2),'Mo')
