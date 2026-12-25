@@ -306,6 +306,7 @@
     const PAGES = {
       pause: () => [
         { t: 'Reprendre', f: () => fermer() },
+        ...(o.plus ? o.plus() : []),   // 3.5 : « Recommencer l'épreuve », « Quitter l'épreuve » pendant une épreuve
         { t: 'Réglages', f: () => aller('reglages') },
         { t: 'Touches', f: () => aller('touches') },
         { t: 'Recommencer le niveau', f: () => { if (o.recommencer) o.recommencer(); } },
@@ -370,14 +371,14 @@
           ctx.font = f(38); ctx.textAlign = 'left'; ctx.fillStyle = ENCRE; ctx.fillText(l.action, x0 + 330, y + 13);
         });
       }
-      const baseY = M.page === 'touches' ? fy + fh - 120 : fy + 150, pas = 108;
+      const baseY = M.page === 'touches' ? fy + fh - 120 : fy + (items.length > 5 ? 132 : 150), pas = Math.min(108, (fh - 262) / Math.max(1, items.length - 1));   // plus de cinq lignes : on resserre pour rester sur les feuilles
       items.forEach((it, i) => {
-        const y = baseY + i * pas, choisi = i === M.choix, w = choisi ? 700 : 660, hh = 104;
+        const y = baseY + i * pas, choisi = i === M.choix, w = choisi ? 700 : 660, hh = Math.min(104, pas * 0.98);
         const x = W / 2 - w / 2 + (choisi ? Math.sin(M.t * 5) * 3 : 0);
         ctx.save(); if (!choisi) ctx.globalAlpha *= 0.82;
         ctx.drawImage(UI.IMG.onglet, x, y - hh / 2, w, hh);
         ctx.font = f(choisi ? 48 : 44); ctx.textAlign = 'center'; ctx.fillStyle = ENCRE; ctx.fillText(it.t, W / 2, y + 15);
-        if (choisi) { ctx.drawImage(UI.IMG['vie lune'], x - 64, y - 28, 56, 56); }
+        if (choisi) { if (o.astre === 'soleil') { ctx.save(); ctx.translate(x - 34, y); ctx.rotate(M.t * 0.4); ctx.fillStyle = '#e39a34'; for (let k = 0; k < 10; k++) { ctx.rotate(Math.PI / 5); ctx.beginPath(); ctx.moveTo(-5, -15); ctx.lineTo(0, -27); ctx.lineTo(5, -15); ctx.fill(); } ctx.beginPath(); ctx.arc(0, 0, 14, 0, 6.28); ctx.fillStyle = '#f7cf6b'; ctx.fill(); ctx.strokeStyle = 'rgba(120,70,20,.7)'; ctx.lineWidth = 2; ctx.stroke(); ctx.restore(); } else ctx.drawImage(UI.IMG['vie lune'], x - 64, y - 28, 56, 56); }
         ctx.restore();
         zones.push({ x0: x, x1: x + w, y0: y - hh / 2, y1: y + hh / 2 });
       });
@@ -409,7 +410,10 @@
   // la plus petite, zone = part du corps occupée par le texte) ; la bulle se pose au-dessus de la pointe, la queue sur (x, y)
   const BAS = { terre: { pointe: [0.811, 0.997], corps: 0.76, aspect: 0.55, zone: 0.62 }, beige: { pointe: [0.462, 0.995], corps: 0.843, aspect: 0.66, zone: 0.62 }, grise: { pointe: [0.79, 0.974], corps: 0.886, aspect: 0.4, zone: 0.6 },
     blanche: { pointe: [0.488, 0.994], corps: 0.834, aspect: 0.6, zone: 0.62 }, moutarde: { pointe: [0.591, 0.976], corps: 0.699, aspect: 0.5, zone: 0.6 },
-    violetta: { pointe: [0.118, 0.99], corps: 0.87, aspect: 0.5, zone: 0.66 } };   // 2.5 : la bulle de Violetta (image du kit « Le miroir de la Lune », donnée à UI.IMG par le niveau)
+    violetta: { pointe: [0.118, 0.99], corps: 0.87, aspect: 0.5, zone: 0.66 },
+    // 3.5 : une bulle par habitant de la bibliothèque (images de Louenn, données à UI.IMG par le niveau) ; cx = milieu du texte, lar = part de la largeur pour le texte (à gauche de l'icône)
+    encrier: { pointe: [0.985, 0.985], corps: 0.75, aspect: 0.40, zone: 0.66, cx: 0.42, lar: 0.66 }, loupe: { pointe: [0.496, 0.99], corps: 0.72, aspect: 0.40, zone: 0.68, cx: 0.44, lar: 0.72 }, escabeau: { pointe: [0.508, 0.99], corps: 0.68, aspect: 0.44, zone: 0.68, cx: 0.45, lar: 0.70 },
+    plume: { pointe: [0.774, 0.99], corps: 0.69, aspect: 0.43, zone: 0.66, cx: 0.48, lar: 0.70 }, globe: { pointe: [0.815, 0.99], corps: 0.72, aspect: 0.46, zone: 0.70, cx: 0.45, lar: 0.74 }, comte: { pointe: [0.861, 0.988], corps: 0.677, aspect: 0.40, zone: 0.68, cx: 0.495, lar: 0.60, invite: 0.735 }, arwenou: { pointe: [0.815, 0.99], corps: 0.72, aspect: 0.46, zone: 0.70, cx: 0.44, lar: 0.74 } };   // 2.5 : la bulle de Violetta (image du kit « Le miroir de la Lune », donnée à UI.IMG par le niveau)
   UI.bulle = function (ctx, texte, x, y, style, a, o) {
     o = o || {};
     if (BAS[style] && UI.IMG['bulle ' + style]) return bulleBas(ctx, texte, x, y, style, a, o);
@@ -495,7 +499,7 @@
     for (const k of [[1, 1], [0.93, 1.05], [0.86, 1.1], [0.8, 1.14]]) {
       const taille = Math.round(T0 * k[0]); ctx.save(); ctx.font = f(taille);
       const lignes = UI.couper(ctx, texte, L0 * k[1]), tw = Math.max(...lignes.map(l => ctx.measureText(l).width)); ctx.restore();
-      const li = taille * 1.22, bloc = lignes.length * li, w = Math.max(300, tw / 0.72 + 40), hc = Math.max(S.aspect * w, (bloc + 34) / (S.zone * S.corps));
+      const li = taille * 1.22, bloc = lignes.length * li, w = Math.max(300, tw / (S.lar || 0.72) + 40), hc = Math.max(S.aspect * w, (bloc + 34) / (S.zone * S.corps));
       m = { taille, lignes, li, w, hc }; if (y - hc >= haut) break;
     }
     const { taille, lignes, li, w, hc } = m;
@@ -508,10 +512,10 @@
     if (miroir) { ctx.save(); ctx.translate(bx * 2 + w, 0); ctx.scale(-1, 1); ctx.drawImage(I, bx, by, w, hc); ctx.restore(); }
     else ctx.drawImage(I, bx, by, w, hc);
     ctx.font = f(taille); ctx.fillStyle = ENCRE; ctx.textAlign = 'left';
-    const cx = bx + w * 0.5, cy = by + hc * S.corps * 0.5 - (lignes.length - 1) * li / 2;
+    const cx = bx + w * (S.cx ? (miroir ? 1 - S.cx : S.cx) : 0.5), cy = by + hc * S.corps * 0.5 - (lignes.length - 1) * li / 2;
     let reste = o.n === undefined ? 1e9 : Math.floor(o.n);
     lignes.forEach((l, i) => { const vis = l.slice(0, Math.max(0, reste)); reste -= l.length + 1; if (vis) { const lw = ctx.measureText(l).width; ctx.fillText(vis, cx - lw / 2, cy + taille * 0.34 + i * li); } });
-    if (o.invite) { const ex = bx + w * (miroir ? 0.14 : 0.86), ey = by + hc * S.corps * 0.86; ctx.globalAlpha *= 0.6 + 0.4 * Math.sin(o.invite * 6); ctx.drawImage(UI.IMG['touche E'], ex - 24, ey - 24 + Math.sin(o.invite * 5) * 3, 48, 48); }
+    if (o.invite) { const e0 = S.invite || 0.86, ex = bx + w * (miroir ? 1 - e0 : e0), ey = by + hc * S.corps * 0.86; ctx.globalAlpha *= 0.6 + 0.4 * Math.sin(o.invite * 6); ctx.drawImage(UI.IMG['touche E'], ex - 24, ey - 24 + Math.sin(o.invite * 5) * 3, 48, 48); }
     ctx.restore();
     return { x: bx, y: by, w, h: hc, taille, lignes: lignes.length, queue: [x, y] };
   }

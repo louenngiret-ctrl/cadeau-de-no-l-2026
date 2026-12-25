@@ -1,0 +1,7 @@
+import { NodeIO } from '@gltf-transform/core'; import { ALL_EXTENSIONS } from '@gltf-transform/extensions';
+import { weld, simplify, textureCompress, prune, dedup } from '@gltf-transform/functions';
+import { MeshoptSimplifier } from 'meshoptimizer'; import sharp from 'sharp'; import fs from 'fs'; import path from 'path';
+await MeshoptSimplifier.ready; const io=new NodeIO().registerExtensions(ALL_EXTENSIONS);
+const [,, src,out,max]=process.argv; const tri=(d)=>d.getRoot().listMeshes().flatMap(m=>m.listPrimitives()).reduce((s,p)=>s+(p.getIndices()?p.getIndices().getCount():p.getAttribute('POSITION').getCount())/3,0);
+for(const f of fs.readdirSync(src).filter(f=>/\.(glb|gltf)$/.test(f))){ if(process.argv[5]&&!new RegExp(process.argv[5]).test(f)) continue; try{ const d=await io.read(path.join(src,f)); const t0=tri(d), mats=d.getRoot().listMaterials().map(m=>m.getName()), ex=d.getRoot().listExtensionsUsed().map(e=>e.extensionName), an=d.getRoot().listAnimations().length, as=d.getRoot().getAsset(); await d.transform(dedup(),weld()); const but=+max; if(t0>but*1.1) await d.transform(simplify({simplifier:MeshoptSimplifier,ratio:but/t0,error:.02})); await d.transform(prune(),textureCompress({encoder:sharp,targetFormat:'webp',resize:[1024,1024],quality:84})); const s=path.join(out,f.replace(/\.gl.*/,'')+'.glb'); await io.write(s,d);
+ console.log(JSON.stringify({f,t0:Math.round(t0),t:Math.round(tri(d)),mats,ex,an,ko:Math.round(fs.statSync(s).size/1024),c:as.copyright||as.extras||as.generator})); }catch(e){ console.log(f,'ERREUR',e.message); } }

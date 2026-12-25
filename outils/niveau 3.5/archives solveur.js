@@ -1,0 +1,22 @@
+// Cherche et vérifie des grilles pour l'épreuve des archives (rails, rayonnages roulants, plaque tournante).
+//   node "archives solveur.js" [essais] [graine]    |   node "archives solveur.js" verifier '<json>'
+const NC=7,NL=5,D=[[1,0,'D'],[-1,0,'G'],[0,-1,'H'],[0,1,'B']]; let g=+(process.argv[3]||7); const al=()=>{g=(g*16807)%2147483647;return g/2147483647},ri=n=>Math.floor(al()*n);
+function resoudre(P,but,max){ // but(c,l) ; rend {n,chemin,etats} ; état : joueur + rayonnages triés
+  const rail=(c,l)=>c>=0&&l>=0&&c<NC&&l<NL&&P.plan[l][c]!=='#',t=P.plaque,cle=(c,l,M)=>c+l*NC+'|'+M.map(m=>m[0]+m[1]*NC+(m[2]?'v':'h')).sort().join();
+  let F=[[P.depart[0],P.depart[1],P.meubles.map(m=>[m[0],m[1],m[2]==='v'?1:0]),null,'',0,0]],vu=new Set([cle(F[0][0],F[0][1],F[0][2])]),i=0;
+  while(i<F.length){const S=F[i++],[c,l,M]=S;if(but(c,l)){let s='',q=S;while(q[3]){s=q[4]+s;q=q[3];}return {n:s.length,chemin:s,etats:F.length,pousses:S[5],tours:S[6],fin:[c,l,M]};}if(F.length>max)return null;
+    for(const [dc,dl,n] of D){const a=c+dc,b=l+dl;if(!rail(a,b))continue;const k=M.findIndex(m=>m[0]===a&&m[1]===b);let M2=M,p=0;if(k>=0){if((M[k][2]===0)!==(dc!==0))continue;const e=a+dc,f=b+dl;if(!rail(e,f)||M.some(m=>m[0]===e&&m[1]===f))continue;M2=M.map((m,j)=>j===k?[e,f,m[2]]:m);p=1;}const K=cle(a,b,M2);if(vu.has(K))continue;vu.add(K);F.push([a,b,M2,S,n,S[5]+p,S[6]]);}
+    if(t&&Math.abs(c-t[0])+Math.abs(l-t[1])===1){const k=M.findIndex(m=>m[0]===t[0]&&m[1]===t[1]);if(k>=0){const M2=M.map((m,j)=>j===k?[m[0],m[1],1-m[2]]:m),K=cle(c,l,M2);if(!vu.has(K)){vu.add(K);F.push([c,l,M2,S,'E',S[5],S[6]+1]);}}}}
+  return {n:-1,etats:F.length};}
+const etude=(P)=>{const R=P.docs.map(d=>resoudre(P,(c,l)=>c===d[0]&&l===d[1],60000));return R;};
+function sansPlaque(P,d){return resoudre(Object.assign({},P,{plaque:null}),(c,l)=>c===d[0]&&l===d[1],60000);}
+function enchaine(P){let q=P,s='',L=[];for(const d of P.docs){const r=resoudre(q,(c,l)=>c===d[0]&&l===d[1],90000);if(!r||r.n<0)return null;s+=r.chemin+' ';L.push(r.n);q=Object.assign({},q,{depart:[r.fin[0],r.fin[1]],meubles:r.fin[2].map(m=>[m[0],m[1],m[2]?'v':'h'])});}return {s,L};}
+if(process.argv[2]==='verifier'){const P=JSON.parse(process.argv[3]);console.log(etude(P).map(r=>r&&[r.n,r.pousses,r.tours,r.chemin]),'à la suite',enchaine(P));process.exit();}
+const N=+(process.argv[2]||20000),T=[];
+for(let e=0;e<N;e++){const G=Array.from({length:NL},()=>Array(NC).fill('.'));const nb=7+ri(4);for(let i=0;i<nb;i++)G[ri(NL)][ri(NC)]='#';const plan=G.map(r=>r.join(''));const lib=[];for(let l=0;l<NL;l++)for(let c=0;c<NC;c++)if(G[l][c]==='.')lib.push([c,l]);
+  const dep=[2+ri(3),4];if(G[4][dep[0]]!=='.')continue;const pl=[1+ri(5),1+ri(3)];if(G[pl[1]][pl[0]]!=='.')continue;
+  const bords=lib.filter(([c,l])=>(l===0||c===0||c===NC-1)&&l<4);if(bords.length<3)continue;const docs=[];const B=bords.slice();while(docs.length<3&&B.length){const [q]=B.splice(ri(B.length),1);if(docs.every(d=>Math.abs(d[0]-q[0])+Math.abs(d[1]-q[1])>2))docs.push([q[0],q[1],q[1]===0&&q[0]>0&&q[0]<NC-1?'n':q[0]===0?'o':q[0]===NC-1?'e':'n']);}if(docs.length<3)continue;
+  const M=[],occ=(c,l)=>M.some(m=>m[0]===c&&m[1]===l)||(c===dep[0]&&l===dep[1]);for(let i=0;i<5;i++){const q=lib[ri(lib.length)];if(!occ(q[0],q[1])&&!docs.some(d=>d[0]===q[0]&&d[1]===q[1]))M.push([q[0],q[1],al()<.5?'v':'h']);}if(M.length<4)continue;
+  const P={plan,plaque:pl,meubles:M,depart:dep,docs};const R=etude(P);if(R.some(r=>!r||r.n<0))continue;const o=[0,1,2].sort((a,b)=>R[a].n-R[b].n);P.docs=o.map(i=>docs[i]);const Q=o.map(i=>R[i]);if(Q[0].n<4||Q[0].n>9||Q[1].pousses<1||Q[1].n<7||Q[2].tours<1||Q[2].n<12)continue;const s=sansPlaque(P,P.docs[2]);if(!s||s.n>=0)continue;const s2=sansPlaque(P,P.docs[1]);if(!s2||s2.n<0)continue;const en=enchaine(P);if(!en)continue;
+  const tot=en.L.reduce((a,b)=>a+b,0);T.push([Q[2].n*1.2+Q[2].pousses*2+Q[2].tours*4+Q[1].pousses*1.5+Q[1].n*.5-Math.abs(tot-34)*1.2,P,Q.map(r=>[r.n,r.pousses,r.tours]),en]);}
+T.sort((a,b)=>b[0]-a[0]);for(const t of T.slice(0,6)){console.log(t[0].toFixed(1),JSON.stringify(t[1]),JSON.stringify(t[2]),JSON.stringify(t[3]));const P=t[1];console.log(P.plan.map((r,l)=>[...r].map((ch,c)=>{const m=P.meubles.find(m=>m[0]===c&&m[1]===l),d=P.docs.findIndex(d=>d[0]===c&&d[1]===l),pq=P.plaque[0]===c&&P.plaque[1]===l;return (m?m[2]:d>=0?d+1:P.depart[0]===c&&P.depart[1]===l?'@':ch)+(pq?'*':' ');}).join('')).join('\n'));}console.log(T.length);

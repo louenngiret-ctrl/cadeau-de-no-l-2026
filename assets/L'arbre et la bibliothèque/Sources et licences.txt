@@ -1,0 +1,126 @@
+3.5 · L'ARBRE ET LA BIBLIOTHÈQUE · sources et licences (25 décembre 2026)
+
+CRÉDITS OBLIGATOIRES, À METTRE DANS LA VIDÉO 4.6 (licence CC BY 4.0)
+  Le globe (corps du personnage) : mtcollings, Sketchfab, CC BY 4.0, allégé et animé.
+  L'encrier (corps du personnage) : Daxics, Sketchfab, CC BY 4.0, allégé et animé.
+  La statue du hibou : Loch02A, Sketchfab, CC BY 4.0, colonne retirée, matière changée.
+
+DROITS PARTICULIERS
+  Combat de l'automate : réglé. Le pack « Samurai » n'est plus utilisé nulle part ; le gardien est un personnage original dessiné pour le jeu (outils/niveau 3.5/gardien pixel.py).
+  Voix des habitants et de la déesse : Core Systems Asset Factory. Libres dans un jeu, sons seuls non redistribuables.
+  Airs du souterrain et de la forêt : « Fantasy Ambience Loops Lite », Willosuna (itch.io). Libres dans un jeu, à ne pas redistribuer comme un pack de sons.
+
+IMAGES DE LOUENN
+  Arwenou (visages, corps, poses), Roromanus, le sceptre, le Miroir du Soleil, la clé, les sept bulles, les papiers, les cartouches des épreuves, les figures de la stèle,
+  l'automate photoréaliste, le décor, l'héroïne, le manuel, les pastilles et la police du combat à l'encre ; la bulle de Codex refaite le 24 décembre ; onze visages de Roromanus tirés de ses photos (marionnettes/roromanus/visages du film.js), utilisés tels quels.
+
+DESSINÉ POUR LE JEU
+  Le gardien en pixel art et ses attaques, les vignettes du manuel ; les tranches et les dos des cinq tomes, l'oiseau d'or ; les calques du plan ; la méridienne grenat et son estrade ; le bureau du conservateur ;
+  bannières, enseignes, cheminée, engrenages, tubes, mobile d'astres et autres accessoires de chaque salle.
+
+MODÈLES 3D (tous CC0 : Poly Haven, polyhaven.com, et modèles CC0 fournis par Louenn, allégés)
+  Chaises, bancs, tables, armoires, vaisselier, commode, bureau sculpté, fauteuil, méridienne, horloge comtoise, pendule, lustres, lanternes, bougeoirs, lampe à huile, boussole,
+  microscope, encyclopédie, escabeau, loupe, grille, fougère, rouleau et parchemin.
+
+MATIÈRES ET TABLEAUX
+  Pierre, dalles, parquet, planches, chêne, cuir, écorce, racines, terre : photos Poly Haven, CC0.
+  Ciel de la salle de cartographie : planche céleste « Haemisphaerium Stellatum Boreale Antiquum », domaine public. Cartes encadrées et papiers anciens : collections de musées, domaine public.
+  Rosace, tapis, porte nord, carte des salles, médaillon, soleil du sol, dorures des tomes, plan de l'aile ouest : dessinés pour le jeu.
+
+MUSIQUES (dossier « niveaux/3.5 L'arbre et la bibliothèque/sons » ; toutes ramenées au même volume perçu par outils/niveau 3.5/musiques.py)
+  De Louenn, créées avec une IA, droits confirmés par Louenn le 24 décembre : ambiance de la bibliotheque, enigme des livres, enigme du bureau, enigme des archives, entree de l automate,
+  combat contre la gardienne, la promesse ; et, reprises du niveau 2.5 et du 3.3 : combat du gardien (défi des chevaliers), conseil autour de la carte (partie d'échecs), souvenirs (cristaux).
+  conte du codex : « Medieval: The Bard's Tale », RandomMind, OpenGameArt, CC0.
+  flanerie, derniere recherche, chapelle du hibou, derniers sentiments : TomMusic, « Fantasy RPG Music & SFX », libre dans un jeu, crédit apprécié.
+  air du souterrain, air de la foret : Willosuna (voir plus haut). feu de cheminee : la torche du niveau 3.3.
+
+SONS (mp3, crête ramenée au même niveau ; contrôlés par mesures, pas à l'oreille)
+  Kenney : « RPG Audio », CC0.
+  VCSL : Versilian Community Sample Library, CC0.
+  TomMusic : « Fantasy RPG Music & SFX » (tommusic.itch.io), libre dans un jeu, revente des sons interdite, crédit apprécié.
+
+  Livres et papier
+    livre page 1.mp3 : Kenney, book_flip_1.ogg
+    livre pose 1.mp3 : Kenney, book_place_1.ogg
+    livre page 2.mp3 : Kenney, book_flip_2.ogg
+    livre pose 2.mp3 : Kenney, book_place_2.ogg
+    livre page 3.mp3 : Kenney, book_flip_3.ogg
+    livre pose 3.mp3 : Kenney, book_place_3.ogg
+    livre ouvre.mp3 : Kenney, book_open.ogg
+    livre claque.mp3 : Kenney, book_close.ogg
+  Bois et meubles
+    bois grince 1.mp3 : Kenney, creak_1.ogg
+    bois grince 2.mp3 : Kenney, creak_2.ogg
+    bois grince 3.mp3 : Kenney, creak_3.ogg
+    marche d escabeau 1.mp3 : TomMusic, chop 1.ogg
+    marche d escabeau 2.mp3 : TomMusic, chop 2.ogg
+    marche d escabeau 3.mp3 : TomMusic, chop 3.ogg
+    marche d escabeau 4.mp3 : TomMusic, chop 4.ogg
+  Portes et mecanismes
+    serrure.mp3 : TomMusic, Lock Unlock.ogg
+    porte ouvre 1.mp3 : TomMusic, Door Open 1.ogg
+    porte ouvre 2.mp3 : TomMusic, Door Open 2.ogg
+    porte ferme.mp3 : TomMusic, Door Close 1.ogg
+    grande porte ouvre.mp3 : TomMusic, Gate Open.ogg
+    grande porte ferme.mp3 : TomMusic, Gate Close.ogg
+    grille se leve.mp3 : TomMusic, Portcullis Gate.ogg
+    tiroir ouvre.mp3 : TomMusic, Chest Open 1.ogg
+    tiroir ferme.mp3 : TomMusic, Chest Close 1.ogg
+    loquet.mp3 : Kenney, metal_latch.ogg
+    declic.mp3 : Kenney, metal_click.ogg
+  Pas
+    pas bois 1.mp3 : TomMusic, Wood Walk 1.ogg
+    course bois 1.mp3 : TomMusic, Wood Run 1.ogg
+    pas pierre 1.mp3 : TomMusic, Stone Walk 1.ogg
+    pas bois 2.mp3 : TomMusic, Wood Walk 2.ogg
+    course bois 2.mp3 : TomMusic, Wood Run 2.ogg
+    pas pierre 2.mp3 : TomMusic, Stone Walk 2.ogg
+    pas bois 3.mp3 : TomMusic, Wood Walk 3.ogg
+    course bois 3.mp3 : TomMusic, Wood Run 3.ogg
+    pas pierre 3.mp3 : TomMusic, Stone Walk 3.ogg
+    pas bois 4.mp3 : TomMusic, Wood Walk 4.ogg
+    course bois 4.mp3 : TomMusic, Wood Run 4.ogg
+    pas pierre 4.mp3 : TomMusic, Stone Walk 4.ogg
+    pas bois 5.mp3 : TomMusic, Wood Walk 5.ogg
+    course bois 5.mp3 : TomMusic, Wood Run 5.ogg
+    pas pierre 5.mp3 : TomMusic, Stone Walk 5.ogg
+    saut bois.mp3 : TomMusic, Wood Jump.ogg
+    retombe bois.mp3 : TomMusic, Wood Land.ogg
+  Magie et combat
+    arwenou impact 1.mp3 : TomMusic, Spell Impact 1.ogg
+    arwenou impact 2.mp3 : TomMusic, Spell Impact 2.ogg
+    arwenou impact 3.mp3 : TomMusic, Spell Impact 3.ogg
+    arwenou onde 1.mp3 : TomMusic, Wave Attack 1.ogg
+    arwenou onde 2.mp3 : TomMusic, Wave Attack 2.ogg
+    racines surgissent 1.mp3 : TomMusic, Rock Wall 1.ogg
+    racines surgissent 2.mp3 : TomMusic, Rock Wall 2.ogg
+    livres projetes 1.mp3 : TomMusic, Rock Meteor Throw 1.ogg
+    livres projetes 2.mp3 : TomMusic, Rock Meteor Throw 2.ogg
+    encre jaillit 1.mp3 : TomMusic, Waterspray 1.ogg
+    encre jaillit 2.mp3 : TomMusic, Waterspray 2.ogg
+    colere monte 1.mp3 : TomMusic, Firebuff 1.ogg
+    colere monte 2.mp3 : TomMusic, Firebuff 2.ogg
+    peur gele 1.mp3 : TomMusic, Ice Freeze 1.ogg
+    peur gele 2.mp3 : TomMusic, Ice Freeze 2.ogg
+  Carillons et verres
+    clochettes 1.mp3 : VCSL, BellTree_Stroke_1_Mid.wav
+    clochettes 2.mp3 : VCSL, BellTree_Stroke_3_Mid.wav
+    clochettes 3.mp3 : VCSL, BellTree_Stroke_4_Mid.wav
+    clochettes 4.mp3 : VCSL, BellTree_Stroke_6_Mid.wav
+    clochettes 5.mp3 : VCSL, BellTree_Stroke_10_Mid.wav
+    clochette seule 1.mp3 : VCSL, BellTree_Hit_A#5_rr1_Mid.wav
+    clochette seule 2.mp3 : VCSL, BellTree_Hit_C5_rr1_Mid.wav
+    clochette seule 3.mp3 : VCSL, BellTree_Hit_D5_rr1_Mid.wav
+    clochette seule 4.mp3 : VCSL, BellTree_Hit_E5_rr1_Mid.wav
+    clochette seule 5.mp3 : VCSL, BellTree_Hit_F#5_rr1_Mid.wav
+    clochette seule 6.mp3 : VCSL, BellTree_Hit_G#5_rr1_Mid.wav
+    carillon monte.mp3 : VCSL, windchimes_asc1.wav
+    carillon descend.mp3 : VCSL, windchimes_desc1.wav
+    carillon vif.mp3 : VCSL, windchimes_fastAsc1.wav
+    carillon lent.mp3 : VCSL, windchimes_slowDesc1.wav
+    verre frotte 1.mp3 : VCSL, glass1_D#4_Slow_1_Main.wav
+    verre frotte 2.mp3 : VCSL, glass2_F#4_Slow_1_Main.wav
+    verre frotte 3.mp3 : VCSL, glass3_A#4_Slow_1_Main.wav
+    verre frotte 4.mp3 : VCSL, glass4_D5_Slow_2_Main.wav
+  Ambiances
+    interieur de nuit.mp3 : TomMusic, Inside Night.ogg

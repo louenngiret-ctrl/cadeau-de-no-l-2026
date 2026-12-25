@@ -92,7 +92,7 @@
     }
     function pas(d) {
       d = d || dt;
-      if (!B.enPause) { if (B.gel > 0) B.gel -= d; else { maj(d); B.temps += d; } }
+      if (!B.enPause) { if (B.gel > 0) { B.gel -= d; return; } maj(d); B.temps += d; }   // pendant un gel, les appuis attendent : aucune touche n'est perdue
       else if (B.pause) B.pause(d);
       entrees.fin();
     }
@@ -378,7 +378,7 @@
       P.arreter = (d) => { P.stop = true; P.volume(0, d || 0.6); };
       Object.defineProperty(P, 'temps', { get: () => a.currentTime }); Object.defineProperty(P, 'active', { get: () => P.dispo && P.joue && !P.refus && !a.paused && !a.ended });
       P.maj = (dt) => {
-        if (!P.joue) return; P.v += Math.sign(P.cible - P.v) * Math.min(Math.abs(P.cible - P.v), P.vit * dt); a.volume = cl(P.v * (S.muet ? 0 : S.volume), 0, 1);
+        if (!P.joue) return; P.v += Math.sign(P.cible - P.v) * Math.min(Math.abs(P.cible - P.v), P.vit * dt); a.volume = cl(P.v * (P.k === undefined ? 1 : P.k) * (S.muet ? 0 : S.volume), 0, 1);
         if (P.stop && P.v <= 0.0005) { P.joue = false; P.stop = false; a.pause(); if (a.liberer) a.liberer(); }
       };
       P.suspendre = (oui) => { if (oui && P.joue && !a.paused) { P.suspendu = true; a.pause(); } else if (!oui && P.suspendu) { P.suspendu = false; lancer(); } };

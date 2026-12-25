@@ -1,0 +1,13 @@
+3.5 · L'ARBRE ET LA BIBLIOTHÈQUE · v0.5 (25 décembre 2026)
+
+Tout ce qui se change facilement est dans contenu.js : dialogues, pensées, objectifs, volumes, vies, force de la déesse, ordre des tomes, plan des rails, textes du manuel. Une réplique ajoutée au texte de Louenn est marquée « // + ».
+Déroulé et caméra : scenario.js. Roromanus, marche et interface : heros.js. Habitants : objets.js. La déesse, ses attaques et l'arène : arwenou.js ; sa marionnette (corps, têtes, bouches, cape) : deesse.js ; ses poses et sa méridienne : figures.js. Bandeau de réactions : vignettes.js. Bulles et touches : bulles.js. Interface du combat final et page de fin : hud.js. Bureau du conservateur (gardien d'entraînement, estrade, porte) : atelier.js. Le Miroir du Soleil qui change de mains : miroir.js. Épreuves des livres, des archives et de la statue : epreuves.js. Les cinq tomes : tomes.js. Le plan en trois calques : calques.js. Combat à l'encre : automate.js. Ascenseur : ascenseur.js.
+Salles : plan.js (les murs et les meubles) et scene.js (matières, lumière, image) ; statue, rails, médaillon : decor.js ; accessoires et surprises de chaque salle : ambiances.js. Musiques et bruits de chaque salle : bandeson.js, réglages dans contenu.js (pistes, bande, reglages.sons).
+Si plan.js change, recalculer la lumière : python3 "outils/niveau 3.5/lumiere.py" (2 minutes).
+
+Essayer un passage seul : ajouter à l'adresse ?scene= puis accueil, salle, reunion, explorer, deduction, statue, reveil, combat (avec &phase=1 à 5), pardon ou porte.
+La partie est gardée à chaque étape pendant quatre jours : au retour, le jeu propose de reprendre.
+Pendant une épreuve, Échap propose de la recommencer ou de la quitter ; pendant le combat final, de recommencer la manche ou tout le combat (EPR, retour() et refaireCombat dans scenario.js, EP.ranger dans epreuves.js).
+Musiques : dossier « sons ». Sources, crédits à mettre dans la vidéo 4.6 et droits à régler : assets/L'arbre et la bibliothèque/Sources et licences.txt.
+Messages vers la page Cadeau Noël : artefact « Principal n°2 », puis fin.
+À garder secret jusqu'à la porte : le nom de la déesse. Il n'est écrit que deux fois dans le jeu, sur son carton et dans l'adieu.

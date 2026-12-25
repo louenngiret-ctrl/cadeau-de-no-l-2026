@@ -1,0 +1,6 @@
+Essayer le 3.5 sans écran
+1. Copier ce dossier dans /home/claude/kit, le dépôt dans /home/claude/depot.
+2. (setsid nohup python3 /home/claude/kit/serveur.py >/tmp/serveur.log 2>&1 &)   garde un Chrome ouvert.
+3. python3 /home/claude/kit/joue.py -r fichier.js '?scene=reunion'   exécute fichier.js dans la page ; -r recharge, -g garde les captures (/tmp/j_nom.jpg).
+   Dans le fichier : pas(n) avance de n images, im('nom') capture, robot(condition, {pre, lim}) fait avancer l'histoire et capture chaque cadrage, va('etagere') va à un point d'interaction, solLivres(), solArch(), solAuto(), solPhase() jouent les épreuves, hd('nom') capture en pleine qualité.
+4. partie.js joue tout le niveau du début à la fin (window.ORDRE = ordre des trois épreuves). cadeau.py robot.js vérifie le niveau dans la page Cadeau Noël.

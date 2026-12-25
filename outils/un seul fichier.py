@@ -10,7 +10,7 @@ for k in kits:
     d = os.path.join('assets', k)
     for f in sorted(os.listdir(d)):
         t = {'.webp': 'image/webp', '.png': 'image/png'}.get(os.path.splitext(f)[1])
-        if t and (k in ('Interface parchemin', 'Le miroir de la Lune') or k.startswith('Forêt') or k == 'La traversée de la forêt' or utile(os.path.splitext(f)[0])): P['assets/' + k + '/' + f] = 'data:%s;base64,%s' % (t, base64.b64encode(open(os.path.join(d, f), 'rb').read()).decode())
+        if t and (k in ('Interface parchemin', 'Le miroir de la Lune', "L'arbre et la bibliothèque") or k.startswith('Forêt') or k == 'La traversée de la forêt' or utile(os.path.splitext(f)[0])): P['assets/' + k + '/' + f] = 'data:%s;base64,%s' % (t, base64.b64encode(open(os.path.join(d, f), 'rb').read()).decode())
 # images de marionnettes chargées à part (oiseaux, papillons, poses du hérisson) : intégrées si le niveau les cite
 for dm in ('marionnettes/oiseaux', 'marionnettes/herisson/poses'):
     if ('marionnettes/' + dm.split('/')[1]) in cite and os.path.isdir(dm):

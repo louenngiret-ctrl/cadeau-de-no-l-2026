@@ -1,0 +1,27 @@
+// Lumière de la bibliothèque : volume de 0,4 m, lampes (groupe 0) et lueur de l'arbre (groupe 1), ombres, deux rebonds, occlusion.
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <math.h>
+typedef struct { float x,y,z,i,g,r; } Lampe;
+static int nx,ny,nz,fx,fy,fz; static float X0,Y0,Z0,P,q; static unsigned char *occ;
+static unsigned rs=12345; static inline float rnd(void){ rs^=rs<<13; rs^=rs>>17; rs^=rs<<5; return (rs&0xffffff)/16777216.f; }
+static inline int plein(float x,float y,float z){ int i=(int)floorf((x-X0)/q),j=(int)floorf((y-Y0)/q),k=(int)floorf((z-Z0)/q); if(i<0||j<0||k<0||i>=fx||j>=fy||k>=fz) return 0; return occ[(size_t)j*fz*fx+k*fx+i]; }
+// marche dans la grille fine ; rend la distance libre (max si rien)
+static float marche(float ox,float oy,float oz,float dx,float dy,float dz,float t0,float max){
+  float x=(ox+dx*t0-X0)/q,y=(oy+dy*t0-Y0)/q,z=(oz+dz*t0-Z0)/q; int i=floorf(x),j=floorf(y),k=floorf(z),si=dx>0?1:-1,sj=dy>0?1:-1,sk=dz>0?1:-1; float ix=fabsf(dx)<1e-6?1e9:1/fabsf(dx),iy=fabsf(dy)<1e-6?1e9:1/fabsf(dy),iz=fabsf(dz)<1e-6?1e9:1/fabsf(dz); float tx=(dx>0?i+1-x:x-i)*ix,ty=(dy>0?j+1-y:y-j)*iy,tz=(dz>0?k+1-z:z-k)*iz,t=0,m=(max-t0)/q;
+  while(t<m){ if(i<0||j<0||k<0||i>=fx||j>=fy||k>=fz) return 1e9; if(occ[(size_t)j*fz*fx+k*fx+i]) return t0+t*q; if(tx<ty&&tx<tz){ t=tx; tx+=ix; i+=si; } else if(ty<tz){ t=ty; ty+=iy; j+=sj; } else { t=tz; tz+=iz; k+=sk; } } return 1e9; }
+int main(int c,char**v){ FILE*f=fopen(v[1],"rb"); float h[10]; fread(h,4,10,f); X0=h[0];Y0=h[1];Z0=h[2];P=h[3];nx=h[4];ny=h[5];nz=h[6]; int nb=h[7],nl=h[8]; q=P/2; fx=nx*2;fy=ny*2;fz=nz*2; occ=calloc((size_t)fx*fy,fz); float*B=malloc(nb*24); fread(B,24,nb,f); Lampe*L=malloc(nl*24); fread(L,24,nl,f); fclose(f);
+  for(int b=0;b<nb;b++){ float*a=B+6*b; int i0=(int)floorf((a[0]-X0)/q+.5f),i1=(int)floorf((a[3]-X0)/q+.5f),j0=(int)floorf((a[1]-Y0)/q+.5f),j1=(int)floorf((a[4]-Y0)/q+.5f),k0=(int)floorf((a[2]-Z0)/q+.5f),k1=(int)floorf((a[5]-Z0)/q+.5f); if(i1==i0)i1++; if(j1==j0)j1++; if(k1==k0)k1++; for(int j=j0<0?0:j0;j<j1&&j<fy;j++)for(int k=k0<0?0:k0;k<k1&&k<fz;k++)for(int i=i0<0?0:i0;i<i1&&i<fx;i++) occ[(size_t)j*fz*fx+k*fx+i]=1; }
+  size_t N=(size_t)nx*ny*nz; float*E=calloc(N*8,4),*D=calloc(N*8,4),*ao=calloc(N,4); unsigned char*sol=calloc(N,1); // par groupe : e, dx, dy, dz
+  #define ID(i,j,k) (((size_t)(j)*nz+(k))*nx+(i))
+  for(int j=0;j<ny;j++)for(int k=0;k<nz;k++)for(int i=0;i<nx;i++){ size_t n=ID(i,j,k); float x=X0+(i+.5f)*P,y=Y0+(j+.5f)*P,z=Z0+(k+.5f)*P; int s=0; for(int a=0;a<8;a++) s+=occ[(size_t)(2*j+(a>>2))*fz*fx+(2*k+((a>>1)&1))*fx+2*i+(a&1)]; if(s>=5){ sol[n]=1; continue; }
+    if(s){ float mx=0,my=0,mz=0; int m=0; for(int a=0;a<8;a++) if(!occ[(size_t)(2*j+(a>>2))*fz*fx+(2*k+((a>>1)&1))*fx+2*i+(a&1)]){ mx+=(a&1);my+=(a>>2);mz+=((a>>1)&1);m++; } x=X0+(2*i+.5f+mx/m)*q; y=Y0+(2*j+.5f+my/m)*q; z=Z0+(2*k+.5f+mz/m)*q; }
+    for(int l=0;l<nl;l++){ Lampe*a=L+l; float dx=a->x-x,dy=a->y-y,dz=a->z-z,d2=dx*dx+dy*dy+dz*dz; float w=a->i/(d2+.22f); if(w<.0012f) continue; int S=a->r>.3f?10:d2<16?6:4; float vis=0; for(int t=0;t<S;t++){ float ex=dx+(rnd()*2-1)*(a->r+.05f),ey=dy+(rnd()*2-1)*(a->r*.6f+.05f),ez=dz+(rnd()*2-1)*(a->r+.05f),d=sqrtf(ex*ex+ey*ey+ez*ez); if(d<.5f){ vis+=1; continue; } if(marche(x,y,z,ex/d,ey/d,ez/d,.06f,d-.42f)>1e8) vis+=1; } if(vis==0) continue; w*=vis/S; float d=sqrtf(d2)+1e-4f; float*e=D+8*n+(a->g>.5f?4:0); e[0]+=w; e[1]+=w*dx/d; e[2]+=w*dy/d; e[3]+=w*dz/d; } }
+  fprintf(stderr,"direct ok\n"); memcpy(E,D,N*32); int NR=72; float*prev=malloc(N*8*4);
+  float dir[72][3]; for(int r=0;r<NR;r++){ float y=1-2*(r+.5f)/NR,a=r*2.39996323f,s=sqrtf(1-y*y); dir[r][0]=cosf(a)*s;dir[r][1]=y;dir[r][2]=sinf(a)*s; }
+  for(int pass=0;pass<2;pass++){ memcpy(prev,pass?E:D,N*32); if(pass) for(size_t n=0;n<N*8;n++) prev[n]=E[n]-D[n]; for(int j=0;j<ny;j++)for(int k=0;k<nz;k++)for(int i=0;i<nx;i++){ size_t n=ID(i,j,k); if(sol[n]) continue; float x=X0+(i+.5f)*P,y=Y0+(j+.5f)*P,z=Z0+(k+.5f)*P,A=0,s[8]={0}; float rot=rnd()*6.283f,cr=cosf(rot),sr=sinf(rot); for(int r=0;r<NR;r++){ float dx=dir[r][0]*cr-dir[r][2]*sr,dy=dir[r][1],dz=dir[r][0]*sr+dir[r][2]*cr; float t=marche(x,y,z,dx,dy,dz,.02f,40); A+=t>3.2f?1:t/3.2f; if(t>1e8) continue; float u=t-.32f; if(u<0)u=0; int a=(int)((x+dx*u-X0)/P),b=(int)((y+dy*u-Y0)/P),e=(int)((z+dz*u-Z0)/P); if(a<0||b<0||e<0||a>=nx||b>=ny||e>=nz) continue; size_t m=ID(a,b,e); if(sol[m]) continue; for(int g=0;g<2;g++){ float w=prev[8*m+4*g]*.36f*1.55f/NR; s[4*g]+=w; s[4*g+1]+=w*dx; s[4*g+2]+=w*dy; s[4*g+3]+=w*dz; } } for(int a=0;a<8;a++) E[8*n+a]+=s[a]; if(!pass) ao[n]=A/NR; } fprintf(stderr,"rebond %d\n",pass+1); }
+  // cellules pleines : elles prennent la moyenne de leurs voisines, pour ne pas noircir le pied des murs
+  unsigned char*fait=malloc(N); for(size_t n=0;n<N;n++) fait[n]=!sol[n]; for(int it=0;it<3;it++){ unsigned char*nf=malloc(N); memcpy(nf,fait,N); for(int j=0;j<ny;j++)for(int k=0;k<nz;k++)for(int i=0;i<nx;i++){ size_t n=ID(i,j,k); if(fait[n]) continue; float s[8]={0},A=0,m=0; for(int b=-1;b<=1;b++)for(int e=-1;e<=1;e++)for(int a=-1;a<=1;a++){ int I=i+a,J=j+b,Kk=k+e; if(I<0||J<0||Kk<0||I>=nx||J>=ny||Kk>=nz) continue; size_t o=ID(I,J,Kk); if(!fait[o]) continue; float w=(abs(a)+abs(b)+abs(e))==1?3:1; for(int t=0;t<8;t++) s[t]+=E[8*o+t]*w; A+=ao[o]*w; m+=w; } if(m>0){ for(int t=0;t<8;t++) E[8*n+t]=s[t]/m; ao[n]=A/m; nf[n]=1; } } memcpy(fait,nf,N); free(nf); }
+  // lissage léger entre cellules libres (bruit des rayons)
+  f=fopen(v[2],"wb"); fwrite(E,4,N*8,f); fwrite(ao,4,N,f); fclose(f); return 0; }
