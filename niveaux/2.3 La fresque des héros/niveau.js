@@ -470,7 +470,9 @@
   function allerA(x, reg, apres) {
     fondu = { a: fondu.a, cible: 1, vitesse: 3, apres: () => { region = reg; h.x = x; h.y = SOL; h.prof = 0; h.vx = h.vy = 0; h.auSol = true; cailloux = []; const s = salleA(x); obsc = s.obscurite; cam.cadrer(x + (reg === 'haut' ? -240 : 240), s.bas || MO.bas, s.zoom, MO.regions[reg]); if (apres) apres(); } };
   }
-  function terminer() { fondu = { a: fondu.a, cible: 1, vitesse: 0.8, apres: () => { fin = { t: 0 }; J2D.message({ cadeau: 'fin' }); } }; }
+  // dans « Cadeau Noël », la vidéo 2.4 suit sans fondu : les sons du niveau s'éteignent avec l'image, et pas de carte de fin
+  const SEUL = parent === window;
+  function terminer() { if (!SEUL && son.ac && son.maitre) { son.maitre.gain.setTargetAtTime(0, son.ac.currentTime + 0.35, 0.3); if (musique) musique.arreter(1.2); if (voixOff) voixOff.arreter(1.2); } fondu = { a: fondu.a, cible: 1, vitesse: 0.8, apres: () => { fin = { t: 0 }; J2D.message({ cadeau: 'fin' }); } }; }
 
   // ------------------------------------------------------------ dialogue avec le squelette (moteur du 3.2, voix fournies par Louenn)
   function parlerSquelette() {
@@ -970,7 +972,7 @@
     }
     if (choix) choix.Q.dessiner(ctx); pense.dessiner(ctx); if (intro) intro.dessiner(ctx);
     if (fondu.a > 0) { ctx.fillStyle = `rgba(0,0,0,${fondu.a})`; ctx.fillRect(0, 0, W, H); }
-    if (fin) { const m = Math.floor(temps / 60), s = Math.floor(temps % 60); UI.carte(ctx, [{ t: 'Fin du niveau ' + C.titre.numero, taille: 76 }, { t: C.titre.nom, taille: 46, couleur: '#6b4a2c' }, { t: `Temps : ${m} min ${String(s).padStart(2, '0')} s`, taille: 38 }, { t: `Ennemis vaincus : ${etat.vaincus} sur ${C.ennemis.length}   ·   Artefacts : ${etat.artefacts} sur 1`, taille: 34 }, { t: 'R : rejouer', taille: 34, couleur: '#6b4a2c' }], Math.min(1, fin.t / 0.8), { largeur: 1150 }); }
+    if (fin && SEUL) { const m = Math.floor(temps / 60), s = Math.floor(temps % 60); UI.carte(ctx, [{ t: 'Fin du niveau ' + C.titre.numero, taille: 76 }, { t: C.titre.nom, taille: 46, couleur: '#6b4a2c' }, { t: `Temps : ${m} min ${String(s).padStart(2, '0')} s`, taille: 38 }, { t: `Ennemis vaincus : ${etat.vaincus} sur ${C.ennemis.length}   ·   Artefacts : ${etat.artefacts} sur 1`, taille: 34 }, { t: 'R : rejouer', taille: 34, couleur: '#6b4a2c' }], Math.min(1, fin.t / 0.8), { largeur: 1150 }); }
     menu.dessiner(ctx); ctx.restore();
   }
   function dessiner() {

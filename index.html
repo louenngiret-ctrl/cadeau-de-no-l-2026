@@ -76,6 +76,7 @@ html,body{height:100%;background:#000;color:#fff;font:15px/1.5 "Helvetica Neue",
    Même numérotation que le plan chronologique et les fiches de détail.
    Types d'étapes :
      {id, type:'video',  titre, src:'videos/2.1 arrivee.mp4'}      vidéo locale (MP4)
+     {…, direct:true, enchaine:{fin, volume, chauffe}}              la vidéo suit le niveau d'avant et passe au suivant sans fondu
      {id, type:'video',  titre, youtube:'ID_DE_LA_VIDEO'}          vidéo YouTube (si trop lourde pour GitHub)
      {id, type:'niveau', titre, src:'niveaux/2.2 couloir/index.html'}  niveau HTML autonome
      {id, type:'roue',   titre}                                    roue intégrée provisoire (le vrai niveau 1.5 la remplacera)
@@ -101,9 +102,10 @@ const HISTOIRE = {
     cacasouille: { titre: '2 · Porte de la Lune · Cacasouille', etapes: [
       { id: '2.1', type: 'video',  titre: 'Arrivée dans les sous-sols' },
       { id: '2.2', type: 'niveau', titre: 'Le couloir', src: 'niveaux/2.2 Le couloir/index.html?v=2.2-0.7' },
-      { id: '2.3', type: 'niveau', titre: 'La fresque des héros', src: 'niveaux/2.3 La fresque des héros/index.html?v=2.3-0.6' },   // v0.3 à tester
-      { id: '2.4', type: 'video',  titre: 'Le chat fantôme' },
-      { id: '2.5', type: 'niveau', titre: 'Le miroir de la Lune', src: 'niveaux/2.5 Le miroir de la Lune/index.html?v=2.5-0.3' },   // v0.3, validé par Louenn
+      { id: '2.3', type: 'niveau', titre: 'La fresque des héros', src: 'niveaux/2.3 La fresque des héros/index.html?v=2.3-0.7' },   // v0.3 à tester
+      // montage final de Louenn (26 déc.) : suit le 2.3 noir sur noir ; le 2.5 se charge derrière elle, prépare sa 3D pendant le noir de la vision (77,3 s) et part sur sa dernière image
+      { id: '2.4', type: 'video',  titre: 'Le chat fantôme', src: 'videos/2.4 Le chat fantome.mp4?v=2.4-1.0', direct: true, enchaine: { fin: -0.08, volume: 0, chauffe: 77.3 } },
+      { id: '2.5', type: 'niveau', titre: 'Le miroir de la Lune', src: 'niveaux/2.5 Le miroir de la Lune/index.html?v=2.5-0.3.1' },   // v0.3, validé par Louenn
       { id: '2.6', type: 'niveau', titre: 'La chambre de la reine' },
       { id: '2.7', type: 'video',  titre: 'Le portail de la fenêtre' },
     ]},
@@ -268,7 +270,8 @@ function enchainer(e, i, v) {
     }
     else v.onended = null;
   };
-  const guetter = () => { if (passe || !v.isConnected) return; if (v.currentTime >= fin()) passer(); else if (v.requestVideoFrameCallback) v.requestVideoFrameCallback(guetter); else requestAnimationFrame(guetter); };
+  let tc = 0;   // enchaine.chauffe : à partir de cette seconde, le niveau chargé derrière peut préparer sa 3D (un moment noir ou calme du film)
+  const guetter = () => { if (passe || !v.isConnected) return; if (E.chauffe && f && v.currentTime >= E.chauffe && performance.now() - tc > 500) { tc = performance.now(); try { f.contentWindow.postMessage({ cadeau: 'chauffe' }, '*'); } catch (x) {} } if (v.currentTime >= fin()) passer(); else if (v.requestVideoFrameCallback) v.requestVideoFrameCallback(guetter); else requestAnimationFrame(guetter); };
   v.onended = passer; if (!deja) v.play().catch(() => {}); guetter();
 }
 // le niveau prévient qu'il finit dans « dans » secondes : on lui répond combien prendre pour que la vidéo suivante parte pile sur un temps de la musique
