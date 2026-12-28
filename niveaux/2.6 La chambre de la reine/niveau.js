@@ -154,9 +154,9 @@ let suite = 0, attente = null; N.musique = (nom, volume, fondu, depuis) => {
   // ------------------------------------------------------------ chargement
   const KIT = MONDE26.KIT;
   async function charger() {
-    const avance = (t) => { const c = document.getElementById('charge'); if (c) c.textContent = t; }, lot = (noms, kit) => { const l = {}; for (const n of noms) l[n] = n + '.webp'; return J2D.images(l, RACINE + 'assets/' + kit + '/'); };
+    const avance = (t) => { const c = document.getElementById('charge'); if (c) c.textContent = t; }, encore = async (f) => { for (let i = 0; ; i++) { try { return await f(); } catch (e) { if (i > 6) throw e; await new Promise(r => setTimeout(r, 500 * (i + 1))); } } }, lot = (noms, kit) => { const l = {}; for (const n of noms) l[n] = n + '.webp'; return encore(() => J2D.images(l, RACINE + 'assets/' + kit + '/')); };   // une image qui rate en route est redemandée
     const [a, b, c, d] = await Promise.all([lot(C.images, 'La chambre de la reine'), lot(['epee rouillee', 'miroir de la lune', 'epee chevalier', 'chat lumineux', 'chat lumineux masque'], 'Le miroir de la Lune'), lot(['boite', 'boite ouverte'], 'La fresque des héros'), lot(['lance pierre', 'lance pierre bois', 'caillou'], 'Sous-sols de Chad City')]); Object.assign(N.IMG, b, c, d, a);
-    await UI.charger(RACINE, J2D.VERSION);
+    await encore(() => UI.charger(RACINE, J2D.VERSION));
     { const I = N.IMG['epee rouillee'], t = document.createElement('canvas'); t.width = 260; t.height = 150; const g = t.getContext('2d'); g.translate(130, 75); g.rotate(1.12); g.drawImage(I, -I.width * 0.125, -I.height * 0.125, I.width * 0.25, I.height * 0.25); N.IMG['icone epee'] = t; const p = document.createElement('canvas'); p.width = 120; p.height = 120; p.getContext('2d').drawImage(N.IMG['miroir de la lune'], 4, 4, 112, 112); N.IMG['icone miroir'] = p; }
     // version « un seul fichier » : les lieux arrivent compressés, on les déballe un par un
     if (window.LIEUXGZ) { window.LIEUX26 = window.LIEUX26 || {}; for (const n of Object.keys(LIEUXGZ)) { const [tete, z] = LIEUXGZ[n], t = atob(z), o = new Uint8Array(t.length); for (let i = 0; i < t.length; i++) o[i] = t.charCodeAt(i); LIEUXGZ[n] = null; LIEUX26[n] = { tete, donnees: await new Response(new Blob([o]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer() }; await new Promise(r => setTimeout(r, 0)); } }
@@ -200,7 +200,7 @@ let suite = 0, attente = null; N.musique = (nom, volume, fondu, depuis) => {
   /** Une cinématique qui se passe avec M : N.passer = fonction qui mène droit au même état final */
   N.passer = null;
   function maj(dt) {
-    if (N.voileC < 0.5 && N.voile > 0.97 && N.S.nCharge > 0 && N.attente < 14) { N.attente += dt; return; } if (N.voile < 0.9) N.attente = 0;   // on ne lève le voile que quand les images du lieu sont là
+    if (N.voileC < 0.5 && N.voile > 0.97) { const n = N.S.nCharge; if (n > 0) { N.attente += dt; N.aVenir = Math.max(N.aVenir || 0, n); N.arrive = 1 - n / N.aVenir; return; } } if (N.voile < 0.9) N.attente = N.aVenir = 0;   // on ne lève le voile que quand les images du lieu sont là
     N.dtB = dt; if (N.ralenti !== undefined && N.ralenti < 1) dt *= N.ralenti; N.temps += dt; N.baisse = 1; N.majMusique(dt); if (N.majLieux) N.majLieux(dt); son.majPistes(dt);
     if (E.appuye('pause') && !(N.panneau && N.panneau.fermer && N.panneau.fermer())) { pause(); return; }
     if (N.fin) { N.fin.t += dt; if (E.appuye('rejouer')) location.reload(); }
@@ -229,7 +229,7 @@ let suite = 0, attente = null; N.musique = (nom, volume, fondu, depuis) => {
     if (N.passer && N.bandes > 0.5 && !N.dialogue && !N.pense.active) UI.passer(ctx, W - 250, H - 40, 0.55 * N.bandes, '#ead8b6');
     if (N.panneau) N.panneau.dessiner(ctx); if (N.choix) N.choix.Q.dessiner(ctx); N.pense.dessiner(ctx); if (N.rouleau) N.rouleau.dessiner(ctx);
     if (N.voile > 0.002) { ctx.fillStyle = `rgba(${N.voileCouleur},${N.voile})`; ctx.fillRect(0, 0, W, H); }
-    if (N.attente > 0.6) { ctx.globalAlpha = Math.min(1, N.attente - 0.6) * (0.55 + 0.35 * Math.sin(performance.now() / 260)); UI.texte(ctx, 'Le château se dévoile…', W / 2, H / 2 + 10, { taille: 34, couleur: N.voileCouleur[0] === '0' ? '#cbb890' : '#6b5a3c' }); ctx.globalAlpha = 1; }
+    if (N.attente > 0.6) { ctx.globalAlpha = Math.min(1, N.attente - 0.6) * (0.55 + 0.35 * Math.sin(performance.now() / 260)); UI.texte(ctx, 'Le château se dévoile…', W / 2, H / 2 + 10, { taille: 34, couleur: N.voileCouleur[0] === '0' ? '#cbb890' : '#6b5a3c' }); ctx.globalAlpha = 1; if (N.attente > 1.5) { const l = 420, x = W / 2 - l / 2, y = H / 2 + 46, k = N.vuArrive = Math.max(0, (N.vuArrive || 0) + ((N.arrive || 0) - (N.vuArrive || 0)) * 0.12); ctx.fillStyle = N.voileCouleur[0] === '0' ? 'rgba(203,184,144,0.22)' : 'rgba(107,90,60,0.22)'; ctx.fillRect(x, y, l, 5); ctx.fillStyle = N.voileCouleur[0] === '0' ? '#cbb890' : '#6b5a3c'; ctx.fillRect(x, y, l * k, 5); } } else N.vuArrive = 0;
     if (N.surVoile) N.surVoile(ctx);
     if (N.fin && N.fin.t > 0) { const d = N.duree || N.temps, m = Math.floor(d / 60), s = Math.floor(d % 60), n = N.etat.secondaires.length + 1; UI.carte(ctx, [{ t: 'Fin du niveau ' + C.titre.numero, taille: 76 }, { t: C.titre.nom, taille: 46, couleur: '#6b4a2c' }, { t: `Temps : ${m} min ${String(s).padStart(2, '0')} s`, taille: 38 }, { t: `Artefacts trouvés : ${n} sur ${C.secondaires.length + 1}`, taille: 34 }, { t: 'R : rejouer', taille: 34, couleur: '#6b4a2c' }], Math.min(1, N.fin.t / 0.8), { largeur: 1150 }); }
     menu.dessiner(ctx); ctx.restore();

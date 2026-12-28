@@ -53,11 +53,15 @@
     const sc = new T.Scene(), cam = new T.PerspectiveCamera(50, 16 / 9, 0.12, 900), S = { R, scene: sc, cam, T, qualite: 1, anims: [], temps: 0, lieux: {}, vus: [] };
     const G = (S.G = { uT: { value: 0 }, uRG: { value: 1 }, uBrume: { value: 0.006 }, cBrume: { value: new T.Vector3(0.006, 0.010, 0.018) }, uVifP: { value: Array.from({ length: NV }, () => new T.Vector4(0, -50, 0, 0)) }, uVifC: { value: Array.from({ length: NV }, () => new T.Vector3()) } }); S.uExpo = { value: 1.5 };
     // ------------------------------------------------------------ textures
-    const TX = {}, VER = () => '?v=' + J2D.VERSION, _ = (S.nCharge = 0);
+    const TX = {}, VER = () => '?v=' + J2D.VERSION, FILE = []; let enCours = 0;
+    // images encore attendues pour ce qu'on voit (celles demandées d'avance pour plus loin ne comptent pas)
+    Object.defineProperty(S, 'nCharge', { get: () => { let n = 0; for (const k in TX) if (!TX[k].pret && !TX[k].rate && !TX[k].loin) n++; return n; } });
+    // dix téléchargements à la fois, les plus urgents d'abord ; une image qui rate est redemandée, jusqu'à huit fois
+    const suivante = () => { while (enCours < 10 && FILE.length) { let i = FILE.findIndex(t => !t.loin); if (i < 0) i = 0; const t = FILE.splice(i, 1)[0], im = new Image(); enCours++; t.im = im; const fini = () => { enCours--; suivante(); }; im.onload = () => { t.image = im; t.needsUpdate = true; t.pret = true; fini(); }; im.onerror = () => { t.essais = (t.essais || 0) + 1; if (t.essais < 8) setTimeout(() => { FILE.push(t); suivante(); }, 400 * t.essais); else { t.rate = true; console.error('image absente : ' + t.chemin); } fini(); }; const u = chercher(t.chemin); im.src = t.essais && !u.startsWith('data:') && !u.startsWith('blob:') ? u + '&essai=' + t.essais : u; } };
     const chercher = (chemin) => (window.PAQUET && PAQUET[chemin]) || RACINE + chemin.split('/').map(encodeURIComponent).join('/') + VER();
     S.chercher = chercher;
     /** Texture chargée à la demande ; o.brut : données (relief, lumière), o.serre : pas de répétition, o.droit : image à l'endroit */
-    const tex = (S.tex = (chemin, q) => { q = q || {}; const cle = chemin + (q.brut ? '|b' : '') + (q.serre ? '|s' : '') + (q.droit ? '|d' : ''); if (TX[cle]) return TX[cle]; const t = new T.Texture(); t.colorSpace = q.brut ? T.NoColorSpace : T.SRGBColorSpace; t.wrapS = t.wrapT = q.serre ? T.ClampToEdgeWrapping : T.RepeatWrapping; t.anisotropy = q.aniso || 6; t.minFilter = q.net ? T.LinearFilter : T.LinearMipmapLinearFilter; t.generateMipmaps = !q.net; t.flipY = q.droit !== undefined ? q.droit : true; const im = new Image(); S.nCharge++; im.onload = () => { t.image = im; t.needsUpdate = true; t.pret = true; S.nCharge--; }; im.onerror = () => { console.error('image absente : ' + chemin); S.nCharge--; }; im.src = chercher(chemin); t.im = im; return (TX[cle] = t); });
+    const tex = (S.tex = (chemin, q) => { q = q || {}; const cle = chemin + (q.brut ? '|b' : '') + (q.serre ? '|s' : '') + (q.droit ? '|d' : ''); if (TX[cle]) { if (!S.auLoin) TX[cle].loin = false; return TX[cle]; } const t = new T.Texture(); t.colorSpace = q.brut ? T.NoColorSpace : T.SRGBColorSpace; t.wrapS = t.wrapT = q.serre ? T.ClampToEdgeWrapping : T.RepeatWrapping; t.anisotropy = q.aniso || 6; t.minFilter = q.net ? T.LinearFilter : T.LinearMipmapLinearFilter; t.generateMipmaps = !q.net; t.flipY = q.droit !== undefined ? q.droit : true; t.chemin = chemin; t.loin = !!S.auLoin; TX[cle] = t; FILE.push(t); suivante(); return t; });
     const uni = (r, g, b, a) => { const t = new T.DataTexture(new Uint8Array([r, g, b, a === undefined ? 255 : a]), 1, 1); t.needsUpdate = true; return t; }, plat = uni(128, 128, 200), blanc = uni(255, 255, 255); S.blanc = blanc; S.plat = plat;
     // ------------------------------------------------------------ les lieux
     const vide8 = () => Array.from({ length: 8 }, () => new T.Vector4(0, -90, 0, 0));
@@ -75,7 +79,7 @@
       return new T.ShaderMaterial({ uniforms: u, vertexShader: VS, fragmentShader: COMMUN + FS, defines: d, side: l.genre === 'archi' ? T.FrontSide : T.DoubleSide });
     }
     /** Demande d'avance les images d'un lieu, pour ne pas les attendre au moment d'y entrer */
-    S.precharger = (nom) => { const Q = S.lieux[nom]; if (!Q || Q.pret || Q.precharge) return; Q.precharge = true; for (const l of Q.tete.lots) { l.uFl = l.uFl || [new T.Vector3(), new T.Vector3(), new T.Vector3()]; for (const s of l.sub) matiere(Q, l, s).dispose(); } };
+    S.precharger = (nom) => { const Q = S.lieux[nom]; if (!Q || Q.pret || Q.precharge) return; Q.precharge = true; S.auLoin = true; for (const l of Q.tete.lots) { l.uFl = l.uFl || [new T.Vector3(), new T.Vector3(), new T.Vector3()]; for (const s of l.sub) matiere(Q, l, s).dispose(); } S.auLoin = false; };
     /** Fabrique les maillages d'un lieu (à faire pendant un noir) */
     S.preparer = (nom) => {
       const Q = S.lieux[nom]; if (Q.pret) return Q; Q.pret = true; const D = octets(LIEUX26[nom].donnees), t = Q.tete;
