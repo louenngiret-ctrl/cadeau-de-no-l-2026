@@ -1,0 +1,10 @@
+Essayer le 3.6 sans écran
+1. Copier ce dossier dans /home/claude/kit, le dépôt dans /home/claude/depot, puis lancer serveur.py en arrière-plan (garde un Chrome ouvert).
+2. python3 joue36.py -r -3 partie36.js : joue tout le niveau d'une traite, du couloir au portail (-3 charge la 3D ; sans -3, seulement la prairie).
+3. python3 joue36.py -r -3 tour.js "?scene=refuge" : une capture de chaque pièce dans /tmp/j_<nom>.jpg.
+4. python3 joue36.py -3 acces.js "?scene=refuge" : vérifie que chaque pièce et chaque objet utile sont atteignables à pied.
+5. python3 cadeau36.py robot36.js : reprise de partie, artefact et fin dans la page « Cadeau Noël ».
+Passages directs : ?scene= couloir, prairie, village, kiosque, stele, dialogue, porte, refuge, atelier, manivelle, bassin, serre, chambre, passage, affiche, bains, portail.
+Après un changement dans plan.js : python3 "outils/niveau 3.6/lumiere.py" (environ une minute) pour recalculer la lumière.
+v0.2 : « partie et musiques.js » joue tout et note quelle musique passe où ; « portes des deux cotes.js » regarde chaque passage, fermé puis ouvert ; « finale.js » photographie l'ouverture du portail ;
+« carillon et clins d oeil.js », « escalier.js » et « musiques par piece.py » (avec plage.py, port 8766) testent le reste.

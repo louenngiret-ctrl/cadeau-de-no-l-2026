@@ -1,0 +1,6 @@
+/* chaque pièce et chaque objet utile sont-ils atteignables à pied ? (portes ouvertes ; à lancer avec joue36.py -3 acces.js "?scene=refuge") */
+pas(200); for(const n of ['A','B','C','D','E']) N.R3.LEV[n].but=1; pas(500); const J=N.J,P=.12,R=.25,K=(i,j)=>i*1000+j,vu=new Set(),Q=[]; { const i=Math.round(J.h.pos.x/P),j=Math.round(J.h.pos.z/P); Q.push([i,j]); vu.add(K(i,j)); }
+while(Q.length){ const [i,j]=Q.pop(); for(const [a,b] of [[1,0],[-1,0],[0,1],[0,-1]]){ const I=i+a,L=j+b; if(I<0||L<0||I>340||L>240||vu.has(K(I,L))||!J.libre(I*P,L*P,R)) continue; vu.add(K(I,L)); Q.push([I,L]); } }
+const n={},t={}; for(let i=0;i<=335;i++) for(let j=0;j<=236;j++){ const s=N.S.salleDe(i*P,j*P); if(!s||!J.libre(i*P,j*P,R)) continue; t[s]=(t[s]||0)+1; if(vu.has(K(i,j))) n[s]=(n[s]||0)+1; }
+const o=Object.keys(t).map(s=>s+' '+Math.round(100*(n[s]||0)/t[s])+'%').join(' '); const pts=J.points.filter(p=>p.x!==undefined||p.pos), non=[]; for(const p of pts){ const x=p.x!==undefined?p.x:p.pos[0], z=p.z!==undefined?p.z:p.pos[1], r=p.r||1.3; if(p.niv) continue; let ok=false; for(let a=-14;a<=14&&!ok;a++) for(let b=-14;b<=14&&!ok;b++){ const i=Math.round(x/P)+a,j=Math.round(z/P)+b; if(vu.has(K(i,j))&&Math.hypot(i*P-x,j*P-z)<r) ok=true; } if(!ok) non.push((p.id||p.nom||p.t||'?')+' '+x+','+z+' r'+r); }
+return o+'\n'+pts.length+' points, inaccessibles : '+(non.join(' ; ')||'aucun');

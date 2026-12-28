@@ -1,0 +1,1 @@
+pas(150); let n=0; const P=window.POS||[4300,5400,6500,7250,8200,9200,10200,10900,11800,12700,13500,14300,15450,16500,17300,18300,19300]; N.PR.scene=true; N.hud=N.hudC=0; N.bandes=N.bandesC=0; for(const x of P){ N.PR.h.x=x; N.PR.cadre=null; N.pense.toutPasser&&N.pense.toutPasser(); N.PR.poserCam(x+120, x>5300?0.93:0.80); for(let i=0;i<20;i++) pas(1); im('d'+(n++)); } return n;

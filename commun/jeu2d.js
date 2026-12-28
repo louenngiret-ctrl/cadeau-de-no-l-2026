@@ -326,7 +326,15 @@
     S.jouerEchantillon = (nom, o) => {
       const e = ECH[nom]; if (!S.ac || S.muet || !e) return; o = o || {};
       if (!e.son) { if (!e.enCours) { e.enCours = true; S.ac.decodeAudioData(e.octets.slice(0)).then(b => { e.son = b; }).catch(() => {}); } return; }
-      const n = S.ac.createBufferSource(), g = S.ac.createGain(); n.buffer = e.son; n.playbackRate.value = o.vitesse || 1; g.gain.value = o.volume === undefined ? 0.8 : o.volume; n.connect(g).connect(S.maitre); n.start();
+      const n = S.ac.createBufferSource(), g = S.ac.createGain(); n.buffer = e.son; n.playbackRate.value = o.vitesse || 1; g.gain.value = o.volume === undefined ? 0.8 : o.volume; n.connect(g).connect(S.maitre); if (o.echo) { const e2 = S.salle(), k = S.ac.createGain(); k.gain.value = o.echo; if (e2) g.connect(k).connect(e2); } n.start(S.ac.currentTime + (o.retard || 0), o.depart || 0);
+    };
+    /** La salle : réverbération et écho pour les sons joués avec { echo: 0..1 } (3.6). Une seule fois, au premier besoin. */
+    let SALLE = null;
+    S.salle = () => {
+      if (SALLE || !S.ac) return SALLE; const ac = S.ac, d = 3.4, n = Math.ceil(ac.sampleRate * d), b = ac.createBuffer(2, n, ac.sampleRate);
+      for (let c = 0; c < 2; c++) { const q = b.getChannelData(c); let l = 0; for (let i = 0; i < n; i++) { const u = i / n; l += (Math.random() * 2 - 1 - l) * (0.85 - 0.7 * u); q[i] = l * Math.pow(1 - u, 2.6) * (i < 900 ? i / 900 : 1); } }
+      const e = ac.createGain(), rv = ac.createConvolver(), g1 = ac.createGain(), dl = ac.createDelay(1), fb = ac.createGain(), lp = ac.createBiquadFilter(), g2 = ac.createGain(); rv.buffer = b; g1.gain.value = 1.5; dl.delayTime.value = 0.31; fb.gain.value = 0.42; lp.type = 'lowpass'; lp.frequency.value = 2100; g2.gain.value = 0.55;
+      e.connect(rv).connect(g1).connect(S.maitre); e.connect(dl); dl.connect(lp).connect(fb).connect(dl); lp.connect(g2).connect(S.maitre); g2.connect(rv); return (SALLE = e);
     };
     S.preparerEchantillons = () => { if (S.ac) for (const n in ECH) if (!ECH[n].son && !ECH[n].enCours) { ECH[n].enCours = true; S.ac.decodeAudioData(ECH[n].octets.slice(0)).then(b => { ECH[n].son = b; }).catch(() => {}); } };
     /** Grondement de feu continu, dont le volume suit la distance (0 = éteint) */
@@ -367,7 +375,7 @@
     }
     S.piste = (chemin, o) => {
       o = o || {}; let a = new Audio(); const P = { v: 0, cible: 0, vit: 1, dispo: true, joue: false, stop: false, suspendu: false };
-      a.preload = 'auto'; a.loop = !!o.boucle; a.addEventListener('error', () => {   // 22 déc. : lecteur <audio> bloqué (aperçu sécurisé) ou fichier absent
+      a.preload = o.leger ? 'metadata' : 'auto'; a.loop = !!o.boucle; a.addEventListener('error', () => {   // 22 déc. : lecteur <audio> bloqué (aperçu sécurisé) ou fichier absent
         const m = /^data:[^,]*;base64,/.exec(a.src || ''); if (!m) { P.dispo = false; return; }
         a = lecteurSecours(a.src.slice(m[0].length), !!o.boucle); P.refus = false; if (P.joue && !P.suspendu) lancer();
       });

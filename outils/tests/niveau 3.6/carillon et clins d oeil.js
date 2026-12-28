@@ -1,0 +1,8 @@
+const J0=N.J; pas(200); const J=N.J,h=J.h,o=[];
+// carillon : directement sur la plateforme
+const c=N.D3.objets.carillon[0]; h.pos.set(c.x-0.1,3.332,c.z+0.75); h.sol=3.332; h.pos.y=3.332; J.yaw=Math.atan2(c.x-h.pos.x,c.z-h.pos.z); h.p.cap=J.yaw; pas(10); pas(10); o.push('prox '+(J.proche()||{}).texte+' y '+h.pos.y.toFixed(2)); tape('KeyE'); pas(75); cap('a1'); pas(60); cap('a2'); pas(100); cap('a3'); for(let i=0;i<400&&J.mode!=='jeu';i++) pas(1); pas(60); cap('a4'); o.push(J.mode+' sol '+h.sol.toFixed(2)+' pos '+h.pos.toArray().map(v=>v.toFixed(2)));
+// balançoire, tam-tam, clins d'œil
+J.placer(25.6,10.3,-2.3); J.reprendre(0); pas(20); o.push('b '+(J.proche()||{}).texte); tape('KeyE'); pas(40); cap('a5');
+J.placer(18.3,15.4,-1.1); J.reprendre(0); pas(20); o.push('t '+(J.proche()||{}).texte); tape('KeyE'); pas(20); cap('a6');
+for(const t of Object.keys(N.C.pensees.clins)){ const q=(N.D3.objets[t]||[])[0]; if(!q){o.push('manque '+t);continue;} let P=null; for(const r of [0.9,1.1,0.75]) for(let a=0;a<6.28&&!P;a+=0.3){ const x=q.x+Math.cos(a)*r,z=q.z+Math.sin(a)*r; if(t==='plaque'){ const d=Math.hypot(x-21.4,z-12.35); if(d>1.7&&d<2.7) P=[x,z]; } else if(J.libre(x,z,0.27)&&N.S.salleDe(x,z)===q.s) P=[x,z]; } if(!P){o.push(t+' INACCESSIBLE');continue;} J.placer(P[0],P[1],Math.atan2(q.x-P[0],q.z-P[1])); if(t==='plaque'){h.sol=3.332;h.pos.y=3.332;} J.reprendre(0); pas(24); const p=J.proche(); o.push(t+' : '+(p?p.texte:'RIEN')); if(!p||p.texte!=='Regarder'){continue;} tape('KeyE'); pas(70); cap('z_'+t.replace(/ /g,'')); jusqu(()=>J.mode==='jeu',900); }
+return o.join('\n')+'\n'+JSON.stringify(N.etat.clins);

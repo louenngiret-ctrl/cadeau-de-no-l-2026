@@ -1,0 +1,1 @@
+let i=0; pas(30); va(30.8,6.0); while(!N.PO.tM&&i++<900) pas(1); const t0=N.temps; let n=0; const o=[]; for(const t of [0.5,2,3.4,4.5,5.3,6.1,6.7,6.95,7.2,7.6,8.4,10]){ while(N.temps-t0<t&&i++<4000) pas(1); cap('f'+(n++)); o.push([t,N.S.G.cLampe.value.x.toFixed(2),N.S.uExpo.value.toFixed(2),(N.temps-t0).toFixed(1)].join('/')); } return o.join(' ');

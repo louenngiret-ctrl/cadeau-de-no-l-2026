@@ -1,0 +1,24 @@
+3.6 · Le refuge de la déesse · sons et musiques
+
+SONS ET MUSIQUES (tout est enregistré : rien de synthétisé ni de généré)
+
+  MUSIQUES, domaine public (CC0)
+    FreePD.com, Rafael Krux : « Hidden Truth » (couloir), « Magic in the Garden » (clairière), « Hopeful » (cuisine).
+    FreePD.com, Kevin MacLeod : « Infinite Wonder » (la déesse), « Painting Room » (le grand arbre), « Midnight in the Green House » (serre), « Infinite Peace » (bains).
+    FreePD.com, Bryan Teoh : « From Page to Practice » (atelier), « Isolation Waltz » (chambre de la déesse), « Neptunian Princess » (tourne-disque).
+    FreePD.com, Alexander Nakarada : « Bonfire » (feu de camp). FreePD.com, dogsounds : « A Waltz For Naseem » (kiosque).
+    FreePD.com : « Nostalgic Piano » (bibliothèque), « Pond » (bassin), « Romantic Inspiration » (salle cachée).
+    Komiku (Free Music Archive, CC0) : « De l'herbe sous les pieds » (herbes), « Mushrooms » (hameau), « Champ de tournesol » (maison), « Night in a seashell » (chambre d'amis).
+    Récupérées dans la collection SoundSafari / CC0-1.0-Music. Coupées et mises au même niveau.
+    « La promesse » (finale) : musique de Louenn, reprise du 3.5.
+
+  AMBIANCES
+    OpenGameArt, CC0 : oiseaux (isaiah658), grillons, gouttes, feu de cheminée, bouilloire, vent, horloge.
+    TomMusic, « Fantasy RPG Music & SFX » (tommusic.itch.io), libre dans un jeu, crédit apprécié : nuit, ruisseau, torche.
+
+  BRUITAGES
+    Versilian Community Sample Library (VCSL), CC0 : gong, carillon à mains, cloches tubulaires, carillon à vent, congas (tam-tams, battements de cœur du portail).
+    Freesound, CC0 : guitare (antumdeluge 188037, christ 452886), glissandos de harpe (olver 505063 et 505064).
+    OpenGameArt, CC0 : feuillages froissés (qubodup), oiseaux isolés, pas dans l'herbe (Fantozzi), gouttes, tissu, chat, bois qui grince, gelée, souffles d'air.
+    Repris du 3.5 et du 3.3 : Kenney (CC0), VCSL (CC0), TomMusic.
+    Voix de la projection : Core Systems Asset Factory, libre dans un jeu, sons seuls non redistribuables.

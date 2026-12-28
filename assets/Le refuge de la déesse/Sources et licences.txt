@@ -1,0 +1,48 @@
+3.6 · LE REFUGE DE LA DÉESSE · sources et licences (27 décembre 2026)
+
+IMAGES DE LOUENN
+  Projection de Romanus (planche de marionnette), Roromanus, lapin, bulles, papiers, miroir du Soleil ; kiosque, petit pont, tentes, théières et tasses, hôtels à insectes, table et chaises, stèle de projection
+  (dossier « Refuge de la déesse / Partie 1 2D »), détourés, éteints et préparés pour le jeu.
+  L'affiche de la dernière salle (affiche.webp) : image fournie par Louenn le 27 décembre ; c'est l'un des cadeaux, elle a choisi de la mettre en ligne.
+  Pour la changer : remplacer affiche.webp par une autre image en hauteur, même nom.
+
+MATIÈRES (Poly Haven, polyhaven.com, CC0, fournies par Louenn)
+  plank_flooring_04, wood_plank_wall, dark_paneled_wood, worn_planks, coated_pine, japanese_cedar_planks, white_planks_clean, bamboo_wall, stacked_brick_wall, pine_bark, metasequoia_bark, wood_table.
+  Herbe : ambientCG Grass004, CC0. Plantes de la prairie : Poly Haven (dandelion_01, celandine_01, periwinkle_plant, weed_plant_02, grass_medium_01, fern_02), CC0.
+  Dalles, pierre, pierre moussue, terre, velours, jacquard : reprises du niveau 3.5 (Poly Haven, CC0).
+  Dessinés pour le jeu : tapis, crochet, cotonnade, rayures, carrelage, zelliges, papiers peints (rameaux, fleurettes, soleils, nuit étoilée), parchemin roulé, petite boîte ronde.
+
+MODÈLES 3D
+  Poly Haven, CC0 (allégés pour le jeu) : chaises et meubles peints, banquette, banc, tables, fauteuils, lit gothique, armoires, cabinet et coffre anciens, horloges, réveil, radio, lampes, lustres, bougeoirs, vases,
+    pots, poteries, marmites, vaisselle et service à thé, fruits, croissants, gâteau, valise, bottes, chapeau, rouet, ukulélé, jeu d'échecs, appareil photo ancien, projecteur, cartes postales, cadre et miroir ornés,
+    buste, chat de pierre, nain de jardin, canard, coquillage, souche, plantes en pot, outils de jardin, paravent, fléchettes, verrerie, coussins, paniers ; repris du 3.5 : fauteuil, horloge comtoise, bougeoirs,
+    escabeau, boussole, loupe, globe (voir les crédits du 3.5 pour le globe).
+  Fournis par Louenn, libres de droits (confirmé par elle le 27 décembre) : fauteuil œuf (Hchair1), pouf poire (Mad), panier (cesta bonita), appareil photo (OLYMPUS E-510), poteries (Pottery), vitrine (MOISSIONNIER),
+    canapé (The Couch), coussin (Pillow), guitare (hippie_guitar), gamelle (PetBowl), polaroid (polaroid camera), lanterne (Lantern_fbx), bibliothèque (book-1), applique ballon (S110), buffet (Vintage Shaker Hutch),
+    coiffeuse et armoire (Cartoon Furniture), plantes (Hanging Plants 1, Plant-Collection-01, Collection plant vol 191), baignoire (FINEZJA NOVA 170x110).
+  Construits pour le jeu : murs, portes, fenêtres et vitraux, grille, treuil et manivelle, coffre, étagères, lits et rideaux, poufs, tapis et tentures, réfrigérateur, cuisinière, évier, machine à coudre, studio photo,
+    grand arbre, racines, escalier, plateforme et carillon, balançoire, tam-tams, attrape-rêves, bassin, passerelle, nénuphars, glycines, plantes lumineuses, tourne-disque, miroir du Soleil, clés, carnet, portail,
+    et les petits clins d'œil (dessins et objets originaux, sans aucune image de film ni de série en dehors de l'affiche).
+
+SONS ET MUSIQUES (tout est enregistré : rien de synthétisé ni de généré)
+
+  MUSIQUES, domaine public (CC0)
+    FreePD.com, Rafael Krux : « Hidden Truth » (couloir), « Magic in the Garden » (clairière), « Hopeful » (cuisine).
+    FreePD.com, Kevin MacLeod : « Infinite Wonder » (la déesse), « Painting Room » (le grand arbre), « Midnight in the Green House » (serre), « Infinite Peace » (bains).
+    FreePD.com, Bryan Teoh : « From Page to Practice » (atelier), « Isolation Waltz » (chambre de la déesse), « Neptunian Princess » (tourne-disque).
+    FreePD.com, Alexander Nakarada : « Bonfire » (feu de camp). FreePD.com, dogsounds : « A Waltz For Naseem » (kiosque).
+    FreePD.com : « Nostalgic Piano » (bibliothèque), « Pond » (bassin), « Romantic Inspiration » (salle cachée).
+    Komiku (Free Music Archive, CC0) : « De l'herbe sous les pieds » (herbes), « Mushrooms » (hameau), « Champ de tournesol » (maison), « Night in a seashell » (chambre d'amis).
+    Récupérées dans la collection SoundSafari / CC0-1.0-Music. Coupées et mises au même niveau.
+    « La promesse » (finale) : musique de Louenn, reprise du 3.5.
+
+  AMBIANCES
+    OpenGameArt, CC0 : oiseaux (isaiah658), grillons, gouttes, feu de cheminée, bouilloire, vent, horloge.
+    TomMusic, « Fantasy RPG Music & SFX » (tommusic.itch.io), libre dans un jeu, crédit apprécié : nuit, ruisseau, torche.
+
+  BRUITAGES
+    Versilian Community Sample Library (VCSL), CC0 : gong, carillon à mains, cloches tubulaires, carillon à vent, congas (tam-tams, battements de cœur du portail).
+    Freesound, CC0 : guitare (antumdeluge 188037, christ 452886), glissandos de harpe (olver 505063 et 505064).
+    OpenGameArt, CC0 : feuillages froissés (qubodup), oiseaux isolés, pas dans l'herbe (Fantozzi), gouttes, tissu, chat, bois qui grince, gelée, souffles d'air.
+    Repris du 3.5 et du 3.3 : Kenney (CC0), VCSL (CC0), TomMusic.
+    Voix de la projection : Core Systems Asset Factory, libre dans un jeu, sons seuls non redistribuables.

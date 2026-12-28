@@ -1,0 +1,10 @@
+window.tape=(k,n)=>{ jeu.presse(k); pas(n||1); jeu.relache(k); };
+window.cap=(n)=>{ jeu.dessiner(); im(n); };
+window.film=(pre,n,k)=>{ for(let i=0;i<n;i++){ cap(pre+i); pas(k); } };
+window.jusqu=(f,max)=>{ let i=0; while(i++<(max||6000)&&!f()){ const e=jeu.etat; if(e.rouleau||e.panneau||e.carton||e.pensee||(N.J&&N.J.lecture)){pas(10);tape('KeyE');} else if(e.choix){pas(6);tape('KeyE');} else if(e.ligne&&!N.dialogue.o.auto){N.dialogue.ligne.n=999;pas(5);tape('KeyE');} else pas(1);} return i<(max||6000)?'ok '+i:'STOP '+JSON.stringify(jeu.etat).slice(0,900); };
+window.court=(x,max)=>{ const h=N.PR.h; let i=0; const k=()=>h.x<x?'KeyD':'KeyA'; const d0=k(); jeu.presse('ShiftLeft'); jeu.presse(d0); while(i++<(max||3000)&&k()===d0){ if(N.dialogue||N.pense.active||N.PR.mode==='cine'&&N.bandesC) break; pas(1);} jeu.relache(d0); jeu.relache('ShiftLeft'); pas(6); return Math.round(h.x); };
+0;
+window.va=(x,z,max)=>{ const J=N.J,h=J.h; let i=0,bloc=0; const L=N.chemin(h.pos.x,h.pos.z,x,z); jeu.presse('ShiftLeft'); jeu.presse('KeyW'); for(const [X,Z] of L){ const der=L[L.length-1][0]===X&&L[L.length-1][1]===Z; let pr=1e9,st=0; while(i++<(max||2500)){ const d=Math.hypot(X-h.pos.x,Z-h.pos.z); if(d<(der?0.30:0.45)) break; let a=Math.atan2(X-h.pos.x,Z-h.pos.z); if(d<pr-0.02){pr=d;st=0;} else if(++st>25){ a+=((Math.floor(st/40)%2)?-1:1)*1.25; if(st>120){bloc++; break;} } J.yaw=a; J.immobile=0; pas(1); if(!J.jouable()) break; } } jeu.relache('KeyW'); jeu.relache('ShiftLeft'); pas(12); return [+h.pos.x.toFixed(2),+h.pos.z.toFixed(2),i,bloc?'BLOQUE '+bloc:'']; };
+window.vise=(x,z)=>{ N.J.yaw=Math.atan2(x-N.J.h.pos.x,z-N.J.h.pos.z); N.J.h.p.cap=N.J.yaw; pas(2); };
+window.act=(max)=>{ const q=N.J.proche(); if(!q) return 'RIEN'; const t=q.texte; tape('KeyE'); pas(5); const r=jusqu(()=>jeu.etat.mode==='jeu'&&!N.pense.active&&!N.J.lecture&&!N.dialogue,max||1800); return t+' '+r.slice(0,300); };
+0;

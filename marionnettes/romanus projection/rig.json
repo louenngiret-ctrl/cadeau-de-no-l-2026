@@ -1,0 +1,311 @@
+{
+ "nom": "Romanus projection",
+ "format": "marionnette v2 (pièces souples)",
+ "vues": {
+  "face": {
+   "centre": 2377.0,
+   "sol": 1330,
+   "haut": 160,
+   "parties": [
+    {
+     "id": "jupe",
+     "image": "face jupe.webp",
+     "x": 2220.0,
+     "y": 597.0,
+     "w": 314,
+     "h": 624,
+     "pivot": [
+      2377.0,
+      592.0
+     ],
+     "parent": "buste",
+     "z": 20,
+     "souple": 1
+    },
+    {
+     "id": "buste",
+     "image": "face buste.webp",
+     "x": 2272.7,
+     "y": 389.8,
+     "w": 209,
+     "h": 231,
+     "pivot": [
+      2377.0,
+      600.0
+     ],
+     "parent": "racine",
+     "z": 30
+    },
+    {
+     "id": "tete",
+     "image": "face tete.webp",
+     "x": 2285.9,
+     "y": 163.3,
+     "w": 177,
+     "h": 244,
+     "pivot": [
+      2374.0,
+      392.0
+     ],
+     "parent": "buste",
+     "z": 24
+    },
+    {
+     "id": "tresse",
+     "image": "face tresse.webp",
+     "x": 2400.9,
+     "y": 328.3,
+     "w": 49,
+     "h": 239,
+     "pivot": [
+      2424.8,
+      336.2
+     ],
+     "parent": "tete",
+     "z": 46,
+     "souple": 1
+    },
+    {
+     "id": "bras D",
+     "image": "face bras D.webp",
+     "x": 2171.0,
+     "y": 423.6,
+     "w": 156,
+     "h": 376,
+     "pivot": [
+      2303.0,
+      452.0
+     ],
+     "parent": "buste",
+     "z": 36,
+     "rot0": -9,
+     "souple": 2
+    },
+    {
+     "id": "main D",
+     "image": "face main D.webp",
+     "x": 2060.6,
+     "y": 290.2,
+     "w": 159,
+     "h": 943,
+     "pivot": [
+      2189.7,
+      630.6
+     ],
+     "parent": "bras D",
+     "z": 40,
+     "rot0": 9
+    },
+    {
+     "id": "bras G",
+     "image": "face bras G.webp",
+     "x": 2426.5,
+     "y": 423.6,
+     "w": 152,
+     "h": 375,
+     "pivot": [
+      2451.0,
+      452.0
+     ],
+     "parent": "buste",
+     "z": 36,
+     "rot0": 9,
+     "souple": 2
+    },
+    {
+     "id": "main G",
+     "image": "face main G.webp",
+     "x": 2554.0,
+     "y": 527.4,
+     "w": 99,
+     "h": 106,
+     "pivot": [
+      2562.4,
+      614.2
+     ],
+     "parent": "bras G",
+     "z": 40,
+     "rot0": -9
+    },
+    {
+     "id": "col",
+     "image": "face col.webp",
+     "x": 2232.0,
+     "y": 370.0,
+     "w": 287,
+     "h": 185,
+     "pivot": [
+      2377.0,
+      560.0
+     ],
+     "parent": "buste",
+     "z": 38
+    },
+    {
+     "id": "pied D",
+     "image": "face pied D.webp",
+     "x": 2314.4,
+     "y": 1173.6,
+     "w": 60,
+     "h": 155,
+     "pivot": [
+      2343.0,
+      1200.2
+     ],
+     "parent": "buste",
+     "z": 14
+    },
+    {
+     "id": "pied G",
+     "image": "face pied G.webp",
+     "x": 2374.4,
+     "y": 1173.6,
+     "w": 58,
+     "h": 155,
+     "pivot": [
+      2411.0,
+      1200.2
+     ],
+     "parent": "buste",
+     "z": 14
+    }
+   ]
+  },
+  "profil": {
+   "centre": 2950,
+   "sol": 1330,
+   "haut": 160,
+   "regard": "droite",
+   "parties": [
+    {
+     "id": "buste",
+     "image": "profil buste.webp",
+     "x": 2866.0,
+     "y": 392.0,
+     "w": 177,
+     "h": 250,
+     "pivot": [
+      2950.0,
+      610.0
+     ],
+     "parent": "racine",
+     "z": 30
+    },
+    {
+     "id": "jupe",
+     "image": "profil jupe.webp",
+     "x": 2778.0,
+     "y": 621.0,
+     "w": 267,
+     "h": 595,
+     "pivot": [
+      2950.0,
+      612.0
+     ],
+     "parent": "buste",
+     "z": 20,
+     "souple": 1
+    },
+    {
+     "id": "tete",
+     "image": "profil tete.webp",
+     "x": 2864.2,
+     "y": 158.1,
+     "w": 170,
+     "h": 249,
+     "pivot": [
+      2961.2,
+      381.5
+     ],
+     "parent": "buste",
+     "z": 34
+    },
+    {
+     "id": "tresse",
+     "image": "profil tresse.webp",
+     "x": 2853.2,
+     "y": 370.1,
+     "w": 58,
+     "h": 214,
+     "pivot": [
+      2896.6,
+      389.1
+     ],
+     "parent": "tete",
+     "z": 36,
+     "souple": 1
+    },
+    {
+     "id": "col",
+     "image": "profil col.webp",
+     "x": 2918.0,
+     "y": 320.0,
+     "w": 103,
+     "h": 147,
+     "pivot": [
+      2960.0,
+      480.0
+     ],
+     "parent": "buste",
+     "z": 35
+    },
+    {
+     "id": "main D",
+     "image": "profil main D.webp",
+     "x": 3018.1,
+     "y": 290.2,
+     "w": 101,
+     "h": 947,
+     "pivot": [
+      3036.4,
+      645.0
+     ],
+     "parent": "buste",
+     "z": 44
+    },
+    {
+     "id": "avant bras G",
+     "image": "profil avant bras G.webp",
+     "x": 2931.8,
+     "y": 548.1,
+     "w": 164,
+     "h": 51,
+     "pivot": [
+      2970.4,
+      572.0
+     ],
+     "parent": "buste",
+     "z": 12
+    },
+    {
+     "id": "main G",
+     "image": "profil main G.webp",
+     "x": 3070.3,
+     "y": 493.6,
+     "w": 106,
+     "h": 100,
+     "pivot": [
+      3080.8,
+      572.0
+     ],
+     "parent": "avant bras G",
+     "z": 13
+    },
+    {
+     "id": "pieds",
+     "image": "profil pieds.webp",
+     "x": 2876.0,
+     "y": 1175.3,
+     "w": 130,
+     "h": 155,
+     "pivot": [
+      2931.2,
+      1194.5
+     ],
+     "parent": "buste",
+     "z": 14
+    }
+   ]
+  }
+ }
+}
