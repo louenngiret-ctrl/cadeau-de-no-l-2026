@@ -1,0 +1,55 @@
+Kit « La chambre de la reine » (niveau 2.6) · sources et licences
+
+À CRÉDITER (Creative Commons Attribution 4.0, https://creativecommons.org/licenses/by/4.0/)
+Les modèles ont été allégés, retournés, recolorés et rééclairés pour le jeu.
+- « Old Elevator », Cianon : https://sketchfab.com/3d-models/old-elevator-d66f661d6ff34d01bf1ddca481aaecfb
+- « Prison cell door », Rivaldragon : https://sketchfab.com/3d-models/prison-cell-door-f8148fab4dc44903b9644170edf0e58c
+- « Prison Cell », Yiğit Uslu : https://sketchfab.com/3d-models/prison-cell-f50b3382d67a479f8654611cc748f20e
+- « Medieval kitchen », JustinBass : https://sketchfab.com/3d-models/medieval-kitchen-eb902ccfc1b64facb6f256f82a752cd0
+- « Kitchen Utensils », Nicolai Kilstrup : https://sketchfab.com/3d-models/kitchen-utensils-4373130bc33c442eb5ed4a0bca818eaf
+- « Modular Medieval Table », GameWorldStudio : https://sketchfab.com/3d-models/modular-medieval-table-08dd395a346a440ba85e8b3b46ab3672
+- « Beer Bottle' Box - Low Poly », ipadre : https://sketchfab.com/3d-models/beer-bottle-box-low-poly-921d8ec0196f43bf9551718ed2ca3991
+- « Dressing Table », Model Wala : https://sketchfab.com/3d-models/dressing-table-4e480ca6ae5e44aca02ebeb3e749660a
+
+DOMAINE PUBLIC (CC0), crédit non obligatoire
+- Meubles, objets, statues, armes et matières photographiées : Poly Haven, https://polyhaven.com
+  (dont, pour la v0.5 : ArmChair 01, Chandelier 01, GothicCommode 01, Ottoman 01, book encyclopedia set 01, brass candleholders,
+  bronze whale statue, chinese screen panels, gothic coffee table, vintage oil lamp, wooden candlestick, clay roof tiles 02, roof slates 02,
+  castle brick 07, medieval blocks 02, medieval wall 01, medieval wood, cobblestone floor 08, modular fort 01)
+- Matières, torches et objets repris des niveaux 2.2, 2.3, 2.5 et 3.5 : voir les fiches de ces kits
+
+MODÈLES FOURNIS PAR LOUENN SANS FICHE DE LICENCE DANS L'ARCHIVE
+Rien dans ces archives ne dit leur licence : à vérifier sur la page où elles ont été prises avant de publier.
+- trone, trone sculpté, golden-crown, medieval-cauldron, model-of-the-watt-steam-engine-with-animation, comet-seeker,
+  putnia-box, psx-wooden-drawer-chest, wine-barrels-with-shelf, early-medieval-nasal-helmet, helmet-with-beaked-visor,
+  spear-kit, arkkane (cristaux, fioles, livre), low-poly-kids-bedroom-props (planche à roulettes, sac), relique, medieval-house
+  et medieval-fortress-kit (ville vue de loin)
+
+- ajoutés pour la v0.5 (dossier « Nouveau modele 3D + asset ») : coussins en velours, pouf (bean chair), gramophone, citrouilles, coquillage,
+  gamelle du chat, meubles de chambre d'enfant
+
+CRÉATIONS DE LOUENN
+- Le petit chat (dessins et images), Cacasouille, la toque du squelette cuisinier, la boîte de la figurine, le dessin du chat,
+  les couvertures et les pages du carnet, les portraits des rois et le portrait de famille
+
+DESSINÉ OU CALCULÉ POUR LE NIVEAU (aucune image générée par une IA)
+- Damas, dorure, courtepointe, fourrure, tapis, bannières, cadran de l'ascenseur, portail : dessinés par le code
+- La capitale de Tout Whippin (panorama des remparts, film du recul) : ville en 3D construite et rendue par le code, matières de Poly Haven
+- La coupe du château (ascenseur) : photos des salles du niveau, assemblées
+- La main qui tourne les pages : photo du dossier d'assets de Louenn, manche de la marionnette de Cacasouille
+
+MUSIQUES ET SONS (enregistrements et compositions existants : rien de synthétisé, rien de généré)
+Musiques de la v0.5, domaine public (CC0), site FreePD.com, prises dans la collection SoundSafari / CC0-1.0-Music
+(https://github.com/SoundSafari/CC0-1.0-Music), bouclées et mises au même niveau :
+- couloir : « Night Vigil », Kevin MacLeod          - cachots : « Consecrated Ground », Alexander Nakarada
+- combat des chevaliers : « Black Knight », Rafael Krux      - remparts : « The Story », Alexander Nakarada
+- combat du cuisinier : « Bar Brawl », Bryan Teoh        - salle du trône : « The Crown », Alexander Nakarada
+- gardes du trône : « Rulers of Our Lands », Rafael Krux      - chambre : « Night in the Castle », Kevin MacLeod
+- enquête : « Attic Secrets », Rafael Krux          - journal : « Lovely Piano Song » et « Winter », FreePD
+Musiques données par Louenn : dézoom de la ville (immense), promesse
+Les autres pistes (boîtes à musique, « ce qui reste », espoir, portail, aube) : préproduction du 2.6, voir CREDITS.txt dans « Musique du niveau »
+Bruitages : repris des niveaux 2.5, 3.3, 3.5 et 3.6 (Kenney, VCSL, OpenGameArt et Freesound en CC0 ; TomMusic, crédit apprécié) et du dossier de préproduction.
+- air gouttes, air nuit : bruitages libres du niveau 3.3 (voir la fiche de ses sons)
+
+ÉCRITURE
+- Kalam, Indian Type Foundry : SIL Open Font License 1.1, https://openfontlicense.org
