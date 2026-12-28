@@ -1,0 +1,3 @@
+from pilote import *
+J=Pilote('ascenseurs',q=.5)
+J.va("A.mode==='jeu'",n=300); J.va("h.pos.x>202.4",n=300,av=1); J.va(n=10); J.js("()=>PIL.tape('KeyE')"); J.va(n=90,lire=False); J.im('plaque'); J.va("A.mode==='jeu'",n=900); J.va("N.pense.active",n=900,av=1); J.va("A.mode!=='jeu'",n=300); J.va(n=60); J.im('chat face'); J.va(n=75); J.im('energie'); J.va(n=100); J.im('porte'); J.va("A.mode==='jeu'",n=900); J.im('ouvert'); J.va("h.pos.x>207.7",n=300,av=1); J.js("()=>PIL.tape('KeyE')"); J.va(n=130); J.im('entre'); J.va(n=150); J.im('dedans'); J.va(n=130); J.im('ferme'); J.va("A.zone.nom==='cabine'",n=600); J.va(n=60); J.im('cabine'); J.va(n=260); J.im('cabine2'); J.va(n=360); J.im('caresse'); J.va(n=150); J.im('caresse2'); J.va("A.zone.nom==='remparts'",n=900); J.fin()

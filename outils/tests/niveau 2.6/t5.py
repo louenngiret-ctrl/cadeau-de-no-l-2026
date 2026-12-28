@@ -1,0 +1,5 @@
+from pilote import *
+J=Pilote('cachots',q=.5)
+J.va("h.pos.x>63.4||A.mode!=='jeu'",n=900,av=1,court=1); J.va("A.mode==='jeu'",n=900); J.va("h.pos.x>79.9",n=1200,av=1,court=1); J.va(n=30); J.js("()=>PIL.tape('KeyE')"); J.va(n=80,lire=False); J.im('cellule vide'); J.va("A.mode==='jeu'",n=900); J.va(n=30)
+J.js("()=>jeu.presse('Souris2')"); J.va(n=60); J.im('miroir'); J.va("N.etat.secondaires.length",n=400); J.js("()=>jeu.relache('Souris2')"); J.va(n=50); J.im('tresor'); J.va("A.mode==='jeu'",n=900); J.va("A.mode!=='jeu'",n=900,av=1); J.va("N.pense.active",n=900); J.va(n=25,lire=False); J.im('arret'); J.va("!N.pense.active",n=300); J.va(n=130); J.im('energie'); J.va(n=70); J.im('energie2'); J.va(n=60); J.im('leve'); J.va("N.pense.active",n=900); J.im('leve2'); J.va("!N.pense.active",n=300); J.va("N.pense.active",n=300); J.im('fuite'); J.va("!N.pense.active",n=300); J.va(n=30); J.im('course'); J.va(n=30); J.im('course2'); J.va(n=22); J.im('plonge'); J.va("A.zone.nom==='ascenseurs'",n=400); J.va(n=130); J.im('ascenseurs')
+print(J.js("()=>MSG")); J.fin()

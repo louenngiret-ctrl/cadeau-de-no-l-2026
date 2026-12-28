@@ -1,0 +1,21 @@
+Niveau 2.6 « La chambre de la reine » : fabrication
+
+lieux/kit.py            boîte à outils Blender (bpy 5) : murs, sols, arches, torches, pose des modèles, cuisson de la lumière
+lieux/lieux1 à 5.py     les douze lieux : couloir, armes, cachots, ascenseurs, cabine, remparts, reserve, cuisine, escalier, trone, tour, chambre
+lieux/cuire.py          python cuire.py <lieu> <module> <échantillons> : calcule la lumière (trois familles : feu, froid, spéciale). 5 à 20 min par lieu
+lieux/ranger.py         compresse le résultat dans assets/La chambre de la reine/ (lieu <nom>.js et lumiere <nom>.webp)
+lieux/portes.py         porches, vantaux et bibliothèque secrète (v0.5)
+lieux/sonder.py         mesure la lumière ambiante d'un lieu sans tout recalculer
+lieux/file.sh           file d'attente des calculs (un seul à la fois ; TEXLIM=1024 si la mémoire manque)
+lieux/copier.py         copie les matières utilisées dans le kit
+lieux/points.py         positions utiles au jeu (sans recalculer la lumière)
+lieux/ville.py, dehors.py, film.py   ancienne ville (v0.4)
+ville/                  la capitale de la v0.5 : monuments.py, textures.py, rendu.c, trajet.py, film.sh ; coupe.py : le château en coupe
+musiques/               ana.py (mesure un morceau), poser.py (boucle et niveau)
+chambre et marionnettes/  retouches après cuisson de la chambre, dans cet ordre : eclaire.py, tranches.py chambre "biblio g" "biblio d", finir.py -ecrire, puis ranger.py chambre ; mains et carnet, bannières, dessins
+lieux/contenu.py        fabrique contenu.js (textes et réglages) : pour une petite retouche, modifier contenu.js directement
+un seul fichier.py      version jouable en double-cliquant
+Les chemins des scripts sont ceux de l'espace de travail de Claude (/home/claude/…) : à adapter.
+
+Essais : outils/tests/niveau 2.6 (pilote.py joue tout seul ; t2 à t20 : une séquence chacun ; cadeau.py : dans « Cadeau Noël »).
+Essayer un passage : index.html?scene=debut, armes, cachots, ascenseurs, remparts, cuisines, escalier, trone, tour, chambre, journal, chat, promesse, enquete, portail

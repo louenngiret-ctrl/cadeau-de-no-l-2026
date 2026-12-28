@@ -1,0 +1,20 @@
+Niveau 2.6 · La chambre de la reine · v0.5
+Niveau 4 de Cacasouille. Il contient aussi l'ancien 2.7 (le portail de la fenêtre).
+
+POUR MODIFIER
+- Textes, vie des ennemis, vitesses, solution de l'énigme : contenu.js
+- Mise en scène : scenario.js (couloir à la tour), scenario chambre.js (chambre, journal, promesse, portail)
+- Combats : combats.js · Enquête et objets de la chambre : chambre.js · Lecture du journal : journal.js · Chat : chat.js · Carnet en volume et sa chute : livre.js
+- Décors : outils/niveau 2.6 (Blender), puis cuire.py et ranger.py
+
+POUR TESTER UN MOMENT PRÉCIS
+Ajouter à l'adresse ?scene= suivi de : debut, armes, cachots, ascenseurs, remparts, cuisines, escalier, trone, tour, chambre,
+journal, chat, promesse, enquete, portail
+
+TOUCHES
+De côté : Q avancer, D revenir, Maj courir, Espace sauter, A ou clic frapper, Maj bref esquiver, F boîte de la Lune,
+clic droit miroir de la Lune, E examiner. Dans la tour et la chambre : Z Q S D et la souris, E examiner, C appeler le chat,
+Tab carnet d'indices, J relire le journal. Partout : M passer, Échap pause.
+
+MESSAGES ENVOYÉS À « CADEAU NOËL »
+{cadeau:'artefact', nom:'Principal n°3'}, {cadeau:'artefact', nom:'Secondaire n°2'}, {cadeau:'artefact', nom:'Secondaire n°3'}, {cadeau:'fin'}
