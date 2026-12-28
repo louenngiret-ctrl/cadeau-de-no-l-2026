@@ -13,7 +13,15 @@
   const RACINE = '../../', toile = document.getElementById('jeu'), monde = document.getElementById('monde');
   toile.getContext('2d', { alpha: true }); const ctx = J2D.ecran(toile), E = J2D.entrees, son = J2D.sons();
   const N = (window.N35 = { C, R: RG, ctx, E, son, doux, tresDoux, sortie, toile, monde, temps: 0, vue: '3d', IMG: {}, MOD: {}, ATL: {}, bandes: 0, bandesC: 0, voile: 1, voileC: 1, voileV: 1.2, voileCouleur: '0,0,0', hud: 0, hudC: 0, dialogue: null, choix: null, orateurs: {}, fin: null, modules: [], etat: { chapitre: 'ascenseur', livres: false, bureau: false, archives: false, manuel: false, statue: false, cle: false, miroir: false, artefact: false, premiere: null, essais: 0 }, dieu: false });
-  E.auPremierGeste(() => { son.init(); son.preparerEchantillons(); });
+  E.auPremierGeste(() => { son.init(); son.preparerEchantillons(); if (son.ac && son.ac.state === 'suspended') son.ac.resume(); });
+  /* 28 déc. : dans « Cadeau Noël », le niveau se charge derrière la vidéo 3.4 (?attendre=1), comme le 2.5 derrière la 2.4. Il télécharge et décode tout de suite,
+     prépare la 3D au signal « chauffe » (le noir de la vision, pour ne pas faire saccader le film) et démarre au signal « go », sur la dernière image noire. */
+  const ATTENDRE = /[?&]attendre=1/.test(location.search) && parent !== window, RECU = {}, ATTENTES = {};
+  const quand = (nom) => new Promise(r => { if (RECU[nom]) r(); else ATTENTES[nom] = r; }), prevenir = () => { try { parent.postMessage({ cadeau: 'pret' }, '*'); } catch (e) { /* seul */ } };
+  const recevoir = (nom) => { if (RECU[nom]) return; RECU[nom] = true; if (ATTENTES[nom]) ATTENTES[nom](); };
+  addEventListener('message', (ev) => { const c = ev.data && ev.data.cadeau; if (!ATTENDRE) return; if (c === 'chauffe' || c === 'go') recevoir('chauffe'); if (c === 'go') recevoir('go'); });
+  let texteCharge = '', chargeVisible = !ATTENDRE; const ecrireCharge = () => { const c = document.getElementById('charge'); if (c) c.textContent = chargeVisible ? texteCharge : ''; };
+  if (ATTENDRE) { ecrireCharge(); quand('go').then(() => setTimeout(() => { chargeVisible = true; ecrireCharge(); }, 1500)); }
   { const ajuste = () => { const k = Math.min(innerWidth / W, innerHeight / H); monde.style.width = W * k + 'px'; monde.style.height = H * k + 'px'; }; addEventListener('resize', ajuste); ajuste(); }
   const REG = { volume: 1, aide: true }; try { Object.assign(REG, JSON.parse(localStorage.getItem('cadeau-noel-reglages') || '{}')); } catch (e) { /* stockage indisponible */ }
   function appliquerReglages() { son.reglerVolume(REG.volume); try { localStorage.setItem('cadeau-noel-reglages', JSON.stringify(REG)); } catch (e) { /* rien */ } }
@@ -139,7 +147,7 @@
   for (const n of ['comte', 'globe', 'plume', 'encrier', 'loupe', 'escabeau', 'arwenou']) KIT.push('bulle ' + n); for (const f of ['fille1', 'fille2', 'mere']) for (const p of ['corps', 'tete']) for (const v of ['face', 'dos', 'gauche', 'droite']) KIT.push(`figure ${f} ${p} ${v}`);
   N.KIT = KIT;
   async function charger() {
-    const avance = (t) => { const c = document.getElementById('charge'); if (c) c.textContent = t; }, l = {}; for (const n of KIT) l[n] = n + '.webp'; Object.assign(N.IMG, await J2D.images(l, RACINE + 'assets/L\'arbre et la bibliothèque/')); if (N.images) await N.images(RACINE);
+    const avance = (t) => { texteCharge = t; ecrireCharge(); }, l = {}; for (const n of KIT) l[n] = n + '.webp'; Object.assign(N.IMG, await J2D.images(l, RACINE + 'assets/L\'arbre et la bibliothèque/')); if (N.images) await N.images(RACINE);
     await UI.charger(RACINE, J2D.VERSION); for (const n of KIT) if (n.startsWith('bulle ')) UI.IMG[n] = N.IMG[n];
     { const p = document.createElement('canvas'); p.width = p.height = 120; const q = p.getContext('2d'); q.drawImage(N.IMG['miroir du soleil'], 3, 2, 114, 116); N.IMG['icone miroir'] = p; const c = document.createElement('canvas'); c.width = c.height = 120; const g = c.getContext('2d'); g.translate(60, 60); g.rotate(-0.7); g.drawImage(N.IMG.clef, -62, -22, 124, 44.6); N.IMG['icone clef'] = c; }
     avance('Les lampes de la bibliothèque s’allument…'); await new Promise(r => setTimeout(r, 30));
@@ -150,6 +158,7 @@
     { // ses mains : un peu moins grandes, et sans le liseré clair du détourage (on rogne deux points de bord)
       const Q = N.MOD.Roromanus; Q.rig.mains.echelle *= 0.86; for (const k in Q.imgs) { if (!/main|poing|paume|plate|doigt/i.test(k)) continue; const i = Q.imgs[k], c = document.createElement('canvas'); c.width = i.width; c.height = i.height; const g = c.getContext('2d'); g.drawImage(i, 0, 0); g.globalCompositeOperation = 'destination-in'; for (let a = 0; a < 8; a++) g.drawImage(i, Math.cos(a * Math.PI / 4) * 2.2, Math.sin(a * Math.PI / 4) * 2.2); Q.imgs[k] = c; } }
     N.ATL.Roromanus = SQUELETTE.atlas(N.MOD.Roromanus, { extra: { miroir: N.IMG['miroir du soleil'], clef: N.IMG.clef, boite: N.IMG['boite soleil'], ouverte: N.IMG['boite soleil ouverte'] } });
+    if (ATTENDRE) { prevenir(); await quand('chauffe'); }
     N.S = SCENE35.creer(monde, N.IMG, PLAN35); N.S.qualite = window.TEST35 ? TEST35.qualite || 0.5 : 1; if (window.TEST35) N.S.lissage = 0; N.S.dim(W, H); await N.S.modeles((u) => avance('Les livres prennent place… ' + Math.round(u * 100) + ' %'));
     for (const [k, uri] of Object.entries(window.BRUITS35 || {})) son.echantillon(k, uri);
     for (const n in N.C.pistes) PISTES[n] = son.piste(`sons/${N.C.pistes[n]}`, { boucle: true });
@@ -199,10 +208,15 @@
     menu.dessiner(ctx); ctx.restore();
   }
   const B = (N.B = J2D.boucle(maj, dessiner)); B.pause = (dt) => { msg.maj(0); menu.maj(dt, E); };
-  charger().then(() => {
+  charger().then(async () => {
     N.pense = UI.pensees({ modele: N.MOD.Portrait, son, voix: RG.sons.voix }); N.bandeau = UI.bandeau({ son });
     menu = N.menu = UI.menuPause({ son, plus: () => (N.combatEnCours && N.combatEnCours() ? [0, 1].map((k) => ({ t: C.messages.eprC[k], f: () => { menu.fermer(); N.refaireCombat(k === 1); } })) : N.epreuveEnCours && N.epreuveEnCours() ? [{ t: C.messages.epr[0], f: () => { menu.fermer(); N.abandonner(true); } }, { t: C.messages.epr[1], f: () => { menu.fermer(); N.abandonner(false); } }] : []), astre: 'soleil', touches: TOUCHES, reglages: REG, appliquer: appliquerReglages, recommencer: () => { if (N.oublier) N.oublier(); location.reload(); }, ferme: () => { B.enPause = false; son.pausePistes(false); if (N.sourisVoulue) N.prendreSouris(); } });
-    appliquerReglages(); document.getElementById('charge').remove(); N.demarrer(new URLSearchParams(location.search).get('scene') || 'debut'); if (!window.TEST35) B.lancer(); window.jeuPret = true;
+    appliquerReglages();
+    if (ATTENDRE) {   /* tout est prêt derrière la vidéo : matériaux compilés, textures dans la carte graphique, bruitages décodés, volume à zéro */
+      await N.S.chauffer(); son.muet = true; son.init(); son.preparerEchantillons(); son.muet = false; window.jeuChaud = true;
+      prevenir(); await quand('go'); if (son.ac && son.ac.state === 'suspended') son.ac.resume(); son.reglerVolume(REG.volume); if (N.oublier) N.oublier();   /* après la vidéo, on commence toujours au début */
+    }
+    document.getElementById('charge').remove(); N.demarrer(new URLSearchParams(location.search).get('scene') || 'debut'); if (!window.TEST35) B.lancer(); window.jeuPret = true;
   }).catch(err => { const c = document.getElementById('charge'); if (c) c.textContent = 'Erreur de chargement : ' + err.message; console.error(err); window.jeuErreur = String(err.stack || err); });
 
   // ------------------------------------------------------------ accès pour les tests automatiques

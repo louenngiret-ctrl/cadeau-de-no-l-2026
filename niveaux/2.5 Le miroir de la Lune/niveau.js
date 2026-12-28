@@ -237,7 +237,7 @@
     appliquerReglages();
     if (ATTENDRE) {   // tout est prêt derrière la vidéo : matériaux compilés, textures dans la carte graphique, bruitages décodés, volume à zéro
       await N.S.chauffer(); son.muet = true; son.init(); son.preparerEchantillons(); son.muet = false; window.jeuChaud = true;
-      prevenir(); await quand('go'); if (son.ac && son.ac.state === 'suspended') son.ac.resume(); son.reglerVolume(REG.volume);
+      prevenir(); await quand('go'); if (son.ac && son.ac.state === 'suspended') son.ac.resume(); son.reglerVolume(REG.volume); if (N.oublier) N.oublier();   // après la vidéo, on commence toujours au début
     }
     document.getElementById('charge').remove(); N.demarrer(new URLSearchParams(location.search).get('scene') || 'debut'); if (!window.TEST25) B.lancer(); window.jeuPret = true;
   }).catch(err => { const c = document.getElementById('charge'); if (c) c.textContent = 'Erreur de chargement : ' + err.message; console.error(err); });

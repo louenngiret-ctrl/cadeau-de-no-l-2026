@@ -95,6 +95,7 @@
   const BOUCLES = {};
   N.boucle = (nom, v) => { BOUCLES[nom] = Math.max(BOUCLES[nom] || 0, v); };
   function majBoucles(dt) {
+    if (fin && fin.direct && window.parent !== window) return;
     for (const nom of Object.keys(C.sons.ambiances)) {
       const v = BOUCLES[nom] || 0, P = PISTES[C.sons.ambiances[nom]];
       if (ambianceEnCours && ambianceEnCours.ch === C.sons.ambiances[nom]) continue;
@@ -586,7 +587,13 @@
 
   // ------------------------------------------------------------ fin du niveau
   N.terminer = function (o) {
-    o = o || {}; h.etat = 'cine'; son.jouer('eclat');
+    o = o || {}; h.etat = 'cine';
+    if (o.direct) {
+      fin = { t: 0, direct: true };
+      if (window.parent !== window) { for (const k in PISTES) if (PISTES[k].joue) PISTES[k].arreter(1.3); if (voixP) voixP.arreter(1.3); musiqueEnCours = ambianceEnCours = null; if (son.ac && son.maitre) son.maitre.gain.setTargetAtTime(0, son.ac.currentTime, 0.35); }   // ses sons s'éteignent sous le début du film
+      J2D.message({ cadeau: 'fin' }); return;
+    }   // 23 déc. : pas de fondu, la vidéo part exactement de cette image
+    son.jouer('eclat');
     fondu = { a: fondu.a, cible: 1, vitesse: o.vitesse || 0.5, blanc: o.blanc !== false, apres: () => { fin = { t: 0 }; J2D.message({ cadeau: 'fin' }); } };
   };
   N.artefact = function () {
@@ -666,7 +673,7 @@
     ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0);
     const libreUI = !fondu.apres && !fin && !gel && !dialogue && h && h.etat === 'libre';
     if (cineB > 0) { const hb = 96 * cineB * cineB * (3 - 2 * cineB); ctx.fillStyle = '#050504'; ctx.fillRect(0, 0, W, hb); ctx.fillRect(0, H - hb, W, hb); if (cineB > 0.95 && !rapide && !texteLa() && !(menu && menu.ouvert)) UI.passer(ctx, W - 250, H - 52, 0.55, '#ead8b6'); }
-    if (!fin && h && cineB < 0.5) UI.vies(ctx, Math.max(0, h.vie), R.vie, 'etoile', temps, coupVie);
+    if (!fin && h && cineB < 0.5 && !(Z && Z.finale)) UI.vies(ctx, Math.max(0, h.vie), R.vie, 'etoile', temps, coupVie);
     if (Z && Z.interface) Z.interface(ctx);
     // équipement (en bas à gauche) : bâton, boîte du Soleil, torche, Nomène
     if (h && !fin && !gel && !dialogue && h.etat !== 'cine' && !(menu && menu.ouvert) && !(Z && Z.sansEquipement)) {
@@ -696,7 +703,7 @@
     pense.dessiner(ctx);
     if (intro) intro.dessiner(ctx);
     if (fondu.a > 0) { ctx.fillStyle = fondu.blanc ? `rgba(255,252,240,${fondu.a})` : `rgba(0,0,0,${fondu.a})`; ctx.fillRect(0, 0, W, H); }
-    if (fin) {
+    if (fin && !(fin.direct && (window.parent !== window || fin.t < 1))) {   // dans « Cadeau Noël », la vidéo suit aussitôt : pas de carte de fin
       const m = Math.floor(temps / 60), s = Math.floor(temps % 60);
       UI.carte(ctx, [
         { t: 'Fin du niveau ' + C.titre.numero, taille: 76 },
@@ -704,7 +711,7 @@
         { t: `Temps : ${m} min ${String(s).padStart(2, '0')} s`, taille: 38 },
         { t: `Sauts : ${etat.sautes}   ·   Artefacts : ${etat.artefacts} sur 1`, taille: 34 },
         { t: 'R : rejouer', taille: 34, couleur: '#6b4a2c' },
-      ], Math.min(1, fin.t / 0.8), { largeur: 1150 });
+      ], Math.min(1, (fin.t - (fin.direct ? 1 : 0)) / 0.8), { largeur: 1150 });
     }
     menu.dessiner(ctx);
     ctx.restore();
@@ -778,7 +785,7 @@
     },
     aller(nom, x) { return ouvrirZone(nom, x === undefined ? C.zones[nom].depart : x); },
     placer(x) { placerHeroine(x); },
-    pas(n) { for (let i = 0; i < (n || 1); i++) B.pas(); },
+    pas(n, d) { for (let i = 0; i < (n || 1); i++) B.pas(d); },
     dessiner, presse: E.presse, relache: E.relache,
     invincible(v) { h.dieu = !!v; },
     figer(v) { B.arret = !!v; if (!v) B.lancer(); },

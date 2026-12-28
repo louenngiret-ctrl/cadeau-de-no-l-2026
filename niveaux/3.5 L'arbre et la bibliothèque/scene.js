@@ -252,6 +252,16 @@
     S.maj = (dt) => { S.temps += dt; G.uT.value += dt; majVifs(dt); for (const a of S.anims) { a.t += dt; a.fin = a.f(a.t, dt); } S.anims = S.anims.filter(a => !a.fin); majPart(dt); majAnneaux(dt); };
     /** Une animation libre : f(t, dt) rend vrai quand elle est finie */
     S.animer = (f) => { const a = { t: 0, f }; S.anims.push(a); return a; };
+    /** Prépare la carte graphique à l'avance (niveau chargé derrière une vidéo) : compile, envoie les textures une par une, puis une image complète que personne ne voit */
+    S.chauffer = async () => {
+      const souffle = () => new Promise(r => setTimeout(r, 8)), vus = new Set(), lot = [];
+      try { await Promise.race([R.compileAsync(sc, cam), new Promise(r => setTimeout(r, 12000))]); } catch (e) { /* compilé au premier rendu */ }
+      sc.traverse(o => { for (const m of [].concat(o.material || [])) for (const v of [...Object.values(m.uniforms || {}).map(u => u && u.value), ...Object.values(m)]) if (v && v.isTexture && !v.isRenderTargetTexture && v.image && !vus.has(v)) { vus.add(v); lot.push(v); } });
+      for (const t of lot) { try { R.initTexture(t); } catch (e) { /* envoyée au premier rendu */ } await souffle(); }
+      const etat = []; sc.traverse(o => { etat.push([o, o.visible, o.frustumCulled]); o.visible = true; o.frustumCulled = false; });
+      try { cam.updateMatrixWorld(); R.setRenderTarget(RT); R.clear(); R.render(sc, cam); } catch (e) { /* rien : le niveau démarre quand même */ }
+      for (const [o, v, f] of etat) { o.visible = v; o.frustumCulled = f; } R.setRenderTarget(null); R.clear(); await souffle(); try { S.rendre(); } catch (e) { /* de même */ } R.setRenderTarget(null); R.clear();
+    };
     S.rendre = () => {
       cam.updateMatrixWorld(); cam.matrixWorldInverse.copy(cam.matrixWorld).invert(); const s = S.salleCam || salleDe(cam.position.x, cam.position.z) || S.salleVue; if (s !== S.salleVue || S.vueForce) { S.montrer(cam, s); S.vueForce = false; }
       eclairerPantins(S.dtR || 0.016); taches.count = kO; taches.instanceMatrix.needsUpdate = true; aK.needsUpdate = true; R.info.reset(); R.setRenderTarget(RT); R.setClearColor(0x010202, 1); R.clear(); R.render(sc, cam);

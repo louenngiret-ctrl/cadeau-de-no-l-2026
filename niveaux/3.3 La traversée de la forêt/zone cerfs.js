@@ -576,7 +576,7 @@ window.ZONES_33.cerfs = function (N) {
     if (st.etat === 'avant' && h.x > ST.x - 1900 && h.etat === 'libre') { st.etat = 'vue'; N.pense.dire(N.PE.gigantesque, { expression: 'surprise' }); N.musique('sanctuaire', 0.4); }
     if (st.etat === 'vue' && h.x > ST.x - 1000 && h.etat === 'libre' && h.auSol) {
       st.etat = 'fin'; st.t = 0; N.cine(); N.marcherVers(ST.x - 820, () => { N.tourner(1); N.clip('contemple', { tete: -12 }, 0.6); h.m.expression('surprise'); N.voix(0.85); st.lueur = 1;
-        N.plusTard(3.2, () => N.pense.dire(N.PE.entends, { expression: 'inquietude', apres: () => { N.plusTard(2.4, () => { Z.finale = true; N.terminer({ blanc: false, vitesse: 0.35 }); }); } })); });
+        N.plusTard(3.2, () => N.pense.dire(N.PE.entends, { expression: 'inquietude', apres: () => { N.plusTard(1.2, () => { Z.finale = true; N.bandes(0); }); N.plusTard(2.4, () => N.terminer({ direct: true })); } })); });
     }
   }
   /** la caméra la fait entrer dans l'image peu à peu, puis garde Roromanus et la déesse ensemble dans le cadre */
@@ -630,12 +630,11 @@ window.ZONES_33.cerfs = function (N) {
     const pose = (nom, X, Y, h2, o) => N.poser(nom, X, Y, h2, Object.assign({ sombre: 0.2, alpha: a }, o)), om = (X, l, f) => N.ombre(cam.sx(X), cam.sy(y + 2), l, (f || 0.8) * a);
     om((P0 + P1) / 2, w * 1.25, 1); om((P0 + P1) / 2, w * 1.05, 1);
     pose('dalle schiste', P0 + 262, y + 24, 58, {}); pose('touffe mousse', P0 - 262, y + 10, 40, {});
-    om(P0 - 34, 90); offrande('sceptre', P0 - 52, y + 6, 0.95, -69, 0, 0.5, a);                    // debout, appuyé contre l'angle du socle, la tête en haut
-    om(P0 + 92, 80); offrande('luth debout', P0 + 92, y + 8, 0.56, 8, 0.5, 1, a);                    // adossé au socle
-    om(P0 - 188, 46); offrande('rapiere', P0 - 188, y + 16, 0.8, 98, 1, 0.5, a);                     // plantée dans la terre, la poignée en l'air
-    offrande('luth couche', P0 + 256, y - 20, 0.5, -2, 0.5, 1, a, true);                            // couché sur la dalle
-    om(P0 + 22, 40); offrande('dague ondulee', P0 + 22, y + 8, 0.32, 97, 0.97, 0.5, a);                 // la dague : toute petite, plantée dans la terre devant le socle, un éclat court sur la lame
-    { const e = (N.temps % 4.6) / 0.7; if (e < 1) { const gx = cam.sx(P0 + 24), gy = cam.sy(y - 26 + 30 * e), r = 13 * Math.sin(Math.PI * e), g = ctx.createRadialGradient(gx, gy, 0, gx, gy, r); g.addColorStop(0, `rgba(255,248,226,${(0.85 * a).toFixed(2)})`); g.addColorStop(1, 'rgba(255,248,226,0)'); ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.fillStyle = g; ctx.fillRect(gx - r, gy - r, 2 * r, 2 * r); ctx.restore(); } }
+    // 23 déc. : trois objets seulement, dans l'ordre et aux places de la vidéo 3.4 (la guitare d'abord, la dague, le sceptre)
+    om(P0 - 86, 84); offrande('luth debout', P0 - 86, y + 10, 0.80, 11, 0.5, 1, a);                   // la seule guitare, adossée à l'angle du socle
+    om(P0 + 38, 40); offrande('dague ondulee', P0 + 38, y + 12, 0.56, 97, 0.97, 0.5, a);                // la dague, plantée dans la terre
+    om(P0 + 162, 70); offrande('sceptre', P0 + 162, y + 8, 1.42, -81, 0, 0.5, a);                       // le sceptre, debout contre le socle
+    { const e = (N.temps % 4.6) / 0.7; if (e < 1) { const gx = cam.sx(P0 + 40), gy = cam.sy(y - 62 + 60 * e), r = 13 * Math.sin(Math.PI * e), g = ctx.createRadialGradient(gx, gy, 0, gx, gy, r); g.addColorStop(0, `rgba(255,248,226,${(0.85 * a).toFixed(2)})`); g.addColorStop(1, 'rgba(255,248,226,0)'); ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.fillStyle = g; ctx.fillRect(gx - r, gy - r, 2 * r, 2 * r); ctx.restore(); } }
     for (const [X, n, h2, m] of [[P0 - 330, 'fougere 03', 96, 0], [P0 - 150, 'fougere touffe 01', 54, 0], [P0 + 168, 'fougere 02', 74, 1], [P0 + 372, 'fougere 03', 100, 0], [P1 - 10, 'fougere touffe 01', 130, 1], [P1 + 180, 'fougere 02', 150, 0]]) pose(n, X, y + 16, h2, { miroir: !!m });
   }
 
