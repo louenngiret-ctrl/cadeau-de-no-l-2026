@@ -122,8 +122,9 @@ const HISTOIRE = {
   ]},
   portes: {
     cacasouille: { titre: '2 · Porte de la Lune · Cacasouille', etapes: [
-      { id: '2.1', type: 'video',  titre: 'Arrivée dans les sous-sols' },
-      { id: '2.2', type: 'niveau', titre: 'Le couloir', src: 'niveaux/2.2 Le couloir/index.html?v=2.2-0.7' },
+      // montée par Claude sur la voix de Louenn (30 déc.) : la trappe claque dans le noir, le 2.2 s'ouvre dans ce noir (52,5 s) pendant que l'écho s'éteint
+      { id: '2.1', type: 'video',  titre: 'Arrivée dans les sous-sols', src: 'videos/2.1 Arrivee dans les sous-sols.mp4?v=2.1-1.0', enchaine: { fin: 52.5, volume: 0, chauffe: 23 } },
+      { id: '2.2', type: 'niveau', titre: 'Le couloir', src: 'niveaux/2.2 Le couloir/index.html?v=2.2-0.8' },
       { id: '2.3', type: 'niveau', titre: 'La fresque des héros', src: 'niveaux/2.3 La fresque des héros/index.html?v=2.3-0.7' },   // v0.3 à tester
       // montage final de Louenn (26 déc.) : suit le 2.3 noir sur noir ; le 2.5 se charge derrière elle, prépare sa 3D pendant le noir de la vision (77,3 s) et part sur sa dernière image
       { id: '2.4', type: 'video',  titre: 'Le chat fantôme', src: 'videos/2.4 Le chat fantome.mp4?v=2.4-1.0', direct: true, enchaine: { fin: -0.08, volume: 0, chauffe: 77.3 } },
@@ -131,8 +132,9 @@ const HISTOIRE = {
       { id: '2.6', type: 'niveau', titre: 'La chambre de la reine', src: 'niveaux/2.6 La chambre de la reine/index.html?v=2.6-0.5.1' },   // v0.5 ; l'ancienne vidéo 2.7 (portail de la fenêtre) est jouée à la fin du niveau
     ]},
     roromanus: { titre: '3 · Porte du Soleil · Roromanus', etapes: [
-      { id: '3.1', type: 'video',  titre: 'La forêt et le golem' },
-      { id: '3.2', type: 'niveau', titre: 'Les cailloux du golem', src: 'niveaux/3.2 Les cailloux du golem/index.html?v=3.2-0.8' },   // v0.8 à tester
+      // montée par Claude sur la voix de Louenn (30 déc.) : noir sur le golem, le 3.2 s'ouvre dans ce noir (61 s), Roromanus au sol face à lui
+      { id: '3.1', type: 'video',  titre: 'La forêt et le golem', src: 'videos/3.1 La foret et le golem.mp4?v=3.1-1.0', enchaine: { fin: 61, volume: 0, chauffe: 29.6 } },
+      { id: '3.2', type: 'niveau', titre: 'Les cailloux du golem', src: 'niveaux/3.2 Les cailloux du golem/index.html?v=3.2-0.9' },   // v0.8 à tester ; 0.9 : raccord avec la 3.1
       { id: '3.3', type: 'niveau', titre: 'La traversée de la forêt', src: 'niveaux/3.3 La traversée de la forêt/index.html?v=3.3-0.8' },   // v0.8 : finit sur la première image de la vidéo 3.4
       // montage final de Louenn (28 déc.) : sa première image est la dernière du 3.3 ; le 3.5 se charge derrière elle, prépare sa 3D pendant le noir de la vision (43,1 s) et part sur sa dernière image
       { id: '3.4', type: 'video',  titre: 'La statue de la déesse', src: 'videos/3.4 La statue de la deesse.mp4?v=3.4-1.0', direct: true, enchaine: { fin: -0.08, volume: 0, chauffe: 43.1 } },
@@ -201,9 +203,9 @@ const Fil = { ac: null, buf: null, s: null, g: null, attente: null,
   arreter(d) { if (!this.s) return; const t = this.ac.currentTime, g = this.g.gain, s = this.s; g.cancelScheduledValues(t); g.setValueAtTime(g.value, t); g.linearRampToValueAtTime(0, t + d); s.stop(t + d + 0.05); this.s = null; } };
 // ---------------------------------------------------------------- les vidéos suivantes sont téléchargées d'avance, pour partir sans attendre
 const COPIES = {};
-function precharger(e) { if (!e || e.type !== 'video' || !e.src || COPIES[e.src]) return; const c = COPIES[e.src] = { url: null }; fetch(encodeURI(e.src)).then(q => q.ok ? q.blob() : Promise.reject(q.status)).then(b => { c.url = URL.createObjectURL(b); }).catch(() => {}); }
-const adresse = (e) => (COPIES[e.src] && COPIES[e.src].url) || e.src;
-function prevoir(i) { setTimeout(() => { const q = sequence(P.premiere); if (P.i !== i) return; precharger(q[i + 1]); if (q[i + 2] && q[i + 2].direct) precharger(q[i + 2]); }, 3000); }
+function precharger(e) { if (!e || e.type !== 'video' || !e.src || COPIES[e.src]) return; const c = COPIES[e.src] = { url: null, stop: new AbortController() }; fetch(encodeURI(e.src), { signal: c.stop.signal }).then(q => q.ok ? q.blob() : Promise.reject(q.status)).then(b => { c.url = URL.createObjectURL(b); }).catch(() => {}); }
+const adresse = (e) => { const c = COPIES[e.src]; if (c && c.url) return c.url; if (c) { c.stop.abort(); delete COPIES[e.src]; } return e.src; };   // pas fini à temps : on arrête la copie, la vidéo se lit directement
+function prevoir(i) { setTimeout(() => { const q = sequence(P.premiere); if (P.i !== i) return; if (q[i] && q[i].roue && !P.premiere) return; precharger(q[i + 1]); if (q[i + 2] && q[i + 2].direct) precharger(q[i + 2]); }, 3000); }
 // ---------------------------------------------------------------- lecture
 function vider() { clearTimeout(minuteur); clearInterval(veille); Fil.arreter(0.3); lien = null; scene.innerHTML = ''; enCours = null; }
 async function fondu(f) { voile.classList.add('noir'); await new Promise(r => setTimeout(r, 600)); f(); voile.classList.remove('noir'); }
@@ -326,7 +328,7 @@ addEventListener('message', (ev) => {
   if (d.cadeau === 'artefact') { if (!modeTest) { P.artefacts.push(d.nom || '?'); sauver(); } log('artefact : ' + (d.nom || '?')); majAdmin(); }
   if (d.cadeau === 'depart') mesure(+d.dans || 1, ev.source);
   if (d.cadeau === 'pret' && enCours && enCours.cadre && ev.source === enCours.cadre.contentWindow && enCours.go) enCours.go();   // niveau prêt après la fin de la vidéo
-  if (d.cadeau === 'porte' && HISTOIRE.portes[d.nom]) { if (!modeTest) { P.premiere = d.nom; sauver(); } log('porte choisie : ' + d.nom); }
+  if (d.cadeau === 'porte' && HISTOIRE.portes[d.nom]) { if (!modeTest) { P.premiere = d.nom; sauver(); } log('porte choisie : ' + d.nom); if (enCours && enCours.roue) precharger(seqSuivante(P.i)); }
   if (d.cadeau === 'fin') { log('niveau terminé'); if (modeTest) { modeTest = false; vider(); ouvrirAdmin(true); } else if (enCours && enCours.suite) enCours.suite(); }
 });
 

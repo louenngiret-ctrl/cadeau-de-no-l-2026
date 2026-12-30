@@ -30,3 +30,7 @@ Nouveau en v0.2
 
 Tout se règle dans contenu.js (textes, dialogues, places, cailloux, animaux, réglages).
 Le décor vient de commun/foret decor.js (partagé avec le niveau 3.3).
+
+Raccord avec la vidéo 3.1 (30 déc. 2026) :
+- dans « Cadeau Noël », le niveau se charge derrière la vidéo (?attendre=1) et s'ouvre dans son noir : Roromanus au sol, face au golem, puis le rouleau se déroule.
+- ouvert seul, il démarre comme avant. Test : « outils/tests/raccord21.py 3.1 ».

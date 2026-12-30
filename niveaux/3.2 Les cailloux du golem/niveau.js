@@ -13,6 +13,13 @@
   const { W, H, cl, lerp } = J2D;
   const doux = (u) => { u = cl(u, 0, 1); return u * u * (3 - 2 * u); };
   const RACINE = '../../';
+  // 30 déc. : dans « Cadeau Noël », le niveau se charge derrière la vidéo 3.1 (?attendre=1). Il télécharge tout de suite, prépare ses images au signal
+  // « chauffe » (un moment calme du film) et s'ouvre au signal « go », dans le noir de la fin. Joué seul, il démarre comme avant.
+  const ATTENDRE = /[?&]attendre=1/.test(location.search) && parent !== window, RECU = {}, ATTENTES = {};
+  const quand = (nom) => new Promise(r => { if (RECU[nom]) r(); else ATTENTES[nom] = r; }), prevenir = () => { try { parent.postMessage({ cadeau: 'pret' }, '*'); } catch (e) { /* seul */ } };
+  const recevoir = (nom) => { if (RECU[nom]) return; RECU[nom] = true; if (ATTENTES[nom]) ATTENTES[nom](); };
+  addEventListener('message', (ev) => { const c = ev.data && ev.data.cadeau; if (!ATTENDRE) return; if (c === 'chauffe' || c === 'go') recevoir('chauffe'); if (c === 'go') recevoir('go'); });
+  if (ATTENDRE) { const z = document.getElementById('charge'), texte = z.textContent; z.textContent = ''; quand('go').then(() => setTimeout(() => { if (z.isConnected) z.textContent = texte; }, 1500)); }   // le texte ne vient que si le niveau n'est pas prêt
   const ctx = J2D.ecran(document.getElementById('jeu'));
   const E = J2D.entrees, cam = J2D.camera(), part = J2D.particules(), son = J2D.sons('foret'), boite = J2D.boiteMagique('soleil');
   const SO = C.sons || {}; let pistes = {};
@@ -25,6 +32,7 @@
   const F = Foret.creer({ contenu: C, ctx, cam, racine: RACINE });
   const SOL = C.sol.ligne;
   const msg = UI.messages();
+  let entree = 0;   // après la vidéo 3.1 : secondes où l'on découvre la scène, avant le rouleau
   let pense = null, menu = null, intro = null, bandeau = null;
   const REG = { volume: 1, aide: true };
   try { Object.assign(REG, JSON.parse(localStorage.getItem('cadeau-noel-reglages') || '{}')); } catch (e) { /* stockage indisponible */ }
@@ -50,6 +58,7 @@
   // ------------------------------------------------------------ chargement
   async function charger() {
     await F.charger();
+    if (ATTENDRE) { prevenir(); await quand('chauffe'); }
     for (const n of ['Roromanus', 'Golem', 'Loup', 'Sanglier']) MOD[n] = await Marionnette.charger(MARIONNETTES[n]);
     await UI.charger(RACINE, J2D.VERSION);
   }
@@ -580,7 +589,7 @@
     if (!B.enPause && son.ac) son.pausePistes(false);
     if (son.ac && pistes.ambiance && (!pistes.ambiance.joue || pistes.ambiance.refus) && !fin) demarrerSons();
     gel = pense.active || !!(intro && !intro.fini);
-    if (intro && !intro.fini) intro.maj(dt, E); else pense.maj(dt, E);
+    if (intro && !intro.fini) { if (entree > 0) entree -= dt; else intro.maj(dt, E); } else pense.maj(dt, E);
     if (intro && intro.fini && !intro.suite) { intro.suite = true; plusTard(0.5, () => pense.dire(PE.monstre, { expression: 'peur', apres: () => dialoguer('rencontre', {}, libre) })); }
     if (!gel) {
       if (aide > 0) aide -= dt;
@@ -908,7 +917,7 @@
     }
     if (choix) choix.Q.dessiner(ctx);
     pense.dessiner(ctx);
-    if (intro) intro.dessiner(ctx);
+    if (intro && !(entree > 0)) intro.dessiner(ctx);
     if (fondu.a > 0) { ctx.fillStyle = fondu.blanc ? `rgba(255,252,240,${fondu.a})` : `rgba(0,0,0,${fondu.a})`; ctx.fillRect(0, 0, W, H); }
     if (fin) {
       const m = Math.floor(temps / 60), s = Math.floor(temps % 60);
@@ -954,15 +963,20 @@
     menu = UI.menuPause({ son, astre: 'soleil', touches: TOUCHES, reglages: REG, appliquer: appliquerReglages, recommencer: () => location.reload(), ferme: () => { B.enPause = false; } });
     appliquerReglages();
     return J2D.prechauffer(ctx, [...Object.values(F.IMG), ...Object.values(UI.IMG), ...Object.values(MOD).flatMap(m => Object.values(m.imgs))].filter(im => im instanceof HTMLImageElement));
-  }).then(() => {
+  }).then(async () => {
+    if (ATTENDRE) {   // tout est prêt derrière la vidéo ; elle rouvre les yeux au sol, là où le film la laisse, face au golem
+      dessiner(); window.jeuChaud = true; prevenir(); await quand('go');
+      demarrerSons(); if (son.ac && son.ac.state === 'suspended') son.ac.resume(); entree = 2.0;
+    }
     document.getElementById('charge').remove();
-    fondu = { a: 1, cible: 0, vitesse: 1.2, apres: null };
+    fondu = { a: 1, cible: 0, vitesse: ATTENDRE ? 0.6 : 1.2, apres: null };
     intro = UI.rouleau('Niveau ' + C.titre.numero, C.titre.nom, { son });
     B.lancer(); window.jeuPret = true;
   }).catch(err => { document.getElementById('charge').textContent = 'Erreur de chargement : ' + err.message; console.error(err); });
 
   // ------------------------------------------------------------ accès pour les tests automatiques
   window.jeu = {
+    get entree() { return entree; }, get sons() { return [son.ac && son.ac.state, pistes.ambiance && pistes.ambiance.active, pistes.exploration && pistes.exploration.active, +fondu.a.toFixed(2)]; },
     get etat() {
       return { x: Math.round(h.x), y: Math.round(h.y), vie: h.vie, etatH: h.etat, clip: h.clip, auSol: h.auSol, quete: etat.quete, sac: etat.sac.length, bons: etat.sac.filter(b => b).length, donnes: etat.donnes,
         baton: etat.baton, boite: etat.boite, ondes: boite.ondes.length, principal: etat.principal, secondaire: etat.secondaire, sangliers: etat.sangliers, loup: loup.etat, loupVie: loup.vie, golem: golem.etat, golemE: +golem.e.toFixed(2),

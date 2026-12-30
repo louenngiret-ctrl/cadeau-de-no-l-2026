@@ -41,3 +41,7 @@ FICHIERS
 Sons (22 déc. 2026) :
 - sons/ambiance donjon.ogg : « Loopable Dungeon Ambience », JaggedStone, CC0 (opengameart.org).
 - sons/chateau abandonne.ogg : « Within The Abandoned Castle », Spring, CC0 (opengameart.org).
+
+Raccord avec la vidéo 2.1 (30 déc. 2026) :
+- dans « Cadeau Noël », le niveau se charge derrière la vidéo (?attendre=1) et s'ouvre dans son noir : Cacasouille arrive de l'escalier à droite, puis le rouleau se déroule.
+- ouvert seul, il démarre comme avant. Test : « outils/tests/raccord21.py 2.1 ».

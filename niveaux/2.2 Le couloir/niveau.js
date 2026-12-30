@@ -11,14 +11,23 @@
   const doux = (u) => { u = cl(u, 0, 1); return u * u * (3 - 2 * u); };
   const RACINE = '../../';
   const KIT = RACINE + 'assets/' + C.kit + '/';
+  // 30 déc. : dans « Cadeau Noël », le niveau se charge derrière la vidéo 2.1 (?attendre=1). Il télécharge tout de suite, prépare ses images au signal
+  // « chauffe » (un moment calme du film) et s'ouvre au signal « go », dans le noir de la fin. Joué seul, il démarre comme avant.
+  const ATTENDRE = /[?&]attendre=1/.test(location.search) && parent !== window, RECU = {}, ATTENTES = {};
+  const quand = (nom) => new Promise(r => { if (RECU[nom]) r(); else ATTENTES[nom] = r; }), prevenir = () => { try { parent.postMessage({ cadeau: 'pret' }, '*'); } catch (e) { /* seul */ } };
+  const recevoir = (nom) => { if (RECU[nom]) return; RECU[nom] = true; if (ATTENTES[nom]) ATTENTES[nom](); };
+  addEventListener('message', (ev) => { const c = ev.data && ev.data.cadeau; if (!ATTENDRE) return; if (c === 'chauffe' || c === 'go') recevoir('chauffe'); if (c === 'go') recevoir('go'); });
+  if (ATTENDRE) { const z = document.getElementById('charge'), texte = z.textContent; z.textContent = ''; quand('go').then(() => setTimeout(() => { if (z.isConnected) z.textContent = texte; }, 1500)); }   // le texte ne vient que si le niveau n'est pas prêt
   const ctx = J2D.ecran(document.getElementById('jeu'));
   const E = J2D.entrees, cam = J2D.camera(), lum = J2D.lumieres(), part = J2D.particules(), son = J2D.sons();
   // ambiance et musique (22 déc.) : nappe de donjon (JaggedStone, CC0) et « Within The Abandoned Castle » (Spring, CC0), lancées au premier geste
   const AMB = son.piste('sons/ambiance donjon.ogg', { boucle: true, cle: '2.2/ambiance' }), MUS = son.piste('sons/chateau abandonne.ogg', { boucle: true, cle: '2.2/musique' });
-  (() => { let parti = false; const go = () => { if (parti) return; parti = true; AMB.jouer(0.4, 3); MUS.jouer(0.2, 6); };
+  let demarrerSons = null;
+  (() => { let parti = false; const go = demarrerSons = () => { if (parti && !AMB.refus && !MUS.refus) return; parti = true; AMB.jouer(0.4, 3); MUS.jouer(0.2, 6); };
     addEventListener('keydown', go); addEventListener('pointerdown', go);
     let t = performance.now(); setInterval(() => { const n = performance.now(); son.majPistes(Math.min(0.2, (n - t) / 1000)); t = n; }, 50); })();
   E.auPremierGeste(() => son.init());
+  let entree = 0;   // après la vidéo 2.1 : secondes pendant lesquelles elle arrive de l'escalier, avant le rouleau
   let pense = null, menu = null, intro = null;   // interface parchemin (commun/interface.js), créée après le chargement
   const msg = UI.messages();
   // réglages du joueur (volume, aide), gardés d'une partie à l'autre
@@ -67,6 +76,7 @@
       'lance pierre', 'lance pierre bois', 'caillou', 'bouclier', 'sol pave', 'sol dalle', 'mur pierre', 'mur brique', 'mur parement', 'sol beton', 'sol gravier'].forEach(n => noms.add(n));
     const liste = {}; for (const n of noms) liste[n] = n + '.webp';
     IMG = await J2D.images(liste, KIT);
+    if (ATTENDRE) { prevenir(); await quand('chauffe'); }
     motifPret('sol gravier', 0.7, 'rgba(8,6,12,0.62)'); motifPret('mur pierre', 0.5, 'rgba(5,4,8,0.72)'); motifPret('sol dalle', 0.8); motifPret('sol pave', 0.9);
     for (const s of MO.salles) motifPret(s.mur, s.echelle);
     for (const n of ['Cacasouille', 'Chauve-souris', 'Rat', 'Zombie']) MOD[n] = await Marionnette.charger(MARIONNETTES[n]);
@@ -134,7 +144,7 @@
   }
   function majHeroine(dt) {
     const m = h.m; h.t += dt; if (h.inv > 0) h.inv -= dt;
-    const bloque = !!fondu.apres || !!cine || !!fin || h.etat === 'cine' || gel;
+    const bloque = !!fondu.apres || !!cine || !!fin || h.etat === 'cine' || gel || entree > 0;
     let g = bloque ? 0 : (E.tenu('droite') ? 1 : 0) - (E.tenu('gauche') ? 1 : 0);
     if (h.auto && !gel) {   // petite marche automatique (examiner le cercueil)
       const dx = h.auto.x - h.x;
@@ -187,7 +197,7 @@
     for (const b of solides) if (!b.dessinSeul && h.y > b.y0 + 6 && h.y - HH < b.y1 && h.x + LH > b.x0 && h.x - LH < b.x1) {
       if (h.x < (b.x0 + b.x1) / 2) h.x = b.x0 - LH; else h.x = b.x1 + LH; h.vx = 0;
     }
-    h.x = cl(h.x, Rg.x0 + 50, Rg.x1 - 50);
+    if (!(entree > 0)) h.x = cl(h.x, Rg.x0 + 50, Rg.x1 - 50);
     h.vy = Math.min(2400, h.vy + G * (h.vy > 0 ? R.saut.chute : 1) * dt);
     h.y += h.vy * dt;
     const s = appui(h.x, LH * 0.6, yAvant);
@@ -490,8 +500,8 @@
     temps += dt;
     if (E.appuye('pause') && !fin && !(intro && !intro.fini)) { menu.ouvrir(); B.enPause = true; son.pausePistes(true); return; }
     // une pensée à l'écran : tout se fige (on la lit, puis E, Espace ou clic pour continuer)
-    gel = pense.active || !!(intro && !intro.fini);
-    if (intro && !intro.fini) intro.maj(dt, E);
+    gel = pense.active || !!(intro && !intro.fini && !(entree > 0));
+    if (intro && !intro.fini) { if (entree > 0) entree -= dt; else intro.maj(dt, E); }
     else pense.maj(dt, E);
     if (intro && intro.fini && !intro.suite) { intro.suite = true; plusTard(0.5, () => pense.dire(T('debut'), { expression: 'neutre', apres: () => { if (REG.aide) aide = 12; } })); }
     if (!gel) {
@@ -836,7 +846,7 @@
       ctx.globalAlpha = 1;
     }
     pense.dessiner(ctx);
-    if (intro) intro.dessiner(ctx);
+    if (intro && !(entree > 0)) intro.dessiner(ctx);
     // fondu
     if (fondu.a > 0) { ctx.fillStyle = `rgba(0,0,0,${fondu.a})`; ctx.fillRect(0, 0, W, H); }
     if (fin) {
@@ -861,13 +871,18 @@
   // ------------------------------------------------------------ lancement
   const B = J2D.boucle(maj, dessiner);
   B.pause = (dt) => { msg.maj(0); menu.maj(dt, E); son.pausePistes(B.enPause); };   // 22 déc. : la musique se tait pendant la pause et reprend après
-  charger().then(() => {
+  charger().then(async () => {
     construire();
     pense = UI.pensees({ modele: MOD.Cacasouille, son });
     menu = UI.menuPause({ son, touches: () => TOUCHES.filter(l => !l.lancePierre || h.lancePierre), reglages: REG, appliquer: appliquerReglages, recommencer: () => location.reload(), ferme: () => { B.enPause = false; } });
     appliquerReglages();
+    if (ATTENDRE) {   // tout est prêt derrière la vidéo ; elle a descendu l'escalier, elle sort du noir à droite
+      dessiner(); window.jeuChaud = true; prevenir(); await quand('go');
+      son.init(); if (son.ac && son.ac.state === 'suspended') son.ac.resume(); demarrerSons();
+      entree = 2.0; h.x = MO.regions.principal.x1 + 110; h.auto = { x: MO.depart.x };
+    }
     document.getElementById('charge').remove();
-    fondu = { a: 1, cible: 0, vitesse: 1.2, apres: null };
+    fondu = { a: 1, cible: 0, vitesse: ATTENDRE ? 0.6 : 1.2, apres: null };
     // le rouleau « Niveau 1 » se déroule, puis la première pensée
     intro = UI.rouleau('Niveau ' + C.titre.numero, C.titre.nom, { son });
     B.lancer(); window.jeuPret = true;
@@ -875,6 +890,7 @@
 
   // ------------------------------------------------------------ accès pour les tests automatiques
   window.jeu = {
+    get entree() { return entree; }, get sons() { return [son.ac && son.ac.state, AMB.active, MUS.active, +fondu.a.toFixed(2)]; },
     get etat() { return { region, x: Math.round(h.x), y: Math.round(h.y), vie: h.vie, etatH: h.etat, auSol: h.auSol, lancePierre: h.lancePierre, cam: [Math.round(cam.x), Math.round(cam.y)],
       ennemis: ennemis.map(e => ({ type: e.type, etat: e.etat, x: Math.round(e.x), y: Math.round(e.y), vie: e.vie })), zombieFini: etat.zombieFini, bouclier: etat.bouclier, sortie: etat.portesOuvertes.has('sortie'), coffre: etat.coffre.ouvert, artefacts: etat.artefacts, fin: !!fin, pensee: pense && pense.actuelle && pense.actuelle.texte, gel, intro: !!(intro && !intro.fini), menu: !!(menu && menu.ouvert), aide: aide > 0 }; },
     placer(x, reg) { region = reg || regionDe(x); h.x = x; h.y = solA(x); h.vy = 0; const Rg = MO.regions[region]; cam.placer(cl(x - W / 2, Rg.x0, Rg.x1 - W), region === 'alcove' ? Rg.y0 : cl(h.y - 880, Rg.y0, 560)); },
