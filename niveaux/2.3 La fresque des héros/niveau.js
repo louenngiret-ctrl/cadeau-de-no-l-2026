@@ -472,7 +472,8 @@
   }
   // dans « Cadeau Noël », la vidéo 2.4 suit sans fondu : les sons du niveau s'éteignent avec l'image, et pas de carte de fin
   const SEUL = parent === window;
-  function terminer() { if (!SEUL && son.ac && son.maitre) { son.maitre.gain.setTargetAtTime(0, son.ac.currentTime + 0.35, 0.3); if (musique) musique.arreter(1.2); if (voixOff) voixOff.arreter(1.2); } fondu = { a: fondu.a, cible: 1, vitesse: 0.8, apres: () => { fin = { t: 0 }; J2D.message({ cadeau: 'fin' }); } }; }
+  function eteindre() { if (!SEUL && son.ac && son.maitre) { son.maitre.gain.setTargetAtTime(0, son.ac.currentTime, 0.25); if (musique) musique.arreter(1); if (voixOff) voixOff.arreter(1); } }
+  function terminer() { fondu = { a: fondu.a, cible: 1, vitesse: 0.8, apres: () => { fin = FIN.creer({ t: -0.3, fondu: 0.9, sortir: eteindre }); } }; }
 
   // ------------------------------------------------------------ dialogue avec le squelette (moteur du 3.2, voix fournies par Louenn)
   function parlerSquelette() {
@@ -558,9 +559,9 @@
     }
     if (E.appuye('aide')) aide = aide > 0 ? 0 : 999;
     if (E.appuye('son') && !E.appuye('passer')) son.basculer();
-    if (fin) { fin.t += dt; if (E.appuye('rejouer')) location.reload(); }
+    if (fin) FIN.maj(fin, dt, E);   // 31 déc. : la page de fin reste le temps d'être lue
     if (h.effort) { h.effort = Math.min(1, h.effort + dt * 1.3); h.m.parametres({ force: h.effort }); cage.secoue = 0.1; }
-    majHeroine(dt); majEnnemis(dt); majCage(dt); majSquelette(dt); majBraises(dt);
+    majHeroine(dt); if (!fin) majEnnemis(dt); majCage(dt); majSquelette(dt); majBraises(dt);
     if (!gel) { majCailloux(dt); majRoues(dt); }
     boite.maj(dt, (o, r0, r1) => {
       for (const e of ennemis) if (vulnerable(e) && e.region === region && !o.touches.has(e.id)) { const d = Math.hypot(e.x - o.x, e.y - 40 - o.y); if (d < r1 + 30) { o.touches.add(e.id); frapperEnnemi(e, R.onde.degats, Math.sign(e.x - o.x) || 1, e.x, e.y - 30); } }
@@ -972,7 +973,7 @@
     }
     if (choix) choix.Q.dessiner(ctx); pense.dessiner(ctx); if (intro) intro.dessiner(ctx);
     if (fondu.a > 0) { ctx.fillStyle = `rgba(0,0,0,${fondu.a})`; ctx.fillRect(0, 0, W, H); }
-    if (fin && SEUL) { const m = Math.floor(temps / 60), s = Math.floor(temps % 60); UI.carte(ctx, [{ t: 'Fin du niveau ' + C.titre.numero, taille: 76 }, { t: C.titre.nom, taille: 46, couleur: '#6b4a2c' }, { t: `Temps : ${m} min ${String(s).padStart(2, '0')} s`, taille: 38 }, { t: `Ennemis vaincus : ${etat.vaincus} sur ${C.ennemis.length}   ·   Artefacts : ${etat.artefacts} sur 1`, taille: 34 }, { t: 'R : rejouer', taille: 34, couleur: '#6b4a2c' }], Math.min(1, fin.t / 0.8), { largeur: 1150 }); }
+    if (fin && fin.t > 0) { const m = Math.floor(temps / 60), s = Math.floor(temps % 60); UI.carte(ctx, [{ t: 'Fin du niveau ' + C.titre.numero, taille: 92 }, { t: C.titre.nom, taille: 56, couleur: '#6b4a2c', pas: 1.9 }, { t: `Temps : ${m} min ${String(s).padStart(2, '0')} s`, taille: 44 }, { t: `Ennemis vaincus : ${etat.vaincus} sur ${C.ennemis.length}   ·   Artefacts : ${etat.artefacts} sur 1`, taille: 40, pas: 2 }, { t: FIN.ligne, taille: 38, couleur: '#6b4a2c' }], Math.min(1, fin.t / 0.8) * FIN.a(fin), { largeur: 1150, centre: true }); }
     menu.dessiner(ctx); ctx.restore();
   }
   function dessiner() {

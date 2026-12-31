@@ -1,0 +1,16 @@
+KIT « LE MONDE DES SOUVENIRS » · sources
+Niveau 4.4, v0.3 (30 décembre 2026)
+
+Images de Louenn : le titre (titre.webp), le médaillon (entier, moitié lune, moitié soleil), Fredo, Sandrina, la scène ronde et les buzzers du plateau (modèles qu'elle a fournis), voix du farfadet.
+Héros (dossier « heros ») : peintures fantômes faites par le code (outils/niveau 4.4/heros), d'après les descriptions du roman et le dessin de Louenn. Aucune image du roman n'est dans le dépôt.
+Fresques du générique (dossier « fresques ») : peintes par le code (outils/niveau 4.4/murs du generique.py) à partir des tableaux de la légende, des héros et des marionnettes du jeu. Lettres : Cinzel, Natanael Gama, licence OFL.
+Étendard des chevaliers : dessiné par le code, d'après l'emblème de Tout Whippin.
+Tableaux (dossier « tableaux ») : peintures de la légende (vidéo 1.4), composées et peintes par le code à partir des photos des kits du dépôt et du dessin de Louenn.
+Ciel, trou noir, planètes, lune, astéroïdes : calculés par le code. Planète : un seul continent, d'après la carte de Tout Whippin du 2.6 (outils/niveau 4.4/planete.py).
+Ruines, temple, relief : modelés et éclairés par le code (Blender).
+  Une partie des ruines vient de modèles 3D choisis et fournis par Louenn (dossier « Niveau Final »), allégés et recalculés : licence à vérifier sur la page où ils ont été pris.
+Sol, pierre, roche : Poly Haven (polyhaven.com), CC0.
+Souvenirs à demi enfouis (monde.js) : modèles déjà utilisés dans les niveaux 2.5 et 2.6. Statue, coffre, taureau, tonneau, buste, lustre, lit, navire : Poly Haven, CC0.
+  Pièces d'échecs : « A Beautiful Game », Moeen Sayed et Mujtaba Sayed, © 2020 Academy Software Foundation, conversion Ed Mackey, CC BY 4.0 : CRÉDIT OBLIGATOIRE.
+  Trône : voir « La chambre de la reine / Sources et licences.txt ».
+Plateau télé (dossier « plateau ») : image de synthèse calculée dans Blender. Scène ronde et buzzers : modèles 3D fournis par Louenn, licence à vérifier sur la page où ils ont été pris (logo des buzzers retiré ; les modèles eux-mêmes ne sont pas dans le dépôt). Sans logo, jingle ni musique d'une vraie émission. Émilien (sac en papier) et Nhal'Zorath : dessinés par le code. Public : silhouettes tirées des marionnettes du jeu. Depuis la v0.5 : arches de lumière, sol, médaille « Questions pour un Whippain » et whippain (la monnaie du Whippin World) dessinés pour le jeu, sans reprendre le logo d'une émission existante ; lettres Alfa Slab One et Archivo Black (licence SIL OFL). Jambes de Nhal'Zorath : marionnette de Louenn.

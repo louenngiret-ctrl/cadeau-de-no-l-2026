@@ -182,7 +182,7 @@
   function maj(dt) {
     if (N.ralenti !== undefined && N.ralenti < 1) dt *= N.ralenti;
     N.dt = dt; N.temps += dt; son.majPistes(dt); if (E.appuye('pause')) { pause(); return; }
-    if (N.fin) { N.fin.t += dt; if (E.appuye('rejouer')) location.reload(); }
+    if (N.fin) FIN.maj(N.fin, dt, E);   // 31 déc. : la page de fin reste le temps d'être lue
     N.voile += Math.sign(N.voileC - N.voile) * Math.min(Math.abs(N.voileC - N.voile), N.voileV * dt); N.bandes = lerp(N.bandes, N.bandesC, cl(dt * 5, 0, 1)); N.hud = lerp(N.hud, N.hudC, cl(dt * 7, 0, 1)); if (N.aide > 0) N.aide -= dt; else N.aide0 = 0;
     if (N.rouleau) { N.rouleau.maj(dt, E); if (N.rouleau.fini) N.rouleau = null; }
     N.pense.maj(dt, N.rouleau ? null : E); N.bandeau.maj(dt); msg.maj(dt); majPanneaux(dt); majDialogue(dt); majFils(dt);

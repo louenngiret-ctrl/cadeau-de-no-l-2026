@@ -492,7 +492,7 @@
     } };
   }
   function terminer() {
-    fondu = { a: fondu.a, cible: 1, vitesse: 0.8, apres: () => { fin = { t: 0 }; J2D.message({ cadeau: 'fin' }); } };
+    fondu = { a: fondu.a, cible: 1, vitesse: 0.8, apres: () => { fin = FIN.creer(); } };
   }
 
   // ------------------------------------------------------------ mise à jour générale
@@ -510,8 +510,8 @@
     }
     if (E.appuye('aide')) { aide = aide > 0 ? 0 : 999; }
     if (E.appuye('son') && !E.appuye('passer')) son.basculer();   // 22 déc. : M passe les bulles, il ne coupe plus le son en même temps
-    if (fin) { fin.t += dt; if (E.appuye('rejouer')) location.reload(); }
-    majHeroine(dt); majEnnemis(dt); if (!gel) { majCailloux(dt); majArtefact(dt); } part.maj(dt); msg.maj(dt);
+    if (fin) FIN.maj(fin, dt, E);   // 31 déc. : la page de fin reste le temps d'être lue
+    majHeroine(dt); if (!fin) majEnnemis(dt); if (!gel) { majCailloux(dt); majArtefact(dt); } part.maj(dt); msg.maj(dt);
     if (coupVie) { coupVie.t += dt; if (coupVie.t > 0.7) coupVie = null; }
     if (etat.cercueilSecoue > 0) etat.cercueilSecoue -= dt;
     if (etat.coffre.ouvert) etat.coffre.t += dt;
@@ -852,12 +852,12 @@
     if (fin) {
       const m = Math.floor(temps / 60), s = Math.floor(temps % 60);
       UI.carte(ctx, [
-        { t: 'Fin du niveau ' + C.titre.numero, taille: 76 },
-        { t: C.titre.nom, taille: 46, couleur: '#6b4a2c' },
-        { t: `Temps : ${m} min ${String(s).padStart(2, '0')} s`, taille: 38 },
-        { t: `Ennemis vaincus : ${etat.vaincus} sur ${C.ennemis.length}   ·   Artefacts : ${etat.artefacts} sur 1`, taille: 34 },
-        { t: 'R : rejouer', taille: 34, couleur: '#6b4a2c' },
-      ], Math.min(1, fin.t / 0.8), { largeur: 1150 });
+        { t: 'Fin du niveau ' + C.titre.numero, taille: 92 },
+        { t: C.titre.nom, taille: 56, couleur: '#6b4a2c', pas: 1.9 },
+        { t: `Temps : ${m} min ${String(s).padStart(2, '0')} s`, taille: 44 },
+        { t: `Ennemis vaincus : ${etat.vaincus} sur ${C.ennemis.length}   ·   Artefacts : ${etat.artefacts} sur 1`, taille: 40, pas: 2 },
+        { t: FIN.ligne, taille: 38, couleur: '#6b4a2c' },
+      ], Math.min(1, fin.t / 0.8), { largeur: 1150, centre: true });
     }
     menu.dessiner(ctx);
     ctx.restore();

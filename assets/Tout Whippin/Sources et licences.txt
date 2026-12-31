@@ -1,0 +1,45 @@
+LE RETOUR DES SOUVENIRS SUR TOUT WHIPPIN (niveau 4.4)
+
+LIEUX (une image par lieu, et son « plan » : relief, eau, lumières)
+  arche, gardien, maison : les trois décors calculés le 28 décembre pour Louenn. foret : le décor de la forêt de Brocèlyendeux déjà dans le projet. chad, chad avant : la ville de Chad City, du niveau 2.6.
+  moulins, marche, flottant, canyon, cite, bataille, sorcieres, trone : calculés le 30 décembre dans Blender (outils/niveau 4.4/tout whippin), modèles fabriqués en code ; ciels, bois, pierre et herbes : Poly Haven, CC0. Lune : celle du niveau.
+
+PERSONNAGES DE LOUENN
+  drakulah, dame, garcon, homme, jeune, sorciere : images fournies par Louenn (dossier « Plan tout whippin »), découpées et animées. ayni : découpée dans son tableau « Ayni endormie ».
+  peuple.webp : marionnettes du projet (habitants, cerf, biche, faon, lapin, renard, hérisson, ours, passeur, cuisinier, squelette, zombie, roi cerf).
+
+PEUPLE VRAI (peuple vrai.webp) : personnages venus de livres anciens et d'artistes, détourés
+  Livres du domaine public, numérisés par Project Gutenberg (dépôts GITenberg n° 10469, 10557, 15661, 18546, 25883) ; OpenGameArt : tout est en CC0, les auteurs sont cités par politesse.
+  L. Leslie Brooke, Johnny Crow (1903-1907) et The Golden Goose Book (1905) : elephant, hippos, pingouins, rat a plume, elephant trompe, flamant, triste en habit, chevre a canne, kangourou, vieux barbu, encapuchonne, cochon au chapeau, loup assis, femme a genoux, roi et reine.
+  OpenGameArt, CC0 : BenjaTheMaker : chevalier bleu, barde, serpent dragon.
+  OpenGameArt, CC0 : Gman2099 : monstre de pierre.
+  OpenGameArt, CC0 : HachiStudio : fille au kimono.
+  OpenGameArt, CC0 : Kenney, Toon Characters : toon femaleAdventurer, toon femalePerson, toon maleAdventurer, toon malePerson, toon robot, toon zombie.
+  OpenGameArt, CC0 : Nia Mi, Octopus : pieuvre.
+  OpenGameArt, CC0 : OgreofWart, Cat Chess Set : chat reine, chat roi.
+  OpenGameArt, CC0 : PWL, Penguin : gros pingouin.
+  OpenGameArt, CC0 : RayB2 : grand singe, ours a la hache, chien en armure.
+  OpenGameArt, CC0 : Remi, Ogre : ogre porteur.
+  OpenGameArt, CC0 : Segel, Cute Polar Bear : ours polaire.
+  OpenGameArt, CC0 : Segel, Trainee Knight : apprenti chevalier.
+  OpenGameArt, CC0 : VinnNo.0, Little Witch : petite sorciere bleue.
+  OpenGameArt, CC0 : Warspawn, Wizard : mage bleu.
+  OpenGameArt, CC0 : bevouliin.com, Crocodile Mascot : enfant croco.
+  OpenGameArt, CC0 : characterart, Shark : requin pirate.
+  OpenGameArt, CC0 : fantasy concepts : oiseau bleu.
+  OpenGameArt, CC0 : fantasy concepts 2 : lezard cuirasse, dragon gris.
+  OpenGameArt, CC0 : foxhop, Treeman : homme arbre.
+  OpenGameArt, CC0 : hnnnnnnn, Medieval Citizens : fermier en pixels.
+  OpenGameArt, CC0 : nessava, Ancient Chinese Characters : lettre Han, dame Qing, dame Tang, cavalier Yuan.
+  OpenGameArt, CC0 : overcrafted, Chibi Crusader : croise rouge.
+  OpenGameArt, CC0 : overcrafted, Mr. Captain : capitaine.
+  OpenGameArt, CC0 : pzUH, Cat & Dog : chat roux.
+  OpenGameArt, CC0 : pzUH, Jack o' Lantern : citrouille.
+  OpenGameArt, CC0 : pzUH, The Zombie : zombie rose.
+  OpenGameArt, CC0 : ruberboy, Peasant : paysan au rateau.
+  OpenGameArt, CC0 : sonild, Rabbit : lapin aux gants.
+  OpenGameArt, CC0 : sonild, Skeleton Warrior : squelette viking.
+  OpenGameArt, CC0 : titleknown, 12 Boss Sprites : chimere de vitrail, coq soleil, prince aux mille plis.
+  W. W. Denslow, Denslow’s Mother Goose (1901) et Humpty Dumpty (1903) : roi sur son trone, cavaliere, cuisiniere, bergere, abeille, jardiniere, trompettiste, patissier, oie geante, panier volant, violoncelliste, oeuf.
+
+DESSINÉS EN CODE (peuple.js) : montgolfière, train, ailes des moulins, balais, un squelette en fleurs, un sage à l'encre, un dessin d'enfant, deux ombres qui se retrouvent.

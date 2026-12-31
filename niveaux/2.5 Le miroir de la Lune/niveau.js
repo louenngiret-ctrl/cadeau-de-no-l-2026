@@ -200,7 +200,7 @@
     if (N.ralenti !== undefined && N.ralenti < 1) dt *= N.ralenti;
     N.temps += dt; son.majPistes(dt);
     if (E.appuye('pause')) { pause(); return; }
-    if (N.fin) { N.fin.t += dt; if (E.appuye('rejouer')) location.reload(); }
+    if (N.fin) FIN.maj(N.fin, dt, E);   // 31 déc. : la page de fin reste le temps d'être lue
     N.voile += Math.sign(N.voileC - N.voile) * Math.min(Math.abs(N.voileC - N.voile), N.voileV * dt); N.bandes = lerp(N.bandes, N.bandesC, cl(dt * 5, 0, 1)); N.hud = lerp(N.hud, N.hudC, cl(dt * 7, 0, 1)); if (N.aide > 0) N.aide -= dt;
     if (N.rouleau) { N.rouleau.maj(dt, E); if (N.rouleau.fini) N.rouleau = null; }
     N.pense.maj(dt, N.rouleau ? null : E); N.bandeau.maj(dt); msg.maj(dt); majPanneaux(dt); majDialogue(dt); majFils(dt);
@@ -226,7 +226,7 @@
     }
     if (N.choix) N.choix.Q.dessiner(ctx); N.pense.dessiner(ctx); if (N.rouleau) N.rouleau.dessiner(ctx);
     if (N.voile > 0.002) { ctx.fillStyle = `rgba(${N.voileCouleur},${N.voile})`; ctx.fillRect(0, 0, W, H); }
-    if (N.fin && N.fin.t > 0) { const m = Math.floor(N.temps / 60), s = Math.floor(N.temps % 60); UI.carte(ctx, [{ t: 'Fin du niveau ' + C.titre.numero, taille: 76 }, { t: C.titre.nom, taille: 46, couleur: '#6b4a2c' }, { t: `Temps : ${m} min ${String(s).padStart(2, '0')} s`, taille: 38 }, { t: 'Épreuves : 3 sur 3   ·   Artefacts : 1 sur 1', taille: 34 }, { t: 'R : rejouer', taille: 34, couleur: '#6b4a2c' }], Math.min(1, N.fin.t / 0.8), { largeur: 1150 }); }
+    if (N.fin && N.fin.t > 0) { const m = Math.floor(N.temps / 60), s = Math.floor(N.temps % 60); UI.carte(ctx, [{ t: 'Fin du niveau ' + C.titre.numero, taille: 92 }, { t: C.titre.nom, taille: 56, couleur: '#6b4a2c', pas: 1.9 }, { t: `Temps : ${m} min ${String(s).padStart(2, '0')} s`, taille: 44 }, { t: 'Épreuves : 3 sur 3   ·   Artefacts : 1 sur 1', taille: 40, pas: 2 }, { t: FIN.ligne, taille: 38, couleur: '#6b4a2c' }], Math.min(1, N.fin.t / 0.8), { largeur: 1150, centre: true }); }
     menu.dessiner(ctx); ctx.restore();
   }
 

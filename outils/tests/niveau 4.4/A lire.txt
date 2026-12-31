@@ -1,0 +1,18 @@
+TESTS DU NIVEAU 4.4 (Playwright et Google Chrome sans écran, Python, Pillow)
+
+film.py <scène> <pas> <durée>     joue une scène et range une image toutes les <pas> secondes dans /tmp/film <scène> N.jpg
+jeu.py <scène> <secondes> [pas]   robot qui avance et frappe ; planche dans /tmp/jeu <scène> N.jpg
+tout.py [passer]                  partie entière au robot ; « passer » saute tous les films comme avec la touche M
+stills.py <sortie> <colonnes> scène:t1,t2…   images en pleine définition aux instants voulus
+look.py <sortie> <colonnes> scène:t1,t2…     une seule page, plusieurs scènes, héroïne invincible : la planche la plus rapide
+clips.py, angles.py, galerie.py   poses des marionnettes, sous plusieurs angles
+temps.py <scène> <durée>          à quelle seconde partent les musiques, les sons et les dialogues
+saut.py                           passer un combat (M deux fois) et blessures gardées par les géantes
+ko.py                             défaite et reprise dans quatre scènes
+quiz.py                           tout juste, tout faux, égalité
+manque.py                         des images refusées au hasard, comme sur une mauvaise connexion
+page.py                           le niveau dans « Cadeau Noël », pause et message de fin
+fichier.py                        le fichier unique ouvert hors connexion
+
+Scènes : ouverture, traversee, temple, farfadet, renforts, melee, marche, boss, marches, epreuve, quiz, medaillon, onde, royaume, adieux, generique
+Dans un test accéléré, couper le son (N44.son.muet = true) : les répliques du farfadet suivent l'horloge du son.

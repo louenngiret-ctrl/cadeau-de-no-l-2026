@@ -579,7 +579,7 @@
   // ------------------------------------------------------------ fin
   function terminer() {
     h.etat = 'cine'; son.jouer('eclat');
-    fondu = { a: fondu.a, cible: 1, vitesse: 0.9, blanc: true, apres: () => { fin = { t: 0 }; J2D.message({ cadeau: 'fin' }); } };
+    fondu = { a: fondu.a, cible: 1, vitesse: 0.9, blanc: true, apres: () => { fin = FIN.creer(); } };
   }
 
   // ------------------------------------------------------------ mise à jour
@@ -598,8 +598,8 @@
     }
     if (E.appuye('aide')) aide = aide > 0 ? 0 : 999;
     if (E.appuye('son') && !E.appuye('passer')) son.basculer();
-    if (fin) { fin.t += dt; if (E.appuye('rejouer')) location.reload(); }
-    majHeroine(dt); majGolem(dt); majSangliers(dt); majLoup(dt);
+    if (fin) FIN.maj(fin, dt, E);   // 31 déc. : la page de fin reste le temps d'être lue
+    majHeroine(dt); majGolem(dt); if (!fin) { majSangliers(dt); majLoup(dt); }
     boite.maj(dt, (o, r0, r1) => {   // l'onde de soleil : les bêtes qu'elle touche s'enfuient (on ne fait de mal à personne)
       if (loup && !['parti', 'fuit'].includes(loup.etat) && !o.touches.has('loup') && Math.hypot(loup.x - o.x, loup.y - 80 - o.y) < r1 + 40) { o.touches.add('loup'); loup.vie = 0; loup.etat = 'fuit'; loup.t = 0; loup.flash = 0.15; son.jouer('jappe'); }
       for (const sg of sangliers) if (!['parti', 'retour'].includes(sg.etat) && !o.touches.has(sg) && Math.hypot(sg.x - o.x, sg.y - 60 - o.y) < r1 + 40) { o.touches.add(sg); sg.flash = 0.15; for (const q of sangliers) if (q.etat !== 'parti') { q.etat = 'retour'; q.t = 0; } }
@@ -922,12 +922,12 @@
     if (fin) {
       const m = Math.floor(temps / 60), s = Math.floor(temps % 60);
       UI.carte(ctx, [
-        { t: 'Fin du niveau ' + C.titre.numero, taille: 76 },
-        { t: C.titre.nom, taille: 46, couleur: '#6b4a2c' },
-        { t: `Temps : ${m} min ${String(s).padStart(2, '0')} s`, taille: 38 },
-        { t: `Cailloux ramassés : ${etat.ramasses}   ·   Artefacts : ${etat.artefacts} sur 2`, taille: 34 },
-        { t: 'R : rejouer', taille: 34, couleur: '#6b4a2c' },
-      ], Math.min(1, fin.t / 0.8), { largeur: 1150 });
+        { t: 'Fin du niveau ' + C.titre.numero, taille: 92 },
+        { t: C.titre.nom, taille: 56, couleur: '#6b4a2c', pas: 1.9 },
+        { t: `Temps : ${m} min ${String(s).padStart(2, '0')} s`, taille: 44 },
+        { t: `Cailloux ramassés : ${etat.ramasses}   ·   Artefacts : ${etat.artefacts} sur 2`, taille: 40, pas: 2 },
+        { t: FIN.ligne, taille: 38, couleur: '#6b4a2c' },
+      ], Math.min(1, fin.t / 0.8), { largeur: 1150, centre: true });
     }
     menu.dessiner(ctx);
     ctx.restore();

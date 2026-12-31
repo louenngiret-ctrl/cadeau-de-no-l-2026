@@ -274,7 +274,7 @@ N25.creerScenario = function () {
     yield () => GA.s() > C.sortie.halte - 2.6 && !h.enAir; GA.lacher(); N.bandesC = 1; GA.cadre({ dist: 9.5, fov: 25, y: 1.45, vise: 1.55, cx: C.sortie.porte - 2.2 }); yield* GA.allerA(C.sortie.halte, 1.7); A.clip(h, 'miroir', { tete: 0.0 }, 0.4); h.p.m.expression('photo:doux'); yield 1.2;
     // dernier cadre avant la vidéo suivante : elle, de dos, face à la porte close
     GA.coupeNette(0); h.etat = 'cine'; h.p.cap = PI; h.capC = PI; A.clip(h, 'miroir', { tete: 0.0, dos: 1 }, 0); K.couper([-0.55, 1.25, -C.sortie.halte + 3.4], [0, 1.45, zp], 40, { dp: [0, 0.015, -0.10] }); const vert = S.vif({ x: 0, y: -0.25, z: zp + 0.5, c: [0.12, 1.15, 0.72], k: 0 }); fond(1.4, u => { vert.k = 1.1 * u; }); yield 1.7; N.etat.chapitre = 'derniere image'; yield 0.3;
-    N.bruit('porte ouvre', 0.9, 0.7); fond(2.2, u => S.porteFin.regler(u)); fond(1.8, u => { vert.k = 1.1 + 2.6 * u; vert.y = lerp(-0.25, 1.2, u); }); yield 0.9; A.marcher(h, 0, zp + 0.6, 1.5); yield 0.8; N.voileC = 1; N.voileV = 0.7; N.volume(R.sons.couloir * 0.45, 2); yield 1.8; garder(null); N.etat.chapitre = 'fin'; N.fin = { t: 0 }; N.voileC = 0.35; J2D.message({ cadeau: 'fin' });
+    N.bruit('porte ouvre', 0.9, 0.7); fond(2.2, u => S.porteFin.regler(u)); fond(1.8, u => { vert.k = 1.1 + 2.6 * u; vert.y = lerp(-0.25, 1.2, u); }); yield 0.9; A.marcher(h, 0, zp + 0.6, 1.5); yield 0.8; N.voileC = 1; N.voileV = 0.7; N.volume(R.sons.couloir * 0.45, 2); yield 1.8; garder(null); N.etat.chapitre = 'fin'; N.fin = FIN.creer(); N.voileC = 0.35;
   }
 
   // ================================================================ enchaînement (et départs directs pour les essais : ?scene=…)

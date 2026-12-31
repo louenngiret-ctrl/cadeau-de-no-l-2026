@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta http-equiv="Cache-Control" content="no-cache">
+<title>4.4 · Le médaillon des merveilles · Cadeau de Noël</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+html,body{margin:0;height:100%;background:#000;overflow:hidden;display:grid;place-items:center}
+canvas{display:block;cursor:default;grid-area:1/1}
+#charge{position:fixed;inset:0;display:grid;place-items:center;color:#e9dcc6;font:italic 28px Georgia,serif;background:#000}
+#charge .c{text-align:center}#charge p{margin:0 0 22px}#charge .b{width:min(420px,60vw);height:6px;border-radius:4px;background:#2a2622;overflow:hidden;margin:auto}#charge i{display:block;height:100%;background:#d9c49a;transition:width .25s}
+#charge .porte p{margin:44px 0 0;font:30px Parchemin,Georgia,serif;color:#f0dfba;animation:appel 2.6s ease-in-out infinite}#charge .astres{display:flex;justify-content:center;height:min(389px,50vh)}#charge .astres canvas{height:100%;width:auto;grid-area:auto;animation:lune 5s ease-in-out infinite;filter:drop-shadow(0 0 26px rgba(120,170,255,.45))}#charge .astres .soleil{animation-name:soleil;filter:drop-shadow(0 0 26px rgba(255,190,90,.45))}
+@keyframes lune{50%{transform:translateX(-14px)}}@keyframes soleil{50%{transform:translateX(14px)}}@keyframes appel{50%{opacity:.55}}@media (prefers-reduced-motion:reduce){#charge .porte p,#charge .astres canvas{animation:none}}
+</style></head><body>
+<canvas id="monde"></canvas><canvas id="jeu"></canvas><div id="charge">Le monde des souvenirs…</div>
+<script src="../../moteur/marionnette.js?v=4.4-0.5"></script>
+<script src="../../commun/three paquet.js?v=4.4-0.5"></script>
+<script src="../../commun/clips.js?v=4.4-0.5"></script>
+<script src="../../commun/clips foret.js?v=4.4-0.5"></script>
+<script src="../../commun/clips 3.3.js?v=4.4-0.5"></script>
+<script src="../../commun/clips 2.5.js?v=4.4-0.5"></script>
+<script src="../../commun/squelette3d.js?v=4.4-0.5"></script>
+<script src="../../commun/clips 3d.js?v=4.4-0.5"></script>
+<script src="../../commun/pantin3d.js?v=4.4-0.5"></script>
+<script src="../../commun/theatre.js?v=4.4-0.5"></script>
+<script src="../../commun/jeu2d.js?v=4.4-0.5"></script>
+<script src="../../commun/police parchemin.js?v=4.4-0.5"></script>
+<script src="../../commun/interface.js?v=4.4-0.5"></script>
+<script src="../../commun/voix.js?v=4.4-0.5"></script>
+<script src="voix des dialogues.js?v=4.4-0.5"></script>
+<script src="../../marionnettes/cacasouille/paquet leger 2.2.js?v=4.4-0.5"></script>
+<script src="../../marionnettes/roromanus/paquet leger 2.2.js?v=4.4-0.5"></script>
+<script src="../../marionnettes/violetta/paquet leger.js?v=4.4-0.5"></script>
+<script src="../../marionnettes/chevalier/paquet leger.js?v=4.4-0.5"></script>
+<script src="../../marionnettes/arwenou/paquet leger.js?v=4.4-0.5"></script>
+<script src="../../marionnettes/nomene/paquet leger.js?v=4.4-0.5"></script>
+<script src="../../marionnettes/golem/paquet leger.js?v=4.4-0.5"></script>
+<script src="../../marionnettes/gnome-de-noel/paquet leger.js?v=4.4-0.5"></script>
+<script src="../../marionnettes/chat-fantome/paquet 4 vues.js?v=4.4-0.5"></script>
+<script src="../../marionnettes/romanus projection/paquet leger.js?v=4.4-0.5"></script>
+<script src="../../marionnettes/sandrina/paquet leger.js?v=4.4-0.5"></script>
+<script src="../../marionnettes/fredo/paquet leger.js?v=4.4-0.5"></script>
+<script src="../../marionnettes/habitant 1/paquet leger.js?v=4.4-0.5"></script>
+<script src="../../marionnettes/habitant 2/paquet leger.js?v=4.4-0.5"></script>
+<script src="../../marionnettes/habitant 3/paquet leger.js?v=4.4-0.5"></script>
+<script src="../../marionnettes/habitant 4/paquet leger.js?v=4.4-0.5"></script>
+<script src="../../marionnettes/habitant 5/paquet leger.js?v=4.4-0.5"></script>
+<script src="../../marionnettes/habitant 6/paquet leger.js?v=4.4-0.5"></script>
+<script src="../../marionnettes/habitant 7/paquet leger.js?v=4.4-0.5"></script>
+<script src="../../marionnettes/habitant 8/paquet leger.js?v=4.4-0.5"></script>
+<script src="../../assets/Le monde des souvenirs/monde.js?v=4.4-0.5"></script>
+<script src="farfadet bras.js?v=4.4-0.5"></script>
+<script src="voix du farfadet.js?v=4.4-0.5"></script>
+<script src="voix du farfadet son.js?v=4.4-0.5"></script>
+<script src="bruitages.js?v=4.4-0.5"></script>
+<script src="bruitages de l emission.js?v=4.4-0.5"></script>
+<script src="musiques.js?v=4.4-0.5"></script>
+<script src="contenu.js?v=4.4-0.5"></script>
+<script src="monde.js?v=4.4-0.5"></script>
+<script src="niveau.js?v=4.4-0.5"></script>
+<script src="effets.js?v=4.4-0.5"></script>
+<script src="colliers.js?v=4.4-0.5"></script>
+<script src="acteurs.js?v=4.4-0.5"></script>
+<script src="gestes.js?v=4.4-0.5"></script>
+<script src="bulles.js?v=4.4-0.5"></script>
+<script src="foule.js?v=4.4-0.5"></script>
+<script src="combat.js?v=4.4-0.5"></script>
+<script src="boss.js?v=4.4-0.5"></script>
+<script src="farfadet.js?v=4.4-0.5"></script>
+<script src="souvenirs.js?v=4.4-0.5"></script>
+<script src="scenario.js?v=4.4-0.5"></script>
+<script src="renforts.js?v=4.4-0.5"></script>
+<script src="plateau.js?v=4.4-0.5"></script>
+<script src="peuple.js?v=4.4-0.5"></script>
+<script src="peuple vrai.js?v=4.4-0.5"></script>
+<script src="royaume.js?v=4.4-0.5"></script>
+<script src="finale.js?v=4.4-0.5"></script>
+<script src="generique.js?v=4.4-0.5"></script>
+</body></html>

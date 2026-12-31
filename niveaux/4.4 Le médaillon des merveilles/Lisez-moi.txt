@@ -1,0 +1,29 @@
+4.4 LE MÉDAILLON DES MERVEILLES
+
+Le niveau final : retrouvailles, traversée du monde des souvenirs, farfadet, renforts, bataille, Sandrina et Fredo, quiz, médaillon, adieux, générique.
+
+RETOUCHER
+contenu.js     tous les textes, les réglages de difficulté, les volumes, le quiz, les tombes et les crédits. « // + » = ajouté, à valider.
+scenario.js    mise en scène et caméras, de l'ouverture aux marches du temple
+plateau.js     l'écran que le farfadet brise, le plateau de télévision, le quiz, son chrono et les réponses des adversaires ; textes dans contenu.js (quiz, chrono, gain)
+finale.js      médaillon, onde, adieux (table HEROS : une image par héros)
+royaume.js     le retour des souvenirs sur Tout Whippin : table LIEUX (caméra, lumière, temps et habitants de chaque lieu), planète, Drakulah ; peuple vrai.js et peuple.js : les habitants
+colliers.js    les deux moitiés du médaillon portées au cou
+generique.js   murs du générique, chanson, puis Ayni ; textes dans contenu.js (credits, ayni)
+combat.js      déplacements, armes, souvenirs, chevaliers      boss.js   Sandrina et Fredo
+souvenirs.js   les éclats de la légende qui flottent pendant la traversée (tableau ECLATS)
+musiques.js    quelle musique passe où                         bruitages.js, bruitages de l emission.js   les sons      voix des dialogues.js   les voix en syllabes
+Une animation avance toujours en secondes (dt), jamais par image. Pas de « // » au milieu d'une ligne de code.
+
+ESSAYER UNE SCÈNE
+index.html?scene=boss   (ouverture, traversee, temple, farfadet, renforts, melee, marche, boss, marches, epreuve, quiz, medaillon, onde, royaume, adieux, generique)
+
+REMPLACER CE QUI EST PROVISOIRE
+Les héros : assets/Le monde des souvenirs/heros/heros 1 à 7.webp, dans l'ordre de contenu.js (puis la table HEROS de finale.js si la taille change).
+Le titre : contenu.js, ligne « titre ».
+La musique du générique : sons/, puis musiques.js.
+
+COMMANDES
+Z Q S D ou flèches, souris pour tourner la caméra, Maj esquive ou course, Espace saut, clic lame ou bâton, clic droit miroir, R lance-pierre, F boîte magique, Tab changer d'héroïne, M tout passer (en combat : M deux fois), Échap pause.
+
+Tests : outils/tests/niveau 4.4/A lire.txt      Fabrication : outils/niveau 4.4/      Droits : sons/Sources et licences.txt et assets/Le monde des souvenirs/Sources et licences.txt

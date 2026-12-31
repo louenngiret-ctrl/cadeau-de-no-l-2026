@@ -75,8 +75,9 @@
     };
     function poser(q) {
       const n = Math.min(MAXQ, q.length); p.n = n;
-      for (let i = 0; i < n; i++) {
-        const k = q[i], r = A.R.get(k.im); if (!r) continue; const [x, y, w, h] = k.D, M = k.m, z = i * 0.0035, X = (u, v) => M[0] * u + M[2] * v + M[4], Y = (u, v) => -(M[1] * u + M[3] * v + M[5]); let o3 = 12 * i;
+      for (let i = 0, rang = 0; i < n; i++) {   // une feuille = une épaisseur ; les tranches d'une même pièce souple (le bonnet) restent dans le même plan, sinon la perspective les décale
+        const av = q[i - 1]; if (i && !(av.im === q[i].im && av.S[3] < av.im.height && q[i].S[3] < q[i].im.height)) rang++;
+        const k = q[i], r = A.R.get(k.im); if (!r) continue; const [x, y, w, h] = k.D, M = k.m, z = rang * 0.0035, X = (u, v) => M[0] * u + M[2] * v + M[4], Y = (u, v) => -(M[1] * u + M[3] * v + M[5]); let o3 = 12 * i;
         pos[o3] = X(x, y); pos[o3 + 1] = Y(x, y); pos[o3 + 2] = z; pos[o3 + 3] = X(x + w, y); pos[o3 + 4] = Y(x + w, y); pos[o3 + 5] = z; pos[o3 + 6] = X(x + w, y + h); pos[o3 + 7] = Y(x + w, y + h); pos[o3 + 8] = z; pos[o3 + 9] = X(x, y + h); pos[o3 + 10] = Y(x, y + h); pos[o3 + 11] = z;
         const u0 = (r[0] + k.S[0]) / A.W, v0 = (r[1] + k.S[1]) / A.H, u1 = (r[0] + k.S[0] + k.S[2]) / A.W, v1 = (r[1] + k.S[1] + k.S[3]) / A.H; uv.set([u0, v0, k.a, u1, v0, k.a, u1, v1, k.a, u0, v1, k.a], o3);
       }

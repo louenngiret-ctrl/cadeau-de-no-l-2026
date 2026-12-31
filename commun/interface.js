@@ -393,8 +393,8 @@
     o = o || {};
     const P = UI.IMG['fond parchemin'], w = o.largeur || 1000, h = P.height * w / P.width, x = (W - w) / 2, y = (H - h) / 2 + (1 - sortie(a)) * 120;
     ctx.save(); ctx.globalAlpha = cl(a, 0, 1); ctx.drawImage(P, x, y, w, h);
-    let yy = y + h * 0.3;
-    for (const l of lignes) { UI.texte(ctx, l.t, W / 2, yy, { taille: l.taille || 44, couleur: l.couleur || ENCRE }); yy += (l.taille || 44) * 1.45; }
+    let yy = y + h * 0.3; if (o.centre) { const n = lignes.reduce((q, l) => q + (l.taille || 44) * (l.pas || 1.45), 0); yy = y + h * 0.5 - n / 2 + (lignes[0].taille || 44) * 0.95; }   // 31 déc. : page de fin centrée sur le parchemin
+    for (const l of lignes) { UI.texte(ctx, l.t, W / 2, yy, { taille: l.taille || 44, couleur: l.couleur || ENCRE }); yy += (l.taille || 44) * (l.pas || 1.45); }
     ctx.restore();
   };
 

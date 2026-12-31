@@ -589,12 +589,12 @@
   N.terminer = function (o) {
     o = o || {}; h.etat = 'cine';
     if (o.direct) {
-      fin = { t: 0, direct: true };
+      fin = FIN.creer({ t: -1, direct: true, fondu: 0.9, sortir() {
       if (window.parent !== window) { for (const k in PISTES) if (PISTES[k].joue) PISTES[k].arreter(1.3); if (voixP) voixP.arreter(1.3); musiqueEnCours = ambianceEnCours = null; if (son.ac && son.maitre) son.maitre.gain.setTargetAtTime(0, son.ac.currentTime, 0.35); }   // ses sons s'éteignent sous le début du film
-      J2D.message({ cadeau: 'fin' }); return;
+      } }); return;
     }   // 23 déc. : pas de fondu, la vidéo part exactement de cette image
     son.jouer('eclat');
-    fondu = { a: fondu.a, cible: 1, vitesse: o.vitesse || 0.5, blanc: o.blanc !== false, apres: () => { fin = { t: 0 }; J2D.message({ cadeau: 'fin' }); } };
+    fondu = { a: fondu.a, cible: 1, vitesse: o.vitesse || 0.5, blanc: o.blanc !== false, apres: () => { fin = FIN.creer(); } };
   };
   N.artefact = function () {
     etat.artefact = true; etat.artefacts++; son.jouer('artefact'); J2D.message({ cadeau: 'artefact', nom: C.artefact.nom });
@@ -624,7 +624,7 @@
     }
     if (E.appuye('aide')) aide = aide > 0 ? 0 : 999;
     if (E.appuye('son') && !E.appuye('passer')) son.basculer();
-    if (fin) { fin.t += dt; if (E.appuye('rejouer')) location.reload(); }
+    if (fin) FIN.maj(fin, dt, E);   // 31 déc. : la page de fin reste le temps d'être lue
     if (Z && h) {
       majHeroine(dt);
       majFee(dt);
@@ -703,15 +703,15 @@
     pense.dessiner(ctx);
     if (intro) intro.dessiner(ctx);
     if (fondu.a > 0) { ctx.fillStyle = fondu.blanc ? `rgba(255,252,240,${fondu.a})` : `rgba(0,0,0,${fondu.a})`; ctx.fillRect(0, 0, W, H); }
-    if (fin && !(fin.direct && (window.parent !== window || fin.t < 1))) {   // dans « Cadeau Noël », la vidéo suit aussitôt : pas de carte de fin
+    if (fin && fin.t > 0) {
       const m = Math.floor(temps / 60), s = Math.floor(temps % 60);
       UI.carte(ctx, [
-        { t: 'Fin du niveau ' + C.titre.numero, taille: 76 },
-        { t: C.titre.nom, taille: 46, couleur: '#6b4a2c' },
-        { t: `Temps : ${m} min ${String(s).padStart(2, '0')} s`, taille: 38 },
-        { t: `Sauts : ${etat.sautes}   ·   Artefacts : ${etat.artefacts} sur 1`, taille: 34 },
-        { t: 'R : rejouer', taille: 34, couleur: '#6b4a2c' },
-      ], Math.min(1, (fin.t - (fin.direct ? 1 : 0)) / 0.8), { largeur: 1150 });
+        { t: 'Fin du niveau ' + C.titre.numero, taille: 92 },
+        { t: C.titre.nom, taille: 56, couleur: '#6b4a2c', pas: 1.9 },
+        { t: `Temps : ${m} min ${String(s).padStart(2, '0')} s`, taille: 44 },
+        { t: `Sauts : ${etat.sautes}   ·   Artefacts : ${etat.artefacts} sur 1`, taille: 40, pas: 2 },
+        { t: FIN.ligne, taille: 38, couleur: '#6b4a2c' },
+      ], Math.min(1, fin.t / 0.8) * FIN.a(fin), { largeur: 1150, centre: true });
     }
     menu.dessiner(ctx);
     ctx.restore();

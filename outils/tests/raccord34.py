@@ -27,7 +27,7 @@ with sync_playwright() as p:
     pg.on('pageerror',lambda e:err.append(str(e))); pg.on('console',lambda m:err.append(m.text[:200]) if m.type=='error' else None); pg.on('response',lambda r: manque.append(urllib.parse.unquote(r.url)) if r.status>=400 and 'favicon' not in r.url else None)
     pg.goto(f'http://127.0.0.1:{PORT}/index.html')
     print(pg.evaluate("()=>{ const s=sequence('roromanus'); P={i:s.findIndex(e=>e.id==='3.3'),premiere:'roromanus',artefacts:[]}; sauver(); localStorage.setItem('cadeau-noel-3.5',JSON.stringify({t:Date.now(),etat:{chapitre:'explorer'}})); return [P.i,s[P.i].id,s[P.i+1].id,s[P.i+2].id] }"))
-    pg.click('#go'); pg.wait_for_timeout(1500)
+    pg.click('#go',force=True); pg.wait_for_timeout(1500)
     def cadre(n):
         for _ in range(200):
             f=[x for x in pg.frames if f'/{n} ' in urllib.parse.unquote(x.url)]
@@ -48,7 +48,11 @@ with sync_playwright() as p:
     pas(20); print('3.3',f.evaluate('[jeu.etat.x,jeu.etat.zoneEtat.statue,jeu.etat.pensee]')); f.evaluate('jeu.figer(false)'); pg.evaluate(SONDE)
     v='document.querySelector("video[data-etape=\\"3.4\\"]")'; t0=time.time()
     while time.time()-t0<60 and not f.evaluate('!jeu.etat.pensee'): f.evaluate('jeu.passerPensee()'); pg.wait_for_timeout(200)
-    while time.time()-t0<90 and not pg.evaluate(f'!!({v}&&getComputedStyle({v}).visibility!=="hidden"&&{v}.currentTime>0.1)'): pg.wait_for_timeout(30)
+    prise=0   # 31 déc. : la page de fin reste une dizaine de secondes, puis s'efface sur la même image
+    while time.time()-t0<120 and not pg.evaluate(f'!!({v}&&getComputedStyle({v}).visibility!=="hidden"&&{v}.currentTime>0.1)'):
+        if not prise and f.evaluate('!!jeu.etat.fin'): prise=time.time()
+        if prise and prise>0 and time.time()-prise>4.5: pg.screenshot(path=f'{SORTIE}/a page.png'); prise=-1
+        pg.wait_for_timeout(30)
     pg.screenshot(path=f'{SORTIE}/a video.png'); T=pg.evaluate('TR'); k=next(i for i,x in enumerate(T) if x[1].startswith('video')); print('--- 3.3 vers 3.4'); [print(x) for x in T[max(0,k-6):k+4]]; print('écart entre la dernière image du jeu et la première du film (moyen, max sur 255) :',pg.evaluate('ECART'))
     g=cadre('3.5'); print('3.5 derrière la vidéo :',urllib.parse.unquote(g.url)[-40:]); pg.wait_for_timeout(12000); print('avant chauffe',g.evaluate('[!!window.jeuPret,!!window.jeuChaud,!!(window.N35&&N35.S)]'))
     pg.evaluate(f'{v}.currentTime=42.6'); t0=time.time(); g.wait_for_function('window.jeuChaud||window.jeuErreur',timeout=230000); print('3D prête en',round(time.time()-t0,1),'s ; vidéo à',pg.evaluate(f'{v}.currentTime'),g.evaluate('window.jeuErreur||""'))

@@ -1,0 +1,14 @@
+FABRICATION DU NIVEAU 4.4 (Blender en Python « bpy 5 », Pillow, NumPy, ffmpeg)
+
+base decors.py    boîte à outils des décors calculés (à placer sous le nom base.py à côté des scripts qui l'importent)
+monde.py, ruines.py, lod.py, asteroide.py, planetes.py, trou.py, ciel.py   le monde des souvenirs
+civils.py         les habitants pétrifiés        memoires.py, divers.py, lustre.py   souvenirs à demi enfouis
+boss.py           Sandrina et Fredo               heros/            les sept héros en peinture fantôme (d'après le roman)
+planete.py        la planète, un seul continent   bras du farfadet.py   manches et mains redessinées
+plateau.py, logo.py, public du plateau.py   le plateau de télévision : une image par caméra ; le logo et le whippain qui tourne ; les silhouettes du public
+murs du generique.py   les neuf fresques sombres du générique
+musiques.py, sons.py, voix.py   musiques, bruitages et voix du farfadet, coupés et mis au même niveau
+tout whippin/     le retour des souvenirs : lieux.py et « lieu … .py » (décors Blender), plaques.py (lumière, ciel et relief de chaque lieu), peuple vrai.py, aquarelle.py (met les gravures en couleur) (personnages de livres anciens et d'OpenGameArt), cuire.py (marionnettes en huit poses), persos.py (personnages de Louenn, Drakulah), ayni.py
+un seul fichier.sh  le niveau entier dans un seul fichier HTML (environ 90 Mo)
+
+Un seul calcul d'image à la fois, jamais en même temps que le navigateur de test.

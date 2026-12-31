@@ -6,11 +6,11 @@ niveau, sortie, kits = sys.argv[1], sys.argv[2], sys.argv[3:]
 h = open(os.path.join(niveau, 'index.html'), encoding='utf8').read()
 P = {}; cite = ''.join(open(os.path.join(d, f), encoding='utf8').read() for d in (niveau, 'commun') for f in os.listdir(d) if f.endswith('.js') and f not in ('voix.js', 'police parchemin.js'))
 utile = lambda n: "'" + n + "'" in cite or any(n.startswith(q) and "'" + q.strip() + "'" in cite for q in ('coffre cuir', 'coffre cuivre'))
-for k in kits:
-    d = os.path.join('assets', k)
+for k in kits:   # « =nom du kit » : seulement les images citées par le niveau
+    seul = k.startswith('='); k = k.lstrip('='); d = os.path.join('assets', k)
     for f in sorted(os.listdir(d)):
         t = {'.webp': 'image/webp', '.png': 'image/png'}.get(os.path.splitext(f)[1])
-        if t and (k in ('Interface parchemin', 'Le miroir de la Lune', "L'arbre et la bibliothèque", 'Le refuge de la déesse') or k.startswith('Forêt') or k == 'La traversée de la forêt' or utile(os.path.splitext(f)[0])): P['assets/' + k + '/' + f] = 'data:%s;base64,%s' % (t, base64.b64encode(open(os.path.join(d, f), 'rb').read()).decode())
+        if t and (utile(os.path.splitext(f)[0]) if seul else k in ('Interface parchemin', 'Le miroir de la Lune', "L'arbre et la bibliothèque", 'Le refuge de la déesse') or k.startswith('Forêt') or k == 'La traversée de la forêt' or k.startswith('Le monde des souvenirs') or k == 'Tout Whippin' or utile(os.path.splitext(f)[0])): P['assets/' + k + '/' + f] = 'data:%s;base64,%s' % (t, base64.b64encode(open(os.path.join(d, f), 'rb').read()).decode())
 # images de marionnettes chargées à part (oiseaux, papillons, poses du hérisson) : intégrées si le niveau les cite
 for dm in ('marionnettes/oiseaux', 'marionnettes/herisson/poses'):
     if ('marionnettes/' + dm.split('/')[1]) in cite and os.path.isdir(dm):

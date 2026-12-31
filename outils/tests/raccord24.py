@@ -25,7 +25,7 @@ with sync_playwright() as p:
     pg.on('pageerror',lambda e:err.append(str(e))); pg.on('console',lambda m:err.append(m.text[:200]) if m.type=='error' else None); pg.on('response',lambda r: manque.append(urllib.parse.unquote(r.url)) if r.status>=400 and 'favicon' not in r.url else None)
     pg.goto(f'http://127.0.0.1:{PORT}/index.html')
     print(pg.evaluate("""()=>{ P={i:0,premiere:'cacasouille',artefacts:[],forcer:'cacasouille'}; const s=sequence('cacasouille'); P.i=s.findIndex(e=>e.id==='2.3'); sauver(); localStorage.setItem('cadeau-noel-2.5-reprise','boss'); return [P.i,s[P.i+1].id,s[P.i+2].id] }"""))
-    pg.click('#go'); pg.wait_for_timeout(1500)
+    pg.click('#go',force=True); pg.wait_for_timeout(1500)
     def cadre(n):
         for _ in range(200):
             f=[x for x in pg.frames if f'/{n} ' in urllib.parse.unquote(x.url)]

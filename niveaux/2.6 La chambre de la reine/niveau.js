@@ -203,7 +203,7 @@ let suite = 0, attente = null; N.musique = (nom, volume, fondu, depuis) => {
     if (N.voileC < 0.5 && N.voile > 0.97) { const n = N.S.nCharge; if (n > 0) { N.attente += dt; N.aVenir = Math.max(N.aVenir || 0, n); N.arrive = 1 - n / N.aVenir; return; } } if (N.voile < 0.9) N.attente = N.aVenir = 0;   // on ne lève le voile que quand les images du lieu sont là
     N.dtB = dt; if (N.ralenti !== undefined && N.ralenti < 1) dt *= N.ralenti; N.temps += dt; N.baisse = 1; N.majMusique(dt); if (N.majLieux) N.majLieux(dt); son.majPistes(dt);
     if (E.appuye('pause') && !(N.panneau && N.panneau.fermer && N.panneau.fermer())) { pause(); return; }
-    if (N.fin) { N.fin.t += dt; if (E.appuye('rejouer')) location.reload(); }
+    if (N.fin) FIN.maj(N.fin, dt, E);   // 31 déc. : la page de fin reste le temps d'être lue
     if (N.passer && E.appuye('passer') && !N.dialogue && !N.pense.active) { const f = N.passer; N.passer = null; son.jouer('page'); f(); }
     N.voile += Math.sign(N.voileC - N.voile) * Math.min(Math.abs(N.voileC - N.voile), N.voileV * dt); N.bandes = lerp(N.bandes, N.bandesC, cl(dt * 5, 0, 1)); N.hud = lerp(N.hud, N.hudC, cl(dt * 7, 0, 1)); if (N.aide > 0) N.aide -= dt;
     if (N.rouleau) { N.rouleau.maj(dt, E); if (N.rouleau.fini) N.rouleau = null; }
@@ -231,7 +231,7 @@ let suite = 0, attente = null; N.musique = (nom, volume, fondu, depuis) => {
     if (N.voile > 0.002) { ctx.fillStyle = `rgba(${N.voileCouleur},${N.voile})`; ctx.fillRect(0, 0, W, H); }
     if (N.attente > 0.6) { ctx.globalAlpha = Math.min(1, N.attente - 0.6) * (0.55 + 0.35 * Math.sin(performance.now() / 260)); UI.texte(ctx, 'Le château se dévoile…', W / 2, H / 2 + 10, { taille: 34, couleur: N.voileCouleur[0] === '0' ? '#cbb890' : '#6b5a3c' }); ctx.globalAlpha = 1; if (N.attente > 1.5) { const l = 420, x = W / 2 - l / 2, y = H / 2 + 46, k = N.vuArrive = Math.max(0, (N.vuArrive || 0) + ((N.arrive || 0) - (N.vuArrive || 0)) * 0.12); ctx.fillStyle = N.voileCouleur[0] === '0' ? 'rgba(203,184,144,0.22)' : 'rgba(107,90,60,0.22)'; ctx.fillRect(x, y, l, 5); ctx.fillStyle = N.voileCouleur[0] === '0' ? '#cbb890' : '#6b5a3c'; ctx.fillRect(x, y, l * k, 5); } } else N.vuArrive = 0;
     if (N.surVoile) N.surVoile(ctx);
-    if (N.fin && N.fin.t > 0) { const d = N.duree || N.temps, m = Math.floor(d / 60), s = Math.floor(d % 60), n = N.etat.secondaires.length + 1; UI.carte(ctx, [{ t: 'Fin du niveau ' + C.titre.numero, taille: 76 }, { t: C.titre.nom, taille: 46, couleur: '#6b4a2c' }, { t: `Temps : ${m} min ${String(s).padStart(2, '0')} s`, taille: 38 }, { t: `Artefacts trouvés : ${n} sur ${C.secondaires.length + 1}`, taille: 34 }, { t: 'R : rejouer', taille: 34, couleur: '#6b4a2c' }], Math.min(1, N.fin.t / 0.8), { largeur: 1150 }); }
+    if (N.fin && N.fin.t > 0) { const d = N.duree || N.temps, m = Math.floor(d / 60), s = Math.floor(d % 60), n = N.etat.secondaires.length + 1; UI.carte(ctx, [{ t: 'Fin du niveau ' + C.titre.numero, taille: 92 }, { t: C.titre.nom, taille: 56, couleur: '#6b4a2c', pas: 1.9 }, { t: `Temps : ${m} min ${String(s).padStart(2, '0')} s`, taille: 44 }, { t: `Artefacts trouvés : ${n} sur ${C.secondaires.length + 1}`, taille: 40, pas: 2 }, { t: FIN.ligne, taille: 38, couleur: '#6b4a2c' }], Math.min(1, N.fin.t / 0.8), { largeur: 1150, centre: true }); }
     menu.dessiner(ctx); ctx.restore();
   }
 
