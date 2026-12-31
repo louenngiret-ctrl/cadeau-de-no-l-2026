@@ -370,9 +370,11 @@ function majAdmin() {
   }
 }
 $('aReprendre').onclick = () => ouvrirAdmin(false);
-$('aDebut').onclick = () => { P = { i: 0, premiere: null, artefacts: [], forcer: $('aPorte').value || null }; sauver(); ouvrirAdmin(false); jouer(0); };
+// 31 déc. : repartir de zéro efface aussi les reprises en cours de route des niveaux et les objets trouvés (les réglages de son restent)
+const oublierNiveaux = () => { for (const S of ['localStorage', 'sessionStorage']) try { for (const k of Object.keys(window[S])) if (k.startsWith('cadeau-noel-') && k !== 'cadeau-noel-reglages') window[S].removeItem(k); } catch (e) { /* stockage indisponible */ } };
+$('aDebut').onclick = () => { oublierNiveaux(); setTimeout(oublierNiveaux, 900); P = { i: 0, premiere: null, artefacts: [], forcer: $('aPorte').value || null }; sauver(); ouvrirAdmin(false); jouer(0); };
 $('aSuivant').onclick = () => { ouvrirAdmin(false); jouer(P.i + 1, true); };
-$('aRaz').onclick = () => { try { localStorage.removeItem(CLE); } catch (e) {} P = { i: 0, premiere: null, artefacts: [] }; vider(); accueil(); majAdmin(); log('progression effacée'); };
+$('aRaz').onclick = () => { try { localStorage.removeItem(CLE); } catch (e) {} P = { i: 0, premiere: null, artefacts: [] }; vider(); oublierNiveaux(); accueil(); majAdmin(); log('progression effacée'); };
 $('aPorte').innerHTML += Object.entries(HISTOIRE.portes).map(([k, v]) => `<option value="${k}">${v.titre}</option>`).join('');
 $('aPorte').onchange = () => { P.forcer = $('aPorte').value || null; sauver(); };
 $('aFichier').onchange = (ev) => {
